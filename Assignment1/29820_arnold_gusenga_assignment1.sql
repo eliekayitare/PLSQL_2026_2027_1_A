@@ -1,0 +1,28 @@
+-- A1: List the first name, last name, and email of students
+-- with a GPA of 3.5 or higher, ordered from highest to lowest GPA.
+
+SELECT first_name, last_name, email
+FROM students
+WHERE gpa >= 3.5
+ORDER BY gpa DESC;
+
+
+-- A2: List Computer Science courses that have 4 credits.
+-- Both conditions must be true.
+
+SELECT course_name, course_code, instructor
+FROM courses
+WHERE department = 'Computer Science'
+AND credits = 4;
+
+-- A3: Label each student's standing based on GPA.
+-- CASE checks top to bottom, stops at first match.
+
+SELECT first_name || ' ' || last_name AS student_name,
+       CASE
+           WHEN gpa >= 3.7 THEN 'Honors'
+           WHEN gpa >= 3.0 THEN 'Good'
+           ELSE 'Probation'
+       END AS standing
+FROM STUDENTS;
+
