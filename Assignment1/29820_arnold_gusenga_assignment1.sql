@@ -26,3 +26,12 @@ SELECT first_name || ' ' || last_name AS student_name,
        END AS standing
 FROM STUDENTS;
 
+-- A4: List students with an email.com address enrolled on/after 1-JAN-2024.
+-- LOWER() makes the email match case-insensitive; sorted by enrollment date.
+
+SELECT first_name || ' ' || last_name AS student_name,
+        enrollment_date
+FROM STUDENTS
+WHERE LOWER(email) LIKE '%@email.com'
+    AND enrollment_date >= DATE '2024-01-01'
+ORDER BY enrollment_date;
