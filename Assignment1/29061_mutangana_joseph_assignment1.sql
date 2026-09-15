@@ -35,3 +35,46 @@ select first_name, last_name,  enrollment_date
 from students   
 where email like '%@email.com' and enrollment_date >= date'2024-01-01'
 order by enrollment_date;
+
+
+--==============================================
+--SECTION B: Aggregation and Grouping
+--==============================================
+
+--B1. A query to select department name and average salary of it's employees, grouped by department name and ordered by average salary in descending order--
+
+select d.department_name, round(avg(e.salary), 2) 
+as Average_salary 
+from departments d
+join employees e on e.department = d.department_name
+group by d.department_name ORDER by avg(e.salary) desc;
+
+
+--B2. A query to show course names with number of students enrolled in it, grouoed by their course_id in enrollments table and ordered by number of students enrolled in descending order--
+
+select c.course_name , count(e.student_id) as Total_students
+from courses c
+left join enrollments e on c.course_id = e.course_id
+group by c.course_name
+order by count(e.student_id) desc;
+
+--B3. A query to select and display courses with more than 5 enrollments
+
+select c.course_name, count(e.student_id) as More_than_five
+from courses c 
+join enrollments e on e.course_id = c.course_id 
+group by c.course_name
+having count(e.student_id)>5;
+
+
+--B4. A query to show astundents full name with the average of score rounded to 1 decimal across their enrolled courses, and having at leat non-null score
+
+select s.first_name||' '||s.last_name as Full_Name,round(avg(e.score),1) 
+from enrollments e
+join students s on e.student_id = s.student_id
+group by e.student_id, s.first_name, s.last_name
+having count(e.score)>0;
+
+--B5. A query to find highest gpa, lowest gpa, and average gpa  of students in the students table
+
+select max(gpa) as Highest_gpa, min(gpa) as Lowest_gpa, avg(gpa) as Average_gpa from students;
