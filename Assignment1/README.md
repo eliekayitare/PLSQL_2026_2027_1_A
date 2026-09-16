@@ -1,4 +1,4 @@
-# How I operated on assignment with sql commands what resuts looked like.
+# How I operated on assignment with sql commands what results looked like.
 
 
 ## SECTION A: Filtering, Sorting, and Expressions
@@ -137,7 +137,74 @@ select max(gpa) as Highest_gpa, min(gpa) as Lowest_gpa, avg(gpa) as Average_gpa 
 The output came out as 3 coumns, one called HIGHEST_GPA with a value of 3.9, next column showed up as LOWEST_GPA, with value of 2.7, and last column as AVERAGE_GPA, with value of 3.38. The functions make the query easier to perfom and easy to understand that results in correct output and better for data analysis decisions.
 
 
+# SECTION C: JOINS
 
+### C1: A query to display all enrollments students and marks they got in courses they enrolled
+
+**Query**
+
+select s.first_name||' '||s.last_name as Full_Name, c.course_name, e.score
+from enrollments e
+inner join students s on e.student_id = s.student_id
+inner join courses c on e.course_id = c.course_id;
+
+**Test results**
+
+**Tery Results**
+
+The outout displayed as 75 rows of students with thiei full name in one column, and each course they enrolled in and the score they obtained in certain course.
+
+### C2: A query to display the courses with the budget of their departments
+
+**Query**
+
+select c.course_name, d.budget
+from courses c
+left join departments d on d.department_name = c.department;
+
+**Test results**
+
+The output came out as 30 rows of courses and their departments budgets
+
+
+### C3: a query to show employees with their manager
+
+**Query**
+
+select e.first_name as Employee_name, nvl(mngr.first_name, 'No manager') as manager_name from 
+employees e
+left join employees mngr on e.manager_id = mngr.employee_id;
+
+**Test results**
+
+80 rows were returned from self join on employees that displayed employees and thir manager
+
+### C4: A query to display all students with no enrollment at all
+
+**Query**
+
+select s.first_name||' '||s.last_name as Full_Name
+from students s
+left join enrollments e on s.student_id = e.student_id
+where e.student_id is null;
+
+**Test Results**
+
+No rows returned means all students were enrolled
+
+### C5: A query to display departments with number employess in it.
+
+**Query**
+
+select d.department_name, mngr.first_name||' '||mngr.last_name as Manager_name, count(e.employee_id) as Total_employees
+from departments d
+join employees mngr on d.manager_id = mngr.employee_id
+left join employees e on d.department_name = e.department_name
+group by d.department_name, mngr.first_name, mngr.last_name;
+
+**Test Results**
+
+The 5 rows were returned, computer scince has 60 number of employees, while Mathematics has 16 employees
 
 
 

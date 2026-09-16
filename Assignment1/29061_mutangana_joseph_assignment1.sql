@@ -78,3 +78,48 @@ having count(e.score)>0;
 --B5. A query to find highest gpa, lowest gpa, and average gpa  of students in the students table
 
 select max(gpa) as Highest_gpa, min(gpa) as Lowest_gpa, avg(gpa) as Average_gpa from students;
+
+
+
+--==============================================
+--SECTION C:  Joins       
+--==============================================
+
+--C1:  Display all enrollments students and marks they got in courses they enrolled
+
+
+select s.first_name||' '||s.last_name as Full_Name, c.course_name, e.score
+from enrollments e
+inner join students s on e.student_id = s.student_id
+inner join courses c on e.course_id = c.course_id;
+
+
+--C2: Report courses with their department's budget
+
+
+select c.course_name, d.budget
+from courses c
+left join departments d on d.department_name = c.department;
+
+--C3: Display empoloyees with manager's name
+
+select e.first_name as Employee_name, nvl(mngr.first_name, 'No manager') as manager_name from 
+employees e
+left join employees mngr on e.manager_id = mngr.employee_id;
+
+
+--C4: Display students with no enrollment at all
+
+select s.first_name||' '||s.last_name as Full_Name
+from students s
+left join enrollments e on s.student_id = e.student_id
+where e.student_id is null;
+
+
+--C5: Show the departments, manager's name of it and the number of employees in it.
+
+select d.department_name, mngr.first_name||' '||mngr.last_name as Manager_name, count(e.employee_id) as Total_employees
+from departments d
+join employees mngr on d.manager_id = mngr.employee_id
+left join employees e on d.department_name = e.department_name
+group by d.department_name, mngr.first_name, mngr.last_name;
