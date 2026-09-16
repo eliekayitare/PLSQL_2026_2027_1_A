@@ -1,4 +1,4 @@
--- A1: List the first name, last name, and email of students
+-- A1: Listed the first name, last name, and email of students
 -- with a GPA of 3.5 or higher, ordered from highest to lowest GPA.
 
 SELECT first_name, last_name, email
@@ -35,3 +35,26 @@ FROM STUDENTS
 WHERE LOWER(email) LIKE '%@email.com'
     AND enrollment_date >= DATE '2024-01-01'
 ORDER BY enrollment_date;
+
+--SECTION B
+
+-- B1: Show each department and the average salary of its employees.
+-- The average salary is rounded to 2 decimal places and ordered
+-- from the highest average salary to the lowest.
+
+SELECT department,
+        ROUND(AVG(salary), 2) AS average_salary
+FROM employees
+GROUP BY department
+ORDER BY average_salary DESC;
+
+-- B2: Enrollment count per course, including courses with zero enrollments.
+-- LEFT JOIN keeps courses even when no matching enrollments exist.
+
+select c.course_name,
+count (e.student_id) as enrollment_count
+from courses c
+left join enrollments e
+on c.course_id = e.course_id
+group by c.course_name
+order by  enrollment_count desc
