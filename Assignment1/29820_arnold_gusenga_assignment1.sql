@@ -48,8 +48,9 @@ FROM employees
 GROUP BY department
 ORDER BY average_salary DESC;
 
--- B2: Enrollment count per course, including courses with zero enrollments.
--- LEFT JOIN keeps courses even when no matching enrollments exist.
+-- B2: Counts how many enrollment rows exist for each course. LEFT JOIN means
+--  courses with no enrollments still show up (with a count of 0) instead of disappearing.
+--  Sorted most-enrolled first.
 
 select c.course_name,
 count (e.student_id) as enrollment_count
@@ -58,3 +59,29 @@ left join enrollments e
 on c.course_id = e.course_id
 group by c.course_name
 order by  enrollment_count desc
+
+-- B3: Only courses with more than 5 enrollments.
+-- HAVING filters after the grouping and counting is done.
+-- HAVING throws out any course whose count isn't above 5
+
+SELECT c.course_name,
+COUNT(en.enrollment_id) AS enrollment_count
+FROM courses c
+JOIN enrollments en ON en.course_id = c.course_id
+GROUP BY c.course_name
+HAVING COUNT(en.enrollment_id) > 5;
+
+-- B4: Average score per student, only students with a non-NULL score.
+-- WHERE removes NULL scores before averaging; ROUND to 1 decimal.
+
+SELECT s.first_name || ' ' || s.last_name AS student_name,
+ROUND(AVG(en.score), 1) AS avg_score
+FROM students s
+JOIN enrollments en ON en.student_id = s.student_id
+WHERE en.score IS NOT NULL
+GROUP BY s.first_name, s.last_name;
+
+-- Joins each student to their enrollments, drops any enrollment with
+--  no score recorded, then averages the remaining scores per student.
+--  A student with only NULL scores just won't appear in the results at all.
+
