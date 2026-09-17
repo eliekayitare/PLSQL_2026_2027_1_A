@@ -91,7 +91,7 @@ SELECT
     d.department_name,
     ROUND(AVG(e.salary), 2) AS avg_salary
 FROM departments d
-JOIN employees e ON d.department_name = e.department_name
+JOIN employees e ON d.department_name = e.department
 GROUP BY d.department_name
 ORDER BY avg_salary DESC;
 ```
@@ -255,7 +255,7 @@ SELECT
     COUNT(e.employee_id) AS employee_count
 FROM departments d
 LEFT JOIN employees m ON d.manager_id = m.employee_id
-LEFT JOIN employees e ON d.department_name = e.department_name
+LEFT JOIN employees e ON d.department_name = e.department
 GROUP BY d.department_id, d.department_name, m.first_name, m.last_name;
 ```
 
@@ -315,12 +315,12 @@ A correlated subquery computes each course's average score and compares it to th
 **Query**
 
 ```sql
-SELECT e.employee_id, e.first_name || ' ' || e.last_name AS full_name, e.department_name, e.salary
+SELECT e.employee_id, e.first_name || ' ' || e.last_name AS full_name, e.department, e.salary
 FROM employees e
 WHERE e.salary = (
     SELECT MAX(salary)
     FROM employees emp
-    WHERE emp.department_name = e.department_name
+    WHERE emp.department = e.department
 );
 ```
 
@@ -370,7 +370,7 @@ Adds a nullable `advisor_id` column to STUDENTS with a foreign key constraint po
 ```sql
 UPDATE employees
 SET salary = salary * 1.05
-WHERE department_name = 'Engineering';
+WHERE department = 'Engineering';
 ```
 
 **Explanation**
@@ -413,15 +413,14 @@ SELECT
     gpa,
     enrollment_date
 FROM students
-WHERE gpa >= 3.7
-ORDER BY gpa DESC;
+WHERE gpa >= 3.7;
 
-SELECT * FROM honor_roll;
+SELECT * FROM honor_roll ORDER BY gpa DESC;
 ```
 
 **Explanation**
 
-Creates a reusable view exposing students with GPA 3.7 or higher, sorted by GPA, then verifies it with a simple select.
+Creates a reusable view exposing students with GPA 3.7 or higher, then verifies it with a select that keeps the sort. Oracle does not allow an ORDER BY inside a view definition, so the ordering is applied to the verification query instead.
 
 ---
 

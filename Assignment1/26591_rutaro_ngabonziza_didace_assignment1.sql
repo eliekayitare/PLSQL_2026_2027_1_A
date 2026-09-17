@@ -53,12 +53,12 @@ ORDER BY enrollment_date ASC;
 -- ============================================================================
 
 -- B1: Average salary per department rounded to 2 decimal places.
--- Groups employees by department_name and aggregates average salary.
+-- Aggregates average salary per department.
 SELECT 
     d.department_name,
     ROUND(AVG(e.salary), 2) AS avg_salary
 FROM departments d
-JOIN employees e ON d.department_name = e.department_name
+JOIN employees e ON d.department_name = e.department
 GROUP BY d.department_name
 ORDER BY avg_salary DESC;
 
@@ -151,7 +151,7 @@ SELECT
     COUNT(e.employee_id) AS employee_count
 FROM departments d
 LEFT JOIN employees m ON d.manager_id = m.employee_id
-LEFT JOIN employees e ON d.department_name = e.department_name
+LEFT JOIN employees e ON d.department_name = e.department
 GROUP BY d.department_id, d.department_name, m.first_name, m.last_name;
 
 
@@ -188,12 +188,12 @@ WHERE (
 
 -- D3: Highest paid employee(s) within their own department.
 -- Uses a correlated subquery to match salary to the department maximum.
-SELECT e.employee_id, e.first_name || ' ' || e.last_name AS full_name, e.department_name, e.salary
+SELECT e.employee_id, e.first_name || ' ' || e.last_name AS full_name, e.department, e.salary
 FROM employees e
 WHERE e.salary = (
     SELECT MAX(salary)
     FROM employees emp
-    WHERE emp.department_name = e.department_name
+    WHERE emp.department = e.department
 );
 
 -- D4: Courses with zero enrollments using NOT IN with a subquery.
@@ -218,7 +218,7 @@ ADD advisor_id NUMBER CONSTRAINT fk_students_advisor REFERENCES employees(employ
 -- E2: Raise salary by 5% for Engineering department employees.
 UPDATE employees
 SET salary = salary * 1.05
-WHERE department_name = 'Engineering';
+WHERE department = 'Engineering';
 
 -- E3 Verification: Preview rows before deletion.
 SELECT * 
@@ -234,17 +234,18 @@ WHERE status = 'Active'
   AND score < 73;
 
 -- E4: Create view honor_roll for students with GPA >= 3.7.
+-- Oracle does not allow ORDER BY inside a view definition, so the sort
+-- is applied to the verification query instead.
 CREATE OR REPLACE VIEW honor_roll AS
 SELECT 
     first_name || ' ' || last_name AS full_name,
     gpa,
     enrollment_date
 FROM students
-WHERE gpa >= 3.7
-ORDER BY gpa DESC;
+WHERE gpa >= 3.7;
 
 -- E4 Verification Query:
-SELECT * FROM honor_roll;
+SELECT * FROM honor_roll ORDER BY gpa DESC;
 
 
 -- ============================================================================
