@@ -85,3 +85,11 @@ GROUP BY s.first_name, s.last_name;
 --  no score recorded, then averages the remaining scores per student.
 --  A student with only NULL scores just won't appear in the results at all.
 
+-- B5: Highest, lowest, and average GPA across all students.
+-- Three aggregate functions in one query, each its own column.
+
+SELECT MAX(gpa) AS highest_gpa,
+MIN(gpa) AS lowest_gpa,
+ROUND(AVG(gpa), 2) AS average_gpa
+FROM students;
+
