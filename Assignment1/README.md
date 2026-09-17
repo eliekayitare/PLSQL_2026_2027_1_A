@@ -443,3 +443,4 @@ ORDER BY enrollment_date, cohort_rank;
 **Explanation**
 
 Uses DENSE_RANK with a window function, partitioning students by enrollment date so each cohort gets its own 1-based GPA ranking without gaps.
+<img width="1913" height="1077" alt="image" src="https://github.com/user-attachments/assets/16223055-671c-482e-b387-0ff3fbec036c" />
