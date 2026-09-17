@@ -8,7 +8,7 @@
 
 ---
 
-## SECTION A: Filtering, Sorting, and Expressions (15 pts)
+## SECTION A: Filtering, Sorting, and Expressions 
 
 ### A1: Students with GPA of 3.5 or higher
 
@@ -80,7 +80,7 @@ Uses the `LIKE` pattern to keep only emails ending in `@email.com` and a date co
 
 ---
 
-## SECTION B: Aggregation and Grouping (20 pts)
+## SECTION B: Aggregation and Grouping 
 
 ### B1: Average salary per department
 
@@ -172,8 +172,7 @@ Applies MAX, MIN, and AVG aggregate functions in a single query to summarize GPA
 
 ---
 
-## SECTION C: Joins (25 pts)
-
+## SECTION C: Joins 
 ### C1: Students, courses, and grades with INNER JOIN
 
 **Query**
@@ -265,8 +264,7 @@ Joins DEPARTMENTS twice: once to resolve the manager and once to count all emplo
 
 ---
 
-## SECTION D: Subqueries (20 pts)
-
+## SECTION D: Subqueries 
 ### D1: Students enrolled in PL/SQL Programming (CS202)
 
 **Query**
@@ -348,8 +346,7 @@ Selects courses whose IDs never appear in the enrollments table; filtering NULL 
 
 ---
 
-## SECTION E: Data Definition & Manipulation (15 pts)
-
+## SECTION E: Data Definition & Manipulation 
 ### E1: Add advisor_id column referencing EMPLOYEES
 
 **Query**
@@ -424,7 +421,7 @@ Creates a reusable view exposing students with GPA 3.7 or higher, then verifies 
 
 ---
 
-## SECTION F: Bonus (5 pts Extra Credit)
+## SECTION F: Bonus 
 
 ### F1: Rank students by GPA within enrollment cohort
 
