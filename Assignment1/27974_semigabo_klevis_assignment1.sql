@@ -2,11 +2,22 @@
 --SQL FILE for assignment 1
 ---Section A
 --A1: I used simple SELECT statements and WHERE to get the required condition, and since we have no GPA column 
---we can't see the descending order so I had to add a temporary gpa column to see it
+--we can't see the descending order so I had to add a temporary gpa column to see it and the ORDER BY gives Descending order of the GPA for students
 SELECT first_name,last_name,email FROM students WHERE gpa>=3.5 ORDER BY gpa DESC;
 
---A2: Still on SELECT but now two conditions on department and credits
+--A2: Still on SELECT but now two conditions on department and credits and conditions must match exactly Computer Science and 4 credits
 SELECT course_name, course_code, instructor FROM courses  WHERE department='Computer Science' AND credits=4;
 
---A3: CASE functions as ELSE IF ELSE loop but to be sure I didn't use ELSE. Case is introduced as a column so that's why FROM students comes after all CASE WHEN statements.
-SELECT first_name||' '||last_name as student_name,CASE WHEN gpa >=3.7 THEN 'Honors' WHEN gpa BETWEEN 3.0 AND 3.69 THEN 'Good' WHEN gpa <3.0 THEN 'Probation' END AS standing FROM students;
+--A3: CASE functions as ELSE IF ELSE loop but to be sure I didn't use ELSE. Case is introduced as a column so that's why FROM students comes after all CASE WHEN statements. I also used ||''|| to combine the names as student names
+SELECT first_name||' '||last_name as student_name, CASE WHEN gpa >=3.7 THEN 'Honors' WHEN gpa BETWEEN 3.0 AND 3.69 THEN 'Good' WHEN gpa <3.0 THEN 'Probation' END AS standing FROM students;
+
+--A4: The only new part used the keyword DATE for date comparison. Also string concantenation was used to combine the names. The % used in WHERE like was used as prefix to mean that the it gives values where it ends with email.com not any part. ORDER BY loads students as they enrolled.
+SELECT first_name||' '||last_name as student_name, enrollment_date FROM students WHERE email like '%email.com'AND enrollment_date>= DATE '2024-01-01' ORDER BY enrollment_date;
+
+
+---Section B:
+--B1: In select here we used ROUND with two arguments i.e the number and decimal place which is 2 as required. The reason we chose LEFT JOIN is that an employee may not have a department but since we want every department, we want all departments regardless if they have corresponding rows in the employees table and with the result in can be seen. Since we used a function we have to use GROUP BY that brings every other column not using the functions. It is ideal to have a department_id column in employees but it didn't have it so I matched the names instead
+SELECT d.department_name, ROUND(avg(e.salary),2) as average_salary FROM departments d  LEFT JOIN employees e ON d.department_name=e.department GROUP BY d.department_name ORDER BY average_salary DESC;
+
+
+--B2: 
