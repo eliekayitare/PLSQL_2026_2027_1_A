@@ -9,7 +9,7 @@ I tested each question as shown below:
 4. **A4**: I added an email column to test if the emails end with @email.com and since we already have the enrollment_date column, we can easily see that the date is above 2024-Jan-01
 
 ### Section B: Aggregation and Grouping
-1. **B1**: 
+1. **B1**: I checked DISTINCT departments in employees to see how many of them match the output. The employees table has 5 distinct departments but since we used LETT JOIN we will get an extra department with NULL on avg_salary. I manually got SUM from employees salary and COUNT to match the results I got on the query results.
 2. **B2**: 
 3. **B3**: 
 4. **B4**: 
