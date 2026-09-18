@@ -20,4 +20,5 @@ SELECT first_name||' '||last_name as student_name, enrollment_date FROM students
 SELECT d.department_name, ROUND(avg(e.salary),2) as average_salary FROM departments d  LEFT JOIN employees e ON d.department_name=e.department GROUP BY d.department_name ORDER BY average_salary DESC;
 
 
---B2: 
+--B2: Using COUNT function we have to use GROUP BY for each course name and the number of enrollments and with LEFT JOIN we can even get courses that have ZERO enrollments and we order by number of students enrolled in descending order.
+SELECT c.course_name,COUNT(en.enrollment_id) as students_enrolled FROM courses c LEFT JOIN enrollments en ON c.course_id=en.course_id GROUP BY c.course_name ORDER BY students_enrolled DESC;
