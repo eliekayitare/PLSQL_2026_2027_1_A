@@ -202,3 +202,59 @@ WHERE course_id NOT IN (
     SELECT course_id
     FROM enrollments
 );
+
+
+--===============================
+-- SECTION E: Data Definition & Manipulation
+--===============================
+
+-- E1: Adds advisor_id to the students table and connects it to the employee_id in employees.
+
+ALTER TABLE students
+ADD advisor_id NUMBER;
+
+ALTER TABLE students
+ADD CONSTRAINT fk_student_advisor
+FOREIGN KEY (advisor_id)
+REFERENCES employees(employee_id);
+
+
+-- E2: Increases the salary of employees in the Engineering department by 5%.
+
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+
+-- E3: Shows the enrollments that will be deleted. These are active enrollments with a C grad and a score below 73.
+
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+
+-- E3: Deletes the active enrollments with a C grade and a score below 73.
+
+DELETE FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+
+-- E4: Creates a view showing students with a GPA of 3.7 or above, ordered from highest GPA to lowest.
+
+CREATE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name,
+       gpa,
+       enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+
+-- E4: Checks the honor_roll view.
+
+SELECT *
+FROM honor_roll;
