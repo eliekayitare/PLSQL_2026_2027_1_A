@@ -17,7 +17,7 @@ I tested each question as shown below:
 
 ### Section C: Joins
 1. **C1**: This is straightforward, testing is done by seeing that results match the number of rows of the enrollments. I have 73 rows in enrollments so I have 73 results.
-2. **C2**: 
+2. **C2**: I had to get the rows count to match the actual number of rows in courses table. I added department name column to check if courses with the same department have the same budget
 3. **C3**: 
 4. **C4**: 
 5. **C5**: 
