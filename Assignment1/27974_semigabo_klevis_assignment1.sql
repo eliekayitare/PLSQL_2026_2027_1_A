@@ -165,8 +165,10 @@ WHERE course_id NOT IN (
 ALTER TABLE students 
 ADD advisor_id NUMBER REFERENCES employees(employee_id);
 
-/*E2 */
-
+/*E2: This query checks every employee under Engineering and increases their salary by 5% */
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
 
 
 
