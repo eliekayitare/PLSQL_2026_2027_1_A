@@ -130,6 +130,20 @@ WHERE student_id IN (
         FROM courses 
         WHERE course_name like '%PL/SQL Programming%'));
 
+/*D2: A correlated subquery like this compares to subqueries. Everything else is self explanatory*/
+SELECT c.course_name 
+FROM courses c
+WHERE (
+    SELECT avg(e.score)
+    FROM enrollments e
+    WHERE e.course_id=c.course_id
+)>(
+    SELECT avg(score)
+    FROM enrollments
+    );
+
+/*D3 */
+
 
     
 
