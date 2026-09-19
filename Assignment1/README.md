@@ -29,8 +29,8 @@ I tested each question as shown below:
 
 ### Section E: 
 1. **E1**: I selected all from table students to check if the table has advisor_id column now. and when describing the table you can see the reference to the employee_id column in employees table.
-2. **E2**: 
-3. **E3**:
+2. **E2**: To test, I first checked the current salary and I checked their salaries after I increased the salary and it should reflect a 5% raise.
+3. **E3**: The question is already a test, the query you run first will be used to check after the delete query is run.
 4. **E4**: 
 
 ### Section F: 
