@@ -26,3 +26,15 @@ ORDER BY gpa DESC;
 SELECT course_name, course_code, instructor
 FROM courses
 WHERE department = 'Computer Science' AND credits = 4;
+-- A3: Report every student's name with a new column called standing.
+-- CASE checks the conditions from top to bottom and returns the first
+-- match: GPA of 3.7 or more is 'Honors', GPA of 3.0 or more (and so
+-- below 3.7) is 'Good', and everything else is 'Probation'.
+-- The || operator joins first and last name into one column.
+SELECT first_name || ' ' || last_name AS student_name,
+       CASE
+         WHEN gpa >= 3.7 THEN 'Honors'
+         WHEN gpa >= 3.0 THEN 'Good'
+         ELSE 'Probation'
+       END AS standing
+FROM students;
