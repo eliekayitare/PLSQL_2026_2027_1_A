@@ -116,6 +116,23 @@ LEFT JOIN employees e ON d.manager_id=e.employee_id
 LEFT JOIN employees e1 ON d.department_name=e1.department
 GROUP BY d.department_name, e.first_name||' '||e.last_name;
 
+--SECTION D:
+/*D1: I had the option of manually using the course_id=CS202 in the first subquery but I didn't want to hardcode the results
+when the question explicitly says to check for course named PL/SQL so I added a second subquery that is nested*/
+SELECT first_name||' '||last_name as full_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id 
+    FROM enrollments 
+    WHERE course_id IN(
+        SELECT course_id 
+        FROM courses 
+        WHERE course_name like '%PL/SQL Programming%'));
+
+
+    
+
+
 
 
 
