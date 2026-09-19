@@ -98,7 +98,12 @@ NVL(NULLIF(e2.first_name || ' ' || e2.last_name, ' '), 'No Manager') AS manager_
 FROM employees e1
 LEFT JOIN employees e2 ON e1.manager_id = e2.employee_id;
 
-/*C4:  */
+/*C4: Without using a subquery we have to use IS NULL and LEFT JOIN so that students with no enrollments can be shown 
+otherwise we would have 0 results and assume that each student has no enrollment.*/
+SELECT s.first_name||' '||s.last_name as full_name
+FROM students s
+LEFT JOIN enrollments en ON s.student_id=en.student_id
+WHERE en.enrollment_id IS NULL;
 
 
 
