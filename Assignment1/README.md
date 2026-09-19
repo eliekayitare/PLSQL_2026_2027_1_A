@@ -24,7 +24,7 @@ I tested each question as shown below:
 ### Section D: Subqueries
 1. **D1**: To test this subquery, I had to recreate a query that uses JOINs. When the one with JOINs matches this then it works. and is ready to use. I had to try using the CS202 course_id but with the table definition, my course_id doesn't reach CS202
 2. **D2**: The two subqueries are tested by using the proper JOINs to test if they work properly. After testing with different methods, the  results are the same.
-3. **D3**: 
+3. **D3**: For this subquery, I tested with the JOIN that does the same work and checked if both give the same results.
 4. **D4**: 
 
 ### Section E: Data Definition & Manipulation
