@@ -174,3 +174,25 @@ FROM students s
 LEFT JOIN enrollments e ON e.student_id = s.student_id
 WHERE e.enrollment_id IS NULL
 ORDER BY s.student_id;
+
+-- C5: List every department with its manager's name and the number of
+-- employees in it, one row per department. DEPARTMENTS is joined to
+-- EMPLOYEES twice: m is the manager, matched on the ID
+-- (m.employee_id = d.manager_id), and e are the department's employees,
+-- matched on the department name. Both are LEFT JOINs so a department with
+-- no manager or no employees (English) still appears. COUNT(e.employee_id)
+-- counts only real employee rows, so English shows 0. GROUP BY collapses
+-- the employees into one row per department. The manager text 'No Manager'
+-- for a missing manager is my own choice, matching C3.
+SELECT d.department_name,
+       CASE
+         WHEN m.employee_id IS NULL THEN 'No Manager'
+         ELSE m.first_name || ' ' || m.last_name
+       END AS manager_name,
+       COUNT(e.employee_id) AS employee_count
+FROM departments d
+LEFT JOIN employees m ON m.employee_id = d.manager_id
+LEFT JOIN employees e ON e.department = d.department_name
+GROUP BY d.department_id, d.department_name,
+         m.employee_id, m.first_name, m.last_name
+ORDER BY d.department_id;
