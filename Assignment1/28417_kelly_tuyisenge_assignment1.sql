@@ -196,3 +196,22 @@ LEFT JOIN employees e ON e.department = d.department_name
 GROUP BY d.department_id, d.department_name,
          m.employee_id, m.first_name, m.last_name
 ORDER BY d.department_id;
+
+-- ------------------------------------------------------------
+-- SECTION D: Subqueries
+-- ------------------------------------------------------------
+
+-- D1: List the names of students enrolled in PL/SQL Programming (course
+-- code CS202), using subqueries and no join. The innermost query finds
+-- the course_id from the course code, so no ID is hardcoded (course_code
+-- is unique, so it returns exactly one value and = is safe). The middle
+-- query returns the IDs of all students enrolled in that course, and the
+-- outer query keeps only the students whose student_id is IN that list.
+SELECT first_name || ' ' || last_name AS student_name
+FROM students
+WHERE student_id IN (SELECT student_id
+                     FROM enrollments
+                     WHERE course_id = (SELECT course_id
+                                        FROM courses
+                                        WHERE course_code = 'CS202'))
+ORDER BY student_name;
