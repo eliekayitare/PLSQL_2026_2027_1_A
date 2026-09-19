@@ -142,7 +142,17 @@ WHERE (
     FROM enrollments
     );
 
-/*D3 */
+/*D3: This subquery check first for the maximum salary in the department of the employee above  and then if the salary
+equals to the maximum salary then keeps that name as the employee with the highest salary*/
+SELECT first_name||' '||last_name as employee_name, department
+FROM employees e1
+WHERE salary =(
+    SELECT MAX(salary) 
+    FROM employees e2
+    WHERE e2.department = e1.department
+);
+
+/*D4: */
 
 
     
