@@ -90,3 +90,62 @@ SELECT MAX(gpa) AS highest_gpa,
        MIN(gpa) AS lowest_gpa,
        AVG(gpa) AS average_gpa
 FROM students;
+
+
+
+--===============================
+-- SECTION C: Joins
+--===============================
+
+-- C1: Shows the student's full name, course name, and grade for each enrollment.
+
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+       c.course_name,
+       e.grade
+FROM enrollments e
+JOIN students s
+    ON e.student_id = s.student_id
+JOIN courses c
+    ON e.course_id = c.course_id;
+
+
+-- C2: Shows each course and the budget of its department Includes courses even if there is no matching department.
+
+SELECT c.course_name,
+       d.budget
+FROM courses c
+LEFT JOIN departments d
+    ON c.department = d.department_name;
+
+
+-- C3: Shows each employee and their manager Shows 'No Manager' for employees without a manager.
+
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+       COALESCE(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+FROM employees e
+LEFT JOIN employees m
+    ON e.manager_id = m.employee_id;
+
+
+-- C4: Shows students who do not have any enrollments.
+
+SELECT s.first_name || ' ' || s.last_name AS full_name
+FROM students s
+LEFT JOIN enrollments e
+    ON s.student_id = e.student_id
+WHERE e.student_id IS NULL;
+
+
+-- C5: Shows each department, its manager, and the number of employees in the department.
+
+SELECT d.department_name,
+       e.first_name || ' ' || e.last_name AS manager_name,
+       COUNT(emp.employee_id) AS employee_count
+FROM departments d
+LEFT JOIN employees e
+    ON d.manager_id = e.employee_id
+LEFT JOIN employees emp
+    ON d.department_name = emp.department
+GROUP BY d.department_name,
+         e.first_name,
+         e.last_name;
