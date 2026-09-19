@@ -20,7 +20,7 @@ I tested each question as shown below:
 2. **C2**: I had to get the rows count to match the actual number of rows in courses table. I added department name column to check if courses with the same department have the same budget
 3. **C3**: With this only applying on the employees table, then the rows have to be equal to 40 as it was and then I checked if the employees that have no managers have the proper "No manager" placeholder. I saw that since both those actually had no values it wasn't null instead it had spaces and NVL argument doesn't apply when it's not null. I had to check if it was actually NULL or spaces. I saw that it was not working so inside the NVL I added NULLIF so that if it returns spaces then we can automatically turn to NULL so that NVL will return 'No Manager'. 
 4. **C4**: I had to test by removing the filter and see the whole list of students and it was obvious only one student has NULL value.
-5. **C5**: 
+5. **C5**: My process was counting the total employees shown in the result and it didn't match the number of employees. To check if the query is right then I checked if every employee has a department. If the missing number matches the missing results then the query is fine. 
 ### Section D: Subqueries
 1. **D1**: 
 2. **D2**:
