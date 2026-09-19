@@ -247,3 +247,18 @@ WHERE e.salary = (SELECT MAX(e2.salary)
                   FROM employees e2
                   WHERE e2.department = e.department)
 ORDER BY e.department;
+
+-- D4: List the names of courses that have never had a single enrollment,
+-- using IN with a subquery (NOT IN, the opposite test). The subquery
+-- returns every course_id that appears in ENROLLMENTS, and the outer query
+-- keeps a course only when its course_id is NOT IN that list. The
+-- condition course_id IS NOT NULL inside the subquery is a safety guard:
+-- if the list contained a single NULL, NOT IN would return no rows at
+-- all. With the current data every course has enrollments, so this query
+-- correctly returns no rows.
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (SELECT course_id
+                        FROM enrollments
+                        WHERE course_id IS NOT NULL)
+ORDER BY course_name;
