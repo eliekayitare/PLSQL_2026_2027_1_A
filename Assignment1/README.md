@@ -11,7 +11,7 @@ I tested each question as shown below:
 ### Section B: Aggregation and Grouping
 1. **B1**: I checked DISTINCT departments in employees to see how many of them match the output. The employees table has 5 distinct departments but since we used LETT JOIN we will get an extra department with NULL on avg_salary. I manually got SUM from employees salary and COUNT to match the results I got on the query results.
 2. **B2**: To check proper working, I used all 3 JOINs to check if there were courses without enrollments. 
-3. **B3**: 
+3. **B3**: I tested by using the similar query above then adding HAVING that would bring the exact same results as the above but now with only courses that have more than 5 students enrolled
 4. **B4**: 
 5. **B5**: 
 
