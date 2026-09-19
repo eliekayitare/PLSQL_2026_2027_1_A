@@ -144,3 +144,19 @@ SELECT c.course_name,
 FROM courses c
 LEFT JOIN departments d ON d.department_name = c.department
 ORDER BY c.course_name;
+
+-- C3: List every employee's name next to their manager's name, using a
+-- self-join. EMPLOYEES is used twice under two aliases: e is the employee
+-- and m is that employee's manager, linked by m.employee_id = e.manager_id.
+-- A LEFT JOIN keeps employees who have no manager, and CASE shows the text
+-- 'No Manager' for them. CASE is used instead of NVL because joining two
+-- NULL names with ' ' gives a single space in Oracle, not NULL, so NVL
+-- would never replace it.
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+       CASE
+         WHEN m.employee_id IS NULL THEN 'No Manager'
+         ELSE m.first_name || ' ' || m.last_name
+       END AS manager_name
+FROM employees e
+LEFT JOIN employees m ON m.employee_id = e.manager_id
+ORDER BY e.employee_id;
