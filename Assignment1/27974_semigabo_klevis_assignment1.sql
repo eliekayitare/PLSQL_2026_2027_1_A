@@ -73,6 +73,17 @@ FROM students s
 LEFT JOIN enrollments en ON s.student_id=en.student_id
 GROUP BY s.first_name||' '||s.last_name;
 
+---SECTION C:
+
+/*C1:The query results in full name, course name and grade for each enrollment by inner joining the two tables to enrollments
+since it will be the exact enrollments table with the course name and grade added*/
+SELECT s.first_name||' '||s.last_name as full_name, c.course_name, en.grade 
+FROM enrollments en
+JOIN courses c ON c.course_id=en.course_id
+JOIN students s ON s.student_id=en.student_id;
+
+
+
 
 
 
