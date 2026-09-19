@@ -152,9 +152,13 @@ WHERE salary =(
     WHERE e2.department = e1.department
 );
 
-/*D4: */
-
-
+/*D4: Instead of using IN we used NOT IN for courses that have no enrollments, luckily every course has an enrollment*/
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+    SELECT course_id
+    FROM enrollments
+    );
     
 
 
