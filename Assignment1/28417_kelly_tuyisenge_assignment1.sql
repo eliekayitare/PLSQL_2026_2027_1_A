@@ -115,3 +115,32 @@ SELECT MAX(gpa) AS highest_gpa,
        MIN(gpa) AS lowest_gpa,
        ROUND(AVG(gpa), 2) AS average_gpa
 FROM students;
+
+-- ------------------------------------------------------------
+-- SECTION C: Joins
+-- ------------------------------------------------------------
+
+-- C1: List every enrollment as the student's full name, the course name
+-- and the grade, using an inner join across the three tables.
+-- ENROLLMENTS only stores student and course ID numbers, so it is joined
+-- to STUDENTS on student_id and to COURSES on course_id to fetch the
+-- names. An inner join keeps a row only when a match exists in all three
+-- tables. Enrollments without a grade yet still appear, with a NULL grade.
+SELECT s.first_name || ' ' || s.last_name AS student_name,
+       c.course_name,
+       e.grade
+FROM enrollments e
+JOIN students s ON s.student_id = e.student_id
+JOIN courses c ON c.course_id = e.course_id
+ORDER BY student_name, c.course_name;
+
+-- C2: List every course together with the budget of the department that
+-- offers it. COURSES and DEPARTMENTS share no ID column, so they are
+-- matched on the department name (d.department_name = c.department).
+-- A LEFT JOIN keeps every course even when no department matches, in
+-- which case the budget is shown as NULL instead of the course vanishing.
+SELECT c.course_name,
+       d.budget AS department_budget
+FROM courses c
+LEFT JOIN departments d ON d.department_name = c.department
+ORDER BY c.course_name;
