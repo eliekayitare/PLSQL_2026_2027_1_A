@@ -26,6 +26,7 @@ ORDER BY gpa DESC;
 SELECT course_name, course_code, instructor
 FROM courses
 WHERE department = 'Computer Science' AND credits = 4;
+
 -- A3: Report every student's name with a new column called standing.
 -- CASE checks the conditions from top to bottom and returns the first
 -- match: GPA of 3.7 or more is 'Honors', GPA of 3.0 or more (and so
@@ -38,6 +39,7 @@ SELECT first_name || ' ' || last_name AS student_name,
          ELSE 'Probation'
        END AS standing
 FROM students;
+
 -- A4: List students whose email domain is email.com and who enrolled on
 -- or after 1 January 2024, using enrollment_date from the STUDENTS table.
 -- LIKE '%@email.com' matches any address ending in @email.com, and the
@@ -48,3 +50,18 @@ FROM students
 WHERE email LIKE '%@email.com'
   AND enrollment_date >= DATE '2024-01-01'
 ORDER BY enrollment_date;
+
+-- ------------------------------------------------------------
+-- SECTION B: Aggregation and Grouping
+-- ------------------------------------------------------------
+
+-- B1: For each department, show the department name and the average
+-- salary of its employees, rounded to 2 decimal places. GROUP BY puts
+-- the employees into one group per department, AVG(salary) calculates
+-- each group's average, ROUND(..., 2) trims it to 2 decimals, and
+-- ORDER BY avg_salary DESC lists the best-paid department first.
+SELECT department AS department_name,
+       ROUND(AVG(salary), 2) AS avg_salary
+FROM employees
+GROUP BY department
+ORDER BY avg_salary DESC;
