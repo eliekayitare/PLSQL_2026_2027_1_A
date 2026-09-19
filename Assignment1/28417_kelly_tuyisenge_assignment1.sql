@@ -18,3 +18,11 @@ SELECT first_name, last_name, email
 FROM students
 WHERE gpa >= 3.5
 ORDER BY gpa DESC;
+
+-- A2: List the Computer Science courses that carry 4 credits, showing
+-- the course name, course code and instructor. The WHERE clause has two
+-- conditions joined by AND, so a course must be in the Computer Science
+-- department and also have exactly 4 credits to appear in the result.
+SELECT course_name, course_code, instructor
+FROM courses
+WHERE department = 'Computer Science' AND credits = 4;
