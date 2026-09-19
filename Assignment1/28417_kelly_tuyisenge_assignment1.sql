@@ -78,3 +78,16 @@ FROM courses c
 LEFT JOIN enrollments e ON e.course_id = c.course_id
 GROUP BY c.course_id, c.course_name
 ORDER BY enrollment_count DESC, c.course_name;
+
+-- B3: List only the courses that have more than 5 enrollments. The rows
+-- are grouped by course and counted, then HAVING keeps only the groups
+-- whose count is above 5. HAVING is used instead of WHERE because WHERE
+-- runs before the grouping, when the counts do not exist yet. Oracle
+-- does not allow the alias in HAVING, so the COUNT is written out again.
+SELECT c.course_name,
+       COUNT(e.enrollment_id) AS enrollment_count
+FROM courses c
+JOIN enrollments e ON e.course_id = c.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.enrollment_id) > 5
+ORDER BY enrollment_count DESC, c.course_name;
