@@ -195,6 +195,13 @@ ORDER BY gpa DESC;
 SELECT * 
 FROM honor_roll;
 
+---SECTION F:
+/* F1: The Rank() works like GROUP BY where you group students by enrollment date as one cohort, but then they also have to 
+be order by GPA in descending order. So then everyone will get a rank after matching the criteria. */
+
+SELECT first_name || ' ' || last_name AS full_name, enrollment_date,gpa,
+RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) AS student_rank
+FROM students;
 
 
 
