@@ -22,7 +22,7 @@ I tested each question as shown below:
 4. **C4**: I had to test by removing the filter and see the whole list of students and it was obvious only one student has NULL value.
 5. **C5**: My process was counting the total employees shown in the result and it didn't match the number of employees. To check if the query is right then I checked if every employee has a department. If the missing number matches the missing results then the query is fine. 
 ### Section D: Subqueries
-1. **D1**: 
+1. **D1**: To test this subquery, I had to recreate a query that uses JOINs. When the one with JOINs matches this then it works. and is ready to use. I had to try using the CS202 course_id but with the table definition, my course_id doesn't reach CS202
 2. **D2**:
 3. **D3**: 
 4. **D4**: 
