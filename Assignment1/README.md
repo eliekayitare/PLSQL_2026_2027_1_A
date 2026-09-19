@@ -16,7 +16,7 @@ I tested each question as shown below:
 5. **B5**: To check I added a line to COUNT(enrollment_id) and SUM(score) to manually calculate the average of 3 random students and it worked so the query works. First I used only JOIN and got only 49 students and all we needed is all (50) students.
 
 ### Section C: Joins
-1. **C1**: 
+1. **C1**: This is straightforward, testing is done by seeing that results match the number of rows of the enrollments. I have 73 rows in enrollments so I have 73 results.
 2. **C2**: 
 3. **C3**: 
 4. **C4**: 
