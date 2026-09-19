@@ -170,6 +170,21 @@ UPDATE employees
 SET salary = salary * 1.05
 WHERE department = 'Engineering';
 
+/*E3: The first query shows the results that are about to be deleted and the second is the query to delete the rows that 
+match all*/ 
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+  
+DELETE FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+/* E4 */
+
 
 
 
