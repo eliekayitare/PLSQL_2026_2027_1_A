@@ -183,7 +183,17 @@ WHERE status = 'Active'
   AND grade = 'C'
   AND score < 73;
 
-/* E4 */
+/*E4: A view acts as a table itself so that's why we create it. we create it so that we can easily manipulate and 
+it is a query result turned into a table. That is why the second query works yet honor_roll is not a table.*/
+CREATE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name, gpa, enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+
+SELECT * 
+FROM honor_roll;
 
 
 
