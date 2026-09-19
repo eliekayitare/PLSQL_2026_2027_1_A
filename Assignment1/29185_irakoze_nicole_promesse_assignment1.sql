@@ -258,3 +258,17 @@ ORDER BY gpa DESC;
 
 SELECT *
 FROM honor_roll;
+
+
+--===============================
+-- SECTION F: Bonus 
+--===============================
+
+-- F1: Ranks students by GPA within their own enrollment cohort (each distinct enrollment_date is treated as a cohort).
+--I used RANK() because it reflects how ties are typically handled in ranking systems
+SELECT first_name || ' ' || last_name AS full_name,
+       enrollment_date,
+       gpa,
+       RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) AS cohort_rank
+FROM students
+ORDER BY enrollment_date, cohort_rank;
