@@ -28,7 +28,7 @@ I tested each question as shown below:
 4. **D4**: This checks for courses without an enrollment and since every course has an enrollment I didn't want to hardcode for results so I got no results.
 
 ### Section E: 
-1. **E1**: 
+1. **E1**: I selected all from table students to check if the table has advisor_id column now. and when describing the table you can see the reference to the employee_id column in employees table.
 2. **E2**: 
 3. **E3**:
 4. **E4**: 
