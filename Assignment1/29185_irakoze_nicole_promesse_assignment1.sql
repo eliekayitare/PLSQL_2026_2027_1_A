@@ -93,9 +93,9 @@ FROM students;
 
 
 
---===============================
+--=================
 -- SECTION C: Joins
---===============================
+--=================
 
 -- C1: Shows the student's full name, course name, and grade for each enrollment.
 
@@ -149,3 +149,56 @@ LEFT JOIN employees emp
 GROUP BY d.department_name,
          e.first_name,
          e.last_name;
+
+
+
+ --=====================
+-- SECTION D: Subqueries
+--======================
+
+-- D1: Shows the names of students who are enrolled in PL/SQL Programming (CS202).
+
+SELECT first_name || ' ' || last_name AS full_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id
+    FROM enrollments
+    WHERE course_id = 'CS202'
+);
+
+
+-- D2: Shows courses whose average enrollment score is above the overall average score.
+
+SELECT c.course_name
+FROM courses c
+WHERE (
+    SELECT AVG(e.score)
+    FROM enrollments e
+    WHERE e.course_id = c.course_id
+) > (
+    SELECT AVG(score)
+    FROM enrollments
+);
+
+
+-- D3: Shows employees who have the highest salary in their own department.
+
+SELECT first_name || ' ' || last_name AS full_name,
+       salary,
+       department
+FROM employees e
+WHERE salary = (
+    SELECT MAX(salary)
+    FROM employees
+    WHERE department = e.department
+);
+
+
+-- D4: Shows courses that have never had an enrollment.
+
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+    SELECT course_id
+    FROM enrollments
+);
