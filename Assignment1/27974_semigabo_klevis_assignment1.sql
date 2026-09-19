@@ -118,7 +118,8 @@ GROUP BY d.department_name, e.first_name||' '||e.last_name;
 
 --SECTION D:
 /*D1: I had the option of manually using the course_id=CS202 in the first subquery but I didn't want to hardcode the results
-when the question explicitly says to check for course named PL/SQL so I added a second subquery that is nested*/
+when the question explicitly says to check for course named PL/SQL so I added a second subquery that is nested. CS202 doesn't 
+match my course_id so it's better to ignore it*/
 SELECT first_name||' '||last_name as full_name
 FROM students
 WHERE student_id IN (
