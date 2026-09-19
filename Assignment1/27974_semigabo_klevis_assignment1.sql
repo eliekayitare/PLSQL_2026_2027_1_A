@@ -82,6 +82,14 @@ FROM enrollments en
 JOIN courses c ON c.course_id=en.course_id
 JOIN students s ON s.student_id=en.student_id;
 
+/*C2: Query for displaying each course next to the corresponding department budget so we join the two tables and I used 
+left join so that every course is displayed even if its department has no budget but all our departments have budgets*/
+SELECT c.course_name, d.budget as department_budget
+FROM courses c 
+LEFT JOIN departments d ON c.department=d.department_name;
+
+/*C3:  */
+
 
 
 
