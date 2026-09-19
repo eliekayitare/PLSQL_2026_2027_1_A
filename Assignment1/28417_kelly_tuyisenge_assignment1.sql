@@ -65,3 +65,16 @@ SELECT department AS department_name,
 FROM employees
 GROUP BY department
 ORDER BY avg_salary DESC;
+
+-- B2: Show each course's name and how many students are enrolled in it,
+-- including courses with zero enrollments. A LEFT JOIN keeps every
+-- course even when it has no matching row in ENROLLMENTS, and
+-- COUNT(e.enrollment_id) counts only real enrollment rows, so a course
+-- with none shows 0 (COUNT(*) would wrongly show 1). Results are sorted
+-- by the count, highest first, and by course name to settle ties.
+SELECT c.course_name,
+       COUNT(e.enrollment_id) AS enrollment_count
+FROM courses c
+LEFT JOIN enrollments e ON e.course_id = c.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY enrollment_count DESC, c.course_name;
