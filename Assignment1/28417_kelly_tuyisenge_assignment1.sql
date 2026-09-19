@@ -230,3 +230,20 @@ WHERE (SELECT AVG(e.score)
        WHERE e.course_id = c.course_id)
       > (SELECT AVG(score) FROM enrollments)
 ORDER BY c.course_name;
+
+-- D3: Find the employee(s) with the highest salary in their own
+-- department, using a correlated subquery. EMPLOYEES is used twice: e is
+-- the employee being checked and e2 ranges over all employees. The inner
+-- query refers to e.department, so it is re-run for each employee and
+-- returns the maximum salary of that employee's own department. The
+-- employee is kept only when their salary equals that maximum, and = also
+-- keeps everyone who ties for the top. The task lists no columns, so I
+-- show the name, department and salary.
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+       e.department,
+       e.salary
+FROM employees e
+WHERE e.salary = (SELECT MAX(e2.salary)
+                  FROM employees e2
+                  WHERE e2.department = e.department)
+ORDER BY e.department;
