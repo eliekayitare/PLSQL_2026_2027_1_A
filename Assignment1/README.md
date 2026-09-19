@@ -34,4 +34,4 @@ I tested each question as shown below:
 4. **E4**: By selecting all from honor_roll, we can see the values inside match the query
 
 ### Section F: 
-1. **F1**: 
+1. **F1**: I tested by verifying how the results look, we first get people with same enrollment dates then they will be ordered according to gpa then they can be ranked accordingly from 1.
