@@ -91,3 +91,17 @@ JOIN enrollments e ON e.course_id = c.course_id
 GROUP BY c.course_id, c.course_name
 HAVING COUNT(e.enrollment_id) > 5
 ORDER BY enrollment_count DESC, c.course_name;
+
+-- B4: For each student, show the full name and the average score across
+-- their enrollments, rounded to 1 decimal place, only for students with
+-- at least one non-NULL score. WHERE e.score IS NOT NULL throws away the
+-- enrollments that have no score yet, so a student with no scores at all
+-- does not appear, and AVG then works out the average per student.
+-- (= NULL never works in SQL, so IS NOT NULL is used for the test.)
+SELECT s.first_name || ' ' || s.last_name AS student_name,
+       ROUND(AVG(e.score), 1) AS avg_score
+FROM students s
+JOIN enrollments e ON e.student_id = s.student_id
+WHERE e.score IS NOT NULL
+GROUP BY s.student_id, s.first_name, s.last_name
+ORDER BY student_name;
