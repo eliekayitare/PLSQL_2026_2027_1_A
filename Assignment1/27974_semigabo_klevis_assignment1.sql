@@ -159,7 +159,13 @@ WHERE course_id NOT IN (
     SELECT course_id
     FROM enrollments
     );
-    
+
+--SECTION E:
+/* E1: In students table, I added another column called advisor_id that has to match constraints in the employee_id*/
+ALTER TABLE students 
+ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+/*E2 */
 
 
 
