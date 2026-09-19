@@ -105,6 +105,16 @@ FROM students s
 LEFT JOIN enrollments en ON s.student_id=en.student_id
 WHERE en.enrollment_id IS NULL;
 
+/*C5: This query is meant to return each department (6) and its manager's name and the number of employees in each 
+department. Left Join was used both times to makes sure that each department is covered even if it has no employees
+*/
+SELECT d.department_name,
+e.first_name||' '||e.last_name as manager_name, 
+COUNT(e1.employee_id) as nbr_of_employees
+FROM departments d 
+LEFT JOIN employees e ON d.manager_id=e.employee_id
+LEFT JOIN employees e1 ON d.department_name=e1.department
+GROUP BY d.department_name, e.first_name||' '||e.last_name;
 
 
 
