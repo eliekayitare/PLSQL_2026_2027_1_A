@@ -59,9 +59,20 @@ and from testing we saw that we have some null values
 SELECT s.first_name||' '||s.last_name as full_name,
 ROUND(avg(en.score),1) as average_score 
 FROM students s 
-RIGHT JOIN enrollments en ON s.student_id=en.student_id
+JOIN enrollments en ON s.student_id=en.student_id
 GROUP BY s.first_name||' '||s.last_name
 HAVING ROUND(avg(en.score),1) IS NOT NULL;
+
+/*B5: We used MIN to find lowest score in each student enrollments then MAX for the highest score and LEFT JOIN was used
+so that every student is listed even with the students that have no enrollments records*/
+SELECT s.first_name||' '||s.last_name as full_name,
+MIN(en.score) as lowest,
+MAX(en.score) as highest,
+ROUND(avg(en.score),1) as average_score 
+FROM students s 
+LEFT JOIN enrollments en ON s.student_id=en.student_id
+GROUP BY s.first_name||' '||s.last_name;
+
 
 
 
