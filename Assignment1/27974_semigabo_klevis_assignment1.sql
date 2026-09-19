@@ -90,11 +90,15 @@ LEFT JOIN departments d ON c.department=d.department_name;
 
 /*C3: We introduced a NVL function that takes first argument as the expression then the second as the replacement in case 
 we find that it has a NULL value. The first table will join with the second on manager_id so it is a result of each 
-employee with the details of his manager. This NVL becomes a problem if the manager is spaces instead of NULL values*/
-SELECT e1.first_name||' '||e1.last_name as employee_name,
-NVL(e2.first_name||' '||e2.last_name,'No manager')as manager_name
+employee with the details of his manager. This NVL becomes a problem if the manager is spaces instead of NULL values. 
+I had to add the NULLIF inside NVL because the concantenation of two NULLs gives a space instead of NULL value but this below
+makes it work*/
+SELECT e1.first_name || ' ' || e1.last_name AS employee_name,
+NVL(NULLIF(e2.first_name || ' ' || e2.last_name, ' '), 'No Manager') AS manager_name
 FROM employees e1
-LEFT JOIN employees e2 ON e1.manager_id=e2.employee_id;
+LEFT JOIN employees e2 ON e1.manager_id = e2.employee_id;
+
+/*C4:  */
 
 
 
