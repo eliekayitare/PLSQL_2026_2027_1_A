@@ -160,3 +160,17 @@ SELECT e.first_name || ' ' || e.last_name AS employee_name,
 FROM employees e
 LEFT JOIN employees m ON m.employee_id = e.manager_id
 ORDER BY e.employee_id;
+
+-- C4: List all students who have no enrollments at all, using a join and
+-- no subquery. A LEFT JOIN keeps every student, and a student with no
+-- matching enrollment gets NULL in all the enrollment columns. The WHERE
+-- clause then keeps only those students by testing the primary key,
+-- e.enrollment_id IS NULL (a column like grade can be NULL on a real
+-- enrollment, so it would give wrong results). With the current data every
+-- student is enrolled, so this query correctly returns no rows.
+SELECT s.student_id,
+       s.first_name || ' ' || s.last_name AS student_name
+FROM students s
+LEFT JOIN enrollments e ON e.student_id = s.student_id
+WHERE e.enrollment_id IS NULL
+ORDER BY s.student_id;
