@@ -13,7 +13,7 @@ from students where gpa >=3.5 order by gpa desc;
 **Testing Results:**
 
 I executed the command, 25 rows in students
-table were affected and the result come order by gpa in descending order.
+table were RETURNED and the result come order by gpa in descending order.
 
 
 
@@ -44,7 +44,7 @@ from students;
 
 **Testing Results**
 
-The query returened 50 rows from students table, the columns returned were their first name, last name, and new column cal;led category that shows if students if in honors, good or probation
+The query returened 50 rows from students table, the columns returned were their first name, last name, and new column called category that shows if students if in honors, good or probation
 
 ### A4. Getting students whose email is domain of emil.com
 
@@ -267,7 +267,7 @@ where e.department = e1.department);
 select c.course_name
 from courses c
 where course_id not in 
-(select e.course_id from enrollments e where e.course_id = c.course_id);
+(select e.course_id from enrollments e);
 
 **Test Results**
 
@@ -287,9 +287,9 @@ COMMIT;
 **Query**
 
 update employees
-set salary = salary - (salary*0.05)
+set salary = salary + (salary*0.05)
 where department = 'Engineering';
-commit;
+COMMIT;
 
 **Test Results**
 
@@ -336,6 +336,22 @@ select * from honor_roll;
 **Test Results**
 
 A view was created successfull then i select data from the view, 17 rows were returned with lsit of students oderder by gpa descending order
+
+
+# SECTION F: RANK() 
+
+### A query to rank students based on their gpa who enrolled in same date cohort
+
+**Query**
+
+select first_name||' '||last_name as student_name, gpa,
+enrollment_date, rank() over(PARTITION by enrollment_date order by gpa desc) as rank
+from students;
+
+**Test Results**
+
+The query returned students data with new column called rank.
+the way data were organize, same date was same group, and each group it has rank from 1 to last student in that same cohort ordered by gpa descending.
 
 
 

@@ -165,7 +165,7 @@ where e.department = e1.department);
 select c.course_name
 from courses c
 where course_id not in 
-(select e.course_id from enrollments e where e.course_id = c.course_id);
+(select e.course_id from enrollments e);
 
 
 
@@ -176,6 +176,7 @@ where course_id not in
 --E1: 
 
 alter table students add advisor_id number references employees(employee_id);
+COMMIT;
 
 
 --E2: E2: A query ncrease salary by 5% to employees whose department is Engineering
@@ -210,6 +211,13 @@ commit;
 --A query to select students from a view
 select * from honor_roll;
 
+--=============================================================
+--SECTION E: RANK()
+--=============================================================
+
+select first_name||' '||last_name as student_name, gpa,
+enrollment_date, rank() over(PARTITION by enrollment_date order by gpa desc) as rank
+from students;
 
 
 
