@@ -50,6 +50,6 @@ First, I cloned the class repo and created my branch named `20657_benitha_uwituz
 
 ## Challenges Faced & Solutions
 
-- **Syntax Mistakes:** I run into a lot of syntax errors. I did basic syntax wronlike missing commas or putting `where` after `group by`. Reading the Oracle error codes helped fix these quickly.
+- **Syntax Mistakes:** I run into a lot of syntax errors. I did basic syntax wrong; like missing commas or putting `where` after `group by`. Reading the Oracle error codes helped fix these quickly.
 - **Missing Data:** Realized some query results looked empty because I missed loading part of the initial data. Re-running the lecturer's setup script restored all missing records.
 - **Confusing Subqueries:** Sections D and F were tough to wrap my head around. Breaking down subqueries and testing inner parts separately made it much easier to understand how everything tied together.
