@@ -181,3 +181,13 @@ order by gpa desc;
 
 -- e4: testing view output
 select * from honor_roll;
+
+
+-- section f: bonus
+
+-- f1: using dense_rank window func to rank students by gpa per enrollment date cohort
+select first_name || ' ' || last_name as student_name,
+       enrollment_date,
+       gpa,
+       dense_rank() over (partition by enrollment_date order by gpa desc) as cohort_rank
+from students;
