@@ -146,3 +146,38 @@ where course_id not in (
     from enrollments
     where course_id is not null
 );
+
+
+-- section e: data definition & manipulation
+
+-- e1: adding advisor_id column referencing employees table
+alter table students
+add advisor_id number references employees(employee_id);
+
+-- e2: updating engineering employee salaries with 5% bump
+update employees
+set salary = salary * 1.05
+where department = 'Engineering';
+
+-- e3: select query to check rows before running delete
+select * 
+from enrollments 
+where status = 'Active' 
+  and grade = 'C' 
+  and score < 73;
+
+-- e3: deleting specific active enrollments with low c grade
+delete from enrollments
+where status = 'Active' 
+  and grade = 'C' 
+  and score < 73;
+
+-- e4: creating view for honor roll students with gpa 3.7 or higher
+create view honor_roll as
+select first_name || ' ' || last_name as full_name, gpa, enrollment_date
+from students
+where gpa >= 3.7
+order by gpa desc;
+
+-- e4: testing view output
+select * from honor_roll;
