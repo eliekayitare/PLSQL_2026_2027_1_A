@@ -264,8 +264,7 @@ FROM honor_roll;
 -- SECTION F: Bonus 
 --===============================
 
--- F1: Ranks students by GPA within their own enrollment cohort (each distinct enrollment_date is treated as a cohort).
---I used RANK() because it reflects how ties are typically handled in ranking systems
+-- F1: Ranks students by GPA within their own enrollment cohort (each distinct enrollment_date is treated as a cohort).I used RANK() because it reflects how ties are typically handled in ranking systems
 SELECT first_name || ' ' || last_name AS full_name,
        enrollment_date,
        gpa,
