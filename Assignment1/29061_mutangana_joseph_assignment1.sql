@@ -145,9 +145,12 @@ WHERE course_code = 'CS202'
 
 --D2: Courses that have avg score greater than average of overall score in enrollments
 
-select t1.course_id, avg(t1.score) as avg_score
-from enrollments t1
-where t1.course_id = t2.course_id and avg(t1.score) > (select avg(t2.score) as all_avg from enrollments t2);
+select c.course_id, c.course_name
+from courses c
+where (select avg(e.score)
+from enrollments e where e.course_id = c.course_id) 
+> 
+(select avg(e.score) from enrollments e);
 
 
 --D3: A query to show employees whose slary is equals to the maximum salary in their own department
@@ -161,8 +164,52 @@ where e.department = e1.department);
 
 select c.course_name
 from courses c
-where course_id in 
-(select e.course_id from enrollments e where e.course_id != c.course_id);
+where course_id not in 
+(select e.course_id from enrollments e where e.course_id = c.course_id);
+
+
+
+--=============================================================
+--SECTION E: DATA DEFINITION & MANIPULATION
+--=============================================================
+
+--E1: 
+
+alter table students add advisor_id number references employees(employee_id);
+
+
+--E2: E2: A query ncrease salary by 5% to employees whose department is Engineering
+update employees
+set salary = salary + (salary*0.05)
+where department = 'Engineering';
+commit;
+
+
+--E3: E3: A query to delete enroments whose status are Active, grade C, and score below 73.
+
+
+--A query first to check data to be affected**
+select * from enrollments
+where status = 'Active' and score < 73 and grade = 'C';
+
+
+--A query too delete
+delete from enrollments
+where status = 'Active' and score < 73 and grade = 'C';
+
+
+--E4: A query to create a view called honor_roll with full name, gpa and enrollment date of the students with gpa above or equal 3.7
+create VIEW honor_roll(Fullname, gpa, enrollment_date) AS
+
+select first_name||' '||last_name, GPA, enrollment_date
+from students
+where gpa >=3.7
+order by gpa desc;
+commit;
+
+--A query to select students from a view
+select * from honor_roll;
+
 
 
 

@@ -236,13 +236,16 @@ The query executed and 10 rows were returned showing full name of the students i
 
 *Query*
 
-select t1.course_id, avg(t1.score) as avg_score
-from enrollments t1
-where t1.course_id = t2.course_id and avg(t1.score) > (select avg(t2.score) as all_avg from enrollments t2);
+select c.course_id, c.course_name
+from courses c
+where (select avg(e.score)
+from enrollments e where e.course_id = c.course_id) 
+>
+(select avg(e.score) from enrollments e);
 
 **Test results**
 
-The returned 9 rows of courses with their course_id and course_name
+The returned 7 rows of courses with their course_id and course_name
 
 ### D3: A query to show employees whose slary is equals to the maximum salary in their own department
 
@@ -263,13 +266,76 @@ where e.department = e1.department);
 
 select c.course_name
 from courses c
-where course_id in 
-(select e.course_id from enrollments e where e.course_id != c.course_id);
+where course_id not in 
+(select e.course_id from enrollments e where e.course_id = c.course_id);
 
 **Test Results**
 
 No row returned as output of the query
 
+
+# SECTION E:  DATA DEFINITION & MANIPULATION
+
+### E1: adding advisor_id in students table
+
+alter table students add advisor_id number references employees(employee_id);
+COMMIT;
+
+### E2: A query ncrease salary by 5% to employees whose department is Engineering
+
+
+**Query**
+
+update employees
+set salary = salary - (salary*0.05)
+where department = 'Engineering';
+commit;
+
+**Test Results**
+
+12 rowse were affected by the changes
+for example and employees called Julia
+was having 48000 as her salary and now she is having 50400 as new salary.
+
+### E3: A query to delete enroments whose status are Active, grade C, and score below 73.
+
+**A query first to check data to be affected**
+
+
+select * from enrollments
+where status = 'Active' and score < 73 and grade = 'C';
+
+**Results**
+
+The query returned 5 rows
+
+
+**A query to delete**
+delete from enrollments
+where status = 'Active' and score < 73 and grade = 'C';
+
+**Test Results**
+
+The replied that 5 rows affected and when i checked again with query above to check if the still exist, the data was not there
+
+### E4: A query to create a view called honor_roll with full name, gpa and enrollment date of the students with gpa above or equal 3.7
+
+**Query**
+
+create VIEW honor_roll(Fullname, gpa, enrollment_date) AS
+select first_name||' '||last_name, GPA, enrollment_date
+from students
+where gpa >=3.7
+order by gpa desc;
+commit;
+
+--A query to select students from a view
+select * from honor_roll;
+
+
+**Test Results**
+
+A view was created successfull then i select data from the view, 17 rows were returned with lsit of students oderder by gpa descending order
 
 
 
