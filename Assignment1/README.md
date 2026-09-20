@@ -207,6 +207,73 @@ group by d.department_name, mngr.first_name, mngr.last_name;
 The 5 rows were returned, computer scince has 60 number of employees, while Mathematics has 16 employees
 
 
+# SECTION D: SUBQUERIES
+
+### D1: A query to show students enrolled in PL/SQL Programming course
+
+**Query**
+
+SELECT first_name || ' ' || last_name AS Full_name
+FROM students
+WHERE student_id IN (
+SELECT student_id
+FROM enrollments
+WHERE course_id = (
+SELECT course_id
+FROM courses
+WHERE course_code = 'CS202'
+)
+);
+
+
+
+**Test Results**
+
+The query executed and 10 rows were returned showing full name of the students in course of pl/sql programming, by using it's id in enrollment table.
+
+
+### D2. A query to display the courses whose average score is above average score of an entire enrollments
+
+*Query*
+
+select t1.course_id, avg(t1.score) as avg_score
+from enrollments t1
+where t1.course_id = t2.course_id and avg(t1.score) > (select avg(t2.score) as all_avg from enrollments t2);
+
+**Test results**
+
+The returned 9 rows of courses with their course_id and course_name
+
+### D3: A query to show employees whose slary is equals to the maximum salary in their own department
+
+**Query**
+
+select e.first_name, e.last_name
+from employees e
+where e.salary =( select max(e1.salary) from employees e1
+where e.department = e1.department);
+
+**Test Results**
+
+12 rows were returned with first name and last name of those employees
+
+### D4: Select course where it doesn't have any enrollment
+
+**Query**
+
+select c.course_name
+from courses c
+where course_id in 
+(select e.course_id from enrollments e where e.course_id != c.course_id);
+
+**Test Results**
+
+No row returned as output of the query
+
+
+
+
+
 
 
 

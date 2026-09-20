@@ -123,3 +123,47 @@ from departments d
 join employees mngr on d.manager_id = mngr.employee_id
 left join employees e on d.department_name = e.department_name
 group by d.department_name, mngr.first_name, mngr.last_name;
+
+
+--=============================================================
+--SECTION D: SUBQUERIES
+--=============================================================
+
+--D1: Show students who are enrolled in PL/SQL programing course
+
+SELECT first_name || ' ' || last_name AS Full_name
+FROM students
+WHERE student_id IN (
+SELECT student_id
+FROM enrollments
+WHERE course_id = (
+SELECT course_id
+FROM courses
+WHERE course_code = 'CS202'
+)
+);
+
+--D2: Courses that have avg score greater than average of overall score in enrollments
+
+select t1.course_id, avg(t1.score) as avg_score
+from enrollments t1
+where t1.course_id = t2.course_id and avg(t1.score) > (select avg(t2.score) as all_avg from enrollments t2);
+
+
+--D3: A query to show employees whose slary is equals to the maximum salary in their own department
+
+select e.first_name, e.last_name
+from employees e
+where e.salary =( select max(e1.salary) from employees e1
+where e.department = e1.department);
+
+--D4: A query to select course where it doesn't have any enrollment
+
+select c.course_name
+from courses c
+where course_id in 
+(select e.course_id from enrollments e where e.course_id != c.course_id);
+
+
+
+
