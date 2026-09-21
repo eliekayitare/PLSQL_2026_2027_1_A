@@ -1,362 +1,318 @@
-# How I operated on assignment with sql commands what results looked like.
+# SQL Queries Testing Report
 
+# Testing Process
 
-## SECTION A: Filtering, Sorting, and Expressions
+The queries were tested section by section. For each query, I:
 
-### A1: Students with GPA of 3.5 or higher
+1. Ran the SQL statement in Oracle SQL Developer
+2. Checked whether the query executed successfully without errors
+3. Checked the returned rows and columns
+4. Compared the results with the question was asking for
+5. For queries that changed the database, I used 'commit' after confirming the operation
+6. For the delete operation, I first used a 'select' with the same conditions to preview the records before deleting them
 
-**Query**
 
-select first_name, last_name, email 
-from students where gpa >=3.5 order by gpa desc;
 
-**Testing Results:**
+# Section A: Filtering, Sorting, and Expressions
 
-I executed the command, 25 rows in students
-table were RETURNED and the result come order by gpa in descending order.
+### A1 – Students with GPA of 3.5 or higher
 
+The query was tested by filtering students using: WHERE gpa >= 3.5
+The results were then sorted using: ORDER BY gpa DESC
 
+This confirmed that only students with a GPA of 3.5 or higher were returned and that the students with the highest GPA appeared first
 
-### A2: Courses have 4 credist and belong to Computer Science department
 
-**Query**
 
-select course_name, course_code, instructor
-from courses where credits = 4 and department = 'Computer Science';
+### A2 – Computer Science courses with 4 credits
 
+The query was tested using two conditions:
 
-**Testing Results**
+* Credits must be 4
+* Department must be Computer Science
 
-The query returned 5 rows from courses table whith specified column names showinh courses with credits of 4
+The results displayed the course name, course code, and instructor
 
 
-### A3. Case logic to classfy gpa in categories such as honors, good, and probation
+### A3 – Student academic standing
 
-**Query**
+The `CASE` statement was tested to classify students based on their GPA:
 
-select first_name, last_name,
-case
-    when gpa >= 3.7 then 'Honors'
-    when gpa >= 3.0 and gpa < 3.7 then 'Good'
-    else 'Probation'
-end as Category
-from students;
+* GPA 3.7 or higher → `Honors`
+* GPA 3.0 to 3.69 → `Good`
+* GPA below 3.0 → `Probation`
 
-**Testing Results**
+The results showed each student's name together with the calculated standing
 
-The query returened 50 rows from students table, the columns returned were their first name, last name, and new column called category that shows if students if in honors, good or probation
 
-### A4. Getting students whose email is domain of emil.com
 
-**Query**
+### A4 – Students with specific email domain
 
-select first_name, last_name,  enrollment_date
-from students   
-where email like '%@email.com' and enrollment_date >= date'2024-01-01'
-order by enrollment_date;
+The query was tested using `LIKE` to find emails ending with `@email.com`
+It also checked that the enrollment date was on or after January 1, 2024. The results were sorted by enrollment date
 
-**Testing result**
 
- From students table 25 rows were returned , the command fikltered the email regadless what can be first letters in their email, but ends with email.com. that shows that all students have emails with email.com domain
 
 
-## SECTION B: 
+# Section B: Aggregation and Grouping
 
-### B1. Showing the department name and average salary of it's employees rounded to 2 decimal places, then sort them by average salary in descening order
+### B1 – Average salary by department
 
-**Query***
+The employees and departments tables were joined using the department name
 
-select d.department_name, round(avg(e.salary), 2) 
-as Average_salary 
-from departments d
-join employees e on e.department = d.department_name
-group by d.department_name ORDER by avg(e.salary) desc;
+The query used:
 
-**Test results**
+* `AVG()` to calculate the average salary
+* `ROUND()` to display the average with two decimal places
+* `GROUP BY` to calculate the average separately for each department
+* `ORDER BY` to show the highest average salary first
 
-4 rows returned
-where Department of Mathematics were having high average of 82500 and lastly the Business department were last having 57444.44 as average.
+The results were checked to make sure each department appeared with its calculated average salary
 
+### B2 – Number of students enrolled in each course
 
-### B2. Showing course name and number students enrolled in course and show course with no enlomment then ordered in descending order 
+A `LEFT JOIN` was used between courses and enrollments.
 
-**Query**
+`COUNT()` was used to count the enrollments for each course.
 
-select c.course_name , count(e.student_id) as Total_students
-from courses c
-left join enrollments e on c.course_id = e.course_id
-group by c.course_name
-order by count(e.student_id) desc;
+The results were grouped by course and sorted from the highest number of enrollments to the lowest.
 
-**Test Results**
+### B3 – Courses with more than 5 enrollments
 
-15 rows courses were returned with the number of students enrolled in it. The left join used in sql commands
-ensures that the data from courses like column of coures_name show up in results even if no matching student_id in enrollments table.
+The query used `COUNT()` together with `GROUP BY`.
 
-### B3. Sql command to show only Courses have more than students enrolled in them.
+The `HAVING` condition:
 
-**Query**
+```sql
+HAVING COUNT(e.student_id) > 5
+```
 
-select c.course_name, count(e.student_id) as More_than_five
-from courses c 
-join enrollments e on e.course_id = c.course_id 
-group by c.course_name
-having count(e.student_id)>5;
+was tested to make sure only courses with more than five enrollments were returned.
 
-**Test results**
+### B4 – Average score for each student
 
-The query return 5  rows courses from two combined tables, courses and enrollments, this query what it did, was to group courses that have their ids in enrollment table, then having comes again after each gruoup found theh calculate they counts of students who enrolled in them, and if that count is more than 5 show me those courses with their counts.
+The query joined students with enrollments and ignored records where the score was `NULL`.
 
+`AVG()` was used to calculate the average score and `ROUND()` was used to display it to one decimal place.
 
-## B4. Query to select students fullname and get the average of their score from enrollment table rounded to 1 decimal, but for students who have at least score in any enrolled course not all course being null valued score
+The results were checked to make sure each student had their average score displayed correctly.
 
+### B5 – Highest, lowest, and average GPA
 
-**Query**
+The query was tested using:
 
+* `MAX()` for the highest GPA.
+* `MIN()` for the lowest GPA.
+* `AVG()` for the average GPA.
 
-select s.first_name||' '||s.last_name as Full_Name,round(avg(e.score),1) 
-from enrollments e
-join students s on e.student_id = s.student_id
-group by e.student_id, s.first_name, s.last_name
-having count(e.score)>0;
+The results returned the three values in one row.
 
+---
 
-**Testing results**
+# Section C: Joins
 
-The query displayed 50 rows of students with their fullname and average score acrros their enrolled courses rounded to 1 decimal after point.
+### C1 – Students, courses, and grades
 
+An inner join was used across:
 
+* Students
+* Enrollments
+* Courses
 
-## B5. The query to show highest gpa, lowest, and average gpa acrros all students
+The query returned the student's full name, course name, and grade.
 
-**query**
-select max(gpa) as Highest_gpa, min(gpa) as Lowest_gpa, avg(gpa) as Average_gpa from students;
+The results were checked to make sure the student and course information matched the enrollment records.
 
-**Testing results**
+### C2 – Courses and department budgets
 
-The output came out as 3 coumns, one called HIGHEST_GPA with a value of 3.9, next column showed up as LOWEST_GPA, with value of 2.7, and last column as AVERAGE_GPA, with value of 3.38. The functions make the query easier to perfom and easy to understand that results in correct output and better for data analysis decisions.
+A `LEFT JOIN` was used to connect courses with departments.
 
+The query returned:
 
-# SECTION C: JOINS
+* Course name
+* Department
+* Department budget
 
-### C1: A query to display all enrollments students and marks they got in courses they enrolled
+The results were checked to make sure the department budget was displayed where a matching department existed.
 
-**Query**
+### C3 – Employees and their managers
 
-select s.first_name||' '||s.last_name as Full_Name, c.course_name, e.score
-from enrollments e
-inner join students s on e.student_id = s.student_id
-inner join courses c on e.course_id = c.course_id;
+The employees table was joined to itself using a self-join.
 
-**Test results**
+`NVL2()` was used so that employees without a manager displayed:
 
-**Tery Results**
+```text
+No Manager
+```
 
-The outout displayed as 75 rows of students with thiei full name in one column, and each course they enrolled in and the score they obtained in certain course.
+instead of `NULL`.
 
-### C2: A query to display the courses with the budget of their departments
+The results were checked to make sure each employee was shown with the correct manager or the `No Manager` message.
 
-**Query**
+### C4 – Students without enrollments
 
-select c.course_name, d.budget
-from courses c
-left join departments d on d.department_name = c.department;
+A `LEFT JOIN` was used to find students who do not have a matching enrollment record.
 
-**Test results**
+The condition:
 
-The output came out as 30 rows of courses and their departments budgets
+```sql
+WHERE e.student_id IS NULL
+```
 
+was used to identify students with no enrollments.
 
-### C3: a query to show employees with their manager
+The returned list was checked to make sure only students without enrollments were included.
 
-**Query**
+### C5 – Departments and managers
 
-select e.first_name as Employee_name, nvl(mngr.first_name, 'No manager') as manager_name from 
-employees e
-left join employees mngr on e.manager_id = mngr.employee_id;
+The query joined departments with employees twice:
 
-**Test results**
+* Once to find the department manager.
+* Once to count employees in the department.
 
-80 rows were returned from self join on employees that displayed employees and thir manager
+`COUNT()` and `GROUP BY` were used to produce the total number of employees for each department.
 
-### C4: A query to display all students with no enrollment at all
+The results were checked for the department name, manager name, and employee count.
 
-**Query**
+---
 
-select s.first_name||' '||s.last_name as Full_Name
-from students s
-left join enrollments e on s.student_id = e.student_id
-where e.student_id is null;
+# Section D: Subqueries
 
-**Test Results**
+### D1 – Students enrolled in PL/SQL Programming
 
-No rows returned means all students were enrolled
+Nested subqueries were used to first find the course ID for course code `CS202` and then find the students enrolled in that course.
 
-### C5: A query to display departments with number employess in it.
+The results were checked to make sure only students enrolled in that course were returned.
 
-**Query**
+### D2 – Courses with above-average scores
 
-select d.department_name, mngr.first_name||' '||mngr.last_name as Manager_name, count(e.employee_id) as Total_employees
-from departments d
-join employees mngr on d.manager_id = mngr.employee_id
-left join employees e on d.department_name = e.department_name
-group by d.department_name, mngr.first_name, mngr.last_name;
+The query used two subqueries:
 
-**Test Results**
+* One to calculate the average score for each individual course.
+* One to calculate the overall average score across all enrollments.
 
-The 5 rows were returned, computer scince has 60 number of employees, while Mathematics has 16 employees
+The course was returned only when its average score was higher than the overall average.
 
+### D3 – Highest-paid employee in each department
 
-# SECTION D: SUBQUERIES
+A correlated subquery was used to compare each employee's salary with the highest salary in their department.
 
-### D1: A query to show students enrolled in PL/SQL Programming course
+The results were checked to make sure employees with the highest salary in their respective departments were returned.
 
-**Query**
+If two employees had the same highest salary in a department, both could be returned.
 
-SELECT first_name || ' ' || last_name AS Full_name
-FROM students
-WHERE student_id IN (
-SELECT student_id
-FROM enrollments
-WHERE course_id = (
-SELECT course_id
-FROM courses
-WHERE course_code = 'CS202'
-)
-);
+### D4 – Courses with no enrollments
 
+A subquery was used to find course IDs that exist in the enrollments table.
 
+The main query then returned courses whose IDs were not found in those enrollment records.
 
-**Test Results**
+This was used to identify courses that have never had an enrollment.
 
-The query executed and 10 rows were returned showing full name of the students in course of pl/sql programming, by using it's id in enrollment table.
+---
 
+# Section E: Data Definition and Manipulation
 
-### D2. A query to display the courses whose average score is above average score of an entire enrollments
+### E1 – Adding an advisor column
 
-*Query*
+The `ALTER TABLE` statement was tested to add:
 
-select c.course_id, c.course_name
-from courses c
-where (select avg(e.score)
-from enrollments e where e.course_id = c.course_id) 
->
-(select avg(e.score) from enrollments e);
+```text
+advisor_id
+```
 
-**Test results**
+to the students table.
 
-The returned 7 rows of courses with their course_id and course_name
+A foreign key constraint was also added to connect `advisor_id` with `employee_id` in the employees table.
 
-### D3: A query to show employees whose slary is equals to the maximum salary in their own department
+The statement was committed after execution.
 
-**Query**
+### E2 – Increasing Engineering salaries
 
-select e.first_name, e.last_name
-from employees e
-where e.salary =( select max(e1.salary) from employees e1
-where e.department = e1.department);
+The `UPDATE` statement increased salaries for employees in the Engineering department by 5%.
 
-**Test Results**
+The calculation used:
 
-12 rows were returned with first name and last name of those employees
+```sql
+salary = salary * 1.05
+```
 
-### D4: Select course where it doesn't have any enrollment
+The change was committed after the update.
 
-**Query**
+### E3 – Deleting selected enrollments
 
-select c.course_name
-from courses c
-where course_id not in 
-(select e.course_id from enrollments e);
+Before deleting any records, a `SELECT` query was used with the same conditions as the `DELETE` statement.
 
-**Test Results**
+This allowed the records to be previewed first.
 
-No row returned as output of the query
+The records had to satisfy all three conditions:
 
+* Status is `Active`
+* Grade is `C`
+* Score is below `73`
 
-# SECTION E:  DATA DEFINITION & MANIPULATION
+After checking the records, the `DELETE` statement was executed and committed.
 
-### E1: adding advisor_id in students table
+This helped reduce the risk of deleting unintended records.
 
-alter table students add advisor_id number references employees(employee_id);
-COMMIT;
+### E4 – Creating and testing the Honor Roll view
 
-### E2: A query ncrease salary by 5% to employees whose department is Engineering
+A view called `honor_roll` was created.
 
+It contains:
 
-**Query**
+* Student full name
+* GPA
+* Enrollment date
 
-update employees
-set salary = salary + (salary*0.05)
-where department = 'Engineering';
-COMMIT;
+Only students with a GPA of 3.7 or higher were included.
 
-**Test Results**
+After creating the view, a separate `SELECT` query was used to check its contents and confirm that the expected students were displayed.
 
-12 rowse were affected by the changes
-for example and employees called Julia
-was having 48000 as her salary and now she is having 50400 as new salary.
+---
 
-### E3: A query to delete enroments whose status are Active, grade C, and score below 73.
+# Section F: Bonus – Ranking
 
-**A query first to check data to be affected**
+### F1 – Ranking students by GPA
 
+The `RANK()` window function was tested together with:
 
-select * from enrollments
-where status = 'Active' and score < 73 and grade = 'C';
+```sql
+PARTITION BY enrollment_date
+```
 
-**Results**
+This means students were ranked separately within each enrollment date.
 
-The query returned 5 rows
+The GPA was sorted in descending order, so students with higher GPAs received better ranks.
 
+Students with the same GPA received the same rank.
 
-**A query to delete**
-delete from enrollments
-where status = 'Active' and score < 73 and grade = 'C';
+The results were checked to make sure the ranking restarted for each different enrollment date.
 
-**Test Results**
+---
 
-The replied that 5 rows affected and when i checked again with query above to check if the still exist, the data was not there
+# Overall Testing Result
 
-### E4: A query to create a view called honor_roll with full name, gpa and enrollment date of the students with gpa above or equal 3.7
+All sections were tested according to the requirements of the assignment.
 
-**Query**
+The testing covered:
 
-create VIEW honor_roll(Fullname, gpa, enrollment_date) AS
-select first_name||' '||last_name, GPA, enrollment_date
-from students
-where gpa >=3.7
-order by gpa desc;
-commit;
+* Filtering with `WHERE`
+* Sorting with `ORDER BY`
+* Pattern matching with `LIKE`
+* `CASE` expressions
+* Aggregate functions such as `AVG`, `COUNT`, `MAX`, and `MIN`
+* `GROUP BY` and `HAVING`
+* Inner and left joins
+* Self-joins
+* `NULL` handling
+* Subqueries and correlated subqueries
+* `ALTER TABLE`
+* `UPDATE`
+* `DELETE`
+* Views
+* Window functions and ranking
 
---A query to select students from a view
-select * from honor_roll;
+For database-changing queries, the changes were committed after testing.
 
-
-**Test Results**
-
-A view was created successfull then i select data from the view, 17 rows were returned with lsit of students oderder by gpa descending order
-
-
-# SECTION F: RANK() 
-
-### A query to rank students based on their gpa who enrolled in same date cohort
-
-**Query**
-
-select first_name||' '||last_name as student_name, gpa,
-enrollment_date, rank() over(PARTITION by enrollment_date order by gpa desc) as rank
-from students;
-
-**Test Results**
-
-The query returned students data with new column called rank.
-the way data were organize, same date was same group, and each group it has rank from 1 to last student in that same cohort ordered by gpa descending.
-
-
-
-
-
-
-
-
+The queries were checked not only for successful execution, but also to make sure the returned results matched the requirements of each question.
