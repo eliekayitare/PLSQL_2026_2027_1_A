@@ -36,7 +36,7 @@ The results displayed the course name, course code, and instructor
 
 ### A3 – Student academic standing
 
-The `CASE` statement was tested to classify students based on their GPA:
+The `case` statement was tested to classify students based on their GPA:
 
 * GPA 3.7 or higher → `Honors`
 * GPA 3.0 to 3.69 → `Good`
@@ -48,7 +48,7 @@ The results showed each student's name together with the calculated standing
 
 ### A4 – Students with specific email domain
 
-The query was tested using `LIKE` to find emails ending with `@email.com`
+The query was tested using `like` to find emails ending with `@email.com`
 It also checked that the enrollment date was on or after January 1, 2024. The results were sorted by enrollment date
 
 
@@ -62,52 +62,48 @@ The employees and departments tables were joined using the department name
 
 The query used:
 
-* `AVG()` to calculate the average salary
-* `ROUND()` to display the average with two decimal places
-* `GROUP BY` to calculate the average separately for each department
-* `ORDER BY` to show the highest average salary first
+* `avg()` to calculate the average salary
+* `round()` to display the average with two decimal places
+* `group by` to calculate the average separately for each department
+* `order by` to show the highest average salary first
 
 The results were checked to make sure each department appeared with its calculated average salary
 
 ### B2 – Number of students enrolled in each course
 
-A `LEFT JOIN` was used between courses and enrollments.
-
-`COUNT()` was used to count the enrollments for each course.
-
-The results were grouped by course and sorted from the highest number of enrollments to the lowest.
+A `left join` was used between courses and enrollments
+`count()` was used to count the enrollments for each course
+The results were grouped by course and sorted from the highest number of enrollments to the lowest
 
 ### B3 – Courses with more than 5 enrollments
 
-The query used `COUNT()` together with `GROUP BY`.
-
-The `HAVING` condition:
-
-```sql
+The query used `count()` together with `group by`
+The `having` condition:
 HAVING COUNT(e.student_id) > 5
-```
-
-was tested to make sure only courses with more than five enrollments were returned.
+was tested to make sure only courses with more than five enrollments were returned
 
 ### B4 – Average score for each student
 
-The query joined students with enrollments and ignored records where the score was `NULL`.
-
-`AVG()` was used to calculate the average score and `ROUND()` was used to display it to one decimal place.
-
-The results were checked to make sure each student had their average score displayed correctly.
+The query joined students with enrollments and ignored records where the score was `null`
+`avg()` was used to calculate the average score and `round()` was used to display it to one decimal place
+The results were checked to make sure each student had their average score displayed correctly
 
 ### B5 – Highest, lowest, and average GPA
 
 The query was tested using:
 
-* `MAX()` for the highest GPA.
-* `MIN()` for the lowest GPA.
-* `AVG()` for the average GPA.
+* `max()` for the highest GPA
+* `min()` for the lowest GPA
+* `avg()` for the average GPA
 
-The results returned the three values in one row.
+The results returned the three values in one row
 
----
+
+
+
+
+
+
 
 # Section C: Joins
 
@@ -119,13 +115,12 @@ An inner join was used across:
 * Enrollments
 * Courses
 
-The query returned the student's full name, course name, and grade.
-
-The results were checked to make sure the student and course information matched the enrollment records.
+The query returned the student's full name, course name, and grade
+The results were checked to make sure the student and course information matched the enrollment records
 
 ### C2 – Courses and department budgets
 
-A `LEFT JOIN` was used to connect courses with departments.
+A `left join` was used to connect courses with departments
 
 The query returned:
 
@@ -133,117 +128,105 @@ The query returned:
 * Department
 * Department budget
 
-The results were checked to make sure the department budget was displayed where a matching department existed.
+The results were checked to make sure the department budget was displayed where a matching department existed
 
 ### C3 – Employees and their managers
 
-The employees table was joined to itself using a self-join.
+The employees table was joined to itself using a self-join
 
-`NVL2()` was used so that employees without a manager displayed:
+`nvl2()` was used so that employees without a manager displayed:
 
-```text
 No Manager
-```
-
-instead of `NULL`.
-
-The results were checked to make sure each employee was shown with the correct manager or the `No Manager` message.
+instead of `null`
+The results were checked to make sure each employee was shown with the correct manager or the `No Manager` message
 
 ### C4 – Students without enrollments
 
-A `LEFT JOIN` was used to find students who do not have a matching enrollment record.
+A `left join` was used to find students who do not have a matching enrollment record
 
 The condition:
 
-```sql
 WHERE e.student_id IS NULL
-```
-
-was used to identify students with no enrollments.
-
-The returned list was checked to make sure only students without enrollments were included.
+was used to identify students with no enrollments
+The returned list was checked to make sure only students without enrollments were included
 
 ### C5 – Departments and managers
 
 The query joined departments with employees twice:
 
-* Once to find the department manager.
-* Once to count employees in the department.
+* Once to find the department manager
+* Once to count employees in the department
 
-`COUNT()` and `GROUP BY` were used to produce the total number of employees for each department.
+`count()` and `group by` were used to produce the total number of employees for each department
 
-The results were checked for the department name, manager name, and employee count.
+The results were checked for the department name, manager name, and employee count
 
----
+
+
+
+
+
 
 # Section D: Subqueries
 
 ### D1 – Students enrolled in PL/SQL Programming
 
-Nested subqueries were used to first find the course ID for course code `CS202` and then find the students enrolled in that course.
+Nested subqueries were used to first find the course ID for course code `CS202` and then find the students enrolled in that course
 
-The results were checked to make sure only students enrolled in that course were returned.
+The results were checked to make sure only students enrolled in that course were returned
 
 ### D2 – Courses with above-average scores
 
 The query used two subqueries:
 
-* One to calculate the average score for each individual course.
-* One to calculate the overall average score across all enrollments.
+* One to calculate the average score for each individual course
+* One to calculate the overall average score across all enrollments
 
-The course was returned only when its average score was higher than the overall average.
+The course was returned only when its average score was higher than the overall average
 
 ### D3 – Highest-paid employee in each department
 
-A correlated subquery was used to compare each employee's salary with the highest salary in their department.
-
-The results were checked to make sure employees with the highest salary in their respective departments were returned.
-
-If two employees had the same highest salary in a department, both could be returned.
+A correlated subquery was used to compare each employee's salary with the highest salary in their department
+The results were checked to make sure employees with the highest salary in their respective departments were returned
+If two employees had the same highest salary in a department, both could be returned
 
 ### D4 – Courses with no enrollments
 
-A subquery was used to find course IDs that exist in the enrollments table.
+A subquery was used to find course IDs that exist in the enrollments table
+The main query then returned courses whose IDs were not found in those enrollment records
+This was used to identify courses that have never had an enrollment
 
-The main query then returned courses whose IDs were not found in those enrollment records.
 
-This was used to identify courses that have never had an enrollment.
 
----
+
+
 
 # Section E: Data Definition and Manipulation
 
 ### E1 – Adding an advisor column
 
-The `ALTER TABLE` statement was tested to add:
+The `alter table` statement was tested to add:
 
-```text
 advisor_id
-```
 
-to the students table.
+to the students table
 
-A foreign key constraint was also added to connect `advisor_id` with `employee_id` in the employees table.
-
-The statement was committed after execution.
+A foreign key constraint was also added to connect `advisor_id` with `employee_id` in the employees table
+The statement was committed after execution
 
 ### E2 – Increasing Engineering salaries
 
-The `UPDATE` statement increased salaries for employees in the Engineering department by 5%.
-
+The `update` statement increased salaries for employees in the Engineering department by 5%
 The calculation used:
 
-```sql
 salary = salary * 1.05
-```
 
-The change was committed after the update.
+The change was committed after the update
 
 ### E3 – Deleting selected enrollments
 
-Before deleting any records, a `SELECT` query was used with the same conditions as the `DELETE` statement.
-
-This allowed the records to be previewed first.
+Before deleting any records, a `select` query was used with the same conditions as the `delete` statement
+This allowed the records to be previewed first
 
 The records had to satisfy all three conditions:
 
@@ -251,13 +234,12 @@ The records had to satisfy all three conditions:
 * Grade is `C`
 * Score is below `73`
 
-After checking the records, the `DELETE` statement was executed and committed.
-
-This helped reduce the risk of deleting unintended records.
+After checking the records, the `delete` statement was executed and committed
+This helped reduce the risk of deleting unintended records
 
 ### E4 – Creating and testing the Honor Roll view
 
-A view called `honor_roll` was created.
+A view called `honor_roll` was created
 
 It contains:
 
@@ -265,54 +247,20 @@ It contains:
 * GPA
 * Enrollment date
 
-Only students with a GPA of 3.7 or higher were included.
+Only students with a GPA of 3.7 or higher were included
+After creating the view, a separate `select` query was used to check its contents and confirm that the expected students were displayed
 
-After creating the view, a separate `SELECT` query was used to check its contents and confirm that the expected students were displayed.
 
----
+
+
 
 # Section F: Bonus – Ranking
 
 ### F1 – Ranking students by GPA
 
-The `RANK()` window function was tested together with:
+The `rank()` window function was tested together with: PARTITION BY enrollment_date
 
-```sql
-PARTITION BY enrollment_date
-```
-
-This means students were ranked separately within each enrollment date.
-
-The GPA was sorted in descending order, so students with higher GPAs received better ranks.
-
-Students with the same GPA received the same rank.
-
-The results were checked to make sure the ranking restarted for each different enrollment date.
-
----
-
-# Overall Testing Result
-
-All sections were tested according to the requirements of the assignment.
-
-The testing covered:
-
-* Filtering with `WHERE`
-* Sorting with `ORDER BY`
-* Pattern matching with `LIKE`
-* `CASE` expressions
-* Aggregate functions such as `AVG`, `COUNT`, `MAX`, and `MIN`
-* `GROUP BY` and `HAVING`
-* Inner and left joins
-* Self-joins
-* `NULL` handling
-* Subqueries and correlated subqueries
-* `ALTER TABLE`
-* `UPDATE`
-* `DELETE`
-* Views
-* Window functions and ranking
-
-For database-changing queries, the changes were committed after testing.
-
-The queries were checked not only for successful execution, but also to make sure the returned results matched the requirements of each question.
+* This means students were ranked separately within each enrollment date
+* The GPA was sorted in descending order, so students with higher GPAs received better ranks
+* Students with the same GPA received the same rank
+* The results were checked to make sure the ranking restarted for each different enrollment date
