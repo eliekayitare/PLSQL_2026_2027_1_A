@@ -1,0 +1,1080 @@
+
+
+
+
+NAMES: DUSHIMIMANA DANIEL
+ID: 29496
+EMAIL: danieldushimimana96@gmail.com
+COURSE: Database development with PL/SQL
+COURSE CODE: INSY 8311
+GROUP: A
+DATE: 20 th September 2026
+ASSIGNMENT#1
+
+
+
+
+
+
+
+
+
+SECTION : A
+
+1. List the first name, last name, and email of all students with a GPA of 3.5 or higher, 
+ordered from highest to lowest GPA. 
+
+
+ SELECT 
+    first_name,
+    last_name,
+    email,
+    gpa
+FROM students
+WHERE gpa >= 3.5
+ORDER BY gpa DESC;
+
+
+FIRST_NAME                                         LAST_NAME                                          EMAIL                                                                                                       GPA
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- ----------
+Opal                                               Turner                                             opal.t@email.com                                                                                            3.9
+Kate                                               Thomas                                             kate.t@email.com                                                                                            3.9
+Emma                                               Davis                                              emma.d@email.com                                                                                            3.9
+Chloe                                              Lopez                                              chloe.l@email.com                                                                                           3.9
+Sara                                               Robinson                                           sara.r@email.com                                                                                            3.9
+Mia                                                Martin                                             mia.m@email.com                                                                                             3.8
+Alice                                              Johnson                                            alice.j@email.com                                                                                           3.8
+Wendy                                              Walker                                             wendy.w@email.com                                                                                           3.8
+Unity                                              Collins                                            unity.c@email.com                                                                                           3.8
+Iris                                               Gonzalez                                           iris.g@email.com                                                                                            3.8
+Willow                                             Sanchez                                            willow.s@email.com                                                                                          3.7
+
+FIRST_NAME                                         LAST_NAME                                          EMAIL                                                                                                       GPA
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- ----------
+Olivia                                             Perez                                              olivia.p@email.com                                                                                          3.7
+Yara                                               Allen                                              yara.a@email.com                                                                                            3.7
+Kara                                               Carter                                             kara.c@email.com                                                                                            3.7
+Grace                                              Wilson                                             grace.w@email.com                                                                                           3.7
+Ella                                               Scott                                              ella.s@email.com                                                                                            3.7
+Sophia                                             Evans                                              sophia.e@email.com                                                                                          3.6
+Uma                                                Rodriguez                                          uma.r@email.com                                                                                             3.6
+Gina                                               Adams                                              gina.a@email.com                                                                                            3.6
+Ivy                                                Taylor                                             ivy.t@email.com                                                                                             3.6
+Carol                                              White                                              carol.w@email.com                                                                                           3.5
+Quinn                                              Garcia                                             quinn.g@email.com                                                                                           3.5
+
+FIRST_NAME                                         LAST_NAME                                          EMAIL                                                                                                       GPA
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- ----------
+Maya                                               Perez                                              maya.p@email.com                                                                                            3.5
+Amy                                                King                                               amy.k@email.com                                                                                             3.5
+carol                                              gracia                                             carol.w@email.com                                                                                           3.5                                            
+
+25 rows selected. 
+
+
+
+2.  List all courses in the "Computer Science" department that carry 4 credits, showing course name, course code, and instructor. 
+SELECT course_name, course_code, instructor
+FROM courses
+WHERE department = 'Computer Science' AND credits = 4
+ORDER BY course_code;
+
+COURSE_NAME                                                                                          COURSE_COD INSTRUCTOR                                        
+---------------------------------------------------------------------------------------------------- ---------- --------------------------------------------------
+Database Management Systems                                                                          CS201      Dr. Smith                                         
+Data Structures                                                                                      CS301      Dr.                                               
+                                                                                                                Wilson                                            
+
+Algorithms                                                                                           CS401      Dr. Miller                                        
+Operating Systems                                                                                    CS404      Dr.                                               
+                                                                                                                Anderson                                          
+
+Machine Learning                                                                                     CS501      Dr.                                               
+                                                                                                                Thomas                                            
+5 rows selected
+
+
+3.Using CASE, produce a report of every student's name and a new column standing that 
+shows 'Honors' for GPA ≥ 3.7, 'Good' for GPA between 3.0 and 3.69, and 'Probation' for anything 
+below 3.0.
+
+
+SELECT   first_name, last_name, gpa, CASE 
+ WHEN gpa >= 3.7 THEN 'Honors'
+ WHEN gpa >= 3.0 AND gpa < 3.7 THEN 'Good'
+ WHEN gpa < 3.0 THEN 'Probation'
+ END AS standing
+FROM students
+ORDER BY last_name, first_name;
+
+
+FIRST_NAME                                         LAST_NAME                                                 GPA STANDING 
+-------------------------------------------------- -------------------------------------------------- ---------- ---------
+Gina                                               Adams                                                     3.6 Good     
+Yara                                               Allen                                                     3.7 Honors   
+Jack                                               Anderson                                                  2.8 Probation
+Hugo                                               Baker                                                     2.9 Probation
+Kara                                               Carter                                                    3.7 Honors   
+Tom                                                Clark                                                     3.1 Good     
+Unity                                              Collins                                                   3.8 Honors   
+Emma                                               Davis                                                     3.9 Honors   
+Tyler                                              Edwards                                                   2.9 Probation
+Sophia                                             Evans                                                     3.6 Good     
+Quinn                                              Garcia                                                    3.5 Good     
+
+FIRST_NAME                                         LAST_NAME                                                 GPA STANDING 
+-------------------------------------------------- -------------------------------------------------- ---------- ---------
+Iris                                               Gonzalez                                                  3.8 Honors   
+David                                              Green                                                     2.9 Probation
+Finn                                               Green                                                     3.1 Good     
+Xavier                                             Hall                                                      3.3 Good     
+Dan                                                Hill                                                      3.2 Good     
+Leo                                                Jackson                                                   3.3 Good     
+Alice                                              Johnson                                                   3.8 Honors   
+Amy                                                King                                                      3.5 Good     
+Noah                                               Lee                                                         3 Good     
+Victor                                             Lewis                                                     2.9 Probation
+Chloe                                              Lopez                                                     3.9 Honors   
+
+FIRST_NAME                                         LAST_NAME                                                 GPA STANDING 
+-------------------------------------------------- -------------------------------------------------- ---------- ---------
+Mia                                                Martin                                                    3.8 Honors   
+Ryan                                               Martinez                                                  3.2 Good     
+Frank                                              Miller                                                    3.4 Good     
+Liam                                               Mitchell                                                    3 Good     
+Henry                                              Moore                                                     3.1 Good     
+Xander                                             Morris                                                      3 Good     
+Jake                                               Nelson                                                    3.3 Good     
+Ron                                                Parker                                                    3.1 Good     
+Maya                                               Perez                                                     3.5 Good     
+Olivia                                             Perez                                                     3.7 Honors   
+Pete                                               Phillips                                                  3.2 Good     
+
+FIRST_NAME                                         LAST_NAME                                                 GPA STANDING 
+-------------------------------------------------- -------------------------------------------------- ---------- ---------
+Nick                                               Roberts                                                   2.8 Probation
+Sara                                               Robinson                                                  3.9 Honors   
+Uma                                                Rodriguez                                                 3.6 Good     
+Willow                                             Sanchez                                                   3.7 Honors   
+Ella                                               Scott                                                     3.7 Honors   
+Bob                                                Smith                                                     3.2 Good     
+Vince                                              Stewart                                                   3.3 Good     
+Ivy                                                Taylor                                                    3.6 Good     
+Kate                                               Thomas                                                    3.9 Honors   
+Paul                                               Thompson                                                  2.7 Probation
+Opal                                               Turner                                                    3.9 Honors   
+
+FIRST_NAME                                         LAST_NAME                                                 GPA STANDING 
+-------------------------------------------------- -------------------------------------------------- ---------- ---------
+Wendy                                              Walker                                                    3.8 Honors   
+Carol                                              White                                                     3.5 Good     
+Grace                                              Wilson                                                    3.7 Honors   
+Ben                                                Wright                                                    2.8 Probation
+Zack                                               Young                                                       3 Good     
+
+50 rows selected. 
+
+
+
+
+4. List all students whose email domain is email.com and who enrolled on or after 1
+JAN-2024, showing name and enrollment date, sorted by enrollment date. (Use enrollment_date 
+from STUDENTS, not ENROLLMENTS.) 
+
+
+
+SELECT 
+    first_name,
+    last_name,
+    email,
+    enrollment_date
+FROM students
+WHERE email LIKE '%@email.com'
+    AND enrollment_date >= TO_DATE('01-JAN-2024', 'DD-MON-YYYY')
+ORDER BY enrollment_date ASC;
+
+
+
+
+FIRST_NAME                                         LAST_NAME                                          EMAIL                                                                                                ENROLLMEN
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- ---------
+Ben                                                Wright                                             ben.w@email.com                                                                                      15-JAN-24
+Carol                                              White                                              carol.w@email.com                                                                                    15-JAN-24
+Xavier                                             Hall                                               xavier.h@email.com                                                                                   15-JAN-24
+Vince                                              Stewart                                            vince.s@email.com                                                                                    15-JAN-24
+Tom                                                Clark                                              tom.c@email.com                                                                                      15-JAN-24
+Ron                                                Parker                                             ron.p@email.com                                                                                      15-JAN-24
+Paul                                               Thompson                                           paul.t@email.com                                                                                     15-JAN-24
+Nick                                               Roberts                                            nick.r@email.com                                                                                     15-JAN-24
+Leo                                                Jackson                                            leo.j@email.com                                                                                      15-JAN-24
+Jake                                               Nelson                                             jake.n@email.com                                                                                     15-JAN-24
+Henry                                              Moore                                              henry.m@email.com                                                                                    15-JAN-24
+
+FIRST_NAME                                         LAST_NAME                                          EMAIL                                                                                                ENROLLMEN
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- ---------
+Finn                                               Green                                              finn.g@email.com                                                                                     15-JAN-24
+David                                              Green                                              david.g@email.com                                                                                    15-JAN-24
+Mia                                                Martin                                             mia.m@email.com                                                                                      01-SEP-24
+Uma                                                Rodriguez                                          uma.r@email.com                                                                                      01-SEP-24
+Kara                                               Carter                                             kara.c@email.com                                                                                     01-SEP-24
+Quinn                                              Garcia                                             quinn.g@email.com                                                                                    01-SEP-24
+Ivy                                                Taylor                                             ivy.t@email.com                                                                                      01-SEP-24
+Yara                                               Allen                                              yara.a@email.com                                                                                     01-SEP-24
+Gina                                               Adams                                              gina.a@email.com                                                                                     01-SEP-24
+Opal                                               Turner                                             opal.t@email.com                                                                                     01-SEP-24
+Emma                                               Davis                                              emma.d@email.com                                                                                     01-SEP-24
+
+FIRST_NAME                                         LAST_NAME                                          EMAIL                                                                                                ENROLLMEN
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- ---------
+Sophia                                             Evans                                              sophia.e@email.com                                                                                   01-SEP-24
+Chloe                                              Lopez                                              chloe.l@email.com                                                                                    01-SEP-24
+Willow                                             Sanchez                                            willow.s@email.com                                                                                   01-SEP-24
+
+25 rows selected. 
+
+
+
+
+
+SECTION B:
+
+
+1. For each department, show the department name and the average salary of its 
+employees, rounded to 2 decimal places. Order by average salary descending. 
+
+
+SELECT 
+    department,
+    ROUND(AVG(salary), 2) AS average_salary
+FROM employees
+GROUP BY department
+ORDER BY average_salary DESC;
+
+
+
+DEPARTMENT                                         AVERAGE_SALARY
+-------------------------------------------------- --------------
+Mathematics                                                 82500
+Computer Science                                         71533.33
+Engineering                                              69666.67
+Psychology                                                  69500
+Computer                                                    65000
+Science                                                          
+
+Business                                                 57545.45
+
+6 rows selected. 
+
+
+
+
+
+2. Show each course's course name and how many students are enrolled in it (count of 
+rows in ENROLLMENTS per course_id), including courses with zero enrollments. Order by 
+enrollment count descending. 
+
+
+SELECT 
+    c.course_name,
+    COUNT(e.student_id) AS enrollment_count
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY enrollment_count DESC;
+
+
+
+COURSE_NAME                                                                                          ENROLLMENT_COUNT
+---------------------------------------------------------------------------------------------------- ----------------
+Introduction to Programming                                                                                        10
+PL/SQL Programming                                                                                                 10
+Database Management Systems                                                                                         9
+Data Structures                                                                                                     6
+Web Development                                                                                                     5
+Algorithms                                                                                                          4
+Software Engineering                                                                                                4
+Calculus I                                                                                                          4
+Linear Algebra                                                                                                      4
+Operating Systems                                                                                                   3
+English Composition                                                                                                 3
+
+COURSE_NAME                                                                                          ENROLLMENT_COUNT
+---------------------------------------------------------------------------------------------------- ----------------
+Computer Networks                                                                                                   3
+Business Communication                                                                                              3
+Introduction to Psychology                                                                                          3
+Machine Learning                                                                                                    2
+
+15 rows selected. 
+
+
+3.  Using HAVING, list only the courses that have more than 5 enrollments. 
+
+
+SELECT 
+    c.course_name,
+    COUNT(e.student_id) AS enrollment_count
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.student_id) > 5
+ORDER BY enrollment_count DESC;
+
+
+COURSE_NAME                                                                                          ENROLLMENT_COUNT
+---------------------------------------------------------------------------------------------------- ----------------
+Introduction to Programming                                                                                        10
+PL/SQL Programming                                                                                                 10
+Database Management Systems                                                                                         9
+Data Structures                                                                                                     6
+
+4 rows selected
+
+
+4.For each student, show their full name and their average score across all their 
+enrollments, but only include students who have at least one enrollment with a non-NULL score. 
+Round the average to 1 decimal place.
+
+ 
+
+
+SELECT 
+    s.first_name,
+    s.last_name,
+    ROUND(AVG(e.score), 1) AS average_score
+FROM students s
+INNER JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.score IS NOT NULL
+GROUP BY s.student_id, s.first_name, s.last_name
+ORDER BY s.last_name, s.first_name;
+
+
+FIRST_NAME                                         LAST_NAME                                          AVERAGE_SCORE
+-------------------------------------------------- -------------------------------------------------- -------------
+Gina                                               Adams                                                         87
+Yara                                               Allen                                                       89.5
+Jack                                               Anderson                                                    70.5
+Hugo                                               Baker                                                         76
+Tom                                                Clark                                                       80.5
+Unity                                              Collins                                                       75
+Emma                                               Davis                                                       94.2
+Tyler                                              Edwards                                                     91.5
+Sophia                                             Evans                                                       83.5
+Quinn                                              Garcia                                                        86
+Iris                                               Gonzalez                                                      92
+
+FIRST_NAME                                         LAST_NAME                                          AVERAGE_SCORE
+-------------------------------------------------- -------------------------------------------------- -------------
+David                                              Green                                                       77.2
+Finn                                               Green                                                       84.5
+Xavier                                             Hall                                                          83
+Dan                                                Hill                                                          82
+Leo                                                Jackson                                                       85
+Alice                                              Johnson                                                     88.5
+Amy                                                King                                                          85
+Noah                                               Lee                                                           82
+Victor                                             Lewis                                                         81
+Chloe                                              Lopez                                                       94.5
+Mia                                                Martin                                                      90.8
+
+FIRST_NAME                                         LAST_NAME                                          AVERAGE_SCORE
+-------------------------------------------------- -------------------------------------------------- -------------
+Ryan                                               Martinez                                                      82
+Frank                                              Miller                                                      82.8
+Liam                                               Mitchell                                                      80
+Henry                                              Moore                                                       77.7
+Xander                                             Morris                                                        84
+Jake                                               Nelson                                                      85.5
+Ron                                                Parker                                                        89
+Maya                                               Perez                                                         93
+Olivia                                             Perez                                                         91
+Pete                                               Phillips                                                    81.5
+Nick                                               Roberts                                                     72.5
+
+FIRST_NAME                                         LAST_NAME                                          AVERAGE_SCORE
+-------------------------------------------------- -------------------------------------------------- -------------
+Sara                                               Robinson                                                      93
+Uma                                                Rodriguez                                                   88.5
+Willow                                             Sanchez                                                     92.5
+Ella                                               Scott                                                         90
+Bob                                                Smith                                                       83.7
+Vince                                              Stewart                                                       86
+Ivy                                                Taylor                                                      89.5
+Kate                                               Thomas                                                      93.8
+Paul                                               Thompson                                                    71.5
+Opal                                               Turner                                                        95
+Wendy                                              Walker                                                        91
+
+FIRST_NAME                                         LAST_NAME                                          AVERAGE_SCORE
+-------------------------------------------------- -------------------------------------------------- -------------
+Carol                                              White                                                       86.5
+Grace                                              Wilson                                                        90
+Ben                                                Wright                                                      73.5
+Zack                                               Young                                                         74
+
+49 rows selected. 
+
+
+
+
+5.  Find the highest, lowest, and average GPA across all students in a single query, each 
+in its own labeled column. 
+
+
+SELECT 
+    MAX(gpa) AS highest_gpa,
+    MIN(gpa) AS lowest_gpa,
+    ROUND(AVG(gpa), 2) AS average_gpa
+FROM students;
+
+
+HIGHEST_GPA LOWEST_GPA AVERAGE_GPA
+----------- ---------- -----------
+        3.9        2.7        3.38
+
+
+1 row selected
+
+SECTIONS: C
+
+
+1. List each enrollment as: student full name, course name, and grade. For all enrollments, 
+using an inner join across the three relevant tables. 
+
+
+SELECT 
+    s.first_name,
+    s.last_name,
+    c.course_name,
+    e.grade
+FROM enrollments e
+INNER JOIN students s ON e.student_id = s.student_id
+INNER JOIN courses c ON e.course_id = c.course_id
+ORDER BY s.last_name, s.first_name, c.course_name;
+
+
+
+FIRST_NAME                                         LAST_NAME                                          COURSE_NAME                                                                                          GR
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- --
+Gina                                               Adams                                              Data Structures                                                                                      A 
+Yara                                               Allen                                              Algorithms                                                                                           A 
+Jack                                               Anderson                                           Database Management Systems                                                                          C 
+Jack                                               Anderson                                           Introduction to Psychology                                                                           C 
+Hugo                                               Baker                                              Web Development                                                                                      C 
+Tom                                                Clark                                              Introduction to Programming                                                                          B 
+Unity                                              Collins                                            Introduction to Programming                                                                          C 
+Emma                                               Davis                                              Database Management Systems                                                                          A 
+Emma                                               Davis                                              English Composition                                                                                  A 
+Emma                                               Davis                                              Introduction to Programming                                                                          A 
+Tyler                                              Edwards                                            English Composition                                                                                  A 
+
+FIRST_NAME                                         LAST_NAME                                          COURSE_NAME                                                                                          GR
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- --
+Sophia                                             Evans                                              Introduction to Psychology                                                                           B 
+Quinn                                              Garcia                                             PL/SQL Programming                                                                                   B 
+Iris                                               Gonzalez                                           Algorithms                                                                                           A 
+David                                              Green                                              Introduction to Psychology                                                                           C 
+David                                              Green                                              PL/SQL Programming                                                                                   C 
+David                                              Green                                              Web Development                                                                                      B 
+Finn                                               Green                                              PL/SQL Programming                                                                                   B 
+Xavier                                             Hall                                               Web Development                                                                                      B 
+Dan                                                Hill                                               Introduction to Programming                                                                          B 
+Leo                                                Jackson                                            Database Management Systems                                                                          B 
+Leo                                                Jackson                                            Introduction to Programming                                                                          B 
+
+FIRST_NAME                                         LAST_NAME                                          COURSE_NAME                                                                                          GR
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- --
+Alice                                              Johnson                                            Calculus I                                                                                           B 
+Alice                                              Johnson                                            Database Management Systems                                                                          A 
+Alice                                              Johnson                                            Introduction to Programming                                                                          A 
+Alice                                              Johnson                                            PL/SQL Programming                                                                                     
+Amy                                                King                                               Computer Networks                                                                                    B 
+Noah                                               Lee                                                Calculus I                                                                                           B 
+Noah                                               Lee                                                Data Structures                                                                                      B 
+Victor                                             Lewis                                              PL/SQL Programming                                                                                   B 
+Chloe                                              Lopez                                              Machine Learning                                                                                     A 
+Mia                                                Martin                                             Database Management Systems                                                                          A 
+Mia                                                Martin                                             PL/SQL Programming                                                                                   A 
+
+FIRST_NAME                                         LAST_NAME                                          COURSE_NAME                                                                                          GR
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- --
+Ryan                                               Martinez                                           Software Engineering                                                                                 B 
+Frank                                              Miller                                             Algorithms                                                                                           B 
+Frank                                              Miller                                             Data Structures                                                                                      B 
+Frank                                              Miller                                             Introduction to Programming                                                                          B 
+Liam                                               Mitchell                                           Operating Systems                                                                                    B 
+Henry                                              Moore                                              Computer Networks                                                                                    C 
+Henry                                              Moore                                              Introduction to Programming                                                                          B 
+Henry                                              Moore                                              Linear Algebra                                                                                       B 
+Xander                                             Morris                                             Data Structures                                                                                      B 
+Jake                                               Nelson                                             Software Engineering                                                                                 B 
+Ron                                                Parker                                             Business Communication                                                                               A 
+
+FIRST_NAME                                         LAST_NAME                                          COURSE_NAME                                                                                          GR
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- --
+Maya                                               Perez                                              Machine Learning                                                                                     A 
+Olivia                                             Perez                                              Linear Algebra                                                                                       A 
+Olivia                                             Perez                                              Web Development                                                                                      A 
+Pete                                               Phillips                                           Linear Algebra                                                                                       B 
+Nick                                               Roberts                                            Introduction to Programming                                                                          C 
+Sara                                               Robinson                                           Computer Networks                                                                                    A 
+Uma                                                Rodriguez                                          Database Management Systems                                                                          A 
+Willow                                             Sanchez                                            PL/SQL Programming                                                                                   A 
+Ella                                               Scott                                              Database Management Systems                                                                          A 
+Bob                                                Smith                                              Data Structures                                                                                      B 
+Bob                                                Smith                                              Introduction to Programming                                                                          B 
+
+FIRST_NAME                                         LAST_NAME                                          COURSE_NAME                                                                                          GR
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- --
+Bob                                                Smith                                              Linear Algebra                                                                                       A 
+Vince                                              Stewart                                            Database Management Systems                                                                          B 
+Ivy                                                Taylor                                             Business Communication                                                                               A 
+Ivy                                                Taylor                                             Operating Systems                                                                                      
+Ivy                                                Taylor                                             Web Development                                                                                      A 
+Kate                                               Thomas                                             English Composition                                                                                  A 
+Kate                                               Thomas                                             PL/SQL Programming                                                                                   A 
+Paul                                               Thompson                                           Algorithms                                                                                           C 
+Opal                                               Turner                                             Calculus I                                                                                           A 
+Wendy                                              Walker                                             Data Structures                                                                                      A 
+Carol                                              White                                              Business Communication                                                                               B 
+
+FIRST_NAME                                         LAST_NAME                                          COURSE_NAME                                                                                          GR
+-------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- --
+Carol                                              White                                              Database Management Systems                                                                          A 
+Carol                                              White                                              PL/SQL Programming                                                                                     
+Grace                                              Wilson                                             Calculus I                                                                                           A 
+Grace                                              Wilson                                             PL/SQL Programming                                                                                   A 
+Grace                                              Wilson                                             Software Engineering                                                                                   
+Ben                                                Wright                                             Operating Systems                                                                                    C 
+Zack                                               Young                                              Software Engineering                                                                                 C 
+
+74 rows selected. 
+
+
+
+
+ 2. List every course together with the department's budget for the department that offers 
+it (match on courses.department to departments.department_name). Include courses even if no 
+matching department budget is found. 
+
+
+SELECT 
+    c.course_name,
+    c.course_code,
+    d.department_name,
+    d.budget
+FROM courses c
+LEFT JOIN departments d ON c.department = d.department_name
+ORDER BY c.course_name;
+
+
+
+COURSE_NAME                                                                                          COURSE_COD DEPARTMENT_NAME                                        BUDGET
+---------------------------------------------------------------------------------------------------- ---------- -------------------------------------------------- ----------
+Algorithms                                                                                           CS401      Computer Science                                       750000
+Business Communication                                                                               BUS101     Business                                               550000
+Calculus I                                                                                           MATH101    Mathematics                                            450000
+Computer Networks                                                                                    CS403      Computer Science                                       750000
+Data Structures                                                                                      CS301      Computer Science                                       750000
+Database Management Systems                                                                          CS201      Computer Science                                       750000
+English Composition                                                                                  ENG101     English                                                300000
+English Composition                                                                                  ENG101     English                                                300000
+Introduction to Programming                                                                          CS101      Computer Science                                       750000
+Introduction to Psychology                                                                           PSY101     Psychology                                             400000
+Linear Algebra                                                                                       MATH201    Mathematics                                            450000
+
+COURSE_NAME                                                                                          COURSE_COD DEPARTMENT_NAME                                        BUDGET
+---------------------------------------------------------------------------------------------------- ---------- -------------------------------------------------- ----------
+Machine Learning                                                                                     CS501      Computer Science                                       750000
+Operating Systems                                                                                    CS404      Computer Science                                       750000
+PL/SQL Programming                                                                                   CS202      Computer Science                                       750000
+Software Engineering                                                                                 CS402      Computer Science                                       750000
+Web Development                                                                                      CS302      Computer Science                                       750000
+
+16 rows selected. 
+
+
+
+3.  Using a self-join on EMPLOYEES, list every employee's name next to their manager's 
+name. For employees with no manager, show 'No Manager' instead of NULL. 
+
+
+
+SELECT 
+    e.first_name || ' ' || e.last_name AS employee_name,
+    COALESCE(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id
+ORDER BY e.first_name, e.last_name;
+
+
+
+
+EMPLOYEE_NAME                                                                                         MANAGER_NAME                                                                                         
+----------------------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------------
+Amy Professor                                                                                                                                                                                              
+Anna Researcher                                                                                                                                                                                            
+Brian Researcher                                                                                      Anna Researcher                                                                                      
+Brian Researcher                                                                                      Anna Researcher                                                                                      
+Chris Analyst                                                                                         Emma Coordinator                                                                                     
+Daniel Technician                                                                                     John Manager                                                                                         
+David Professor                                                                                                                                                                                            
+Emma Coordinator                                                                                                                                                                                           
+Emma Coordinator                                                                                                                                                                                           
+George Engineer                                                                                       Paul Engineer                                                                                        
+Helen Coordinator                                                                                     Emma Coordinator                                                                                     
+
+EMPLOYEE_NAME                                                                                         MANAGER_NAME                                                                                         
+----------------------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------------
+Ian Developer                                                                                         Sarah Developer                                                                                      
+Jessica Analyst                                                                                       Chris Analyst                                                                                        
+John Manager                                                                                                                                                                                               
+Julia Technician                                                                                                                                                                                           
+Kevin Developer                                                                                       Sarah Developer                                                                                      
+Kyle Researcher                                                                                       Paul Engineer                                                                                        
+Laura Professor                                                                                                                                                                                            
+Lisa Designer                                                                                         John Manager                                                                                         
+Maria Designer                                                                                        Emma Coordinator                                                                                     
+Mark Admin                                                                                            David Professor                                                                                      
+Mike Analyst                                                                                          John Manager                                                                                         
+
+EMPLOYEE_NAME                                                                                         MANAGER_NAME                                                                                         
+----------------------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------------
+Nancy Designer                                                                                        Lisa Designer                                                                                        
+Nina Professor                                                                                        David Professor                                                                                      
+Olivia Developer                                                                                      Sarah Developer                                                                                      
+Oscar Developer                                                                                       Sarah Developer                                                                                      
+Patricia Engineer                                                                                     Paul Engineer                                                                                        
+Paul Engineer                                                                                                                                                                                              
+Quinn Analyst                                                                                         Mike Analyst                                                                                         
+Rachel Counselor                                                                                      Anna Researcher                                                                                      
+Rita Coordinator                                                                                      Anna Researcher                                                                                      
+Robert Admin                                                                                          Emma Coordinator                                                                                     
+Sam Technician                                                                                        Sophie Admin                                                                                         
+
+EMPLOYEE_NAME                                                                                         MANAGER_NAME                                                                                         
+----------------------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------------
+Sarah Developer                                                                                       John Manager                                                                                         
+Sophie Admin                                                                                          Robert Admin                                                                                         
+Sophie Admin                                                                                          Robert Admin                                                                                         
+Steve Coordinator                                                                                     Emma Coordinator                                                                                     
+Tina Professor                                                                                                                                                                                             
+Umar Developer                                                                                        Sarah Developer                                                                                      
+Vera Researcher                                                                                       Ian Developer                                                                                        
+Walter Admin                                                                                          Robert Admin                                                                                         
+Yasmin Designer                                                                                       Lisa Designer                                                                                        
+Yasmin Designer                                                                                       Lisa Designer                                                                                        
+
+43 rows selected.
+
+
+
+
+4.  List all students who have no enrollments at all (use a JOIN and filter for the missing 
+side; do not use a subquery here). 
+
+
+SELECT 
+    s.student_id,
+    s.first_name,
+    s.last_name,
+    s.email
+FROM students s
+LEFT JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.student_id IS NULL
+ORDER BY s.last_name, s.first_name;
+
+
+
+STUDENT_ID FIRST_NAME                                         LAST_NAME                                          EMAIL                                                                                               
+---------- -------------------------------------------------- -------------------------------------------------- ----------------------------------------------------------------------------------------------------
+      1037 Kara                                               Carter                                             kara.c@email.com                                                                                    
+
+
+
+
+
+
+5. List every department along with the name of its manager (join 
+DEPARTMENTS.manager_id to EMPLOYEES.employee_id), and the number of employees in 
+that department (from EMPLOYEES.department matching by name). One row per department. 
+
+
+SELECT 
+    d.department_name,
+    e.first_name || ' ' || e.last_name AS manager_name,
+    COUNT(emp.employee_id) AS employee_count
+FROM departments d
+LEFT JOIN employees e ON d.manager_id = e.employee_id
+LEFT JOIN employees emp ON d.department_name = emp.department
+GROUP BY d.department_id, d.department_name, e.first_name, e.last_name
+ORDER BY d.department_name;
+
+
+
+
+DEPARTMENT_NAME                                    MANAGER_NAME                                                                                          EMPLOYEE_COUNT
+-------------------------------------------------- ----------------------------------------------------------------------------------------------------- --------------
+Business                                           Emma Coordinator                                                                                                  11
+Computer Science                                   John Manager                                                                                                      15
+Engineering                                        Paul Engineer                                                                                                      6
+English                                                                                                                                                               0
+English                                                                                                                                                               0
+Mathematics                                        David Professor                                                                                                    4
+Psychology                                         Anna Researcher                                                                                                    6
+
+7 rows selected. 
+
+
+
+
+SECTION D: 
+
+
+1. Using a subquery (not a join), list the names of students who are enrolled in "PL/SQL 
+Programming" (course code CS202). 
+
+
+DESC students;
+DESC enrollments;
+DESC courses;
+
+SELECT s.first_name || ' ' || s.last_name AS student_name
+FROM students s
+WHERE s.student_id IN (
+    SELECT e.student_id
+    FROM enrollments e
+    WHERE e.course_id IN (
+        SELECT c.course_id
+        FROM courses c
+        WHERE c.course_code = 'CS202'
+          AND c.course_name = 'PL/SQL Programming'
+    )
+);
+
+
+
+
+Name            Null?    Type          
+--------------- -------- ------------- 
+STUDENT_ID      NOT NULL NUMBER        
+FIRST_NAME      NOT NULL VARCHAR2(50)  
+LAST_NAME       NOT NULL VARCHAR2(50)  
+EMAIL                    VARCHAR2(100) 
+PHONE                    VARCHAR2(20)  
+DATE_OF_BIRTH            DATE          
+ENROLLMENT_DATE          DATE          
+GPA                      NUMBER(3,2)   
+STATUS                   VARCHAR2(20)  
+Name            Null?    Type         
+--------------- -------- ------------ 
+ENROLLMENT_ID   NOT NULL NUMBER       
+STUDENT_ID               NUMBER       
+COURSE_ID                NUMBER       
+ENROLLMENT_DATE          DATE         
+GRADE                    VARCHAR2(2)  
+SCORE                    NUMBER(5,2)  
+STATUS                   VARCHAR2(20) 
+Name         Null?    Type          
+------------ -------- ------------- 
+COURSE_ID    NOT NULL NUMBER        
+COURSE_NAME  NOT NULL VARCHAR2(100) 
+COURSE_CODE           VARCHAR2(10)  
+CREDITS               NUMBER(1)     
+INSTRUCTOR            VARCHAR2(50)  
+DEPARTMENT            VARCHAR2(50)  
+MAX_STUDENTS          NUMBER        
+SEMESTER              VARCHAR2(20)  
+
+STUDENT_NAME                                                                                         
+-----------------------------------------------------------------------------------------------------
+Alice Johnson
+Carol White
+David Green
+Grace Wilson
+Kate Thomas
+Mia Martin
+Quinn Garcia
+Victor Lewis
+Finn Green
+Willow Sanchez
+
+10 rows selected. 
+
+
+
+
+ 2. Using a correlated subquery, list every course whose average enrollment score is above 
+the overall average score across all enrollments.
+
+
+SELECT c.course_code,
+       c.course_name
+FROM courses c
+WHERE (
+    SELECT AVG(e.score)
+    FROM enrollments e
+    WHERE e.course_id = c.course_id
+) > (
+    SELECT AVG(e2.score)
+    FROM enrollments e2
+);
+
+
+COURSE_COD COURSE_NAME                                                                                         
+---------- ----------------------------------------------------------------------------------------------------
+CS201      Database Management Systems                                                                         
+CS202      PL/SQL Programming                                                                                  
+CS302      Web Development                                                                                     
+CS501      Machine Learning                                                                                    
+MATH101    Calculus I                                                                                          
+MATH201    Linear Algebra                                                                                      
+BUS101     Business Communication                                                                              
+ENG101     English Composition                                                                                 
+
+9 rows selected.
+
+
+
+3. Find the employee(s) with the highest salary in their own department, using a correlated 
+subquery (i.e., the employee's salary equals the max salary among employees in the same 
+department)
+
+
+SELECT e.*
+FROM employees e
+WHERE e.salary = (
+    SELECT MAX(e2.salary)
+    FROM employees e2
+    WHERE e2.department = e.department
+);
+
+
+EMPLOYEE_ID FIRST_NAME                                         LAST_NAME                                          EMAIL                                                                                                PHONE                HIRE_DATE JOB_TITLE                                              SALARY COMMISSION_PCT DEPARTMENT                                         MANAGER_ID
+----------- -------------------------------------------------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- -------------------- --------- -------------------------------------------------- ---------- -------------- -------------------------------------------------- ----------
+          3 Mike                                               Analyst                                            mike.a@company.com                                                                                   555-1003             10-JUN-20 Data Analyst                                            65000                Computer                                                    1
+                                                                                                                                                                                                                                                                                                                                   Science                                                      
+
+         13 Chris                                              Analyst                                            chris.a@company.com                                                                                  555-1013             25-APR-19 Business Analyst                                        68000                Business                                                    6
+         24 Amy                                                Professor                                          amy.p@company.com                                                                                    555-1022             10-MAR-14 Full Professor                                         102000                Computer Science                                             
+         29 Kyle                                               Researcher                                         kyle.r@company.com                                                                                   555-1027             22-AUG-19 Research Scientist                                      85000                Engineering                                                15
+         30 Laura                                              Professor                                          laura.p@company.com                                                                                  555-1028             12-MAY-17 Associate Professor                                     91000                Psychology                                                   
+         38 Tina                                               Professor                                          tina.p@company.com                                                                                   555-1036             08-NOV-15 Full Professor                                          98000                Mathematics                                                  
+
+6 rows selected. 
+
+
+
+4. Using IN with a subquery, list the names of courses that have never had a single 
+enrollment.
+
+
+SELECT c.course_name
+FROM courses c
+WHERE c.course_id NOT IN (
+    SELECT e.course_id
+    FROM enrollments e
+);
+
+
+no rows selected
+
+
+
+SECTION:  E
+
+1.Add a new column advisor_id NUMBER to the STUDENTS table, referencing 
+employees(employee_id). Write the ALTER TABLE statement (do not just describe it). 
+
+
+ALTER TABLE students
+  ADD (
+    advisor_id NUMBER CONSTRAINT students_advisor_fk
+    REFERENCES employees(employee_id)
+  );
+
+
+Table STUDENTS altered.
+
+
+2.Write an UPDATE statement that raises the salary of every employee in the 
+"Engineering" department by 5%.
+
+
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+
+6 rows updated.
+
+
+3.Write a DELETE statement that removes all enrollments with status = 'Active' and a 
+grade of 'C' and a score below 73. Before writing the DELETE, write the equivalent SELECT you 
+used to confirm which rows would be affected (include both in your submission). 
+
+
+
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+
+
+ENROLLMENT_ID STUDENT_ID  COURSE_ID ENROLLMEN GR      SCORE STATUS              
+------------- ---------- ---------- --------- -- ---------- --------------------
+           88       1004        103 04-SEP-24 C          72 Active              
+          100       1010        102 07-SEP-24 C          70 Active              
+          107       1016        106 10-SEP-24 C        71.5 Active              
+          130       1040        101 22-SEP-24 C        72.5 Active              
+          150       1010        114 02-OCT-24 C          71 Active 
+
+
+
+
+DELETE FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+
+5 rows deleted.
+
+
+
+4. Create a view called honor_roll that shows the full name, GPA, and enrollment date of 
+every student with a GPA of 3.7 or above, ordered by GPA descending. Then write the single 
+SELECT * FROM honor_roll query that would be used to check it. 
+
+
+
+CREATE OR REPLACE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name,
+       gpa,
+       enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+
+View HONOR_ROLL created.
+
+
+
+FULL_NAME                                                                                                    GPA ENROLLMEN
+----------------------------------------------------------------------------------------------------- ---------- ---------
+Sara Robinson                                                                                                3.9 01-SEP-23
+Chloe Lopez                                                                                                  3.9 01-SEP-24
+Opal Turner                                                                                                  3.9 01-SEP-24
+Kate Thomas                                                                                                  3.9 01-SEP-23
+Emma Davis                                                                                                   3.9 01-SEP-24
+Mia Martin                                                                                                   3.8 01-SEP-24
+Alice Johnson                                                                                                3.8 01-SEP-23
+Wendy Walker                                                                                                 3.8 01-SEP-23
+Unity Collins                                                                                                3.8 01-SEP-23
+Iris Gonzalez                                                                                                3.8 01-SEP-23
+Ella Scott                                                                                                   3.7 01-SEP-23
+
+FULL_NAME                                                                                                    GPA ENROLLMEN
+----------------------------------------------------------------------------------------------------- ---------- ---------
+Grace Wilson                                                                                                 3.7 01-SEP-23
+Kara Carter                                                                                                  3.7 01-SEP-24
+Olivia Perez                                                                                                 3.7 01-SEP-23
+Yara Allen                                                                                                   3.7 01-SEP-24
+Willow Sanchez                                                                                               3.7 01-SEP-24
+
+16 rows selected. 
+
+
+
+
+SECTION : F
+
+1. Using a window function (RANK() or DENSE_RANK()), rank students by GPA 
+within their own enrollment cohort (group by enrollment_date, treating each distinct date as a 
+cohort). Show student name, enrollment date, GPA, and rank
+
+
+
+SELECT first_name || ' ' || last_name AS student_name,
+       enrollment_date,
+       gpa,
+       DENSE_RANK() OVER (
+           PARTITION BY enrollment_date
+           ORDER BY gpa DESC
+       ) AS gpa_rank
+FROM students
+ORDER BY enrollment_date, gpa_rank;
+
+
+
+
+STUDENT_NAME                                                                                          ENROLLMEN        GPA   GPA_RANK
+----------------------------------------------------------------------------------------------------- --------- ---------- ----------
+Sara Robinson                                                                                         01-SEP-23        3.9          1
+Kate Thomas                                                                                           01-SEP-23        3.9          1
+Unity Collins                                                                                         01-SEP-23        3.8          2
+Wendy Walker                                                                                          01-SEP-23        3.8          2
+Alice Johnson                                                                                         01-SEP-23        3.8          2
+Iris Gonzalez                                                                                         01-SEP-23        3.8          2
+Grace Wilson                                                                                          01-SEP-23        3.7          3
+Olivia Perez                                                                                          01-SEP-23        3.7          3
+Ella Scott                                                                                            01-SEP-23        3.7          3
+Maya Perez                                                                                            01-SEP-23        3.5          4
+Amy King                                                                                              01-SEP-23        3.5          4
+
+STUDENT_NAME                                                                                          ENROLLMEN        GPA   GPA_RANK
+----------------------------------------------------------------------------------------------------- --------- ---------- ----------
+Frank Miller                                                                                          01-SEP-23        3.4          5
+Dan Hill                                                                                              01-SEP-23        3.2          6
+Pete Phillips                                                                                         01-SEP-23        3.2          6
+Bob Smith                                                                                             01-SEP-23        3.2          6
+Ryan Martinez                                                                                         01-SEP-23        3.2          6
+Zack Young                                                                                            01-SEP-23          3          7
+Liam Mitchell                                                                                         01-SEP-23          3          7
+Xander Morris                                                                                         01-SEP-23          3          7
+Noah Lee                                                                                              01-SEP-23          3          7
+Tyler Edwards                                                                                         01-SEP-23        2.9          8
+Hugo Baker                                                                                            01-SEP-23        2.9          8
+
+STUDENT_NAME                                                                                          ENROLLMEN        GPA   GPA_RANK
+----------------------------------------------------------------------------------------------------- --------- ---------- ----------
+Victor Lewis                                                                                          01-SEP-23        2.9          8
+Jack Anderson                                                                                         01-SEP-23        2.8          9
+Carol White                                                                                           15-JAN-24        3.5          1
+Xavier Hall                                                                                           15-JAN-24        3.3          2
+Jake Nelson                                                                                           15-JAN-24        3.3          2
+Leo Jackson                                                                                           15-JAN-24        3.3          2
+Vince Stewart                                                                                         15-JAN-24        3.3          2
+Finn Green                                                                                            15-JAN-24        3.1          3
+Tom Clark                                                                                             15-JAN-24        3.1          3
+Henry Moore                                                                                           15-JAN-24        3.1          3
+Ron Parker                                                                                            15-JAN-24        3.1          3
+
+STUDENT_NAME                                                                                          ENROLLMEN        GPA   GPA_RANK
+----------------------------------------------------------------------------------------------------- --------- ---------- ----------
+David Green                                                                                           15-JAN-24        2.9          4
+Nick Roberts                                                                                          15-JAN-24        2.8          5
+Ben Wright                                                                                            15-JAN-24        2.8          5
+Paul Thompson                                                                                         15-JAN-24        2.7          6
+Emma Davis                                                                                            01-SEP-24        3.9          1
+Opal Turner                                                                                           01-SEP-24        3.9          1
+Chloe Lopez                                                                                           01-SEP-24        3.9          1
+Mia Martin                                                                                            01-SEP-24        3.8          2
+Kara Carter                                                                                           01-SEP-24        3.7          3
+Yara Allen                                                                                            01-SEP-24        3.7          3
+Willow Sanchez                                                                                        01-SEP-24        3.7          3
+
+STUDENT_NAME                                                                                          ENROLLMEN        GPA   GPA_RANK
+----------------------------------------------------------------------------------------------------- --------- ---------- ----------
+Uma Rodriguez                                                                                         01-SEP-24        3.6          4
+Ivy Taylor                                                                                            01-SEP-24        3.6          4
+Sophia Evans                                                                                          01-SEP-24        3.6          4
+Gina Adams                                                                                            01-SEP-24        3.6          4
+Quinn Garcia                                                                                          01-SEP-24        3.5          5
+
+50 rows selected.
+
+
