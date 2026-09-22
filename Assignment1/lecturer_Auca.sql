@@ -29,3 +29,37 @@ from STUDENTS, not ENROLLMENTS.)*/
     select first_name || ' ' || last_name as student_name, enrollment_date from students 
     where enrollment_date >= date '2024-01-01' and email like '%email.com' order by enrollment_date; 
 
+/* Section B: Aggregation and Grouping
+======================================*/
+
+--B1. For each department, show the department name and the average salary of its
+--employees, rounded to 2 decimal places. Order by average salary descending.
+
+    select department, round(avg(salary),2) as Average_salary from employees group by department order by average_salary desc;
+
+--B2. Show each course's course name and how many students are enrolled in it (count of
+--rows in ENROLLMENTS per course_id), including courses with zero enrollments. Order by
+--enrollment count descending.
+    
+    select COUNT(*) as Total_students ,e.course_id, c.course_name from enrollments e inner join
+    courses c on e.course_id = c.course_id group by e.course_id, c.course_name;
+    
+--B3. Using HAVING, list only the courses that have more than 5 enrollments
+
+    select count(enrollment_id) as enrollments, e.course_id, c.course_name from enrollments e inner join
+    courses c on e.course_id = c.course_id group by e.course_id, c.course_name having count(enrollment_id) > 5;
+    
+--B4. For each student, show their full name and their average score across all their
+--enrollments, but only include students who have at least one enrollment with a non-NULL score.
+--Round the average to 1 decimal place.
+
+    select first_name || ' ' || last_name as Full_name, round(avg(e.score), 1) as average_score from students s  inner join
+    enrollments e on s.student_id = e.student_id where e.score IS NOT NULL group by s.first_name, s.last_name;
+    
+--B5. Find the highest, lowest, and average GPA across all students in a single query, each in its own labeled column.
+
+    select max(gpa) as Highest_gpa, min(gpa) as Lowest_gpa, avg(gpa) as Average_gpa from students;
+
+    
+
+    
