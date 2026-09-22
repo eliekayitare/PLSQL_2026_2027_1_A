@@ -206,8 +206,63 @@ group by d.department_name, mngr.first_name, mngr.last_name;
 
 The 5 rows were returned, computer scince has 60 number of employees, while Mathematics has 16 employees
 
+## SECTION D
 
+### D1: Students enrolled in PL/SQL Programming (CS202)
 
+**Query**
 
+[Your D1 query]
+
+**Testing Results**
+
+I executed the query in Oracle SQL Developer. It returned ___ students enrolled in PL/SQL Programming (CS202).
+
+### D2: Courses whose average score is above the overall average
+
+**Testing Results**
+
+I executed the correlated subquery successfully. It returned ___ courses whose average score was above the overall average.
+### D3: Employees with the highest salary in their department
+
+**Testing Results**
+
+I executed the query in Oracle SQL Developer. It returned ___ employees who had the highest salary in their respective departments. The result displayed their employee ID, names, and salary.
+### D4: Courses that have never had an enrollment
+
+**Testing Results**
+
+I executed the query in Oracle SQL Developer. It returned ___ courses that had no enrollment records.
+### SECTION E 
+### E1: Add advisor_id to STUDENTS and create a foreign key
+
+**Testing Results**
+
+I executed both ALTER TABLE commands in Oracle SQL Developer. The advisor_id column was added to the students table, and the foreign key constraint fk_students_advisor was created to reference employees(employee_id).
+### E2: Increase Engineering employees' salaries by 5%
+
+**Testing Results**
+
+I executed the UPDATE statement in Oracle SQL Developer. Oracle reported ___ rows updated. The salaries of employees in the Engineering department were increased by 5%.
+### E3: Delete verified active C-grade enrollments
+
+**Testing Results**
+
+First, I executed the SELECT statement to verify the enrollments matching the conditions. It returned ___ rows.
+
+After verifying the records, I executed the DELETE statement. Oracle reported ___ rows deleted.
+### E4: Create and test the honor_roll view
+
+**Testing Results**
+
+I executed the CREATE OR REPLACE VIEW statement successfully in Oracle SQL Developer. I then queried the honor_roll view using SELECT * FROM honor_roll. The view returned ___ students with GPA of 3.7 or above, ordered by GPA in descending order.
+### SECTION F
+
+### F1: Rank students by GPA within each enrollment-date cohort
+
+**Testing Results**
+
+I executed the analytic query in Oracle SQL Developer. The query returned ___ student records. Students were ranked by GPA within each enrollment-date group, with the highest GPA receiving the highest ranking position.
+The students with the highest GPA in each enrollment-date group received rank 1.
 
 
