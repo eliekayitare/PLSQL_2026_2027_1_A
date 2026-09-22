@@ -118,3 +118,34 @@ FROM courses c
 LEFT JOIN departments d 
 ON c.department = d.department_name;
 
+-- C3: List each employee together with their manager.
+-- A self-join is used because both employees and managers
+
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+        NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+FROM employees e
+LEFT JOIN employees m
+        ON e.manager_id = m.employee_id;
+
+-- C4: List all students who have no enrollments at all, using a JOIN and
+-- filtering for the missing side (no subquery).
+
+SELECT s.student_id, s.first_name, s.last_name
+FROM students s
+LEFT JOIN enrollments e
+        ON s.student_id = e.student_id
+WHERE e.student_id IS NULL;
+
+-- C5. List every department with its manager's name (DEPARTMENTS.manager_id → 
+-- EMPLOYEES.employee_id) and the number of employees in that department
+-- (matched by name), one row per department.
+
+SELECT d.department_name,
+        NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name,
+        COUNT(e.employee_id) AS employee_count
+FROM departments d
+LEFT JOIN employees m ON d.manager_id = m.employee_id
+LEFT JOIN employees e ON e.department = d.department_name
+GROUP BY d.department_name, m.first_name, m.last_name;
+
+-- SECTION D
