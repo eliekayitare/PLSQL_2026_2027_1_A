@@ -93,3 +93,28 @@ MIN(gpa) AS lowest_gpa,
 ROUND(AVG(gpa), 2) AS average_gpa
 FROM students;
 
+-- C1: List each enrollment as student full name, course name, and grade.
+-- Inner join across the three relevant tables using shared IDs.
+
+SELECT s.first_name ||' '|| s.last_name AS student_full_name,
+        c.course_name,
+        e.grade
+FROM students s
+INNER JOIN enrollments e
+        ON s.student_id = e.student_id
+INNER JOIN courses c
+        ON e.course_id = c.course_id;
+
+--  Starts from enrollments, then pulls in the matching student and
+--  the matching course for each row,so every enrollment shows up as
+--  one readable line with a name, a course, and a grade.
+
+-- C2: List every course with its department's budget.
+-- LEFT JOIN keeps courses even if no matching department is found.
+
+SELECT c.course_name,
+d.budget
+FROM courses c
+LEFT JOIN departments d 
+ON c.department = d.department_name;
+
