@@ -204,3 +204,18 @@ FROM courses
 WHERE course_id NOT IN (
 SELECT course_id FROM enrollments WHERE course_id IS NOT NULL
 );
+
+-- SECTION E:
+
+-- E1: Add advisor_id to STUDENTS, referencing EMPLOYEES.
+-- ALTER TABLE adds a new column with a foreign key constraint.
+
+ALTER TABLE students
+ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+-- E2: Give every employee in Engineering a 5% raise.
+-- UPDATE modifies existing rows that match the WHERE condition.
+
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
