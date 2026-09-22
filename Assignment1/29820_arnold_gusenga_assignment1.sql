@@ -149,3 +149,58 @@ LEFT JOIN employees e ON e.department = d.department_name
 GROUP BY d.department_name, m.first_name, m.last_name;
 
 -- SECTION D
+
+-- D1: Students enrolled in "PL/SQL Programming" (CS202), using a subquery.
+-- The subquery finds matching student_ids first, then the outer query looks them up.
+
+SELECT first_name, last_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id
+    FROM enrollments
+    WHERE course_id = (
+        SELECT course_id
+        FROM courses
+        WHERE course_code = 'CS202'
+    )
+);
+
+-- D2: Courses whose average score beats the overall average score.
+-- Correlated subquery: the inner query re-runs once per course,
+-- using that course's ID.
+
+SELECT c.course_name
+FROM courses c
+WHERE (SELECT AVG(en.score)
+       FROM enrollments en
+       WHERE en.course_id = c.course_id)
+      > (SELECT AVG(score)
+         FROM enrollments);
+
+-- For every row in COURSES, the first subquery calculates that
+--  specific course's average score (it's "correlated" 
+-- because it references c.course_id from the outer query
+--   it can't run standalone).
+
+-- D3: Employee(s) with the highest salary in their own department.
+-- Correlated subquery compares each employee's salary to the max in their department.
+
+SELECT e.first_name, e.last_name, e.salary, e.department
+FROM employees e
+WHERE e.salary = (
+    SELECT MAX(e2.salary)
+    FROM employees e2
+    WHERE e2.department = e.department
+);
+
+--Finds each employee's department max, then keeps only employees whose own
+-- salary equals it. Using = instead of ranking means salary ties both show up.
+
+-- D4: Courses that have never had a single enrollment.
+-- IN + subquery, using NOT IN against the list of course_ids that do have enrollments.
+
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+SELECT course_id FROM enrollments WHERE course_id IS NOT NULL
+);
