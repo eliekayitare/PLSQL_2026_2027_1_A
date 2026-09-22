@@ -1,4 +1,4 @@
-ASSIGNMENT REPORT
+ASSIGNMENT1 REPORT
 
 SECTION A
 A1. In this Queries we had to retrieve the frist name, last name, email and GPA of students which
