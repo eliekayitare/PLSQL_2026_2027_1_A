@@ -111,3 +111,18 @@ FROM   students s
 LEFT JOIN enrollments e ON e.student_id = s.student_id
 WHERE  e.enrollment_id IS NULL;
 
+
+-- C5: One row per department. Join to EMPLOYEES once as the manager (by id)
+-- and once as members (by department name). COUNT(m.employee_id) counts
+-- members; English has no manager and no employees, so it shows 'No Manager'
+-- and 0.
+SELECT d.department_name,
+       NVL(mgr.first_name || ' ' || mgr.last_name, 'No Manager') AS manager_name,
+       COUNT(m.employee_id) AS employee_count
+FROM   departments d
+LEFT JOIN employees mgr ON mgr.employee_id = d.manager_id
+LEFT JOIN employees m   ON m.department    = d.department_name
+GROUP BY d.department_id, d.department_name,
+         mgr.first_name, mgr.last_name;
+
+         
