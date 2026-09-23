@@ -59,6 +59,35 @@ from STUDENTS, not ENROLLMENTS.)*/
 --B5. Find the highest, lowest, and average GPA across all students in a single query, each in its own labeled column.
 
     select max(gpa) as Highest_gpa, min(gpa) as Lowest_gpa, avg(gpa) as Average_gpa from students;
+    
+/*Section C: Joins
+================== */
+
+--C1. List each enrollment as: student full name, course name, and grade. 
+--For all enrollments,using an inner join across the three relevant tables.
+
+    select s.first_name || ' ' || s.last_name as Full_name, c.course_name, e.grade from enrollments e inner join students s 
+    on e.student_id = s.student_id inner join courses c on e.course_id = c.course_id;
+    
+--C2. List every course together with the department's budget for the department that offers
+--it (match on courses.department to departments.department_name). Include courses even if nomatching department budget is found.
+
+    select c.course_name, d.budget from courses c left join departments d on c.department = d.department_name; 
+    
+--C3. Using a self-join on EMPLOYEES, list every employee's name next to their manager's
+--name. For employees with no manager, show 'No Manager' instead of NULL.
+    
+    SELECT  
+        e.first_name || ' ' || e.last_name AS employee_name,
+        CASE 
+            WHEN e.manager_id IS NULL THEN 'No Manager'
+            ELSE m.first_name || ' ' || m.last_name
+            END AS manager_name
+        FROM 
+            employees e
+        LEFT JOIN 
+            employees m ON e.manager_id = m.employee_id;
+
 
     
 
