@@ -13,3 +13,13 @@ FROM   courses
 WHERE  department = 'Computer Science'
 AND    credits = 4;
 
+-- A3: CASE evaluates top to bottom, so the first true branch wins:
+-- >= 3.7 Honors, else >= 3.0 Good, everything else Probation.
+-- || concatenates first and last name into one column.
+SELECT first_name || ' ' || last_name AS student_name,
+       CASE
+           WHEN gpa >= 3.7 THEN 'Honors'
+           WHEN gpa >= 3.0 THEN 'Good'
+           ELSE 'Probation'
+       END AS standing
+FROM   students;
