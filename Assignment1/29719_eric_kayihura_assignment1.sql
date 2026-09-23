@@ -77,18 +77,52 @@ from STUDENTS, not ENROLLMENTS.)*/
 --C3. Using a self-join on EMPLOYEES, list every employee's name next to their manager's
 --name. For employees with no manager, show 'No Manager' instead of NULL.
     
-    SELECT  
-        e.first_name || ' ' || e.last_name AS employee_name,
-        CASE 
-            WHEN e.manager_id IS NULL THEN 'No Manager'
-            ELSE m.first_name || ' ' || m.last_name
-            END AS manager_name
-        FROM 
-            employees e
-        LEFT JOIN 
-            employees m ON e.manager_id = m.employee_id;
-
-
+    select e.first_name || ' ' || e.last_name as Employee_name,
+    CASE
+    when e.manager_id is null then 'No manager'
+    else m.first_name || '' || M.last_name
+    end as Manager_name
+    from employees e
+    left join
+    employees m
+    on e.manager_id = m.employee_id;
     
+--C4. We perform a LEFT OUTER JOIN from STUDENTS to ENROLLMENTS, keeping all students,
+-- and then use the WHERE clause to check for NULL on the ENROLLMENTS side.
+    
+    select first_name || '' || last_name as student_name from students s
+    left join enrollments e on s.student_id = e.student_id
+    where e.enrollment_id is null;
+--C5. We join DEPARTMENTS to EMPLOYEES (m) to look up the manager's name, 
+-- and perform a LEFT JOIN to EMPLOYEES (e) on department name to count all members of that department.
 
+    select d.department_name, m.first_name || '' || m.last_name as Manager, count(e.employee_id) as Employee_count from 
+    departments d left join employees m on d.manager_id = m.manager_id
+    left join employees e on d.department_name = e.department
+    group by m.first_name, m.last_name, d.department_id, d.department_name; 
+    
+/*Section D: subqueries
+ ====================== */
+ 
+ --D1. Using a subquery (not a join), list the names of students who are enrolled in "PL/SQL Programming" (course code CS202).
+ 
+    select first_name || '' || last_name as Student_name from students where student_id in
+    (select student_id from enrollments where course_id =
+    (select course_id from courses where course_name = 'PL/SQL Programming'));
+    
+--D2. Using a correlated subquery, list every course whose average enrollment score is above the overall average score across all enrollments.
+
+    select c.course_name from courses c where (select AVG(e.score) from enrollments e where c.course_id = e.course_id)>
+    (select AVG(score) from enrollments);
+    
+--D3. Find the employee(s) with the highest salary in their own department, using a correlated
+--subquery (i.e., the employee's salary equals the max salary among employees in the same department).
+
+    select e1.first_name || ' ' || e1.last_name  as employee_name , e1.salary, e1.department from employees e1 where 
+    e1.salary = (select MAX(e2.salary) from employees e2 where e1.department = e2.department);
+    
+--D4. Using IN with a subquery, list the names of courses that have never had a single enrollment.
+
+    select course_name from courses where course_id not in(select distinct course_id from enrollments where 
+    course_id is not null);
     
