@@ -126,3 +126,37 @@ from STUDENTS, not ENROLLMENTS.)*/
     select course_name from courses where course_id not in(select distinct course_id from enrollments where 
     course_id is not null);
     
+/*Section E: Data definition and Manipulation
+  =========================================== */
+  
+--E1. Add advisor_id column to students as foreign key referencing employees(employee_id)
+
+    alter table students add advisor_id number references employees(employee_id);   
+    
+--E2. UPDATE statement that raises the salary of every employee in the "Engineering" department by 5%.
+
+    update employees set salary = salary * 1.05 where department = 'Engineering'; 
+    
+--E3. 
+   --Verification query to inspect rows targeted for deletion
+   
+        select enrollment_id, student_id, course_id, status, grade, score from enrollments where status = 'Active'
+        and grade = 'C' and score < 73;
+        
+    --Delete Active enrollments with a 'C' grade and score below 73
+    
+        delete from enrollments where status = 'Active' and grade = 'C' and score < 73;
+        
+--E4.
+    --create the view using standard CREATE VIEW syntax
+    
+        create view honor_roll as select first_name || ' ' || last_name as Full_name, gpa, enrollment_date
+        from students where gpa >= 3.7 order by gpa desc;
+    
+    -- Verification of Created view honor_roll
+    
+        select * from honor_roll;
+        
+
+
+
