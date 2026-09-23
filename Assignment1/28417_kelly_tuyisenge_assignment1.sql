@@ -273,3 +273,11 @@ ORDER BY course_name;
 -- students default to no advisor (NULL) until one is assigned.
 ALTER TABLE students
 ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+-- E2: Raise the salary of every employee in the Engineering department
+-- by 5%. Multiplying by 1.05 adds 5% on top of the current salary. The
+-- WHERE clause is essential here, since an UPDATE with no WHERE changes
+-- every row in the table.
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
