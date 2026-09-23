@@ -44,3 +44,12 @@ FROM   departments d
 LEFT JOIN employees e ON e.department = d.department_name
 GROUP BY d.department_name
 ORDER BY avg_salary DESC NULLS LAST;
+
+-- B2: LEFT JOIN keeps courses with zero enrollments. COUNT(e.enrollment_id)
+-- counts only matched rows (COUNT(*) would wrongly give 1 for empty courses).
+SELECT c.course_name,
+       COUNT(e.enrollment_id) AS enrollment_count
+FROM   courses c
+LEFT JOIN enrollments e ON e.course_id = c.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY enrollment_count DESC;
