@@ -147,3 +147,15 @@ WHERE  (SELECT AVG(e.score)
         WHERE  e.course_id = c.course_id)
        > (SELECT AVG(score) FROM enrollments);
 
+
+
+-- D3: Correlated subquery: for each employee, find the max salary in that
+-- employee's own department and keep the employee if the salary matches.
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+       e.department,
+       e.salary
+FROM   employees e
+WHERE  e.salary = (SELECT MAX(x.salary)
+                   FROM   employees x
+                   WHERE  x.department = e.department);
+
