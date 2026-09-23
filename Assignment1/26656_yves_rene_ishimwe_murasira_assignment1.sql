@@ -136,3 +136,14 @@ WHERE  student_id IN (SELECT student_id
                       WHERE  course_id = (SELECT course_id
                                           FROM   courses
                                           WHERE  course_code = 'CS202'));
+
+
+-- D2: Correlated subquery: for each course c, compute its own average score
+-- (linked by c.course_id) and compare it with the overall average score.
+SELECT c.course_name
+FROM   courses c
+WHERE  (SELECT AVG(e.score)
+        FROM   enrollments e
+        WHERE  e.course_id = c.course_id)
+       > (SELECT AVG(score) FROM enrollments);
+
