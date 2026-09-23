@@ -95,3 +95,11 @@ SELECT c.course_name,
        d.budget AS department_budget
 FROM   courses c
 LEFT JOIN departments d ON d.department_name = c.department;
+
+-- C3: Self-join: employees joined to employees (as manager) via manager_id.
+-- LEFT JOIN keeps employees with no manager; NVL replaces the NULL name.
+SELECT emp.first_name || ' ' || emp.last_name AS employee_name,
+       NVL(mgr.first_name || ' ' || mgr.last_name, 'No Manager') AS manager_name
+FROM   employees emp
+LEFT JOIN employees mgr ON mgr.employee_id = emp.manager_id;
+
