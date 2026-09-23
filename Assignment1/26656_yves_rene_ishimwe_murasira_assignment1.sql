@@ -33,3 +33,14 @@ FROM   students
 WHERE  LOWER(email) LIKE '%@email.com'
 AND    enrollment_date >= DATE '2024-01-01'
 ORDER BY enrollment_date;
+
+-- B1: LEFT JOIN from DEPARTMENTS so every department appears (English has no
+-- employees). Match on the department name, group per department, round the
+-- average to 2 decimals. NULLS LAST stops departments with no employees from
+-- appearing first (Oracle puts NULLs first in DESC order by default).
+SELECT d.department_name,
+       ROUND(AVG(e.salary), 2) AS avg_salary
+FROM   departments d
+LEFT JOIN employees e ON e.department = d.department_name
+GROUP BY d.department_name
+ORDER BY avg_salary DESC NULLS LAST;
