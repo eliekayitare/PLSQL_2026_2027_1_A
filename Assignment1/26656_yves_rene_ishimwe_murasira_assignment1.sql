@@ -180,3 +180,16 @@ CONSTRAINT fk_students_advisor REFERENCES employees(employee_id);
 UPDATE employees
 SET    salary = salary * 1.05
 WHERE  department = 'Engineering';
+
+-- E3 (step 1): SELECT to preview the rows the DELETE will affect.
+SELECT *
+FROM   enrollments
+WHERE  status = 'Active'
+AND    grade  = 'C'
+AND    score  < 73;
+
+-- E3 (step 2): DELETE with exactly the same WHERE clause as the SELECT above.
+DELETE FROM enrollments
+WHERE  status = 'Active'
+AND    grade  = 'C'
+AND    score  < 73;
