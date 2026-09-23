@@ -262,3 +262,14 @@ WHERE course_id NOT IN (SELECT course_id
                         FROM enrollments
                         WHERE course_id IS NOT NULL)
 ORDER BY course_name;
+
+-- ------------------------------------------------------------
+-- SECTION E: Data Definition & Manipulation
+-- ------------------------------------------------------------
+
+-- E1: Add a new column advisor_id to STUDENTS, referencing
+-- employees(employee_id), so each student can optionally be linked to
+-- an employee as their advisor. No NOT NULL is added, so existing
+-- students default to no advisor (NULL) until one is assigned.
+ALTER TABLE students
+ADD advisor_id NUMBER REFERENCES employees(employee_id);
