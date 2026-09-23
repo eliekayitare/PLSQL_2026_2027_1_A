@@ -61,3 +61,12 @@ FROM   courses c
 JOIN   enrollments e ON e.course_id = c.course_id
 GROUP BY c.course_id, c.course_name
 HAVING COUNT(e.enrollment_id) > 5;
+
+-- B4: WHERE score IS NOT NULL keeps only scored enrollments, so students with
+-- no scored enrollment drop out. Group per student, round average to 1 decimal.
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+       ROUND(AVG(e.score), 1)             AS avg_score
+FROM   students s
+JOIN   enrollments e ON e.student_id = s.student_id
+WHERE  e.score IS NOT NULL
+GROUP BY s.student_id, s.first_name, s.last_name;
