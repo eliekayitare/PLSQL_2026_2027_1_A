@@ -193,3 +193,17 @@ DELETE FROM enrollments
 WHERE  status = 'Active'
 AND    grade  = 'C'
 AND    score  < 73;
+
+
+-- E4 (step 1): View exposing full name, GPA and enrollment date for students
+-- with GPA >= 3.7. CREATE OR REPLACE lets you re-run the script safely.
+CREATE OR REPLACE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name,
+       gpa,
+       enrollment_date
+FROM   students
+WHERE  gpa >= 3.7
+ORDER BY gpa DESC;
+
+-- E4 (step 2): Query used to check the view.
+SELECT * FROM honor_roll;
