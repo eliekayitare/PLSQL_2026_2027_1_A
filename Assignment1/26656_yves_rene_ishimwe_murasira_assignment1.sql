@@ -159,3 +159,11 @@ WHERE  e.salary = (SELECT MAX(x.salary)
                    FROM   employees x
                    WHERE  x.department = e.department);
 
+
+-- D4: NOT IN with a subquery listing every course_id that has enrollments.
+-- The IS NOT NULL filter guards against a NULL making NOT IN return no rows.
+SELECT course_name
+FROM   courses
+WHERE  course_id NOT IN (SELECT course_id
+                         FROM   enrollments
+                         WHERE  course_id IS NOT NULL);
