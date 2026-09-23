@@ -207,3 +207,13 @@ ORDER BY gpa DESC;
 
 -- E4 (step 2): Query used to check the view.
 SELECT * FROM honor_roll;
+
+
+-- F1: RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) restarts
+-- the ranking inside each enrollment_date cohort; ties share a rank.
+SELECT first_name || ' ' || last_name AS student_name,
+       enrollment_date,
+       gpa,
+       RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) AS gpa_rank
+FROM   students
+ORDER BY enrollment_date, gpa_rank;
