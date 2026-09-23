@@ -143,7 +143,7 @@ from STUDENTS, not ENROLLMENTS.)*/
         select enrollment_id, student_id, course_id, status, grade, score from enrollments where status = 'Active'
         and grade = 'C' and score < 73;
         
-    --Delete Active enrollments with a 'C' grade and score below 73
+    --Delete 'Active' enrollments with a 'C' grade and score below 73
     
         delete from enrollments where status = 'Active' and grade = 'C' and score < 73;
         
@@ -156,6 +156,16 @@ from STUDENTS, not ENROLLMENTS.)*/
     -- Verification of Created view honor_roll
     
         select * from honor_roll;
+        
+/* Section F: Bonus
+  =================*/
+  
+--F1. Rank students by Gpa within their enrollment date cohort
+    
+    select first_name || ' ' || last_name as Full_name, gpa, enrollment_date,
+    RANK() OVER( PARTITION BY enrollment_date order by gpa desc) as Student_rank
+    from students order by enrollment_date, Student_rank;
+  
         
 
 
