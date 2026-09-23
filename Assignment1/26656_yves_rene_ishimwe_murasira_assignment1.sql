@@ -103,3 +103,11 @@ SELECT emp.first_name || ' ' || emp.last_name AS employee_name,
 FROM   employees emp
 LEFT JOIN employees mgr ON mgr.employee_id = emp.manager_id;
 
+-- C4: LEFT JOIN students to enrollments; students with no match have NULL in
+-- the enrollments side, so filter on that NULL (anti-join, no subquery).
+SELECT s.student_id,
+       s.first_name || ' ' || s.last_name AS student_name
+FROM   students s
+LEFT JOIN enrollments e ON e.student_id = s.student_id
+WHERE  e.enrollment_id IS NULL;
+
