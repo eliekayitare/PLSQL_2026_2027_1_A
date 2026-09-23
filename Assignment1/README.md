@@ -1,4 +1,4 @@
-# Assignment 1 – Core SQL
+# # INSY 8311 – Assignment 1: SQL Mastery | README
 
 **Name:** Cedrick Rukundo
 **Student ID:** 27946
