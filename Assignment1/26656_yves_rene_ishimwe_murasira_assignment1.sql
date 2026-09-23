@@ -23,3 +23,13 @@ SELECT first_name || ' ' || last_name AS student_name,
            ELSE 'Probation'
        END AS standing
 FROM   students;
+
+-- A4: LIKE '%@email.com' matches the email domain (LOWER makes it
+-- case-insensitive). enrollment_date comes from STUDENTS, not ENROLLMENTS.
+-- DATE '2024-01-01' is an ANSI date literal; >= gives "on or after".
+SELECT first_name || ' ' || last_name AS student_name,
+       enrollment_date
+FROM   students
+WHERE  LOWER(email) LIKE '%@email.com'
+AND    enrollment_date >= DATE '2024-01-01'
+ORDER BY enrollment_date;
