@@ -86,3 +86,12 @@ SELECT s.first_name || ' ' || s.last_name AS student_name,
 FROM   enrollments e
 JOIN   students s ON s.student_id = e.student_id
 JOIN   courses  c ON c.course_id  = e.course_id;
+
+
+-- C2: LEFT JOIN so courses appear even if their department is missing from
+-- DEPARTMENTS. Match on course.department = department_name.
+SELECT c.course_name,
+       c.department,
+       d.budget AS department_budget
+FROM   courses c
+LEFT JOIN departments d ON d.department_name = c.department;
