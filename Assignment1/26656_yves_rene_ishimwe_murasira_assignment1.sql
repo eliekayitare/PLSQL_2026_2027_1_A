@@ -125,4 +125,14 @@ LEFT JOIN employees m   ON m.department    = d.department_name
 GROUP BY d.department_id, d.department_name,
          mgr.first_name, mgr.last_name;
 
-         
+
+
+-- D1: Inner subquery finds the course_id for CS202 (by code, not hardcoded);
+-- middle subquery finds students enrolled in it; outer query returns names.
+SELECT first_name || ' ' || last_name AS student_name
+FROM   students
+WHERE  student_id IN (SELECT student_id
+                      FROM   enrollments
+                      WHERE  course_id = (SELECT course_id
+                                          FROM   courses
+                                          WHERE  course_code = 'CS202'));
