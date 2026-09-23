@@ -174,3 +174,9 @@ WHERE  course_id NOT IN (SELECT course_id
 ALTER TABLE students
 ADD advisor_id NUMBER
 CONSTRAINT fk_students_advisor REFERENCES employees(employee_id);
+
+-- E2: Raise Engineering salaries by 5%. Run this ONCE only; running it twice
+-- compounds the raise. Check with a SELECT first, then COMMIT or ROLLBACK.
+UPDATE employees
+SET    salary = salary * 1.05
+WHERE  department = 'Engineering';
