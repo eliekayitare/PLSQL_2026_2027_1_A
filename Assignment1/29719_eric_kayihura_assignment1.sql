@@ -1,18 +1,15 @@
 /*Section A: Filtering, Sorting, and Expressions
 ================================================ */
 
--- A1. Show first name, last name, and email of all students with a GPA of 3.5 or higher,
---ordered from highest to lowest GPA.
+-- A1. Filter students with GPA >= 3.5 and sort ascending
 
     select first_name, last_name, email, gpa from students where gpa>=3.5 order by gpa desc;
 
--- A2. List all courses in the "Computer Science" department that carry 4 credits, showing
---course name, course code, and instructor
+-- A2. Filter 4-credit courses within the computer Science department
 
     select course_name, course_code, instructor from courses where credits = 4 and department = 'Computer Science';
 
--- A3. Using CASE, produce a report of every student's name and a new column standing that shows 'Honors' for GPA ? 3.7, 
---'Good' for GPA between 3.0 and 3.69, and 'Probation' for anything below 3
+-- A3. Categorize Student academic standing based on GPA ranges using Case
 
     select first_name || ' ' || last_name as Student_name,
     case
@@ -22,9 +19,7 @@
     end as Standing
     from students;
     
-/* A4. List all students whose email domain is email.com and who enrolled on or after 1-JAN-2024, 
-showing name and enrollment date, sorted by enrollment date. (Use enrollment_date
-from STUDENTS, not ENROLLMENTS.)*/
+-- A4. Filter students by email domain and enrollment date on or after jan 1, 2024
 
     select first_name || ' ' || last_name as student_name, enrollment_date from students 
     where enrollment_date >= date '2024-01-01' and email like '%email.com' order by enrollment_date; 
@@ -32,51 +27,42 @@ from STUDENTS, not ENROLLMENTS.)*/
 /* Section B: Aggregation and Grouping
 ======================================*/
 
---B1. For each department, show the department name and the average salary of its
---employees, rounded to 2 decimal places. Order by average salary descending.
+--B1. Calculate average salary per department rounded to 2 decimals, sorted descending
 
     select department, round(avg(salary),2) as Average_salary from employees group by department order by average_salary desc;
 
---B2. Show each course's course name and how many students are enrolled in it (count of
---rows in ENROLLMENTS per course_id), including courses with zero enrollments. Order by
---enrollment count descending.
+--B2. Count enrolled students per course using an inner join and group by
     
     select COUNT(*) as Total_students ,e.course_id, c.course_name from enrollments e inner join
     courses c on e.course_id = c.course_id group by e.course_id, c.course_name;
     
---B3. Using HAVING, list only the courses that have more than 5 enrollments
+--B3. Filter course groups having more than 5 total enrollments
 
     select count(enrollment_id) as enrollments, e.course_id, c.course_name from enrollments e inner join
     courses c on e.course_id = c.course_id group by e.course_id, c.course_name having count(enrollment_id) > 5;
     
---B4. For each student, show their full name and their average score across all their
---enrollments, but only include students who have at least one enrollment with a non-NULL score.
---Round the average to 1 decimal place.
+--B4. Calculate student average scores ignoring Nulls, rounded to 1 decimal place
 
     select first_name || ' ' || last_name as Full_name, round(avg(e.score), 1) as average_score from students s  inner join
     enrollments e on s.student_id = e.student_id where e.score IS NOT NULL group by s.first_name, s.last_name;
     
---B5. Find the highest, lowest, and average GPA across all students in a single query, each in its own labeled column.
+--B5. Aggregate overall student GPA stats (max, min and average) in a single row
 
     select max(gpa) as Highest_gpa, min(gpa) as Lowest_gpa, avg(gpa) as Average_gpa from students;
     
 /*Section C: Joins
 ================== */
 
---C1. List each enrollment as: student full name, course name, and grade. 
---For all enrollments,using an inner join across the three relevant tables.
+--C1. Join students, enrollments, and courses to display student name and grade
 
     select s.first_name || ' ' || s.last_name as Full_name, c.course_name, e.grade from enrollments e inner join students s 
     on e.student_id = s.student_id inner join courses c on e.course_id = c.course_id;
     
---C2. List every course together with the department's budget for the department that offers
---it (match on courses.department to departments.department_name). Include courses even if nomatching department budget is found.
+--C2. Left join courses to departments to preserve courses without matching department budgets
 
     select c.course_name, d.budget from courses c left join departments d on c.department = d.department_name; 
     
---C3. Using a self-join on EMPLOYEES, list every employee's name next to their manager's
---name. For employees with no manager, show 'No Manager' instead of NULL.
-    
+--C3. Self-join employees on manager_id and use CASE to handle top-level managers without a manager
     select e.first_name || ' ' || e.last_name as Employee_name,
     CASE
     when e.manager_id is null then 'No manager'
@@ -87,14 +73,12 @@ from STUDENTS, not ENROLLMENTS.)*/
     employees m
     on e.manager_id = m.employee_id;
     
---C4. We perform a LEFT OUTER JOIN from STUDENTS to ENROLLMENTS, keeping all students,
--- and then use the WHERE clause to check for NULL on the ENROLLMENTS side.
+--C4.Left join students to enrollments and filter for Null to find students with zero enrollments
     
     select first_name || '' || last_name as student_name from students s
     left join enrollments e on s.student_id = e.student_id
     where e.enrollment_id is null;
---C5. We join DEPARTMENTS to EMPLOYEES (m) to look up the manager's name, 
--- and perform a LEFT JOIN to EMPLOYEES (e) on department name to count all members of that department.
+--C5. Left join manager details and aggregate department employee counts
 
     select d.department_name, m.first_name || '' || m.last_name as Manager, count(e.employee_id) as Employee_count from 
     departments d left join employees m on d.manager_id = m.manager_id
@@ -104,24 +88,23 @@ from STUDENTS, not ENROLLMENTS.)*/
 /*Section D: subqueries
  ====================== */
  
- --D1. Using a subquery (not a join), list the names of students who are enrolled in "PL/SQL Programming" (course code CS202).
+ --D1. Filter students enrolled in PL/SQL using nested IN subqueries instead of joins
  
     select first_name || '' || last_name as Student_name from students where student_id in
     (select student_id from enrollments where course_id =
     (select course_id from courses where course_name = 'PL/SQL Programming'));
     
---D2. Using a correlated subquery, list every course whose average enrollment score is above the overall average score across all enrollments.
+--D2. Use a correlated subquery to find courses whose average score exceeds the global average
 
     select c.course_name from courses c where (select AVG(e.score) from enrollments e where c.course_id = e.course_id)>
     (select AVG(score) from enrollments);
     
---D3. Find the employee(s) with the highest salary in their own department, using a correlated
---subquery (i.e., the employee's salary equals the max salary among employees in the same department).
+--D3. Use a correlated subquery to identify employees earning the top salary in their department
 
     select e1.first_name || ' ' || e1.last_name  as employee_name , e1.salary, e1.department from employees e1 where 
     e1.salary = (select MAX(e2.salary) from employees e2 where e1.department = e2.department);
     
---D4. Using IN with a subquery, list the names of courses that have never had a single enrollment.
+--D4. Find courses with no enrollment records using NOT IN with a non null subquery filter
 
     select course_name from courses where course_id not in(select distinct course_id from enrollments where 
     course_id is not null);
