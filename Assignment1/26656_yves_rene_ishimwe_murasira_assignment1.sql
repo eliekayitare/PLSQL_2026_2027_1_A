@@ -76,3 +76,13 @@ SELECT MAX(gpa)           AS highest_gpa,
        MIN(gpa)           AS lowest_gpa,
        ROUND(AVG(gpa), 2) AS average_gpa
 FROM   students;
+
+
+-- C1: Inner join across STUDENTS -> ENROLLMENTS -> COURSES; only enrollments
+-- with matching rows in all three tables are returned.
+SELECT s.first_name || ' ' || s.last_name AS student_name,
+       c.course_name,
+       e.grade
+FROM   enrollments e
+JOIN   students s ON s.student_id = e.student_id
+JOIN   courses  c ON c.course_id  = e.course_id;
