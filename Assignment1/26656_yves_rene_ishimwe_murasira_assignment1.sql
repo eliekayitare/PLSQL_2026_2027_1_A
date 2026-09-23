@@ -53,3 +53,11 @@ FROM   courses c
 LEFT JOIN enrollments e ON e.course_id = c.course_id
 GROUP BY c.course_id, c.course_name
 ORDER BY enrollment_count DESC;
+
+-- B3: HAVING filters after grouping (WHERE cannot filter on aggregates).
+SELECT c.course_name,
+       COUNT(e.enrollment_id) AS enrollment_count
+FROM   courses c
+JOIN   enrollments e ON e.course_id = c.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.enrollment_id) > 5;
