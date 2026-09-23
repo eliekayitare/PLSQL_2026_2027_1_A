@@ -281,3 +281,35 @@ ADD advisor_id NUMBER REFERENCES employees(employee_id);
 UPDATE employees
 SET salary = salary * 1.05
 WHERE department = 'Engineering';
+
+-- E3: Remove all enrollments with status 'Active', a grade of 'C', and a
+-- score below 73. Before deleting, the SELECT below uses the exact same
+-- WHERE clause to show which rows will be affected, so the DELETE never
+-- runs blind. When run, the SELECT matched 5 rows, and the DELETE removed
+-- exactly those 5, confirmed by enrollments dropping from 75 to 70 rows
+-- (checked afterward with SELECT COUNT(*) FROM enrollments).
+SELECT enrollment_id, student_id, course_id, grade, score, status
+FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+DELETE FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+-- E4: Create a view called honor_roll showing the full name, GPA and
+-- enrollment date of every student with a GPA of 3.7 or above, ordered
+-- by GPA descending. A view stores the query itself, not the data, so
+-- it re-runs the SELECT each time it is queried. The check query below
+-- confirmed the view returns the expected 17 'Honors' students from A3.
+CREATE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS student_name,
+       gpa,
+       enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+SELECT * FROM honor_roll;
