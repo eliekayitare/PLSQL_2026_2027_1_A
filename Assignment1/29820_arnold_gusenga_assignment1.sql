@@ -219,3 +219,33 @@ ADD advisor_id NUMBER REFERENCES employees(employee_id);
 UPDATE employees
 SET salary = salary * 1.05
 WHERE department = 'Engineering';
+
+-- E3: Delete Active enrollments graded C with a score below 73.
+-- SELECT first to confirm which rows would be affected, then DELETE.
+
+SELECT * from 
+enrollments where status = 'Active'
+and grade  = 'C'
+and score < 73;
+
+DELETE FROM 
+enrollments where status = 'Active'
+and grade  = 'C'
+and score < 73;
+
+-- The SELECT uses the exact same WHERE condition as the DELETE, so whatever
+-- rows it shows you are precisely the rows that will be removed.
+
+-- E4: Create a view of honors students (GPA >= 3.7).
+-- CREATE VIEW saves a reusable query; SELECT * checks it.
+
+
+CREATE OR REPLACE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name,
+gpa,
+enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+SELECT * FROM honor_roll;
