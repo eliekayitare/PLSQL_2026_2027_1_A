@@ -1,114 +1,95 @@
 # INSY 8311 – Database Development with PL/SQL
-## Assignment 1: SQL Mastering
+## Assignment 1: SQL Mastery
 
 **Student Name:** Mutangana Benoni  
 **Student ID:** 20252SEN412  
-**Branch:** `20252SEN412_Mutangana_Benoni_assignment1`
+**Git Branch:** `20252SEN412_Mutangana_Benoni_assignment1`
 
-## 1. Overview
+## How to Run the SQL Queries
 
-This submission contains my SQL solutions for INSY 8311 – Database Development with PL/SQL, Assignment 1: SQL Mastery.
+This README explains how another person can run the submitted SQL file.
 
-The submitted SQL follows the assignment structure:
+### 1. Requirements
 
-- Section A – Filtering, Sorting, and Expressions
-- Section B – Aggregation and Grouping
-- Section C – Joins
-- Section D – Subqueries
-- Section E – Data Definition and Manipulation
-- Section F – Bonus
+Use an **Oracle Database** environment and an Oracle SQL client such as **Oracle SQL Developer** or SQL*Plus.
 
-The SQL file contains comments before the individual tasks explaining what each statement does.
+The script is intended for the assignment's **XEPDB1** environment and expects these tables:
 
-## 2. Database Testing
+```text
+STUDENTS
+COURSES
+ENROLLMENTS
+EMPLOYEES
+DEPARTMENTS
+```
 
-I tested the submitted SQL against the Oracle XEPDB1 database environment using the assignment schema on my computer.
+### 2. Connect to the Database
 
-### Testing procedure
+1. Start Oracle Database.
+2. Make sure the **XEPDB1** pluggable database is available.
+3. Open Oracle SQL Developer.
+4. Connect using the lecturer-provided assignment schema/user for XEPDB1.
+5. Confirm that the connection is to the correct assignment schema before executing the script.
 
-1. Connected to the Oracle database and the appropriate assignment schema.
-2. Executed the queries section by section.
-3. Checked the SQL output and confirmed that the requested columns and conditions were being applied.
-4. Verified filtering and ordering in Section A.
-5. Verified aggregate calculations, grouping, and `HAVING` conditions in Section B.
-6. Verified inner joins, left joins, and the employee self-join in Section C.
-7. Verified the required subqueries and correlated subqueries in Section D.
-8. Tested the DDL and DML statements in Section E.
-9. Verified the `honor_roll` view after creation.
-10. Tested the bonus `RANK()` query in Section F.
-11. Rechecked the completed SQL file after testing.
+### 3. Open the SQL File
 
-### Testing result
+Open:
 
-**All queries in the submitted SQL file were tested successfully. No unresolved SQL errors remained after testing.**
+```text
+20252SEN412_Mutangana_Benoni_assignment1.sql
+```
 
-The returned results were reviewed to confirm that the queries followed the requirements of each assignment question.
+### 4. Run Section A
 
-## 3. Section Verification
+Run the statements under **SECTION A: FILTERING, SORTING, AND EXPRESSIONS**.
 
-### Section A – Filtering, Sorting, and Expressions
+Review each result after execution.
 
-- **A1:** GPA filtering and descending GPA ordering tested successfully.
-- **A2:** Computer Science courses with 4 credits tested successfully.
-- **A3:** GPA classification using `CASE` tested successfully.
-- **A4:** `email.com` filtering and the required enrollment-date condition tested successfully.
+### 5. Run Section B
 
-### Section B – Aggregation and Grouping
+Run **SECTION B: AGGREGATION AND GROUPING** and review the aggregate and grouped results.
 
-- **B1:** Department average salary calculation, rounding, and ordering tested successfully.
-- **B2:** Course enrollment counts, including zero-enrollment courses, tested successfully.
-- **B3:** `HAVING COUNT(...) > 5` tested successfully.
-- **B4:** Student average-score calculation using non-NULL scores tested successfully.
-- **B5:** Maximum, minimum, and average GPA calculation tested successfully.
+### 6. Run Section C
 
-### Section C – Joins
+Run **SECTION C: JOINS** and review the inner joins, left joins, self-join, and missing-enrollment query.
 
-- **C1:** Inner join across `STUDENTS`, `ENROLLMENTS`, and `COURSES` tested successfully.
-- **C2:** Left join between courses and departments tested successfully.
-- **C3:** Employee-manager self-join tested successfully.
-- **C4:** Students without enrollments tested successfully.
-- **C5:** Departments, managers, and employee counts tested successfully.
+### 7. Run Section D
 
-### Section D – Subqueries
+Run **SECTION D: SUBQUERIES** and review the nested and correlated subquery results.
 
-- **D1:** Subquery for students enrolled in `CS202` tested successfully.
-- **D2:** Correlated subquery comparing course averages with the overall average tested successfully.
-- **D3:** Correlated subquery for the highest salary within each department tested successfully.
-- **D4:** `IN` with a subquery for courses without enrollments tested successfully.
+### 8. Run Section E Carefully
 
-### Section E – Data Definition and Manipulation
+Run **SECTION E: DATA DEFINITION AND MANIPULATION** in order.
 
-- **E1:** `advisor_id` and the foreign-key constraint to `EMPLOYEES(employee_id)` tested successfully.
-- **E2:** 5% Engineering salary update tested successfully.
-- **E3:** The required preview `SELECT` and `DELETE` were tested successfully.
-- **E4:** `honor_roll` view creation and verification tested successfully.
+This section changes the database by:
+- adding `advisor_id` to `STUDENTS`;
+- creating a foreign key;
+- increasing Engineering salaries by 5%;
+- deleting selected enrollment records;
+- creating/replacing the `honor_roll` view.
 
-### Section F – Bonus
+**Important:** E3 deliberately performs a `SELECT` before the `DELETE` so the affected rows can be reviewed. Do not repeatedly execute Section E on the same database unless the assignment schema has been reset.
 
-- **F1:** `RANK()` partitioned by `enrollment_date` and ordered by GPA tested successfully.
+### 9. Run Section F
 
-## 4. Submission Structure
+Run the **SECTION F: BONUS** query. It uses `RANK()` to rank students by GPA within each `enrollment_date` cohort.
 
-The final `Assignment1` folder contain:
+### 10. Verify the Results
 
+After execution:
+- check each result set against the question;
+- confirm there are no unresolved Oracle SQL errors;
+- confirm joins return the required records;
+- confirm aggregate calculations and ordering;
+- confirm the Section E changes were applied only to the intended assignment schema.
 
+### 11. Submission Files
+
+```text
 Assignment1/
 ├── 20252SEN412_Mutangana_Benoni_assignment1.sql
 ├── 20252SEN412_Mutangana_Benoni_assignment1.pdf
 └── README.md
+```
 
-
-## 5. Git Branch
-
-The assignment is prepared on the dedicated branch:
-
-
-20252SEN412_Mutangana_Benoni_assignment1
-
-The work is kept separate from the `main` branch.
-
-## 6. Conclusion
-
-The assignment was completed and tested against the Oracle XEPDB1 environment. The SQL demonstrates the required techniques in filtering, expressions, aggregation, grouping, joins, subqueries, DDL, DML, views, and window functions.
-
-All submitted SQL tasks were tested successfully before final submission.
+The SQL statements should be executed in the order presented in the SQL file.
