@@ -69,3 +69,41 @@ SELECT MAX(gpa) AS highest_gpa,
 FROM students;
 
 
+-- SECTION C
+
+-- C1: Every enrollment showing student name, course name, and grade (inner joins).
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+       c.course_name,
+       e.grade
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c  ON e.course_id  = c.course_id;
+
+-- C2: Every course with its department's budget (LEFT JOIN keeps unmatched courses).
+SELECT c.course_name, d.budget
+FROM courses c
+LEFT JOIN departments d ON c.department = d.department_name;
+
+-- C3: Employee name next to manager name, showing 'No Manager' when NULL.
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+       NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id;
+
+-- C4: Students with no enrollments (LEFT JOIN + filter for the missing side).
+SELECT s.first_name, s.last_name
+FROM students s
+LEFT JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.enrollment_id IS NULL;
+
+-- C5: Each department with its manager's name and employee count.
+SELECT d.department_name,
+       m.first_name || ' ' || m.last_name AS manager_name,
+       COUNT(e.employee_id) AS employee_count
+FROM departments d
+LEFT JOIN employees m ON d.manager_id = m.employee_id
+LEFT JOIN employees e ON e.department = d.department_name
+GROUP BY d.department_id, d.department_name,
+         m.first_name, m.last_name
+ORDER BY d.department_name;
+
