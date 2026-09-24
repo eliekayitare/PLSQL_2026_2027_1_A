@@ -5,6 +5,84 @@
 - **Database Schema:** STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, DEPARTMENTS
 - **Target Database:** Oracle Database (XEPDB1)
 - **SQL Script:** `26591_rutaro_ngabonziza_didace_assignment1.sql`
+- **Report:** `26591_rutaro_ngabonziza_didace_assignment1_report.pdf`
+
+---
+
+## How to Run the SQL Queries
+
+### 1. Prerequisites
+
+- Oracle Database (XE 21c or later) with the pluggable database **XEPDB1** running.
+- A SQL client: **Oracle SQL Developer** or **SQL\*Plus** (both come free with Oracle).
+- A database user that owns (or can query and modify) the five tables: `STUDENTS`, `COURSES`, `ENROLLMENTS`, `EMPLOYEES` and `DEPARTMENTS`.
+
+> The script does **not** create the tables or insert data. Load the course schema and sample data first, otherwise every query will fail with `ORA-00942: table or view does not exist`.
+
+### 2. Get the files
+
+Switch to the branch `26591_rutaro_ngabonziza_didace_assignment1` and open the `Assignment1` folder:
+
+```bash
+git checkout 26591_rutaro_ngabonziza_didace_assignment1
+cd Assignment1
+```
+
+### 3. Connect to the database
+
+**SQL Developer**
+
+1. Click **+ (New Connection)**.
+2. Enter your username and password.
+3. Set Hostname `localhost`, Port `1521`, and choose **Service name** `XEPDB1`.
+4. Click **Test**, then **Connect**.
+
+**SQL\*Plus**
+
+```bash
+sqlplus your_user/your_password@localhost:1521/XEPDB1
+```
+
+### 4. Check that the tables exist
+
+```sql
+SELECT table_name
+FROM user_tables
+WHERE table_name IN ('STUDENTS', 'COURSES', 'ENROLLMENTS', 'EMPLOYEES', 'DEPARTMENTS');
+```
+
+All five table names should appear in the result.
+
+### 5. Run the script
+
+**SQL Developer:** open `26591_rutaro_ngabonziza_didace_assignment1.sql` with **File > Open** and press **F5 (Run Script)** to run every query. To run a single query, put the cursor on it and press **Ctrl + Enter**. The results appear in the **Script Output** or **Query Result** tab.
+
+**SQL\*Plus:** from the `Assignment1` folder, run:
+
+```sql
+@26591_rutaro_ngabonziza_didace_assignment1.sql
+```
+
+The queries run in order: Section A, B, C and D only read data. Section E changes the database. Section F reads data.
+
+### 6. Section E warnings
+
+- **E1** adds the `advisor_id` column. Running it a second time fails with `ORA-01430: column being added already exists in table`. That error is expected on a re-run.
+- **E2** (`UPDATE`) and **E3** (`DELETE`) change data. The script has no explicit `COMMIT`. However, **E4 (`CREATE VIEW`) is DDL, and Oracle commits automatically before any DDL**. So when you run the whole script with F5 or `@`, the E2 and E3 changes become permanent.
+- To test E2 and E3 without keeping the changes, run them one at a time with **Ctrl + Enter**, look at the result, and then undo them *before* running E4:
+
+```sql
+ROLLBACK;  -- undo the E2 salary raise and the E3 deletion
+```
+
+- Running E2 again raises the Engineering salaries by another 5%. Rerun the full script only on fresh data.
+
+- To undo E1 and E4 and restore the original structure:
+
+```sql
+ALTER TABLE students DROP COLUMN advisor_id;
+DROP VIEW honor_roll;
+```
 
 ---
 
@@ -440,4 +518,9 @@ ORDER BY enrollment_date, cohort_rank;
 **Explanation**
 
 Uses DENSE_RANK with a window function, partitioning students by enrollment date so each cohort gets its own 1-based GPA ranking without gaps.
+
+---
+
+## Screenshot
+
 <img width="1913" height="1077" alt="image" src="https://github.com/user-attachments/assets/16223055-671c-482e-b387-0ff3fbec036c" />
