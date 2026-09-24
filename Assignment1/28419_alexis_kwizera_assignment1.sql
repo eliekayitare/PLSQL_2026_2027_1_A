@@ -37,7 +37,7 @@ select s.first_name || ' ' || s.last_name as full_name, c.course_name, e.grade f
 select c.course_name, d.budget from courses c left join departments d on c.department = d.department_name;
 
 --C3
-select e.first_name || ' ' || e.last_name as employee_name, nvl(m.first_name || ' ' || m.last_name, 'No Manager') as manager_name from employees e left join employees m on e.manager_id = m.employee_id;
+select e.first_name || ' ' || e.last_name as employee_name, case when m.employee_id is null then 'No Manager' else m.first_name || ' ' || m.last_name end as manager_name from employees e left join employees m on e.manager_id = m.employee_id;
 
 -- C4
 select s.first_name, s.last_name from students s left join enrollments e on s.student_id = e.student_id where e.student_id is null;
