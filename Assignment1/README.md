@@ -93,7 +93,7 @@ If your numbers are different, the results below will not match.
    - **Run everything:** press **F5** (Run Script). All results appear in the **Script Output** tab, in order.
    - **Run one query:** click anywhere inside that query and press **Ctrl + Enter** (Run Statement). The result appears in the **Query Result** tab.
 
-### ⚠️ Important: Section E changes the data
+### Important: Section E changes the data
 
 The queries in Section E **permanently change** the database:
 
