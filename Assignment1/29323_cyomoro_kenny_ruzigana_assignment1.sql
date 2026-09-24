@@ -144,3 +144,40 @@ WHERE course_id NOT IN (
     SELECT course_id FROM enrollments
 );
 
+
+-- SECTION E
+
+-- E1: Add advisor_id column to students, referencing employees.
+ALTER TABLE students
+ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+-- E2: Give Engineering employees a 5% raise.
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+-- E3a: Preview the rows that will be deleted.
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+-- E3b: Delete those rows.
+DELETE FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+-- E4a: Create the honor_roll view (GPA >= 3.7, ordered by GPA).
+CREATE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name,
+       gpa,
+       enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+-- E4b: Check the view.
+SELECT * FROM honor_roll;
+
