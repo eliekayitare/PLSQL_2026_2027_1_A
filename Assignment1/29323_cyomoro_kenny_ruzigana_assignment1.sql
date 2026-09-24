@@ -107,3 +107,40 @@ GROUP BY d.department_id, d.department_name,
          m.first_name, m.last_name
 ORDER BY d.department_name;
 
+
+-- SECTION D
+
+-- D1: Names of students enrolled in "PL/SQL Programming" (CS202) using a subquery.
+SELECT first_name, last_name
+FROM students
+WHERE student_id IN (
+    SELECT e.student_id
+    FROM enrollments e
+    JOIN courses c ON e.course_id = c.course_id
+    WHERE c.course_code = 'CS202'
+);
+
+-- D2: Courses whose average score is above the overall average score (correlated subquery).
+SELECT c.course_name
+FROM courses c
+WHERE (SELECT AVG(e.score)
+       FROM enrollments e
+       WHERE e.course_id = c.course_id) >
+      (SELECT AVG(score) FROM enrollments);
+
+-- D3: Employee(s) with the highest salary in their own department (correlated subquery).
+SELECT e.first_name, e.last_name, e.department, e.salary
+FROM employees e
+WHERE e.salary = (
+    SELECT MAX(e2.salary)
+    FROM employees e2
+    WHERE e2.department = e.department
+);
+
+-- D4: Courses that have never had a single enrollment (NOT IN subquery).
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+    SELECT course_id FROM enrollments
+);
+
