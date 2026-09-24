@@ -1,112 +1,155 @@
-# # INSY 8311 – Assignment 1: SQL Mastery | README
+# INSY 8311 – Assignment 1: SQL Queries
 
-**Name:** Cedrick Rukundo
-**Student ID:** 27946
-**Course:** Database Development with PL/SQL
-**Group:** A
-**Branch:** 27946_cedrick_rukundo_assignment1
+| | |
+|---|---|
+| **Name** | Cedrick Rukundo |
+| **Student ID** | 27946 |
+| **Course** | Database Development with PL/SQL |
+| **Group** | A |
+| **Branch** | `27946_cedrick_rukundo_assignment1` |
 
-## Environment
+## What is in this folder
 
-I completed this assignment using Oracle Database 21c XE and Oracle SQL Developer, following the
-course installation guide. All queries were written and run against the `lecturer` schema inside
-the `XEPDB1` pluggable database. Before starting the tasks, I confirmed the schema was loaded
-correctly by counting the rows in every table:
+| File | What it contains |
+|---|---|
+| `27946_cedrick_rukundo_assignment1.sql` | All the queries for Sections A to F. Each query has a comment above it explaining what it does. |
+| `27946_cedrick_rukundo_assignment1.pdf` | My report: my approach to each question, the results and screenshots, what I learned, the challenges I faced, and what I would do better. |
+| `README.md` | This file: how to run the queries. |
 
-**| Table       | Rows |**
-  | STUDENTS    | 50 |
-  | COURSES     | 15 |
-  | ENROLLMENTS | 75 |
-  | EMPLOYEES   | 40 |
-  | DEPARTMENTS | 6 |
+---
 
-All the queries below were written and tested inside a single worksheet connected to the
-`lecturer` connection in SQL Developer, and saved into `27946_cedrick_rukundo_assignment1.sql`.
-The full set of results, with screenshots, is in `27946_cedrick_rukundo_assignment1.pdf`.
+## How to run my SQL queries
 
-## How I tested each query
+### Step 1: Make sure you have the software
 
-For every task I ran the query with Ctrl+Enter in SQL Developer, read the row count and the
-values in the **Query Result** panel, and compared them against what the task was actually
-asking for before moving to the next one. Where a task could produce an empty result (C4 and D4),
-I treated "no rows selected" as a valid, checked answer rather than an error, since the data
-genuinely has no student without an enrollment and no course without one either.
+You need:
 
-For the two tasks in Section E that change data (E2 the UPDATE and E3 the DELETE), I ran a
-SELECT first to see exactly which rows would be affected, only ran the UPDATE/DELETE after
-confirming that, and then queried again afterward to check the change actually took effect.
+- **Oracle Database 21c XE** installed and running
+- **Oracle SQL Developer**
+- The **lecturer** user and the five tables (STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, DEPARTMENTS) created from the course installation guide
 
-### Section A – Filtering, Sorting, and Expressions
+### Step 2: Get the files
 
-- **A1** – Students with GPA ≥ 3.5, ordered highest to lowest: returned 25 rows, from 3.9 down to
-  3.5.
-- **A2** – 4-credit Computer Science courses: returned 5 rows (CS201, CS301, CS401, CS404, CS501).
-- **A3** – Student standing using CASE: returned all 50 students with an Honors/Good/Probation
-  label; I checked a few boundary cases by hand (3.9 → Honors, 2.9 → Probation).
-- **A4** – Students on the email.com domain enrolled on/after 1 Jan 2024, sorted by enrollment
-  date: returned 25 rows, earliest date first.
+Clone the class repository and switch to my branch:
 
-### Section B – Aggregation and Grouping
+```bash
+git clone https://github.com/eliekayitare/PLSQL_2026_2027_1_A.git
+cd PLSQL_2026_2027_1_A
+git checkout 27946_cedrick_rukundo_assignment1
+```
 
-- **B1** – Average salary per department: returned 5 departments (English has no employees so it
-  is excluded), Mathematics highest at 82500, Business lowest at 57444.44.
-- **B2** – Enrollment count per course, including zero-enrollment courses: returned all 15
-  courses; the lowest count in the data turned out to be 2, not 0.
-- **B3** – Courses with more than 5 enrollments (HAVING): returned 5 of the 15 courses, which I
-  cross-checked against the B2 counts.
-- **B4** – Average score per student, graded enrollments only: returned 50 rows, meaning every
-  student has at least one graded enrollment.
-- **B5** – Highest, lowest and average GPA in one row: 3.9 / 2.7 / 3.39.
+The `.sql` file is inside the `Assignment1` folder.
 
-### Section C – Joins
+### Step 3: Connect to the database in SQL Developer
 
-- **C1** – Inner join across STUDENTS, ENROLLMENTS and COURSES: returned 75 rows, matching the
-  total enrollment count; a few rows show a blank grade for ungraded enrollments.
-- **C2** – Left join from COURSES to DEPARTMENTS for budgets: returned all 15 courses, each with a
-  budget value.
-- **C3** – Self-join on EMPLOYEES for manager names: returned all 40 employees; those with no
-  manager (John Manager, Emma Coordinator, David Professor and others) show "No Manager" instead
-  of a blank.
-- **C4** – Students with no enrollments, using a join instead of a subquery: returned no rows,
-  confirming all 50 students have at least one enrollment.
-- **C5** – Departments with manager name and employee count: returned 6 rows, one per department;
-  English shows "No Manager" and 0 employees.
+1. Open SQL Developer.
+2. Click the green **+** icon in the Connections panel to create a new connection.
+3. Fill in these details:
 
-### Section D – Subqueries
+| Field | Value |
+|---|---|
+| Connection Name | any name, e.g. `lecturer` |
+| Username | `lecturer` |
+| Password | your lecturer password |
+| Hostname | `localhost` |
+| Port | `1521` |
+| Connection type | **Service name** (not SID) |
+| Service name | `XEPDB1` |
 
-- **D1** – Students enrolled in PL/SQL Programming (CS202), using nested subqueries with no
-  hardcoded IDs: returned 10 names.
-- **D2** – Courses with an average score above the overall average, using a correlated subquery:
-  returned 9 of the 15 courses.
-- **D3** – Highest-paid employee per department, using a correlated subquery: returned 5 rows, one
-  per department that has staff; no salary ties occurred in this data.
-- **D4** – Courses with zero enrollments, using NOT IN: returned no rows, which agrees with the
-  minimum count of 2 I saw in B2.
+4. Click **Test**. You should see *Status: Success*.
+5. Click **Connect**.
 
-### Section E – Data Definition and Manipulation
+> **Why Service name and not SID?** The lecturer user and the tables were created inside the `XEPDB1` pluggable database. If you connect with SID `XE`, you land in the root container, where the lecturer user does not exist, and you get *ORA-01017: invalid username/password*.
 
-- **E1** – Added `advisor_id NUMBER REFERENCES employees(employee_id)` to STUDENTS. Confirmed with
-  `user_tab_columns` that the column exists with the right data type.
-- **E2** – Raised Engineering salaries by 5%. Selected the 6 Engineering employees before and
-  after the UPDATE; SQL Developer reported "6 rows updated" and every salary increased by exactly
-  5%.
-- **E3** – Deleted Active enrollments with grade 'C' and score below 73. The confirming SELECT
-  found 5 matching rows; the DELETE reported "5 rows deleted"; a repeat of the same SELECT
-  afterward returned 0 rows.
-- **E4** – Created the `honor_roll` view for students with GPA ≥ 3.7. `SELECT * FROM honor_roll`
-  returned 17 rows, sorted from the highest GPA down.
+### Step 4: Check that the data is loaded
 
-### Section F – Bonus
+Before running my file, run this in a worksheet to make sure your data matches mine:
 
-- **F1** – Ranked students by GPA within their enrollment-date cohort using `RANK() OVER
-  (PARTITION BY enrollment_date ORDER BY gpa DESC)`: returned all 50 students. I checked the
-  01-SEP-24 cohort by hand and confirmed tied GPAs share a rank and the next rank number skips
-  ahead, which is how RANK() is supposed to behave.
+```sql
+SELECT COUNT(*) AS students_count FROM students;
+SELECT COUNT(*) AS courses_count FROM courses;
+SELECT COUNT(*) AS enrollments_count FROM enrollments;
+SELECT COUNT(*) AS employees_count FROM employees;
+SELECT COUNT(*) AS departments_count FROM departments;
+```
 
-## Files in this submission
+You should get:
 
-- `27946_cedrick_rukundo_assignment1.sql` – every query, each preceded by a comment explaining
-  what it does.
-- `27946_cedrick_rukundo_assignment1.pdf` – this same set of queries together with the actual
-  results and screenshots from SQL Developer for each one.
-- `README.md` – this file.
+| Table | Rows |
+|---|---|
+| STUDENTS | 50 |
+| COURSES | 15 |
+| ENROLLMENTS | 75 |
+| EMPLOYEES | 40 |
+| DEPARTMENTS | 6 |
+
+If your numbers are different, the results below will not match.
+
+### Step 5: Open and run the file
+
+1. In SQL Developer, go to **File → Open** and select `27946_cedrick_rukundo_assignment1.sql`.
+2. At the top right of the worksheet, choose the **lecturer** connection.
+3. Then either:
+   - **Run everything:** press **F5** (Run Script). All results appear in the **Script Output** tab, in order.
+   - **Run one query:** click anywhere inside that query and press **Ctrl + Enter** (Run Statement). The result appears in the **Query Result** tab.
+
+### ⚠️ Important: Section E changes the data
+
+The queries in Section E **permanently change** the database:
+
+- **E1** adds a new column to STUDENTS. Running it a second time fails with *ORA-01430: column being added already exists*.
+- **E2** raises Engineering salaries by 5%. Every extra run raises them again.
+- **E3** deletes 5 enrollments. After that, queries like C1 return 70 rows instead of 75.
+- **E4** creates a view. Running it a second time fails with *ORA-00955: name is already used by an existing object*.
+
+So please:
+
+1. Run the file **once, from top to bottom**, on a fresh schema. Sections A to D come first in the file, so they run on the original data and give the results listed below.
+2. If you want to test Section E without keeping the changes, run `ROLLBACK;` straight after E2 and E3. (E1 and E4 are DDL statements, and Oracle commits those automatically, so they cannot be rolled back.)
+3. To run the whole file again from the start, first recreate the tables from the installation guide.
+
+---
+
+## Expected results
+
+If everything is set up correctly, you should get these results:
+
+| Task | Expected result |
+|---|---|
+| A1 | 25 rows |
+| A2 | 5 rows |
+| A3 | 50 rows |
+| A4 | 25 rows |
+| B1 | 5 rows (English has no employees, so it does not appear) |
+| B2 | 15 rows |
+| B3 | 5 rows |
+| B4 | 50 rows |
+| B5 | 1 row: 3.9 / 2.7 / 3.39 |
+| C1 | 75 rows |
+| C2 | 15 rows |
+| C3 | 40 rows |
+| C4 | **no rows selected** (correct: every student has an enrollment) |
+| C5 | 6 rows |
+| D1 | 10 rows |
+| D2 | 9 rows |
+| D3 | 5 rows |
+| D4 | **no rows selected** (correct: every course has an enrollment) |
+| E1 | Table STUDENTS altered. |
+| E2 | 6 rows updated. |
+| E3 | SELECT returns 5 rows, then 5 rows deleted. |
+| E4 | View HONOR_ROLL created, then 17 rows |
+| F1 | 50 rows |
+
+---
+
+## How I tested the queries
+
+I ran every query with **Ctrl + Enter** in SQL Developer and checked the row count and values against what the task asked for before moving on. My main checks were:
+
+- **Filters and sorting (Section A):** I scrolled through each result to confirm the filter was respected, for example that no GPA below 3.5 appeared in A1, and I checked the CASE boundaries in A3 by hand (3.9 is Honors, 3.0 is Good, 2.9 is Probation).
+- **Counts and groups (Section B):** I compared results against each other. For example, the 5 courses in B3 match the courses with more than 5 enrollments in B2.
+- **Empty results (C4 and D4):** "no rows selected" looked like an error at first, so I confirmed it against the data. B2 shows every course has at least 2 enrollments, and every student appears in ENROLLMENTS, so an empty result is the correct answer.
+- **Changing data (E2 and E3):** before running the UPDATE or DELETE, I ran a SELECT with the same WHERE clause to see exactly which rows would change. Afterwards I ran it again to confirm the change: salaries went up by exactly 5%, and the deleted rows were gone.
+- **Structure changes (E1 and E4):** I checked `user_tab_columns` to confirm the new `advisor_id` column, and queried the view with `SELECT * FROM honor_roll`.
+
+Screenshots of every result are in the PDF report.
