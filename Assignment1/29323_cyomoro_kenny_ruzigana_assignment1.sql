@@ -30,3 +30,42 @@ WHERE email LIKE '%@email.com'
 ORDER BY enrollment_date ASC;
 
 
+-- SECTION B
+
+-- B1: Average salary per department, highest average first.
+SELECT department, ROUND(AVG(salary), 2) AS avg_salary
+FROM employees
+GROUP BY department
+ORDER BY avg_salary DESC;
+
+-- B2: Course names with enrollment counts, including zero-enrollment courses.
+SELECT c.course_name, COUNT(e.enrollment_id) AS enrollment_count
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY enrollment_count DESC;
+
+-- B3: Courses with more than 5 enrollments, using HAVING.
+SELECT c.course_name, COUNT(e.enrollment_id) AS enrollment_count
+FROM courses c
+JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.enrollment_id) > 5
+ORDER BY enrollment_count DESC;
+
+-- B4: Each student's full name and average score (only students with a non-NULL score).
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+       ROUND(AVG(e.score), 1) AS avg_score
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.score IS NOT NULL
+GROUP BY s.student_id, s.first_name, s.last_name
+HAVING COUNT(e.score) >= 1;
+
+-- B5: Highest, lowest, and average GPA across all students in one row.
+SELECT MAX(gpa) AS highest_gpa,
+       MIN(gpa) AS lowest_gpa,
+       ROUND(AVG(gpa), 2) AS average_gpa
+FROM students;
+
+
