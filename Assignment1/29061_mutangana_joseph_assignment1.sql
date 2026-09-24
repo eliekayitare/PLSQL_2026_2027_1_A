@@ -212,7 +212,7 @@ commit;
 select * from honor_roll;
 
 --=============================================================
---SECTION E: RANK()
+--SECTION F: RANK()
 --=============================================================
 
 select first_name||' '||last_name as student_name, gpa,
