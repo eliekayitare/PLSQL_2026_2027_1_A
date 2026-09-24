@@ -6,9 +6,9 @@ select course_name,course_code,instructor from courses where department= 'Comput
 --A3
 select first_name, last_name,
        case
-           when gpa >= 3.7 then 'honors'
-           when gpa >= 3.0 then 'good'
-           else 'probation'
+           when gpa >= 3.7 then 'Honors'
+           when gpa >= 3.0 then 'Good'
+           else 'Probation'
        end as standing
 from students;
 --A4
@@ -72,7 +72,7 @@ select * from enrollments where status = 'Active' and grade = 'C' and score < 73
 delete from enrollments where status = 'Active' and grade = 'C' and score < 73;
 
 -- E4
-create view honor_roll as select first_name || ' ' || last_name as full_name, gpa, enrollment_date from students where gpa >= 3.7 order by gpa desc;
+create or replace view honor_roll as select first_name || ' ' || last_name as full_name, gpa, enrollment_date from students where gpa >= 3.7 order by gpa desc;
 select * from honor_roll;
 
 -- SECTION F: BONUS
