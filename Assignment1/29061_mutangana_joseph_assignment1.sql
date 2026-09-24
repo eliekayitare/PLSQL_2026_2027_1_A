@@ -121,7 +121,7 @@ where e.student_id is null;
 select d.department_name, mngr.first_name||' '||mngr.last_name as Manager_name, count(e.employee_id) as Total_employees
 from departments d
 join employees mngr on d.manager_id = mngr.employee_id
-left join employees e on d.department_name = e.department_name
+left join employees e on d.department_name = e.department
 group by d.department_name, mngr.first_name, mngr.last_name;
 
 
