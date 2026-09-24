@@ -1,95 +1,57 @@
 # INSY 8311 – Database Development with PL/SQL
 ## Assignment 1: SQL Mastery
 
-**Student Name:** Mutangana Benoni  
+**Student:** Mutangana Benoni  
 **Student ID:** 20252SEN412  
-**Git Branch:** `20252SEN412_Mutangana_Benoni_assignment1`
+**Branch:** `20252SEN412_Mutangana_Benoni_assignment1`
 
 ## How to Run the SQL Queries
 
-This README explains how another person can run the submitted SQL file.
+This README gives the steps needed to run the submitted SQL in the lecturer-provided Oracle environment.
 
 ### 1. Requirements
+- Oracle Database with the lecturer-provided **XEPDB1** environment/schema.
+- Oracle SQL Developer, SQL*Plus, or another Oracle-compatible SQL client.
+- The assignment tables: `STUDENTS`, `COURSES`, `ENROLLMENTS`, `EMPLOYEES`, and `DEPARTMENTS`.
 
-Use an **Oracle Database** environment and an Oracle SQL client such as **Oracle SQL Developer** or SQL*Plus.
-
-The script is intended for the assignment's **XEPDB1** environment and expects these tables:
-
-```text
-STUDENTS
-COURSES
-ENROLLMENTS
-EMPLOYEES
-DEPARTMENTS
-```
-
-### 2. Connect to the Database
-
+### 2. Connect
 1. Start Oracle Database.
-2. Make sure the **XEPDB1** pluggable database is available.
+2. Make sure XEPDB1 is available.
 3. Open Oracle SQL Developer.
-4. Connect using the lecturer-provided assignment schema/user for XEPDB1.
-5. Confirm that the connection is to the correct assignment schema before executing the script.
+4. Connect with the lecturer-provided assignment schema/user.
+5. Confirm the connection is the intended assignment schema.
 
-### 3. Open the SQL File
-
+### 3. Open the SQL file
 Open:
-
 ```text
 20252SEN412_Mutangana_Benoni_assignment1.sql
 ```
 
-### 4. Run Section A
+### 4. Execute Sections A–D
+Run the sections in order and review the result after each question:
+- **A:** Filtering, Sorting, and Expressions
+- **B:** Aggregation and Grouping
+- **C:** Joins
+- **D:** Subqueries
 
-Run the statements under **SECTION A: FILTERING, SORTING, AND EXPRESSIONS**.
+### 5. Execute Section E carefully
+Section E modifies the database. It adds `advisor_id`, creates a foreign key, updates Engineering salaries, previews/deletes selected enrollment rows, and creates/replaces the `honor_roll` view.
 
-Review each result after execution.
+**Do not repeatedly run Section E on the same database unless the schema has been reset.** For E3, review the preview `SELECT` before the `DELETE`.
 
-### 5. Run Section B
+### 6. Execute Section F
+Run the bonus `RANK()` query and review the ranking by `enrollment_date`.
 
-Run **SECTION B: AGGREGATION AND GROUPING** and review the aggregate and grouped results.
+### 7. Verify
+Check that every question returns the requested columns/results and that there are no unresolved Oracle SQL errors.
 
-### 6. Run Section C
+### 8. SQL Developer execution
+For individual questions, highlight the statement and choose **Run Statement**. For the complete script, use **Run Script** after confirming the correct connection.
 
-Run **SECTION C: JOINS** and review the inner joins, left joins, self-join, and missing-enrollment query.
-
-### 7. Run Section D
-
-Run **SECTION D: SUBQUERIES** and review the nested and correlated subquery results.
-
-### 8. Run Section E Carefully
-
-Run **SECTION E: DATA DEFINITION AND MANIPULATION** in order.
-
-This section changes the database by:
-- adding `advisor_id` to `STUDENTS`;
-- creating a foreign key;
-- increasing Engineering salaries by 5%;
-- deleting selected enrollment records;
-- creating/replacing the `honor_roll` view.
-
-**Important:** E3 deliberately performs a `SELECT` before the `DELETE` so the affected rows can be reviewed. Do not repeatedly execute Section E on the same database unless the assignment schema has been reset.
-
-### 9. Run Section F
-
-Run the **SECTION F: BONUS** query. It uses `RANK()` to rank students by GPA within each `enrollment_date` cohort.
-
-### 10. Verify the Results
-
-After execution:
-- check each result set against the question;
-- confirm there are no unresolved Oracle SQL errors;
-- confirm joins return the required records;
-- confirm aggregate calculations and ordering;
-- confirm the Section E changes were applied only to the intended assignment schema.
-
-### 11. Submission Files
-
+### 9. Submission structure
 ```text
 Assignment1/
 ├── 20252SEN412_Mutangana_Benoni_assignment1.sql
 ├── 20252SEN412_Mutangana_Benoni_assignment1.pdf
 └── README.md
 ```
-
-The SQL statements should be executed in the order presented in the SQL file.
