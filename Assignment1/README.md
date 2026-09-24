@@ -363,4 +363,13 @@ I included some screenshots of the queries and their results from Oracle SQL Dev
 
 ## How to Run
 
-Open the SQL file in Oracle SQL Developer and run the queries using the class schema.
+1. Open **Oracle SQL Developer**.
+2. Connect to the class Oracle database using the provided class schema(lecture.sql).
+3. Open `29185_irakoze_nicole_promesse_assignment1.sql`.
+4. Make sure the SQL file is connected to the correct schema.
+5. Run the queries in SQL Developer, preferably from Section A through Section F.
+6. Check the results displayed in the Results panel after running each query.
+7. For the statements in Section E, review the query before running because they modify the database.
+8. Save the results or screenshots needed for the assignment report.
+
+The SQL file contains the queries, and the PDF contains the report and selected output screenshots.
