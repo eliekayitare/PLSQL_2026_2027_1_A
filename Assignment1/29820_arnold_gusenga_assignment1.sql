@@ -249,3 +249,21 @@ WHERE gpa >= 3.7
 ORDER BY gpa DESC;
 
 SELECT * FROM honor_roll;
+
+-- F1: Rank students by GPA within their enrollment cohort
+
+SELECT
+    first_name || ' ' || last_name AS student_name,
+    enrollment_date,
+    gpa,
+    RANK() OVER (
+        PARTITION BY enrollment_date
+        ORDER BY gpa DESC
+    ) AS gpa_rank
+FROM students;
+
+-- PARTITION BY enrollment_date groups students by when they enrolled, 
+-- so everyone with the same enrollment date is ranked together. 
+-- Then ORDER BY gpa DESC ranks them within that group from highest GPA
+-- to lowest.And unlike GROUP BY, it doesn't combine the rows, every 
+-- student still gets their own row, just with a rank added.
