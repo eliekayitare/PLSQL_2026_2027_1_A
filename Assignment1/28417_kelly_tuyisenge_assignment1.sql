@@ -313,3 +313,21 @@ WHERE gpa >= 3.7
 ORDER BY gpa DESC;
 
 SELECT * FROM honor_roll;
+
+-- ------------------------------------------------------------
+-- SECTION F: Bonus
+-- ------------------------------------------------------------
+
+-- F1 (Bonus): Rank students by GPA within their own enrollment cohort,
+-- where a cohort is every student sharing the same enrollment_date.
+-- PARTITION BY enrollment_date restarts the ranking for each cohort,
+-- and ORDER BY gpa DESC ranks the highest GPA as 1 within that cohort.
+-- RANK() is used so tied GPAs share the same rank and the next rank
+-- skips accordingly (e.g. two students tied at rank 1 means the next
+-- student is rank 3, not 2).
+SELECT first_name || ' ' || last_name AS student_name,
+       enrollment_date,
+       gpa,
+       RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) AS gpa_rank
+FROM students
+ORDER BY enrollment_date, gpa_rank;
