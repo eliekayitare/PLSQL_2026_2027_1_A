@@ -1,3 +1,73 @@
+# INSY 8311 - Assignment 1: SQL Mastery
+
+**Student:** Yves Rene Ishimwe Murasira
+**Student ID:** 26656
+**Database:** Oracle XE, pluggable database `XEPDB1`, schema `lecturer`
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `26656_Yves_Ishimwe_assignment1.sql` | All queries (Sections A to F) |
+| `26656_Yves_Ishimwe_assignment1_report.pdf` | Report: approach, lessons learned, challenges, improvements |
+| `README.md` | This file |
+
+## Prerequisites
+
+- Oracle Database XE installed and running, with the `XEPDB1` pluggable database open.
+- The `lecturer` user with the tables `STUDENTS`, `COURSES`, `ENROLLMENTS`, `EMPLOYEES` and `DEPARTMENTS` already created and populated.
+- Oracle SQL Developer (or VS Code with the Oracle SQL Developer extension, or SQL*Plus).
+
+## Steps to run the queries (SQL Developer)
+
+1. **Start the database.** Make sure the Oracle XE service (`OracleServiceXE` and `OracleOraDB21Home1TNSListener`, or your version's equivalent) is running.
+2. **Create a connection.** In SQL Developer click **New Connection** and enter:
+   - Name: `lecturer_xepdb1`
+   - Username: `lecturer`
+   - Password: the password of the `lecturer` user
+   - Hostname: `localhost`
+   - Port: `1521`
+   - Service name: `XEPDB1` (choose *Service name*, not *SID*)
+3. Click **Test**. The status should show *Success*, then click **Connect**.
+4. **Open the script.** Go to **File > Open** and select `26656_Yves_Ishimwe_assignment1.sql`. Make sure the worksheet is attached to the `lecturer_xepdb1` connection (shown at the top right of the worksheet).
+5. **Run Sections A to D (read-only queries).** Select one query at a time and press **Ctrl+Enter** (Run Statement), or select a whole section and press **F5** (Run Script). Results appear in the *Query Result* / *Script Output* tab.
+6. **Run Section E carefully.** These statements change data or structure, so run them **once and in order**:
+   1. `E1` - `ALTER TABLE` adds the `advisor_id` column. Running it a second time gives an error because the column already exists.
+   2. `E2` - `UPDATE` raises Engineering salaries by 5%. Run it **only once**, otherwise the raise compounds.
+   3. `E3 (step 1)` - run the `SELECT` and check the rows that will be affected.
+   4. `E3 (step 2)` - run the `DELETE`.
+   5. Run `COMMIT;` to save the changes, or `ROLLBACK;` to undo the UPDATE / DELETE.
+   6. `E4` - create the `honor_roll` view, then run `SELECT * FROM honor_roll;` to verify it.
+7. **Run Section F (bonus).** Run the `RANK()` query.
+
+To run everything at once, press **F5** with the whole file open. Only do this on a fresh copy of the data, because of the one-time statements in Section E.
+
+## Steps to run the queries (SQL*Plus)
+
+```
+sqlplus lecturer@localhost:1521/XEPDB1
+SQL> @26656_Yves_Ishimwe_assignment1.sql
+SQL> COMMIT;
+```
+
+Run the command from the folder that contains the `.sql` file, or give the full path after `@`.
+
+## Verifying the results
+
+- `SELECT COUNT(*) FROM students;` and the other tables should return rows. If a table is missing, confirm you are connected as `lecturer` in `XEPDB1` and not in `CDB$ROOT`.
+- After E1, `DESC students;` should list the `ADVISOR_ID` column.
+- After E4, `SELECT * FROM honor_roll;` should list only students with a GPA of 3.7 or higher.
+
+## Re-running the script
+
+Section E is not fully re-runnable. To start over, restore the original data first (re-run the lecturer's setup script or use `ROLLBACK` before committing). To remove the changes made in E1 and E4 manually:
+
+```sql
+ALTER TABLE students DROP COLUMN advisor_id;
+DROP VIEW honor_roll;
+```
+
+
 # How I operated on assignment with sql commands what results looked like.
 
 ---
@@ -517,3 +587,14 @@ from students;
 The query returned students data with new column called rank.
 
 the way data were organize, same date was same group, and each group it has rank from 1 to last student in that same cohort ordered by gpa descending.
+
+
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| `ORA-12514` listener does not know the service | Use the service name `XEPDB1`, not the SID `XE`. |
+| `ORA-01017` invalid username/password | Check the `lecturer` password; it is case-sensitive. |
+| `ORA-00942` table or view does not exist | You are connected to the wrong user or container. Reconnect as `lecturer` to `XEPDB1`. |
+| `ORA-01430` column already exists (E1) | The `ALTER TABLE` was already run. Skip E1. |
+| Connection refused | The listener or database service is not running. Start it from Windows Services. |
