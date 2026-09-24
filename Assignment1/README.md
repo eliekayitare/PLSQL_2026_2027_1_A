@@ -1,116 +1,51 @@
-# STEPS TO RUN THE `QUERIES`
----
-
-## Step 1: Open Oracle SQL Developer
-
-```
-Open Oracle Sql Developer and connect to your existing user, or create new connection.
-```
-
-## Step 2: Open the SQL worksheet
-
-
-```
-Find the icon of sql on icon menu bar to open new query worksheet.
-```
-
-## Step 3: Make sure you have the following tables or create them using their schema below.
-
-
-* `students`
-* `courses`
-* `enrollments`
-* `employees`
-* `departments`
-
-### Students table schemma
-```
-CREATE TABLE students (
- student_id NUMBER PRIMARY KEY,
- first_name VARCHAR2(50) NOT NULL,
- last_name VARCHAR2(50) NOT NULL,
- email VARCHAR2(100) UNIQUE,
- phone VARCHAR2(20),
- date_of_birth DATE,
- enrollment_date DATE DEFAULT SYSDATE,
- gpa NUMBER(3,2) CHECK (gpa BETWEEN 0 AND 4),
- status VARCHAR2(20) DEFAULT 'Active'
-);
-```
----
-### Course table schema
-
-```
-CREATE TABLE courses (
- course_id NUMBER PRIMARY KEY,
- course_name VARCHAR2(100) NOT NULL,
- course_code VARCHAR2(10) UNIQUE,
- credits NUMBER(1) CHECK (credits BETWEEN 1 AND 5),
- instructor VARCHAR2(50),
- department VARCHAR2(50),
- max_students NUMBER DEFAULT 30,
- semester VARCHAR2(20)
-);
-```
----
-
-### Enrollments table schema
-```
-CREATE TABLE enrollments (
- enrollment_id NUMBER PRIMARY KEY,
- student_id NUMBER REFERENCES students(student_id),
- course_id NUMBER REFERENCES courses(course_id),
- enrollment_date DATE DEFAULT SYSDATE,
- grade VARCHAR2(2),
- score NUMBER(5,2),
- status VARCHAR2(20) DEFAULT 'Active',
- UNIQUE(student_id, course_id)
-);
-
-```
-----
-### Employees table schema
-
-```
-Create the EMPLOYEES table
-CREATE TABLE employees (
- employee_id NUMBER PRIMARY KEY,
- first_name VARCHAR2(50) NOT NULL,
- last_name VARCHAR2(50) NOT NULL,
- email VARCHAR2(100),
- phone VARCHAR2(20),
- hire_date DATE,
- job_title VARCHAR2(50),
- salary NUMBER(10,2),
- commission_pct NUMBER(2,2),
- department VARCHAR2(50),
- manager_id NUMBER REFERENCES employees(employee_id)
-);
-```
----
-
-### Departments table schema
-
-```
-CREATE TABLE departments (
- department_id NUMBER PRIMARY KEY,
- department_name VARCHAR2(50) NOT NULL,
- manager_id NUMBER,
- location VARCHAR2(50),
- budget NUMBER(12,2)
-);
-
-```
-
----
-
-## Step 4: Paste the queries based on a query you want to execute, or retype it as it is.
-
-## Step 5: Click on run script above the worksheet
-
-## Step 6: View the result through Query results tab
-
-## Step 7: Repeat from `Step 4`
+steps that should use to run  sql queries.
+Install the required software
+I uses Oracle SQL syntax. An Oracle database,
+I used an Oracle-compatible SQL tool such as Oracle SQL Developer. Before running the file, make sure that Oracle Database is installed or that you have access to  Oracle database server.
+Connect to the database
+Open Oracle SQL Developer.
+Create a new database connection.
+Enter the username, password, hostname, port number, and service name provided by the instructor or university.
+Test the connection.
+Click  Connect  after the test is successful.
+Check that the required tables exist
+The SQL queries need the following tables:
+students
+courses
+enrollments
+employees
+departments
+Before running the assignment, check that the tables exist by running:
+sql
+SELECT table_name
+FROM user_tables;
+The database must also contain the columns used in the assignment. For example:
+students: student_id, first_name, last_name, email, gpa, enrollment_date
+courses: course_id, course_name, course_code, department, instructor, credits
+enrollments: student_id, course_id, score, grade, status
+employees: employee_id, first_name, last_name, department, salary, manager_id
+departments: department_name, budget, manager_id
+4.Open the SQL file
+·  Open Oracle SQL Developer.
+·  Select Open.
+·  Locate and open assignment1.sql.
 
 
-
+Run the read-only queries
+Sections A, B, C, D, and F contain queries that read data without changing the tables.
+1.Highlight one SQL query.
+2.Click the Run Statement button or press Ctrl + Enter.
+3.View the result in the results panel.
+4.Check that the output matches the purpose of the task.
+5.Take a screenshot showing both the query and its output for the PDF report.
+running Section E   changes the database:
+E1 adds a column and foreign key constraint.
+E2 updates employee salaries.
+E3 deletes enrolment records.
+E4 creates a view.
+Save changes if required
+If the database uses transactions and the instructor requires changes to be saved, run:
+COMMIT;
+Do this only after checking that the updates and deletions are correct.
+If a mistake is found before committing, use:
+ROLLBACK;
