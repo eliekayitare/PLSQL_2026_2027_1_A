@@ -3,10 +3,12 @@
 The approach I used, the lessons I learned and the challenges I faced on each query are shown:
 
 ### Section A: 
-1. **A1**: 
-2. **A2**: 
-3. **A3**: 
-4. **A4**: 
+1. **A1**: I used a normal  sql query and COUNT function as usual but we then used NVL which handles NULL values and takes two arguments: the value then the placeholder in case the values becomes a NULL value. The best correlated query had 
+to be used in select instead of JOining courses with departments table. I learned about the way to handle stubborn NULL values using NVL functions. It solved the challenge where some values were misleading due to the having NULL values.
+
+3. **A2**: 
+4. **A3**: 
+5. **A4**: 
 
 ### Section B: 
 1. **B1**: 
