@@ -38,3 +38,30 @@ FROM   departments d
 JOIN   employees e ON e.department = d.department_name
 GROUP  BY d.department_name, d.budget
 HAVING SUM(e.salary) > d.budget;
+
+--==========================
+--SECTION B:
+--==========================
+--B1:
+--==========================
+/*I used IF statement to set TRUE for credits where credits are more than 3. then because boolean cannot be 
+concantenated I used case when inside the output itself.*/
+SET SERVEROUTPUT ON;
+
+DECLARE
+v_course  VARCHAR2(100):= 'Database Management Systems';
+v_credits NUMBER(1):= 4;
+v_start   DATE:= DATE '2024-09-01';
+v_heavy   BOOLEAN;
+BEGIN
+IF v_credits>=3 THEN 
+    v_heavy:= TRUE;
+ELSE 
+    v_heavy:=FALSE;
+END IF;
+DBMS_OUTPUT.PUT_LINE('Course: '|| v_course);
+DBMS_OUTPUT.PUT_LINE('Credits: '|| v_credits);
+DBMS_OUTPUT.PUT_LINE('Semester Start: '|| v_start);
+DBMS_OUTPUT.PUT_LINE('Heavy Course: '|| CASE WHEN v_heavy THEN 'TRUE' ELSE 'FALSE' END);
+END;
+/
