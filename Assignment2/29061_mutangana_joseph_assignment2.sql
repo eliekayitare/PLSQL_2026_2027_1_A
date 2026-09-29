@@ -3,11 +3,13 @@
 -- Student: MUTANGANA Joseph | ID: 29061
 -- ===========================================
 
--- Firstly, in this task, I have used different sql commands and functions combined together to acomplish the task.
---For example, to get summaation salary I used sum() with nvl() to replace null values by 0, I also used count to show me the number of items.
---Secondary, I also used Group by clause to make grouped result.
---Morever, I used the having clause to filter the groups.
---Then, correlted subqueries used to exapand logic so results comes accurately.
+/*Firstly, in this task, I have used different sql commands and functions combined together to acomplish the task.
+For example, to get summaation salary I used sum() with nvl() to replace null values by 0, I also used count to show me the number of items.
+Secondary, I also used Group by clause to make grouped result.
+Morever, I used the having clause to filter the groups.
+Then, correlated subqueries used to exapand logic so results comes accurately.
+
+*/
 
 --A1 a:
 
@@ -35,6 +37,20 @@ having (select sum(e.salary) from employees e where e.department = d.department_
 -- Student: MUTANGANA Joseph | ID: 29061
 -- ===========================================
 
+/*I declared variables under `DECLARE` section, those variables included v_c_name, for course name wit data type 
+of VARCHAR2(100) and i used `BOOLEAN` variable to retrun `TRUE` or `FALSE`. For displaying output, 
+the DBMBS_OUTPUT.PUT_LINE() helped to displaye output.
+For Boolean Values, I used an `IF ELSE` constion to decide whether it saty true of false.
+Here I declare variables which will follow the data type of the columns in the tables i was dealing with by using `%TYPE` under declare function.
+Then in `BEGIN` and `END` section I seleted required feild into the specified variables.
+And again DBMBS_OUTPUT.PUT_LINE() helped to displaye output.
+Here I used the `%ROWTYPE` to declare a variable which will correspond too entire row from the table v_employee employees%ROWTYPE;.
+
+Then later to get specific value I use that variable.value i want example employee.first_name.
+
+I also used EXTRACT () function to get only year from hired date, and TRUNC () function to remove decimal numbers after the 
+point when I was calculating the years of employee with 22 id worked.
+*/
 
 --B1
 set SERVEROUTPUT on
@@ -108,3 +124,151 @@ dbms_output.put_line('Hire Year: '||v_hire_year);
 dbms_output.put_line('Years Worked: '||v_years_worked);
 end;
 /
+
+
+
+-- ===========================================
+-- TASK C: IF / ELSIF / ELSE Conditions
+-- Student: MUTANGANA Joseph | ID: 29061
+-- ===========================================
+
+/*
+
+In this task, the code I used were more about making decisions by using IF/ELSIF and ELSE.
+But, To make a better decisions, I use included some variables which helped me to decide
+because that had values decision depends on.
+
+I also used dmbs_output.put_line() function to orint the output mostly the desion from code I wrote.
+Lastly, the exeption to handle no data found error or others when unexpected error happens.
+*/
+--C1 :
+
+
+declare
+
+v_employee_id number :=1;
+v_commission_pct number;
+v_salary number;
+v_potential_earning number;
+
+begin
+select commission_pct, salary into v_commission_pct, v_salary
+from employees where employee_id = v_employee_id;
+
+if v_commission_pct is not NULL and v_salary >80000 then
+dbms_output.put_line('High-value manager with commission');
+elsif v_commission_pct is not NULL and v_salary <=80000 then
+dbms_output.put_line('Manager with commission, standard
+tier');
+elsif v_commission_pct is NULL and v_salary >90000 then
+dbms_output.put_line('Senior employee, consider adding a
+commission incentive');
+else
+dbms_output.put_line('Standard employee profile');
+end if;
+v_potential_earning :=  v_salary + (v_salary * NVL(v_commission_pct, 0));
+dbms_output.put_line('Total potential earnings: '|| v_potential_earning);
+
+EXCEPTION
+when no_data_found then
+dbms_output.put_line('No data found matching the '|| v_employee_id);
+
+when others then
+dbms_output.put_line('Unexpected error');
+
+end;
+/
+
+
+--C2 :
+
+
+declare
+
+v_course_id number :=103;
+v_c_name varchar2(50);
+v_enrolled number;
+v_max_students number;
+v_availability_status varchar(100);
+
+
+begin
+select count(*) into v_enrolled from enrollments
+where course_id = v_course_id;
+
+select course_name, max_students into v_c_name, v_max_students from courses
+where course_id = v_course_id;
+
+dbms_output.put_line('Course Name: '|| v_c_name);
+dbms_output.put_line('Maximum Capacity: '|| v_max_students);
+dbms_output.put_line('Current Enrollment: '|| v_enrolled);
+if v_enrolled < (v_max_students * 0.5) then
+v_availability_status :='Open, plenty of seats available';
+
+elsif v_enrolled BETWEEN (v_max_students * 0.5) and (v_max_students * 0.8)then
+v_availability_status :='Filling up, limited seats';
+
+elsif v_enrolled > (v_max_students * 0.8) and v_enrolled < v_max_students  then
+
+v_availability_status :='Almost full, enroll soon';
+
+elsif v_enrolled >= v_max_students then
+v_availability_status :='FULL, enrollment closed';
+end if;
+dbms_output.put_line('Availability Status: '||v_availability_status);
+
+EXCEPTION
+when no_data_found then
+dbms_output.put_line('No data found matching the '|| v_course_id);
+
+when others then
+dbms_output.put_line('Unexpected error');
+
+end;
+/
+
+--C3 :
+
+
+declare
+
+v_student_id number :=1020;
+v_dob date;
+v_years number;
+v_age number;
+v_enrollment_date date;
+v_enrollment_year number;
+
+
+
+begin
+select date_of_birth, enrollment_date into v_dob, v_enrollment_date
+from students
+where student_id = v_student_id;
+
+v_years := trunc(months_between(sysdate, v_dob) / 12);
+v_enrollment_year := extract(year from v_enrollment_date);
+
+if v_years <18 then
+dbms_output.put_line('Minor student, parental consent required');
+elsif v_years >=18 and v_years <=25 then
+dbms_output.put_line('Traditional student age');
+elsif v_years > 25  then
+dbms_output.put_line('Mature student, eligible for the evening program');
+end if;
+
+if v_enrollment_year = 2023 then
+dbms_output.put_line('First-year cohort (2023)');
+else
+dbms_output.put_line('Joined in ['||v_enrollment_year||']');
+end if;
+EXCEPTION
+when no_data_found then
+dbms_output.put_line('No data found matching the '|| v_student_id);
+
+when others then
+dbms_output.put_line('Unexpected error');
+
+end;
+/
+

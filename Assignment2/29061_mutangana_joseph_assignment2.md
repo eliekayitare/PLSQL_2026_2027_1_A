@@ -15,7 +15,7 @@ I also used `GROUP BY` and `HAVING` clause on `Task A: (b)`, to filter group and
 
 I struggled to know where I would put correlated subquery, because I didn't know I can even decide what coulmn I want in select sesction.
 
-#### Lesson I learned
+### Lesson I learned
 
 I learned that suquery can even go in select section to aliase a new column.
 
@@ -29,7 +29,7 @@ That is why counting, summing up and average from those three combined tabels wo
 
 ---
 
-## TASK B: Variables, %TYPE, %ROWTYPE and DBMS_OUTPUT
+## TASK B: `Variables`, `%TYPE`, `%ROWTYPE` and `DBMS_OUTPUT`
 
 **B1**
 I declared variables under `DECLARE` section, those variables included v_c_name, for course name wit data type of `VARCHAR2(100)` and i used `BOOLEAN` variable to retrun `TRUE` or `FALSE`. For displaying output, the `DBMBS_OUTPUT.PUT_LINE()` helped to displaye output.
@@ -65,5 +65,27 @@ Lastly, I learned that I can use the `TRUNC ()` function to get only one single 
 
 
 
+---
 
 
+
+## TASK C:  IF / ELSIF / ELSE Conditions
+
+In this task, the code I used were more about making decisions by using `IF`, `ELSIF` and `ELSE` conditions.
+But, To make a better decisions, I use included some variables under `DECLARE` section which helped me to decide
+because that had values decision depends on.
+
+I also used `DBMS_OUTPUT.PUT_LINE()` function to orint the output mostly the desion from code I wrote.
+Lastly, the `EXCEPTION` to handle no data found error or others when unexpected error happens.
+
+
+
+### Challanges I faced
+
+I struggled on task C2, where I was not getting this requirement well `enrolled above max_students * 0.8 but below max_students: 'Almost full, enroll soon` this confused me!
+
+Also to get enrollment date in 2023 on task C3, Challenged me, that is why I used ```v_enrollment_year := extract(year from v_enrollment_date);``` To get only year regardless entire date.
+
+### Lesson I learned
+
+I learned that, I can create more variables to facilitate me in getting result, especially on `Task C3` that is where I used many variables.
