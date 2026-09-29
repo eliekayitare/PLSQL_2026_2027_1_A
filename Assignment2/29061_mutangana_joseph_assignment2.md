@@ -56,7 +56,7 @@ I was confused about what  `%TYPE` and `%ROWTYPE` helps us.
 It was hard for first to know what will i used to get number of years that employee worked.
 
 ### Lesson I learned
-I learned data I can declare initialy with forcing it to match the data type of field it correspond to with `%TYPE`.
+I learned data I can declare variales initialy with forcing them to match the data type of field it correspond to with `%TYPE`.
 
 I also leaerned that I can scpecify one variable which stands for entire row from the table with one keyword which is `%ROWTYPE`.
 
