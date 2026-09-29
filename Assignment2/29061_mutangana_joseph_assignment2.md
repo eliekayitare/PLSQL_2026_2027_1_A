@@ -27,8 +27,40 @@ Joining those tables results in wrong counts because the tables have many to man
 That is why counting, summing up and average from those three combined tabels would give wrong number output, especially a higher output because that were duplicated and counted.
 
 
+---
 
+## TASK B: Variables, %TYPE, %ROWTYPE and DBMS_OUTPUT
 
+**B1**
+I declared variables under `DECLARE` section, those variables included v_c_name, for course name wit data type of `VARCHAR2(100)` and i used `BOOLEAN` variable to retrun `TRUE` or `FALSE`. For displaying output, the `DBMBS_OUTPUT.PUT_LINE()` helped to displaye output.
+
+For `Boolean` Values, I used an `IF ELSE` constion to decide whether it saty true of false.
+
+**B2**
+
+Here I declare variables which will follow the data type of the columns in the tables i was dealing with by using `%TYPE` under declare function.
+
+Then in `BEGIN` and `END` section I seleted required feild into the specified variables.
+And again 
+`DBMBS_OUTPUT.PUT_LINE()` helped to displaye output.
+
+**B3**
+Here I used the `%ROWTYPE` to declare a variable which will correspond too entire row from the table `v_employee employees%ROWTYPE;`.
+
+Then later to get specific value I use that variable.value i want example `employee.first_name`.
+
+I also used `EXTRACT ()` function to get only year from hired date, and `TRUNC ()` function to remove decimal numbers after the point when I was calculating the years of employee with 22 id worked.
+
+### Challanges I faced
+I was confused about what  `%TYPE` and `%ROWTYPE` helps us.
+It was hard for first to know what will i used to get number of years that employee worked.
+
+### Lesson I learned
+I learned data I can declare initialy with forcing it to match the data type of field it correspond to with `%TYPE`.
+
+I also leaerned that I can scpecify one variable which stands for entire row from the table with one keyword which is `%ROWTYPE`.
+
+Lastly, I learned that I can use the `TRUNC ()` function to get only one single value before decimal point numbers.
 
 
 
