@@ -1,6 +1,6 @@
 # PL/SQL ASSIGNMENT 2 APPROACH
 
----
+----
 
 ## TASK A: SQL RECAP
 
@@ -27,7 +27,7 @@ Joining those tables results in wrong counts because the tables have many to man
 That is why counting, summing up and average from those three combined tabels would give wrong number output, especially a higher output because that were duplicated and counted.
 
 
----
+----
 
 ## TASK B: `Variables`, `%TYPE`, `%ROWTYPE` and `DBMS_OUTPUT`
 
@@ -65,8 +65,7 @@ Lastly, I learned that I can use the `TRUNC ()` function to get only one single 
 
 
 
----
-
+----
 
 
 ## TASK C:  IF / ELSIF / ELSE Conditions
@@ -89,3 +88,36 @@ Also to get enrollment date in 2023 on task C3, Challenged me, that is why I use
 ### Lesson I learned
 
 I learned that, I can create more variables to facilitate me in getting result, especially on `Task C3` that is where I used many variables.
+
+----
+
+
+# Section D: `CASE Statements` and `Expressions`
+
+In this task, it was more about making decisions, but using case condition rather than an IF, ELSIF and ELSE
+The code I wrote, I mostly declared variables which facilitated me while working with case condition
+For example: having v_score in task D1 some variables like v_grade, v_score, v_stored_grade,
+
+Helped me to compute the garde of score, and after computing the grade, the v_stored_grade helped me to compare what it
+to what i ccmputed mathes the stored grade.
+
+### Challanges I faced
+
+This task on task D2, I got challaged by getting `Computer Science` departments,
+I used it in where clause  to get exact same department, but error throws saying that
+Too many rows returned.
+
+Then when I checked in on `DEPARTMETS` table, I found that  `Computer Science` department is there twice
+In that case I used one department id of them.
+
+
+### Lesson I learned
+
+I learned that two many rows can't fit in one variable like
+that issue happended in `Task D2`, the query were returning more than one row, while query 
+saying put that  results into this variable, and dmbs said, no that can't work.
+
+`So better fetch one row, store in variable.`
+
+
+----

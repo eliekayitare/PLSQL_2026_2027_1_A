@@ -240,7 +240,6 @@ v_enrollment_date date;
 v_enrollment_year number;
 
 
-
 begin
 select date_of_birth, enrollment_date into v_dob, v_enrollment_date
 from students
@@ -272,3 +271,205 @@ dbms_output.put_line('Unexpected error');
 end;
 /
 
+
+-- ===========================================
+-- TASK D: CASE Statements and Expressions 
+-- Student: MUTANGANA Joseph | ID: 29061
+-- ===========================================
+
+/*
+
+In this task, it was more about making decisions, but using case condition rather than IF, ELSIF and ELSE
+The code I wrote, I mostly declared variables which facilitated me while working with case condition
+For example: having v_score in task D1 some variables like v_grade, v_score, v_stored_grade,
+
+Helped me to compute the garde of score, and after computing the grade, the v_stored_grade helped me to compare what it
+to what i ccmputed mathes the stored grade
+
+
+
+*/
+
+--D1 :
+
+
+SET SERVEROUTPUT ON
+
+declare
+
+v_enrollment_id number :=5;
+v_grade varchar2(25);
+v_stored_grade varchar2(25);
+v_score number;
+
+begin
+select score, grade into v_score, v_stored_grade from enrollments 
+where enrollment_id = v_enrollment_id;
+
+
+
+case
+    when v_score is null then
+        v_grade := 'Not yet graded';
+    when v_score >= 90 then
+        v_grade := 'A';
+    when v_score >= 80 then
+        v_grade := 'B';
+    when v_score >= 70 then
+        v_grade := 'C';
+    when v_score >= 60 then
+        v_grade := 'D';
+    else
+        v_grade := 'F';
+end case;
+
+
+if v_grade = v_stored_grade then
+dbms_output.put_line('Grade match: YES');
+else
+dbms_output.put_line(
+    'Grade match: NO (stored ' || v_stored_grade ||
+    ', computed ' || v_grade || ')'
+);
+end if;
+
+EXCEPTION
+
+when no_data_found then
+dbms_output.put_line('No data found matching the '|| v_enrollment_id);
+when others then
+dbms_output.put_line('Unexpected error');
+
+end;
+/
+
+
+
+--D2 :
+
+
+SET SERVEROUTPUT ON
+
+declare
+
+v_department varchar2(100) := 'Computer Science';
+v_dep_id number :=10;
+v_building_code varchar2(50);
+v_budget number;
+v_budget_status varchar2(50);
+
+
+
+begin
+select department_name, budget into v_department, v_budget from departments
+where department_id = v_dep_id;
+
+
+
+case
+    when v_department = 'Computer Science' then
+        v_building_code := 'BLD-CS | ICT Wing';
+        
+     when v_department = 'Mathematics' then
+        v_building_code := 'BLD-MT | Science Wing';
+    when v_department = 'Business' then
+        v_building_code := 'BLD-BS | Commerce Wing';
+    when v_department = 'Engineering' then
+        v_building_code := 'BLD-EN | Technical Wing';
+    when v_department = 'Psychology' then
+        v_building_code := 'BLD-PS | Humanities Wing';
+    else
+    v_building_code := 'BLD-GN | General Wing';
+end case;
+
+v_budget_status := CASE
+    WHEN v_budget > 600000 THEN 'Well Funded'
+    WHEN v_budget >= 400000 THEN 'Adequately Funded'
+    ELSE 'Underfunded'
+END;
+dbms_output.put_line('Building Code: '||v_building_code);
+dbms_output.put_line('Budget Status: '||v_budget_status);
+
+
+
+EXCEPTION
+
+when no_data_found then
+dbms_output.put_line('No data found matching the '|| v_department);
+when others then
+dbms_output.put_line('Unexpected error');
+
+end;
+/
+
+
+
+--D3 :
+
+
+SET SERVEROUTPUT ON
+
+declare
+
+
+v_emp_id number :=14;
+v_name varchar2(50);
+V_salary number;
+v_job_title varchar2(50);
+v_rank number;
+v_rank_title varchar2(50);
+
+
+
+
+begin
+select first_name||' '|| last_name, salary, job_title into v_name, v_salary, v_job_title from employees
+where employee_id = v_emp_id;
+
+
+case
+    when v_job_title = 'Full Professor' then
+        v_rank :=1;
+        v_rank_title := 'Senior Academic';
+        
+     when v_job_title = 'Associate Professor' then
+        v_rank :=2;
+        v_rank_title := 'Mid Academic';
+    when v_job_title = 'Assistant Professor' then
+        v_rank :=3;
+        v_rank_title := 'Junior Academic';
+    when v_job_title like '%Developer%' or v_job_title like '%Engineer%' then
+        v_rank :=4;
+        v_rank_title := 'Technical Staff';
+    when v_job_title like '%Admin%' or v_job_title like '%Coordinator%' then
+        v_rank :=5;
+        v_rank_title := 'Administrative Staff';
+    else
+    v_rank :=6;
+        v_rank_title := 'General Staff';
+end case;
+
+dbms_output.put_line('Name: '|| v_name);
+dbms_output.put_line('Job Title: '|| v_job_title);
+dbms_output.put_line('Rank Number: '|| v_rank);
+dbms_output.put_line('Rank Title: '|| v_rank_title);
+dbms_output.put_line('Salary: '|| v_salary);
+
+if v_rank <= 2 and v_salary < 100000 then
+dbms_output.put_line('Promotion eligible');
+else
+dbms_output.put_line('Not eligible for promotion yet');
+end if;
+
+
+
+
+EXCEPTION
+
+when no_data_found then
+dbms_output.put_line('No data found matching the '|| v_emp_id);
+when others then
+dbms_output.put_line('Unexpected error');
+
+end;
+/
