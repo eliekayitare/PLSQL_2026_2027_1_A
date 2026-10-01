@@ -22,21 +22,22 @@ access values from a %ROWTYPE, you access it using a dot, then the value name. I
 
 ### Section C:
 1. **C1**: I used %TYPE but I would also have used %ROWTYPE but it all works. I learned about adding v_salary in brackets to make the program know we are adding numbers, not strings.
-2. **C2**: 
-3. **C3**: 
-4. **C4**: 
-5. **C5**:  
+2. **C2**: Course Availability Check. Everything worked normally except that I had used HAVING for condition checking on 
+course_id=103 instead of WHERE, and after fixing it, it worked perfectly well. I learned how to place conditions
+when choosing between WHERE and HAVING properly.
+4. **C3**: 
 ### Section D: 
 1. **D1**:
 2. **D2**: 
 3. **D3**:
-4. **D4**: 
 
 ### Section E: 
 1. **E1**: 
 2. **E2**: 
 3. **E3**:
-4. **E4**: 
 
 ### Section F: 
-1. **F1**: 
+1. **F1**:
+
+### Section G:
+1. **G1**:
