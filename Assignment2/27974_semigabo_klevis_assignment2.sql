@@ -169,3 +169,28 @@ dbms_output.put_line('AVAILABILITY STATUS: '||status);
 
 END;
 /
+--====================
+--TASK C3:
+--====================
+/* Everything done in this query has been used and explained in the previous queries */
+DECLARE 
+v_students students%ROWTYPE; 
+age NUMBER;
+BEGIN
+SELECT * INTO v_students FROM students WHERE student_id=1020;
+age:= (TRUNC(MONTHS_BETWEEN(SYSDATE,v_students.date_of_birth)))/12;
+IF age<18 THEN
+dbms_output.put_line('Minor student, parental consent required');
+ELSIF age BETWEEN 18 AND 25 THEN
+dbms_output.put_line('Traditional Student Age');
+ELSIF age>25 THEN 
+dbms_output.put_line('Mature student, eligible for the evening program');
+END IF;
+IF (EXTRACT(YEAR FROM v_students.enrollment_date))=2023 THEN
+dbms_output.put_line('First-year cohort (2023)');
+ELSE 
+dbms_output.put_line('Joined in ['||(EXTRACT(YEAR FROM v_students.enrollment_date))||']');
+
+END IF;
+END;
+/
