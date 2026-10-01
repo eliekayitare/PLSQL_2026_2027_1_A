@@ -122,3 +122,34 @@ dbms_output.put_line('No course found with that ID');
 end;
 /
 
+-- ===========================================
+-- TASK B3: %ROWTYPE
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- v_emp is declared as employees%ROWTYPE, so it can hold a whole employee row.
+-- SELECT * INTO fills it with employee 22 (Amy), and I read each field with a dot,
+-- like v_emp.salary.
+-- EXTRACT gives me just the year she was hired.
+-- For complete years of service I divide the months by 12 and use TRUNC,
+-- so a year she has not finished yet is not counted.
+declare
+v_emp   employees%rowtype;
+v_years number;
+begin
+select *
+into v_emp
+from employees
+where employee_id = 22;
+
+v_years := trunc(months_between(sysdate, v_emp.hire_date) / 12);
+
+dbms_output.put_line('Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
+dbms_output.put_line('Department: ' || v_emp.department);
+dbms_output.put_line('Salary: ' || v_emp.salary);
+dbms_output.put_line('Hire Year: ' || extract(year from v_emp.hire_date));
+dbms_output.put_line('Years of Service: ' || v_years);
+exception
+when no_data_found then
+dbms_output.put_line('No employee found with that ID');
+end;
+/
