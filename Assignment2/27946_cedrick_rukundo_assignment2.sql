@@ -282,3 +282,134 @@ dbms_output.put_line('No student found with that ID');
 end;
 /
 
+
+
+-- ===========================================
+-- TASK D1: Score to Grade Conversion (searched CASE)
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- I fetch the score and the stored grade of enrollment 5.
+-- The searched CASE checks the NULL score first. If I put it last, a NULL score
+-- would fail every comparison and end up in the ELSE as an 'F' by mistake.
+-- After that, the ranges go from the top down, so each WHEN only needs its lower limit.
+-- Then I compare my computed grade with the grade stored in the table.
+declare
+v_score    enrollments.score%type;
+v_stored   enrollments.grade%type;
+v_computed varchar2(20);
+begin
+select score, grade
+into v_score, v_stored
+from enrollments
+where enrollment_id = 5;
+
+case
+when v_score is null then v_computed := 'Not yet graded';
+when v_score >= 90 then v_computed := 'A';
+when v_score >= 80 then v_computed := 'B';
+when v_score >= 70 then v_computed := 'C';
+when v_score >= 60 then v_computed := 'D';
+else v_computed := 'F';
+end case;
+
+dbms_output.put_line('Score: ' || v_score || ' | Stored Grade: ' || v_stored);
+dbms_output.put_line('Computed Grade: ' || v_computed);
+
+if v_computed = v_stored then
+dbms_output.put_line('Grade match: YES');
+else
+dbms_output.put_line('Grade match: NO (stored ' || v_stored || ', computed ' || v_computed || ')');
+end if;
+end;
+/
+
+
+-- ===========================================
+-- TASK D2: Department Building Codes (simple CASE + CASE expression)
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- I fetch the Computer Science row into a departments%ROWTYPE variable.
+-- The building code uses a simple CASE: I write department_name once at the top,
+-- and each WHEN just gives a value to compare with it.
+-- The budget status uses a CASE expression right inside the PUT_LINE.
+-- An expression gives back a value instead of running statements, so it can sit
+-- in the middle of the text I am printing.
+declare
+v_dept departments%rowtype;
+v_code varchar2(50);
+begin
+select *
+into v_dept
+from departments
+where department_name = 'Computer Science';
+
+case v_dept.department_name
+when 'Computer Science' then v_code := 'BLD-CS | ICT Wing';
+when 'Mathematics' then v_code := 'BLD-MT | Science Wing';
+when 'Business' then v_code := 'BLD-BS | Commerce Wing';
+when 'Engineering' then v_code := 'BLD-EN | Technical Wing';
+when 'Psychology' then v_code := 'BLD-PS | Humanities Wing';
+else v_code := 'BLD-GN | General Wing';
+end case;
+
+dbms_output.put_line('Department: ' || v_dept.department_name);
+dbms_output.put_line('Building Code: ' || v_code);
+dbms_output.put_line('Budget: RWF ' || to_char(v_dept.budget, 'FM9,999,999'));
+dbms_output.put_line('Budget Status: ' ||
+case
+when v_dept.budget > 600000  then 'Well Funded'
+when v_dept.budget >= 400000 then 'Adequately Funded'
+else 'Underfunded'
+end);
+end;
+/
+
+
+-- ===========================================
+-- TASK D3: Job Title Rank (searched CASE + IF)
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- I fetch employee 14 (Nina) into a %ROWTYPE variable.
+-- The searched CASE sets both the rank number and the rank title in each WHEN.
+-- I check the three exact professor titles first, then use LIKE '%...%' for the
+-- titles that only need to contain a word such as 'Developer' or 'Admin'.
+-- After the CASE, an IF decides if she can be promoted:
+-- rank 2 or better (so 1 or 2) and a salary below 100,000.
+declare
+v_emp employees%rowtype;
+v_rank number;
+v_rank_title varchar2(30);
+begin
+select *
+into v_emp
+from employees
+where employee_id = 14;
+
+case
+when v_emp.job_title = 'Full Professor' then
+v_rank := 1; v_rank_title := 'Senior Academic';
+when v_emp.job_title = 'Associate Professor' then
+v_rank := 2; v_rank_title := 'Mid Academic';
+when v_emp.job_title = 'Assistant Professor' then
+v_rank := 3; v_rank_title := 'Junior Academic';
+when v_emp.job_title like '%Developer%' or v_emp.job_title like '%Engineer%' then
+v_rank := 4; v_rank_title := 'Technical Staff';
+when v_emp.job_title like '%Admin%' or v_emp.job_title like '%Coordinator%' then
+v_rank := 5; v_rank_title := 'Administrative Staff';
+else
+v_rank := 6; v_rank_title := 'General Staff';
+end case;
+
+dbms_output.put_line('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
+dbms_output.put_line('Job Title: ' || v_emp.job_title);
+dbms_output.put_line('Rank: ' || v_rank || ' (' || v_rank_title || ')');
+dbms_output.put_line('Salary: ' || v_emp.salary);
+
+if v_rank <= 2 and v_emp.salary < 100000 then
+dbms_output.put_line('Promotion eligible');
+else
+dbms_output.put_line('Not eligible for promotion yet');
+end if;
+end;
+/
+
