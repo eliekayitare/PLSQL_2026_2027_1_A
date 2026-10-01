@@ -224,3 +224,25 @@ END;
 --====================
 --TASK D2:
 --====================
+/* I used the usual %ROWTYPE to get a copy of the whole row instead of each variable. then we used two cases. One out and one
+    inside the output line to save time and write simpler code*/
+SET SERVEROUTPUT ON;
+DECLARE
+v_dept departments%ROWTYPE;
+v_code VARCHAR2(50);
+BEGIN
+SELECT * INTO v_dept FROM departments WHERE department_name = 'Computer Science';
+v_code := CASE v_dept.department_name
+WHEN 'Computer Science' THEN 'BLD-CS | ICT Wing'
+WHEN 'Mathematics' THEN 'BLD-MT | Science Wing'
+WHEN 'Business' THEN 'BLD-BS | Commerce Wing'
+WHEN 'Engineering' THEN 'BLD-EN | Technical Wing'
+WHEN 'Psychology' THEN 'BLD-PS | Humanities Wing'
+ELSE 'BLD-GN | General Wing'
+END;
+DBMS_OUTPUT.PUT_LINE('Department: '|| v_dept.department_name);
+DBMS_OUTPUT.PUT_LINE('Building: '|| v_code);
+DBMS_OUTPUT.PUT_LINE('Budget status: '||CASE WHEN v_dept.budget > 600000 THEN 'Well Funded'
+WHEN v_dept.budget >= 400000 THEN 'Adequately Funded' WHEN v_dept.budget<40000 THEN 'Underfunded' END);
+END;
+/
