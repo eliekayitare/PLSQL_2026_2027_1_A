@@ -194,3 +194,33 @@ dbms_output.put_line('Joined in ['||(EXTRACT(YEAR FROM v_students.enrollment_dat
 END IF;
 END;
 /
+--==========================
+--SECTION D:
+--=========================
+--TASK D1:
+--==========================
+/*I used a CASE WHEN to properly assign our computed grade so that we it to the stored grade and it was a match. */
+DECLARE
+v_score enrollments.score%TYPE;
+v_grade_stored enrollments.grade%TYPE;
+v_grade_computed varchar2(20);
+BEGIN
+SELECT score,grade INTO v_score,v_grade_stored FROM enrollments WHERE enrollment_id=5;
+v_grade_computed:= CASE 
+WHEN v_score>=90 THEN 'A' 
+WHEN v_score>=80 AND v_score<=89.99 THEN 'B' 
+WHEN v_score>=70 AND v_score<=79.99 THEN 'C'
+WHEN v_score>=60 AND v_score<=69.99 THEN 'D'
+WHEN v_score<60 THEN 'F'
+WHEN v_score IS NULL THEN 'Not yet Graded'
+END;
+IF v_grade_stored=v_grade_computed THEN
+dbms_output.put_line('Grade match: YES');
+ELSE 
+dbms_output.put_line('Grade match: NO (stored '||v_grade_stored||', computed ' ||v_grade_computed||')');
+END IF;
+END;
+/
+--====================
+--TASK D2:
+--====================
