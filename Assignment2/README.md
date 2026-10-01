@@ -27,7 +27,7 @@ course_id=103 instead of WHERE, and after fixing it, it worked perfectly well. I
 when choosing between WHERE and HAVING properly.
 4. **C3**: Everything done in this query has been used and explained in the previous queries.
 ### Section D: 
-1. **D1**:
+1. **D1**: I used a CASE WHEN to properly assign our computed grade so that we it to the stored grade and it was a match.
 2. **D2**: 
 3. **D3**:
 
