@@ -16,7 +16,9 @@ concatenated, I used CASE WHEN inside the output itself. I learned how to concat
 variable will use the data type of the values it is going to change. Also, the IF statement checks if max_students is less
 than or equal to 25; then it displays "Limited Seats Available", but if not, then no other condition. I learned about using %TYPE in case you don't want to add variables for existing columns manually. I was challenged on the instructions to use %TYPE. 
 
-3. **B3**: 
+3. **B3**: This query uses %ROWTYPE on a variable, and that variable will act as a dictionary. It keeps most of the values under that variable. Then I used the EXTRACT(YEAR FROM...) function that extracts the year the employee was hired. Then I used TRUNC(MONTHS_BETWEEN(first_date,second_date)) to calculate how many months are between today's date (SYSDATE) and the
+hire_date and then we divided them by 12 to get the exact number of years to see the number of service years. Also, to 
+access values from a %ROWTYPE, you access it using a dot, then the value name. I learned to use EXTRACT, TRUNC and SYSDATE. I was challenged on how to use %ROWTYPE and calculate the years she's worked. 
 4. **B4**: 
 5. **B5**: 
 
