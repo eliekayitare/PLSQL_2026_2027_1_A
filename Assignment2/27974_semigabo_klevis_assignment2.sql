@@ -42,10 +42,10 @@ HAVING SUM(e.salary) > d.budget;
 --==========================
 --SECTION B:
 --==========================
---B1:
+--TASK B1:
 --==========================
-/*I used IF statement to set TRUE for credits where credits are more than 3. then because boolean cannot be 
-concantenated I used case when inside the output itself.*/
+/*I used IF statement to set TRUE for credits where credits are more than 3. Then, because boolean cannot be 
+concatenated, I used CASE WHEN inside the output itself.*/
 SET SERVEROUTPUT ON;
 
 DECLARE
@@ -63,5 +63,31 @@ DBMS_OUTPUT.PUT_LINE('Course: '|| v_course);
 DBMS_OUTPUT.PUT_LINE('Credits: '|| v_credits);
 DBMS_OUTPUT.PUT_LINE('Semester Start: '|| v_start);
 DBMS_OUTPUT.PUT_LINE('Heavy Course: '|| CASE WHEN v_heavy THEN 'TRUE' ELSE 'FALSE' END);
+END;
+/
+--====================
+--TASK B2
+--====================
+/* Using SELECT INTO, I fetched all 4 values from the courses table into the variables for the Machine Learning course
+that has ID 110. I also added %TYPE in the declaration so that I don't have to add the data type manually, and that 
+variable will use the data type of the values it is going to change. Also, the IF statement checks if max_students is less
+than or equal to 25; then it displays "Limited Seats Available", but if not, then no other condition*/
+SET SERVEROUTPUT ON;
+DECLARE
+v_name courses.course_name%TYPE;
+v_instructor courses.instructor%TYPE;
+v_credits courses.credits%TYPE;
+v_max_students courses.max_students%TYPE;
+BEGIN
+SELECT course_name,instructor,credits,max_students INTO v_name,v_instructor,v_credits,v_max_students 
+FROM courses WHERE course_id=110;
+
+dbms_output.put_line('Course name:' || v_name);
+dbms_output.put_line('Instructor:' || v_instructor);
+dbms_output.put_line('Credits:' || v_credits);
+dbms_output.put_line('Max Students:' || v_max_students);
+IF v_max_students<=25 THEN 
+    dbms_output.put_line('Limited Seats Available');
+END IF;
 END;
 /
