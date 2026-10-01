@@ -118,4 +118,23 @@ END;
 --======================
 --TASK C1
 --======================
+/* I used %TYPE but I would also have used %ROWTYPE but it all works. I learned about adding v_salary in brackets to make
+    the program know we are adding numbers not strings.*/
+DECLARE
+v_cpt employees.commission_pct%TYPE;
+v_salary employees.salary%TYPE;
+BEGIN 
+SELECT commission_pct,salary INTO v_cpt,v_salary FROM employees WHERE employee_id=1;
+IF v_cpt IS NOT NULL AND v_salary>80000 THEN
+    dbms_output.put_line('High-value manager with commission');
+ELSIF v_cpt IS NOT NULL AND v_salary<=80000 THEN 
+    dbms_output.put_line('Manager with commission, standard tier');
+ELSIF v_cpt IS NULL AND v_salary>90000 THEN 
+    dbms_output.put_line('Senior employee, consider adding a commission incentive');
+ELSE 
+    dbms_output.put_line('Standard employee profile');
+END IF;
+dbms_output.put_line('Potential Earnings:'|| (v_salary + (v_salary * NVL(v_cpt,0))));
+END;
+/
 
