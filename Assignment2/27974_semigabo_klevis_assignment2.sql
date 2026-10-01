@@ -246,3 +246,38 @@ DBMS_OUTPUT.PUT_LINE('Budget status: '||CASE WHEN v_dept.budget > 600000 THEN 'W
 WHEN v_dept.budget >= 400000 THEN 'Adequately Funded' WHEN v_dept.budget<40000 THEN 'Underfunded' END);
 END;
 /
+--========================
+--TASK D3:
+--=========================
+DECLARE
+v_emp   employees%ROWTYPE;
+v_rank  NUMBER;
+v_title VARCHAR2(30);
+BEGIN
+SELECT * INTO v_emp FROM employees WHERE employee_id = 14;
+v_rank := CASE WHEN v_emp.job_title = 'Full Professor'      THEN 1
+WHEN v_emp.job_title = 'Associate Professor' THEN 2
+WHEN v_emp.job_title = 'Assistant Professor' THEN 3
+WHEN v_emp.job_title LIKE '%Developer%' OR v_emp.job_title LIKE '%Engineer%' THEN 4
+WHEN v_emp.job_title LIKE '%Admin%' OR v_emp.job_title LIKE '%Coordinator%'  THEN 5
+ELSE 6 END;
+v_title := CASE v_rank WHEN 1 THEN 'Senior Academic'
+WHEN 2 THEN 'Mid Academic'
+WHEN 3 THEN 'Junior Academic'
+WHEN 4 THEN 'Technical Staff'
+WHEN 5 THEN 'Administrative Staff'
+ELSE 'General Staff' END;
+DBMS_OUTPUT.PUT_LINE('Employee name: ' || v_emp.first_name || ' ' || v_emp.last_name);
+DBMS_OUTPUT.PUT_LINE('Job title: '|| v_emp.job_title);
+DBMS_OUTPUT.PUT_LINE('Rank: '|| v_rank);
+DBMS_OUTPUT.PUT_LINE('Rank Title: '||v_title);
+DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || v_emp.salary);
+
+IF v_rank <= 2 AND v_emp.salary < 100000 THEN
+    DBMS_OUTPUT.PUT_LINE('Promotion eligible');
+ELSE
+    DBMS_OUTPUT.PUT_LINE('Not eligible for promotion yet');
+END IF;
+END;
+/
+
