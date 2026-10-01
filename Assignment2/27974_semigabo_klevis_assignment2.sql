@@ -91,3 +91,24 @@ IF v_max_students<=25 THEN
 END IF;
 END;
 /
+--========================
+--TASK B3
+--========================
+/* This query uses %ROWTYPE on a variable, and that variable will act as a dictionary. It keeps most of the values under 
+that variable. Then I used the EXTRACT(YEAR FROM...) function that extracts the year the employee was hired. Then I used
+a TRUNC(MONTHS_BETWEEN(first_date,second_date)) to calculate how many months are between today's date (SYSDATE) and the
+hire_date and then we divided them by 12 to get the exact number of years to see the number of service years. Also to 
+access values from a %ROWTYPE then you access it using a dot then the value name.*/
+DECLARE
+v_emp employees%ROWTYPE;
+years_worked NUMBER;
+BEGIN
+SELECT * INTO v_emp FROM employees WHERE employee_id=22;
+dbms_output.put_line('Full name: ' ||v_emp.first_name||' '||v_emp.last_name);
+dbms_output.put_line('Department: ' ||v_emp.department);
+dbms_output.put_line('Salary: ' ||v_emp.salary);
+dbms_output.put_line('Hire Year: ' ||EXTRACT(YEAR FROM v_emp.hire_date));
+years_worked:=(TRUNC(MONTHS_BETWEEN(SYSDATE,v_emp.hire_date)))/12;
+dbms_output.put_line('Complete Years Worked: '||years_worked);
+END;
+/
