@@ -25,7 +25,7 @@ access values from a %ROWTYPE, you access it using a dot, then the value name. I
 2. **C2**: Course Availability Check. Everything worked normally except that I had used HAVING for condition checking on 
 course_id=103 instead of WHERE, and after fixing it, it worked perfectly well. I learned how to place conditions
 when choosing between WHERE and HAVING properly.
-4. **C3**: 
+4. **C3**: Everything done in this query has been used and explained in the previous queries.
 ### Section D: 
 1. **D1**:
 2. **D2**: 
