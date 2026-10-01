@@ -28,8 +28,8 @@ when choosing between WHERE and HAVING properly.
 4. **C3**: Everything done in this query has been used and explained in the previous queries.
 ### Section D: 
 1. **D1**: I used a CASE WHEN to properly assign our computed grade so that we it to the stored grade and it was a match.
-2. **D2**: I used the usual %ROWTYPE to get a copy of the whole row instead of each variable. then we used two cases. One out and one inside the output line to save time and write simpler code. I learned how to use CASE WHEN inside the output line and it was also a challenge at first.
-4. **D3**:
+2. **D2**: I used the usual %ROWTYPE to get a copy of the whole row instead of each variable. then we used two cases. One outside and one inside the output line to save time and write simpler code. I learned how to use CASE WHEN inside the output line, and it was also a challenge at first.
+4. **D3**: I did add the WHERE LIKE inside CASE WHEN. And I used an IF statement to check for promotion. Nothing was a challenge, as we covered previously. 
 
 ### Section E: 
 1. **E1**: 
