@@ -3,16 +3,19 @@
 The approach I used, the lessons I learned and the challenges I faced on each query are shown:
 
 ### Section A: 
-1. **A1**: I used a normal  sql query and COUNT function as usual but we then used NVL which handles NULL values and takes two arguments: the value then the placeholder in case the values becomes a NULL value. The best correlated query had 
-to be used in select instead of JOining courses with departments table. Joining the courses and employees directly to departments would make misleading output due to employees multiplying to the courses and making courses more than they should be. I learned about the way to handle stubborn NULL values using NVL functions. It solved the challenge where some values were misleading due to the having NULL values.
+1. **A1a**: I used a normal  SQL query and the COUNT function as usual, but we then used NVL, which handles NULL values and takes two arguments: the value, then the placeholder in case the value becomes NULL. The best correlated query had 
+to be used in SELECT instead of joining courses with the departments table. Joining the courses and employees directly to departments would make misleading output due to employees multiplying the courses and making courses more than they should be. I learned about the way to handle stubborn NULL values using NVL functions. It solved the challenge where some values were misleading due to having NULL values.
 
-3. **A2**: This is a simple GROUP BY and HAVING query where we display info about departments where the salary bill is greater than the budget. No new query from the first one and the output confimrs that it is correct. I learned nothing new because it was just the usual GROUP BY and HAVING query.
-4. **A3**: 
-5. **A4**: 
+2. **A1b**: This is a simple GROUP BY and HAVING query where we display info about departments where the salary bill is greater than the budget. No new query from the first one, and the output confirms that it is correct. I learned nothing new because it was just the usual GROUP BY and HAVING query. 
 
 ### Section B: 
-1. **B1**: 
-2. **B2**:  
+1. **B1**: I used an IF statement to set TRUE for credits where credits are more than 3. Then, because boolean cannot be 
+concatenated, I used CASE WHEN inside the output itself. I learned how to concatenate using CASE because you can't easily add Booleans.
+
+2. **B2**: Using SELECT INTO, I fetched all 4 values from the courses table into the variables for the Machine Learning course that has ID 110. I also added %TYPE in the declaration so that I don't have to add the data type manually, and that 
+variable will use the data type of the values it is going to change. Also, the IF statement checks if max_students is less
+than or equal to 25; then it displays "Limited Seats Available", but if not, then no other condition. I learned about using %TYPE in case you don't want to add variables for existing columns manually. I was challenged on the instructions to use %TYPE. 
+
 3. **B3**: 
 4. **B4**: 
 5. **B5**: 
