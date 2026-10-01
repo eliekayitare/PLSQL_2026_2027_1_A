@@ -137,4 +137,35 @@ END IF;
 dbms_output.put_line('Potential Earnings:'|| (v_salary + (v_salary * NVL(v_cpt,0))));
 END;
 /
+--=======================
+--TASK C2:
+--=======================
+/*  Course Availability Check. Everything worked normally except that I had used HAVING for condition checking on 
+    course_id=103 instead of WHERE, and after fixing it, it worked perfectly well.*/
+DECLARE 
+v_course_name courses.course_name%TYPE;
+v_max_students courses.max_students%TYPE;
+v_enrolled NUMBER;
+status VARCHAR(100);
+BEGIN 
+SELECT c.course_name,c.max_students,COUNT(e.student_id) as enrolled 
+INTO v_course_name,v_max_students,v_enrolled
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id=e.course_id WHERE c.course_id=103
+GROUP BY c.course_name,c.max_students;
+IF v_enrolled < (v_max_students * 0.5) THEN
+status:='Open, plenty of seats available';
+ELSIF v_enrolled BETWEEN (v_max_students * 0.5) AND (v_max_students*0.8) THEN
+status:='Filling up,limited seats';
+ELSIF v_enrolled > (v_max_students*0.8) THEN 
+status:='Almost full, enroll soon';
+ELSIF v_enrolled>= v_max_students THEN
+status:='FULL,enrollment closed';
+END IF;
+dbms_output.put_line('COURSE NAME: '|| v_course_name);
+dbms_output.put_line('MAXIMUM CAPACITY: '|| v_max_students);
+dbms_output.put_line('CURRENT ENROLLMENTS: '|| v_enrolled);
+dbms_output.put_line('AVAILABILITY STATUS: '||status);
 
+END;
+/
