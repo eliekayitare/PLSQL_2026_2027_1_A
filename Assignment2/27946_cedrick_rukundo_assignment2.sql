@@ -153,3 +153,132 @@ when no_data_found then
 dbms_output.put_line('No employee found with that ID');
 end;
 /
+
+
+
+-- ===========================================
+-- TASK C1: Employee Commission Checker (IF / ELSIF / ELSE)
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- I fetch employee 1 (John Manager) into a %ROWTYPE variable.
+-- The IF/ELSIF/ELSE checks the four cases from the task in order, and only the
+-- first one that is true runs, so exactly one message is printed.
+-- For the earnings I use NVL(commission_pct, 0): without it, a NULL commission
+-- would make the whole calculation NULL.
+declare
+v_emp   employees%rowtype;
+v_total number;
+begin
+select *
+into v_emp
+from employees
+where employee_id = 1;
+
+dbms_output.put_line('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
+
+if v_emp.commission_pct is not null and v_emp.salary > 80000 then
+dbms_output.put_line('High-value manager with commission');
+elsif v_emp.commission_pct is not null and v_emp.salary <= 80000 then
+dbms_output.put_line('Manager with commission, standard tier');
+elsif v_emp.commission_pct is null and v_emp.salary > 90000 then
+dbms_output.put_line('Senior employee, consider adding a commission incentive');
+else
+dbms_output.put_line('Standard employee profile');
+end if;
+
+v_total := v_emp.salary + (v_emp.salary * nvl(v_emp.commission_pct, 0));
+dbms_output.put_line('Total potential earnings: ' || v_total);
+exception
+when no_data_found then
+dbms_output.put_line('No employee found with that ID');
+end;
+/
+
+
+-- ===========================================
+-- TASK C2: Course Availability Check (IF / ELSIF)
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- First I get the name and capacity of course 103 (PL/SQL Programming),
+-- then I count its rows in ENROLLMENTS to know how many students are in it.
+-- The IF/ELSIF compares that number with 50% and 80% of the capacity.
+-- Because the checks go from smallest to biggest, each ELSIF only needs its upper
+-- limit: anything that reaches it has already failed the checks above it.
+declare
+v_name     courses.course_name%type;
+v_max      courses.max_students%type;
+v_enrolled number;
+v_status   varchar2(50);
+begin
+select course_name, max_students
+into v_name, v_max
+from courses
+where course_id = 103;
+
+select count(*)
+into v_enrolled
+from enrollments
+where course_id = 103;
+
+if v_enrolled < v_max * 0.5 then
+v_status := 'Open, plenty of seats available';
+elsif v_enrolled <= v_max * 0.8 then
+v_status := 'Filling up, limited seats';
+elsif v_enrolled < v_max then
+v_status := 'Almost full, enroll soon';
+else
+v_status := 'FULL, enrollment closed';
+end if;
+
+dbms_output.put_line('Course: ' || v_name);
+dbms_output.put_line('Max Capacity: ' || v_max);
+dbms_output.put_line('Current Enrollment: ' || v_enrolled);
+dbms_output.put_line('Status: ' || v_status);
+end;
+/
+
+
+-- ===========================================
+-- TASK C3: Student Age Check (IF / ELSIF / ELSE)
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- I fetch student 1020 (Tom Clark) into a students%ROWTYPE variable.
+-- His age is the months since his birthday divided by 12, with TRUNC so only
+-- whole years count, exactly as the task says.
+-- The first IF/ELSIF/ELSE decides his age group.
+-- The second IF is separate on purpose: it checks the year he enrolled,
+-- which has nothing to do with his age.
+declare
+v_stud students%rowtype;
+v_age  number;
+v_year number;
+begin
+select *
+into v_stud
+from students
+where student_id = 1020;
+
+v_age  := trunc(months_between(sysdate, v_stud.date_of_birth) / 12);
+v_year := extract(year from v_stud.enrollment_date);
+
+dbms_output.put_line('Student: ' || v_stud.first_name || ' ' || v_stud.last_name || ' | Age: ' || v_age);
+
+if v_age < 18 then
+dbms_output.put_line('Minor student, parental consent required');
+elsif v_age <= 25 then
+dbms_output.put_line('Traditional student age');
+else
+dbms_output.put_line('Mature student, eligible for the evening program');
+end if;
+
+if v_year = 2023 then
+dbms_output.put_line('First-year cohort (2023)');
+else
+dbms_output.put_line('Joined in ' || v_year);
+end if;
+exception
+when no_data_found then
+dbms_output.put_line('No student found with that ID');
+end;
+/
+
