@@ -4,6 +4,9 @@
 -- Student Name: Cedrick Rukundo | ID: 27946
 -- ============================================================
 
+-- I turn this on first, otherwise none of my DBMS_OUTPUT lines show up.
+set serveroutput on
+
 
 -- ===========================================
 -- TASK A1(a): Department Overview (plain SQL)
@@ -48,4 +51,74 @@ from departments d
 join employees e on e.department = d.department_name
 group by d.department_name, d.budget
 having sum(e.salary) > d.budget;
+
+
+-- ===========================================
+-- TASK B1: Variables and DBMS_OUTPUT
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- I declare the four variables with the exact types the task asks for.
+-- The course name and credits come straight from the COURSES table (course CS201),
+-- and the date is set with a date literal when I declare it.
+-- The boolean is TRUE when the credits are 3 or more.
+-- DBMS_OUTPUT cannot print a boolean, so I use an IF to print it as text.
+declare
+v_course_name varchar2(100);
+v_credits     number(1);
+v_sem_start   date := date '2024-09-01';
+v_heavy       boolean;
+begin
+select course_name, credits
+into v_course_name, v_credits
+from courses
+where course_code = 'CS201';
+
+-- the comparison itself gives TRUE or FALSE, so I store it directly
+v_heavy := (v_credits >= 3);
+
+dbms_output.put_line('Course: ' || v_course_name);
+dbms_output.put_line('Credits: ' || v_credits);
+dbms_output.put_line('Semester Start: ' || to_char(v_sem_start, 'DD-MON-YY'));
+
+if v_heavy then
+dbms_output.put_line('Heavy Course: TRUE');
+else dbms_output.put_line('Heavy Course: FALSE');
+end if;
+end;
+/
+
+
+-- ===========================================
+-- TASK B2: SELECT INTO with %TYPE
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- All four variables use %TYPE, so they always match the real column types
+-- and I don't have to guess the sizes.
+-- SELECT INTO puts the values of course 110 (Machine Learning) into my variables.
+-- If the course has 25 seats or fewer, I print an extra warning line.
+-- The exception is there in case the course ID does not exist.
+declare
+v_name    courses.course_name%type;
+v_instr   courses.instructor%type;
+v_credits courses.credits%type;
+v_max     courses.max_students%type;
+begin
+select course_name, instructor, credits, max_students
+into v_name, v_instr, v_credits, v_max
+from courses
+where course_id = 110;
+
+dbms_output.put_line('Course: ' || v_name);
+dbms_output.put_line('Instructor: ' || v_instr);
+dbms_output.put_line('Credits: ' || v_credits);
+dbms_output.put_line('Max Students: ' || v_max);
+
+if v_max <= 25 then
+dbms_output.put_line('Limited seats available!');
+end if;
+exception
+when no_data_found then
+dbms_output.put_line('No course found with that ID');
+end;
+/
 
