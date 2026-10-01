@@ -249,6 +249,7 @@ END;
 --========================
 --TASK D3:
 --=========================
+/* I did add the WHERE LIKE inside CASE WHEN. And I used an IF statement to check for promotion  */
 DECLARE
 v_emp   employees%ROWTYPE;
 v_rank  NUMBER;
@@ -280,4 +281,8 @@ ELSE
 END IF;
 END;
 /
+--===============================
+--SECTION E
+--===============================
+
 
