@@ -216,3 +216,354 @@ END;
 
 
 -- ============================================================================
+-- SECTION C: IF / ELSIF / ELSE CONDITIONS (15 pts)
+-- ============================================================================
+
+-- ===========================================
+-- TASK C1: Employee Commission Checker (IF / ELSIF / ELSE)
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: classify one manager by combining two independent facts - whether a
+-- commission applies and how large the salary is - and print exactly one
+-- verdict.
+--
+-- Technique notes:
+--   * Order of the branches matters. "commission IS NOT NULL AND salary > 80000"
+--     is tested before the <= 80000 branch, otherwise the high earner would
+--     always be swallowed by the first matching test.
+--   * IS NOT NULL is used instead of a truth test because in PL/SQL a NULL
+--     condition is UNKNOWN, not FALSE, and the first TRUE branch wins.
+--   * The final ELSE is the catch-all, so the chain can never print nothing.
+DECLARE
+  v_commission  employees.commission_pct%TYPE;
+  v_salary      employees.salary%TYPE;
+  v_first_name  employees.first_name%TYPE;
+  v_last_name   employees.last_name%TYPE;
+  v_total_pay   NUMBER;
+BEGIN
+  SELECT first_name, last_name, salary, commission_pct
+    INTO v_first_name, v_last_name, v_salary, v_commission
+    FROM employees
+   WHERE employee_id = 1;            -- John Manager
+
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('COMMISSION CHECK (employee_id 1)');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Employee    : ' || v_first_name || ' ' || v_last_name);
+  DBMS_OUTPUT.PUT_LINE('Salary      : RWF ' || TO_CHAR(v_salary,'FM999,999,990'));
+  DBMS_OUTPUT.PUT_LINE('Commission %: ' || NVL(TO_CHAR(v_commission),'NULL'));
+
+  IF v_commission IS NOT NULL AND v_salary > 80000 THEN
+    DBMS_OUTPUT.PUT_LINE('Profile     : High-value manager with commission');
+  ELSIF v_commission IS NOT NULL AND v_salary <= 80000 THEN
+    DBMS_OUTPUT.PUT_LINE('Profile     : Manager with commission, standard tier');
+  ELSIF v_commission IS NULL AND v_salary > 90000 THEN
+    DBMS_OUTPUT.PUT_LINE('Profile     : Senior employee, consider adding a commission incentive');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Profile     : Standard employee profile');
+  END IF;
+
+  -- NVL supplies 0 when there is no commission, so the arithmetic never
+  -- collapses to NULL.
+  v_total_pay := v_salary + (v_salary * NVL(v_commission, 0));
+  DBMS_OUTPUT.PUT_LINE('Total Potential Earnings: RWF ' ||
+                       TO_CHAR(v_total_pay,'FM999,999,990.00'));
+END;
+/
+
+-- ===========================================
+-- TASK C2: Course Availability Check (IF / ELSIF)
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: turn a raw enrolment count into a human-readable seat status by
+-- comparing it against scaled thresholds derived from max_students.
+--
+-- Technique notes:
+--   * The thresholds are percentages OF the capacity (v_max * 0.5 / 0.8), not
+--     hard-coded seat numbers, so the logic survives a change of capacity.
+--   * The branches are tested from the lowest threshold upwards and each one
+--     is a strict inequality, so a student can never match two branches.
+--   * COUNT(*) returns one row with 0 when nothing is enrolled, which is why
+--     SELECT COUNT(*) ... INTO is safe here and never raises NO_DATA_FOUND.
+DECLARE
+  v_course_name  courses.course_name%TYPE;
+  v_max          courses.max_students%TYPE;
+  v_enrolled     NUMBER;
+BEGIN
+  -- Fetch the course, then count the enrolment rows for the same course_id.
+  SELECT course_name, max_students
+    INTO v_course_name, v_max
+    FROM courses
+   WHERE course_id = 103;            -- PL/SQL Programming
+
+  SELECT COUNT(*)
+    INTO v_enrolled
+    FROM enrollments
+   WHERE course_id = 103;
+
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('COURSE AVAILABILITY CHECK');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Course            : ' || v_course_name);
+  DBMS_OUTPUT.PUT_LINE('Maximum Capacity  : ' || v_max);
+  DBMS_OUTPUT.PUT_LINE('Current Enrollment: ' || v_enrolled);
+
+  -- Ascending order of thresholds; the final ELSE catches the FULL case.
+  IF v_enrolled < v_max * 0.5 THEN
+    DBMS_OUTPUT.PUT_LINE('Availability      : Open, plenty of seats available');
+  ELSIF v_enrolled <= v_max * 0.8 THEN
+    DBMS_OUTPUT.PUT_LINE('Availability      : Filling up, limited seats');
+  ELSIF v_enrolled < v_max THEN
+    DBMS_OUTPUT.PUT_LINE('Availability      : Almost full, enroll soon');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Availability      : FULL, enrollment closed');
+  END IF;
+END;
+/
+
+-- ===========================================
+-- TASK C3: Student Age Check (IF / ELSIF / ELSE)
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: derive a student's age from date_of_birth, classify it, and add a
+-- cohort note from a second, completely independent IF.
+--
+-- Technique notes:
+--   * TRUNC(MONTHS_BETWEEN(SYSDATE, dob)/12) drops the fractional part, giving
+--     whole completed years. SYSDATE comes first so the result is positive.
+--   * Two separate IF chains are used because the cohort note must be printed
+--     in addition to the age verdict, not instead of it.
+--   * EXTRACT(YEAR FROM enrollment_date) supplies the year, so no hard-coded
+--     string is needed for the "Joined in ..." branch.
+DECLARE
+  v_first_name    students.first_name%TYPE;
+  v_last_name     students.last_name%TYPE;
+  v_dob           students.date_of_birth%TYPE;
+  v_enroll_date   students.enrollment_date%TYPE;
+  v_age           NUMBER;
+BEGIN
+  SELECT first_name, last_name, date_of_birth, enrollment_date
+    INTO v_first_name, v_last_name, v_dob, v_enroll_date
+    FROM students
+   WHERE student_id = 1020;          -- Tom Clark
+
+  v_age := TRUNC(MONTHS_BETWEEN(SYSDATE, v_dob) / 12);
+
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('STUDENT AGE CHECK');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Student      : ' || v_first_name || ' ' || v_last_name);
+  DBMS_OUTPUT.PUT_LINE('Date of Birth: ' || TO_CHAR(v_dob,'DD-MON-YYYY'));
+  DBMS_OUTPUT.PUT_LINE('Age          : ' || v_age);
+
+  IF v_age < 18 THEN
+    DBMS_OUTPUT.PUT_LINE('Age Group    : Minor student, parental consent required');
+  ELSIF v_age <= 25 THEN
+    DBMS_OUTPUT.PUT_LINE('Age Group    : Traditional student age');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Age Group    : Mature student, eligible for the evening program');
+  END IF;
+
+  -- Second, independent decision about the enrolment cohort.
+  IF EXTRACT(YEAR FROM v_enroll_date) = 2023 THEN
+    DBMS_OUTPUT.PUT_LINE('Cohort       : First-year cohort (2023)');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Cohort       : Joined in ' || EXTRACT(YEAR FROM v_enroll_date));
+  END IF;
+END;
+/
+
+
+-- ============================================================================
+-- SECTION D: CASE STATEMENTS AND EXPRESSIONS (15 pts)
+-- ============================================================================
+
+-- ===========================================
+-- TASK D1: Score to Grade Conversion (Searched CASE)
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: recompute the letter grade from the raw score with PL/SQL logic and
+-- then validate the grade the table already stores.
+--
+-- Technique notes:
+--   * This is a SEARCHED CASE: it has no equality operand after CASE, only WHEN
+--     <condition> pairs, which is required for range tests such as ">= 90".
+--   * The NULL test is written FIRST. Any comparison with NULL evaluates to
+--     UNKNOWN, so "WHEN score >= 90 THEN 'A'" would never fire for a NULL score
+--     and the row would silently fall through to the ELSE branch.
+--   * The IF that follows compares the two grades with an explicit NULL-safe
+--     comparison, because "IF v_computed = v_stored" is UNKNOWN when either
+--     side is NULL and would take the wrong branch.
+DECLARE
+  v_score          enrollments.score%TYPE;
+  v_stored_grade   enrollments.grade%TYPE;
+  v_computed_grade VARCHAR2(10);
+BEGIN
+  SELECT score, grade
+    INTO v_score, v_stored_grade
+    FROM enrollments
+   WHERE enrollment_id = 5;
+
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('SCORE TO GRADE CONVERSION (enrollment_id 5)');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Score          : ' || NVL(TO_CHAR(v_score),'NULL'));
+  DBMS_OUTPUT.PUT_LINE('Stored Grade   : ' || NVL(v_stored_grade,'NULL'));
+
+  v_computed_grade :=
+    CASE
+      WHEN v_score IS NULL              THEN 'Not yet graded'
+      WHEN v_score >= 90                THEN 'A'
+      WHEN v_score >= 80                THEN 'B'
+      WHEN v_score >= 70                THEN 'C'
+      WHEN v_score >= 60                THEN 'D'
+      ELSE                                   'F'
+    END;
+
+  DBMS_OUTPUT.PUT_LINE('Computed Grade : ' || v_computed_grade);
+
+  -- Both sides are NVL-wrapped so the comparison is never UNKNOWN.
+  IF NVL(v_computed_grade,'?') = NVL(v_stored_grade,'?') THEN
+    DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || NVL(v_stored_grade,'NULL') ||
+                         ', computed ' || v_computed_grade || ')');
+  END IF;
+END;
+/
+
+-- ===========================================
+-- TASK D2: Department Building Codes (Simple CASE + CASE Expression)
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: translate a department name into a physical building/wing label and
+-- separately judge whether its budget is healthy.
+--
+-- Technique notes:
+--   * A SIMPLE CASE compares one expression against a list of literal values
+--     (CASE department_name WHEN 'Computer Science' THEN ...), which is
+--     shorter and faster than a searched CASE for plain equality tests.
+--   * The budget status is written as a CASE EXPRESSION placed directly inside
+--     the assignment, so v_status receives the label without an extra IF.
+--   * The ELSE branch of a simple CASE is the catch-all that catches every
+--     department that is not listed explicitly.
+DECLARE
+  v_dept_name   departments.department_name%TYPE;
+  v_location    departments.location%TYPE;
+  v_budget      departments.budget%TYPE;
+  v_building    VARCHAR2(60);
+  v_status      VARCHAR2(30);
+BEGIN
+  SELECT department_name, location, budget
+    INTO v_dept_name, v_location, v_budget
+    FROM departments
+   WHERE department_name = 'Computer Science';
+
+  -- SIMPLE CASE: one expression tested against several known values.
+  v_building :=
+    CASE v_dept_name
+      WHEN 'Computer Science' THEN 'BLD-CS | ICT Wing'
+      WHEN 'Mathematics'      THEN 'BLD-MT | Science Wing'
+      WHEN 'Business'         THEN 'BLD-BS | Commerce Wing'
+      WHEN 'Engineering'      THEN 'BLD-EN | Technical Wing'
+      WHEN 'Psychology'       THEN 'BLD-PS | Humanities Wing'
+      ELSE                         'BLD-GN | General Wing'
+    END;
+
+  -- CASE EXPRESSION nested straight into the assignment.
+  v_status :=
+    CASE
+      WHEN v_budget > 600000  THEN 'Well Funded'
+      WHEN v_budget >= 400000 THEN 'Adequately Funded'
+      ELSE                         'Underfunded'
+    END;
+
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('DEPARTMENT BUILDING CODES');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Department   : ' || v_dept_name);
+  DBMS_OUTPUT.PUT_LINE('Location     : ' || v_location);
+  DBMS_OUTPUT.PUT_LINE('Budget       : RWF ' || TO_CHAR(v_budget,'FM999,999,990'));
+  DBMS_OUTPUT.PUT_LINE('Building Code: ' || v_building);
+  DBMS_OUTPUT.PUT_LINE('Budget Status: ' || v_status);
+END;
+/
+
+-- ===========================================
+-- TASK D3: Job Title Rank (Searched CASE + IF)
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: turn a free-text job title into an ordered academic/technical rank
+-- and then combine that rank with the salary to decide on promotion.
+--
+-- Technique notes:
+--   * The first three branches use equality because the titles are stored
+--     verbatim; the technical and administrative branches use LIKE '%...%' so
+--     they also catch compound titles such as 'DevOps Engineer',
+--     'Administrative Officer' or 'Events Coordinator'.
+--   * Branches are ordered most-specific first: the equality tests run before
+--     the LIKE tests, otherwise 'Full Stack Developer' could be captured by a
+--     looser pattern.
+--   * Two separate searched CASEs feed two variables, so both the rank number
+--     and the rank label come from the same ordering.
+--   * The final decision is an IF because it mixes the CASE result with the
+--     salary, which no single CASE could express as cleanly.
+DECLARE
+  v_first_name  employees.first_name%TYPE;
+  v_last_name   employees.last_name%TYPE;
+  v_job_title   employees.job_title%TYPE;
+  v_salary      employees.salary%TYPE;
+  v_rank        NUMBER;
+  v_rank_title  VARCHAR2(30);
+BEGIN
+  SELECT first_name, last_name, job_title, salary
+    INTO v_first_name, v_last_name, v_job_title, v_salary
+    FROM employees
+   WHERE employee_id = 14;           -- Nina Professor
+
+  -- CASE 1: the numeric rank.
+  v_rank :=
+    CASE
+      WHEN v_job_title = 'Full Professor'       THEN 1
+      WHEN v_job_title = 'Associate Professor'  THEN 2
+      WHEN v_job_title = 'Assistant Professor'  THEN 3
+      WHEN v_job_title LIKE '%Developer%'
+        OR v_job_title LIKE '%Engineer%'        THEN 4
+      WHEN v_job_title LIKE '%Admin%'
+        OR v_job_title LIKE '%Coordinator%'     THEN 5
+      ELSE                                            6
+    END;
+
+  -- CASE 2: the matching label, using the identical branch order.
+  v_rank_title :=
+    CASE
+      WHEN v_job_title = 'Full Professor'       THEN 'Senior Academic'
+      WHEN v_job_title = 'Associate Professor'  THEN 'Mid Academic'
+      WHEN v_job_title = 'Assistant Professor'  THEN 'Junior Academic'
+      WHEN v_job_title LIKE '%Developer%'
+        OR v_job_title LIKE '%Engineer%'        THEN 'Technical Staff'
+      WHEN v_job_title LIKE '%Admin%'
+        OR v_job_title LIKE '%Coordinator%'     THEN 'Administrative Staff'
+      ELSE                                            'General Staff'
+    END;
+
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('JOB TITLE RANK (employee_id 14)');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Employee  : ' || v_first_name || ' ' || v_last_name);
+  DBMS_OUTPUT.PUT_LINE('Job Title : ' || v_job_title);
+  DBMS_OUTPUT.PUT_LINE('Rank      : ' || v_rank);
+  DBMS_OUTPUT.PUT_LINE('Rank Title: ' || v_rank_title);
+  DBMS_OUTPUT.PUT_LINE('Salary    : RWF ' || TO_CHAR(v_salary,'FM999,999,990'));
+
+  -- Rank 1 or 2 counts as "2 or better", so the test is v_rank <= 2.
+  IF v_rank <= 2 AND v_salary < 100000 THEN
+    DBMS_OUTPUT.PUT_LINE('Promotion : Promotion eligible');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Promotion : Not eligible for promotion yet');
+  END IF;
+END;
+/
+
+
+-- ============================================================================
