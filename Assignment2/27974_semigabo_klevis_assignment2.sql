@@ -391,3 +391,70 @@ END;
 --==========================
 -- TASK F1
 --==========================
+/* This was a combination of everything we learnt in this assignment all combined. I also learned about TO_CHAR. I used 
+these conditions for pay grade category: 
+--Category 1: 0-49999
+--Category 2: 50000 to 59999
+--Category 3: 60000 to 79999
+--Category 4: 80000 to 99999
+--Category 5: 100000+*/
+DECLARE
+v_emp employees%ROWTYPE;
+v_emp2 employees%ROWTYPE;
+years_of_service NUMBER;
+pay_grade NUMBER;
+emp_count NUMBER:=0;
+highest_salary NUMBER:=0;
+more_earners NUMBER:=0;
+BEGIN
+SELECT * INTO v_emp FROM employees WHERE employee_id=5;
+dbms_output.put_line('=================================');
+dbms_output.put_line('EMPLOYEE PROFILE REPORT');
+dbms_output.put_line('AUCA Staff Records System');
+dbms_output.put_line('=================================');
+dbms_output.put_line('Employee: '||v_emp.first_name||' '||v_emp.last_name||' (ID: '||v_emp.employee_id||')');
+dbms_output.put_line('Department: '||v_emp.department);
+dbms_output.put_line('Job Title: '||v_emp.job_title);
+years_of_service:=(MONTHS_BETWEEN(SYSDATE,v_emp.hire_date))/12;
+dbms_output.put_line('Hire Date: '||v_emp.hire_date||' | Years of Service: '||ROUND(years_of_service,1));
+IF years_of_service<2 THEN
+ dbms_output.put_line('Service Status: Probationary');
+ELSIF years_of_service BETWEEN 2 AND 5 THEN 
+dbms_output.put_line('Service Status: Confirmed');
+ELSIF years_of_service>5 THEN 
+dbms_output.put_line('Service Status: Senior Staff');
+END IF;
+dbms_output.put_line('----------------------------------');
+--Category 1: 0-49999
+--Category 2: 50000 to 59999
+--Category 3: 60000 to 79999
+--Category 4: 80000 to 99999
+--Category 5: 100000+
+pay_grade:=CASE WHEN v_emp.salary<50000 THEN 1 WHEN v_emp.salary<=59999 THEN 2 WHEN v_emp.salary<=79999 THEN 3 
+WHEN v_emp.salary<=99999 THEN 4 WHEN v_emp.salary>=100000 THEN 5 END;
+dbms_output.put_line('Salary: RWF '||TO_CHAR(v_emp.salary,'999,999')||' Pay Grade: '||pay_grade);
+IF years_of_service>3 AND v_emp.salary<85000 THEN 
+dbms_output.put_line('Raise Status: Raise Recommended');
+dbms_output.put_line('Proposed Salary: '||TO_CHAR((v_emp.salary * 1.10),'999,999'));
+ELSE 
+dbms_output.put_line('Raise Status: No raise due');
+END IF;
+dbms_output.put_line('----------------------------------');
+
+FOR i IN (SELECT employee_id FROM employees WHERE department=v_emp.department AND employee_id<>v_emp.employee_id) LOOP
+SELECT * INTO v_emp2 FROM employees WHERE employee_id=i.employee_id;
+emp_count:=emp_count+1;
+IF v_emp2.salary>highest_salary THEN 
+highest_salary:=v_emp2.salary;
+
+END IF;
+IF v_emp2.salary>v_emp.salary THEN 
+more_earners:=more_earners+1;
+END IF;
+END LOOP;
+dbms_output.put_line('Dept. Colleagues: '||emp_count);
+dbms_output.put_line('Dept. Highest Salary: RWF '||highest_salary);
+dbms_output.put_line('Colleagues Earning More: '||more_earners);
+dbms_output.put_line('===================================');
+END;
+/
