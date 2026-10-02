@@ -284,7 +284,7 @@ END;
 --===============================
 --SECTION E
 --===============================
---TASK E2:
+--TASK E1:
 --===============================
 /*By using the LOOP EXIT WHEN END LOOP, the program runs an iteration that sums up and up every variable so that we 
     get totals in the final. The output was a bit longer because I was thinking at the spot and had no variable 
@@ -306,6 +306,56 @@ dbms_output.put_line('Added: '||v_courses.course_name||' ('||v_courses.credits||
 EXIT WHEN tot_cred>=15;
 END LOOP;
 dbms_output.put_line('Total tuition: '||tot_tuition||' Average cost per credit: '||(tot_tuition/tot_cred));
+END;
+/
+--===============================
+--TASK E2
+--===============================
+/* This task is quite the hardest so far. It introduces the CURSOR so I created the c_report CURSOR that gets employee_id,
+salary, and names for Computer Science department employees. To use the cursor you have to OPEN it, then CLOSE it at the end 
+of using it. And before the loop we fetch the first employee but for getting other employees, we fetch other employees
+inside the loop. Also the while loop has a new feature namely the WHILE c_report%FOUND LOOP so the loop will only run if 
+The cursor have found values. Also I had 2 IFs, one to check for the highest earner and the second to check for how many
+types of earners in each category but the condition doesn't include some values, so I let it be like that instead. 
+    */
+DECLARE 
+CURSOR c_report IS SELECT employee_id,salary,first_name,last_name FROM employees WHERE department='Computer Science';
+nbr_of_employees NUMBER:=0;
+tot_salary NUMBER:=0;
+v_employee_id employees.employee_id%TYPE;
+v_salary employees.salary%TYPE;
+v_first_name employees.first_name%TYPE;
+v_last_name employees.last_name%TYPE;
+high_earners NUMBER:=0;
+low_earners NUMBER:=0;
+highest_paid varchar2(100);
+highest_salary NUMBER:=0;
+BEGIN 
+OPEN c_report;
+FETCH c_report into v_employee_id,v_salary,v_first_name,v_last_name;
+WHILE c_report%FOUND LOOP
+nbr_of_employees:=nbr_of_employees+1;
+tot_salary:=tot_salary + v_salary;
+IF v_salary>highest_salary THEN
+    highest_salary:=v_salary;
+    highest_paid:=(v_first_name||' '||v_last_name);
+END IF;
+IF v_salary>75000 THEN 
+high_earners:=high_earners+1;
+ELSIF v_salary<65000 THEN
+low_earners:=low_earners+1;
+END IF;
+FETCH c_report into v_employee_id,v_salary,v_first_name,v_last_name;
+END LOOP;
+CLOSE c_report;
+dbms_output.put_line('==== Computer Science Salary Report =====');
+dbms_output.put_line('Total Employees: '||nbr_of_employees);
+dbms_output.put_line('Total Salary Bill: RWF '||tot_salary);
+dbms_output.put_line('Average Salary: RWF '||(tot_salary/nbr_of_employees));
+dbms_output.put_line('High Earners (>75k): '||high_earners);
+dbms_output.put_line('Low Earners (<65k): '||low_earners);
+dbms_output.put_line('Highest Paid: ['||highest_paid||'] - RWF '||highest_salary);
+dbms_output.put_line('=========================================');
 END;
 /
 
