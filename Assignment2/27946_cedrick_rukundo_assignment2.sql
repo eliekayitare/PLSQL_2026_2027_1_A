@@ -699,3 +699,28 @@ exception
 end;
 /
 
+
+
+
+-- ===========================================
+-- TASK G1: Plain SQL Version of the E2 Report
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- This one query gives the same figures as my E2 block, with no loop at all.
+-- COUNT, SUM and AVG work on all the Computer Science employees at once.
+-- COUNT(CASE WHEN ... THEN 1 END) only counts the rows where the condition is true,
+-- because the CASE gives NULL for the others and COUNT skips NULLs.
+-- For the name of the highest-paid person I use KEEP (DENSE_RANK LAST ORDER BY salary).
+-- It tells Oracle: sort the employees by salary, keep only the last one
+-- (the highest salary), and give me the name from that row.
+-- I used it because a normal column like first_name is not allowed next to
+-- COUNT or SUM without a GROUP BY (Oracle gives error ORA-00937).
+select count(*) as total_employees,
+       sum(salary) as total_salary_bill,
+       round(avg(salary), 2) as average_salary,
+       count(case when salary > 75000 then 1 end) as high_earners,
+       count(case when salary < 65000 then 1 end) as low_earners,
+       max(first_name || ' ' || last_name) keep (dense_rank last order by salary) as highest_paid_name,
+       max(salary) as highest_salary
+from employees
+where department = 'Computer Science';
