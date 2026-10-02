@@ -1,4 +1,4 @@
-﻿/* ============================================================================
+/* ============================================================================
    ASSIGNMENT 2: PL/SQL FUNDAMENTALS (VARIABLES, CONDITIONS AND LOOPS)
    Student ID: 26591
    Student Name: RUTARO NGABONZIZA Didace
@@ -567,3 +567,463 @@ END;
 
 
 -- ============================================================================
+-- SECTION E: LOOPS (25 pts)
+-- ============================================================================
+
+-- ===========================================
+-- TASK E1: Tuition Fee Calculator (Basic LOOP)
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: build a study plan credit by credit until the 15-credit semester
+-- target is met, showing the running totals after every course.
+--
+-- Technique notes:
+--   * This is the BASIC LOOP: it has no condition of its own, so it MUST be
+--     escaped with EXIT WHEN, otherwise it would never end.
+--   * The starting course_id is 101 and is incremented by one each pass, which
+--     makes the loop walk the courses in course_id order. The cursor stops by
+--     itself when the last course is reached (c_courses%NOTFOUND).
+--   * The tuition constants are given by the task, so they are named with
+--     CONSTANT to document that they are policy, not data.
+--   * ROUND(avg) is used so a repeating decimal is not printed.
+DECLARE
+  c_tuition_per_credit CONSTANT NUMBER := 150000;
+  c_target_credits     CONSTANT NUMBER := 15;
+  c_start_course       CONSTANT NUMBER := 101;
+
+  -- The courses are read through an explicit cursor and fetched one at a time.
+  CURSOR c_courses IS
+    SELECT course_name, credits
+      FROM courses
+     WHERE course_id >= c_start_course
+     ORDER BY course_id;
+
+  v_course      courses.course_name%TYPE;
+  v_credits     courses.credits%TYPE;
+  v_total_cred  NUMBER := 0;
+  v_total_tuit  NUMBER := 0;
+  v_course_id   NUMBER := c_start_course;
+  v_avg_cost    NUMBER;
+BEGIN
+  OPEN c_courses;
+
+  LOOP
+    -- Leave the loop when the cursor is exhausted or no courses are left.
+    EXIT WHEN c_courses%NOTFOUND;
+    FETCH c_courses INTO v_course, v_credits;
+
+    -- The second EXIT WHEN is the task's business rule: stop as soon as the
+    -- running total reaches 15 credits or more.
+    EXIT WHEN v_total_cred >= c_target_credits;
+
+    v_total_cred := v_total_cred + v_credits;
+    v_total_tuit := v_total_tuit + (v_credits * c_tuition_per_credit);
+
+    DBMS_OUTPUT.PUT_LINE('Added: ' || v_course || ' (' || v_credits ||
+                         ') | Total: ' || v_total_cred || ' credits | RWF ' ||
+                         TO_CHAR(v_total_tuit,'FM999,999,990'));
+  END LOOP;
+
+  CLOSE c_courses;
+
+  v_avg_cost := ROUND(v_total_tuit / v_total_cred);
+
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('TUITION SUMMARY');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Final Total Credits : ' || v_total_cred);
+  DBMS_OUTPUT.PUT_LINE('Final Total Tuition : RWF ' || TO_CHAR(v_total_tuit,'FM999,999,990'));
+  DBMS_OUTPUT.PUT_LINE('Average Cost/Credit : RWF ' || TO_CHAR(v_avg_cost,'FM999,999,990'));
+END;
+/
+
+-- ===========================================
+-- TASK E2: Department Salary Report (WHILE Loop)
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: walk every Computer Science employee one row at a time and reduce
+-- the whole department to six figures.
+--
+-- Technique notes:
+--   * This is the WHILE form: the condition lives in the WHILE statement, not
+--     in an EXIT WHEN. The pattern is FETCH-then-test-then-FETCH-again, which
+--     is the correct WHILE translation of "keep going while rows are found".
+--   * %FOUND is TRUE only while at least one row is still unread; after the
+--     final FETCH it flips to FALSE and the loop stops naturally.
+--   * The running maximum is kept with IF salary > v_highest_salary instead of
+--     re-running MAX() over the table for every employee.
+--   * The department name is taken from DEPARTMENTS rather than typed into the
+--     cursor, so the report follows the data.
+DECLARE
+  v_dept_name  departments.department_name%TYPE;
+
+  CURSOR c_cs_emp IS
+    SELECT first_name, last_name, salary
+      FROM employees
+     WHERE department = v_dept_name
+     ORDER BY employee_id;
+
+  v_first_name    employees.first_name%TYPE;
+  v_last_name     employees.last_name%TYPE;
+  v_salary        employees.salary%TYPE;
+
+  v_count         NUMBER := 0;
+  v_total_salary  NUMBER := 0;
+  v_high_earners  NUMBER := 0;
+  v_low_earners   NUMBER := 0;
+  v_highest_sal   NUMBER := 0;
+  v_highest_name  VARCHAR2(120);
+BEGIN
+  -- Derive the department name from the table instead of hard-coding it.
+  SELECT department_name
+    INTO v_dept_name
+    FROM departments
+   WHERE department_name = 'Computer Science';
+
+  OPEN c_cs_emp;
+  FETCH c_cs_emp INTO v_first_name, v_last_name, v_salary;
+
+  WHILE c_cs_emp%FOUND LOOP
+    v_count        := v_count + 1;
+    v_total_salary := v_total_salary + v_salary;
+
+    IF v_salary > 75000 THEN
+      v_high_earners := v_high_earners + 1;
+    END IF;
+
+    IF v_salary < 65000 THEN
+      v_low_earners := v_low_earners + 1;
+    END IF;
+
+    IF v_salary > v_highest_sal THEN
+      v_highest_sal  := v_salary;
+      v_highest_name := v_first_name || ' ' || v_last_name;
+    END IF;
+
+    FETCH c_cs_emp INTO v_first_name, v_last_name, v_salary;
+  END LOOP;
+
+  CLOSE c_cs_emp;
+
+  DBMS_OUTPUT.PUT_LINE('===== ' || v_dept_name || ' Salary Report =====');
+  DBMS_OUTPUT.PUT_LINE('Total Employees: ' || v_count);
+  DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' || TO_CHAR(v_total_salary,'FM999,999,990'));
+  DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' || TO_CHAR(ROUND(v_total_salary / v_count),'FM999,999,990'));
+  DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high_earners);
+  DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || v_low_earners);
+  DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || v_highest_name || ' - RWF ' ||
+                       TO_CHAR(v_highest_sal,'FM999,999,990'));
+  DBMS_OUTPUT.PUT_LINE('==========================================');
+END;
+/
+
+-- ===========================================
+-- TASK E3: Academic Performance Table (Numeric FOR Loop)
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: print one performance row per student for a fixed block of student
+-- IDs, then summarise how the cohort is distributed.
+--
+-- Technique notes:
+--   * The numeric FOR loop has a fixed lower and upper bound, so the counter
+--     needs no declaration, no initialisation and no manual increment.
+--   * COUNT(enrollment_id) is taken from a grouped sub-query so it returns 0
+--     for a student with no enrolments instead of raising NO_DATA_FOUND.
+--   * Two searched CASEs produce the two independent labels. The GPA CASE is
+--     ordered from the highest band down, so each WHEN acts as an "otherwise
+--     up to here" threshold.
+--   * An associative array indexed by the label text tallies the performance
+--     bands. A second array holds the labels in a fixed display order so the
+--     summary always prints in the same sequence, whatever the data.
+--   * IMPORTANT GOTCHA FOUND WHILE TESTING: on Oracle 21c, reading an
+--     associative-array element whose key does not exist yet raises
+--     ORA-01403 (NO_DATA_FOUND) instead of quietly returning NULL, so a plain
+--     NVL(v_tally(x),0) is NOT enough here. Every read is therefore wrapped in
+--     an EXISTS test, which is also the correct pattern on other versions.
+DECLARE
+  c_first_id CONSTANT NUMBER := 1001;
+  c_last_id  CONSTANT NUMBER := 1010;
+
+  v_student_id  students.student_id%TYPE;
+  v_first_name  students.first_name%TYPE;
+  v_last_name   students.last_name%TYPE;
+  v_gpa         students.gpa%TYPE;
+  v_enrollments NUMBER;
+  v_label       VARCHAR2(20);
+  v_load        VARCHAR2(20);
+  v_printed     NUMBER := 0;
+  v_hits        PLS_INTEGER;
+
+  -- tally: label text -> how many students earned that label
+  TYPE t_tally IS TABLE OF PLS_INTEGER INDEX BY VARCHAR2(20);
+  v_tally t_tally;
+
+  -- fixed display order for the summary lines
+  TYPE t_order IS TABLE OF VARCHAR2(20) INDEX BY PLS_INTEGER;
+  c_order CONSTANT t_order :=
+    t_order(1 => 'Summa Cum Laude',
+            2 => 'Magna Cum Laude',
+            3 => 'Cum Laude',
+            4 => 'Satisfactory',
+            5 => 'Probation');
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('ACADEMIC PERFORMANCE TABLE');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+
+  FOR i IN c_first_id .. c_last_id LOOP
+
+    -- One student row plus a scalar sub-query for the enrolment count.
+    SELECT s.student_id, s.first_name, s.last_name, s.gpa,
+           (SELECT COUNT(*) FROM enrollments en WHERE en.student_id = s.student_id)
+      INTO v_student_id, v_first_name, v_last_name, v_gpa, v_enrollments
+      FROM students s
+     WHERE s.student_id = i;
+
+    v_printed := v_printed + 1;
+
+    -- CASE 1: academic performance from the GPA (highest band first).
+    v_label :=
+      CASE
+        WHEN v_gpa >= 3.9  THEN 'Summa Cum Laude'
+        WHEN v_gpa >= 3.7  THEN 'Magna Cum Laude'
+        WHEN v_gpa >= 3.5  THEN 'Cum Laude'
+        WHEN v_gpa >= 3.0  THEN 'Satisfactory'
+        ELSE                    'Probation'
+      END;
+
+    -- CASE 2: course load from the number of enrolments.
+    v_load :=
+      CASE
+        WHEN v_enrollments <= 1    THEN 'Under-enrolled'
+        WHEN v_enrollments <= 3    THEN 'Normal Load'
+        ELSE                            'Full Load'
+      END;
+
+    DBMS_OUTPUT.PUT_LINE('ID:' || v_student_id || ' | ' || v_first_name || ' ' || v_last_name ||
+                         ' | GPA:' || TO_CHAR(v_gpa) || ' | ' || v_label || ' | ' || v_load);
+
+    -- Tally the performance label. EXISTS decides whether this is the first
+    -- student with that label, so the counter never reads a missing key.
+    IF v_tally.EXISTS(v_label) THEN
+      v_tally(v_label) := v_tally(v_label) + 1;
+    ELSE
+      v_tally(v_label) := 1;
+    END IF;
+
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('SUMMARY');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Students Printed: ' || v_printed);
+
+  -- Walk the fixed label order so the summary is deterministic, and treat a
+  -- label nobody earned as 0 instead of letting the read raise ORA-01403.
+  FOR j IN c_order.FIRST .. c_order.LAST LOOP
+    IF v_tally.EXISTS(c_order(j)) THEN
+      v_hits := v_tally(c_order(j));
+    ELSE
+      v_hits := 0;
+    END IF;
+    DBMS_OUTPUT.PUT_LINE(c_order(j) || ' : ' || v_hits);
+  END LOOP;
+END;
+/
+
+
+-- ============================================================================
+-- SECTION F: COMBINED CHALLENGE (20 pts)
+-- ============================================================================
+
+-- ===========================================
+-- TASK F1: Employee Profile Report (B + C + D + E combined in ONE block)
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: one anonymous block that exercises every construct from Sections B
+-- to E against a single employee, then prints one consolidated report.
+--
+-- Step 1 (Profile)   - %ROWTYPE fetch + MONTHS_BETWEEN + IF/ELSIF/ELSE
+-- Step 2 (Salary)    - searched CASE pay grade + IF raise decision
+-- Step 3 (Department)- numeric FOR loop over the department's employees
+-- Step 4 (Report)    - TO_CHAR with a thousands-separator format mask
+--
+-- Technique notes:
+--   * v_emp employees%ROWTYPE carries the whole row in one fetch.
+--   * Pay grade bands designed for this assignment (stated explicitly because
+--     the task leaves the ranges to me):
+--         Grade 5 : salary >= 100,000
+--         Grade 4 : salary >=  85,000 and < 100,000
+--         Grade 3 : salary >=  70,000 and <  85,000
+--         Grade 2 : salary >=  55,000 and <  70,000
+--         Grade 1 : salary <   55,000
+--     The CASE is ordered from the top band down so each WHEN is a threshold.
+--   * The department is never typed in: it is read from v_emp.department, so
+--     the Step 3 loop follows the employee wherever the row says he works.
+--   * Step 3 first BULK COLLECTs the department's employee_id values, then walks
+--     them with a numeric FOR loop from 1 to COUNT. My first attempt scanned
+--     the whole employee_id range with a FOR loop and did a SELECT salary INTO
+--     inside it; that failed with ORA-01403 because the IDs between the
+--     department's minimum and maximum belong to OTHER departments and match no
+--     row. Collecting only the department's own IDs first means every fetch
+--     inside the loop is guaranteed to find its row.
+--     (If COUNT is 0 the range 1..0 is NULL, so the loop simply never runs.)
+--   * Employee 5 is skipped with CONTINUE so he is excluded from the colleague
+--     count, from the department maximum and from the "earning more" tally.
+DECLARE
+  -- Step 1
+  v_emp            employees%ROWTYPE;
+  v_years_service  NUMBER;
+  v_service_status VARCHAR2(20);
+
+  -- Step 2
+  v_pay_grade      NUMBER;
+  v_raise_status   VARCHAR2(30);
+  v_proposed       NUMBER;
+
+  -- Step 3
+  TYPE t_ids IS TABLE OF employees.employee_id%TYPE INDEX BY PLS_INTEGER;
+  v_ids          t_ids;
+  v_colleague_id employees.employee_id%TYPE;
+  v_colleague_sal employees.salary%TYPE;
+  v_colleagues   NUMBER := 0;
+  v_dept_highest NUMBER := 0;
+  v_earning_more NUMBER := 0;
+
+  -- Step 4
+  v_full_name      VARCHAR2(120);
+BEGIN
+  -- ---------------------------------------------------------------- STEP 1 --
+  SELECT *
+    INTO v_emp
+    FROM employees
+   WHERE employee_id = 5;            -- Tom Engineer
+
+  v_full_name     := v_emp.first_name || ' ' || v_emp.last_name;
+  v_years_service := MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12;
+
+  IF v_years_service < 2 THEN
+    v_service_status := 'Probationary';
+  ELSIF v_years_service <= 5 THEN
+    v_service_status := 'Confirmed';
+  ELSE
+    v_service_status := 'Senior Staff';
+  END IF;
+
+  -- ---------------------------------------------------------------- STEP 2 --
+  v_pay_grade :=
+    CASE
+      WHEN v_emp.salary >= 100000 THEN 5
+      WHEN v_emp.salary >=  85000 THEN 4
+      WHEN v_emp.salary >=  70000 THEN 3
+      WHEN v_emp.salary >=  55000 THEN 2
+      ELSE                             1
+    END;
+
+  IF v_years_service > 3 AND v_emp.salary < 85000 THEN
+    v_raise_status := 'Raise recommended';
+    v_proposed     := ROUND(v_emp.salary * 1.10);
+  ELSE
+    v_raise_status := 'No raise due';
+    v_proposed     := v_emp.salary;
+  END IF;
+
+  -- ---------------------------------------------------------------- STEP 3 --
+  -- One round trip loads every colleague id into a PL/SQL collection.
+  SELECT employee_id
+    BULK COLLECT INTO v_ids
+    FROM employees
+   WHERE department = v_emp.department;
+
+  -- Numeric FOR loop over the collected ids: 1, 2, 3 ... v_ids.COUNT
+  FOR k IN 1 .. v_ids.COUNT LOOP
+
+    v_colleague_id := v_ids(k);
+
+    -- Tom is not his own colleague.
+    CONTINUE WHEN v_colleague_id = v_emp.employee_id;
+
+    SELECT salary
+      INTO v_colleague_sal
+      FROM employees
+     WHERE employee_id = v_colleague_id;
+
+    v_colleagues := v_colleagues + 1;
+
+    -- Running maximum: one comparison beats re-running MAX() every pass.
+    IF v_colleague_sal > v_dept_highest THEN
+      v_dept_highest := v_colleague_sal;
+    END IF;
+
+    IF v_colleague_sal > v_emp.salary THEN
+      v_earning_more := v_earning_more + 1;
+    END IF;
+
+  END LOOP;
+
+  -- ---------------------------------------------------------------- STEP 4 --
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('EMPLOYEE PROFILE REPORT');
+  DBMS_OUTPUT.PUT_LINE('AUCA Staff Records System');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Employee: ' || v_full_name || ' (ID: ' || v_emp.employee_id || ')');
+  DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
+  DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_emp.job_title);
+  DBMS_OUTPUT.PUT_LINE('Hire Date: ' || TO_CHAR(v_emp.hire_date,'DD-MON-YY') ||
+                       ' | Years of Service: ' || TO_CHAR(v_years_service,'FM990.0'));
+  DBMS_OUTPUT.PUT_LINE('Service Status: ' || v_service_status);
+  DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+  DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary,'FM999,999,990') ||
+                       ' | Pay Grade: ' || v_pay_grade);
+  DBMS_OUTPUT.PUT_LINE('Raise Status: ' || v_raise_status);
+  DBMS_OUTPUT.PUT_LINE('Proposed Salary: RWF ' || TO_CHAR(v_proposed,'FM999,999,990'));
+  DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+  DBMS_OUTPUT.PUT_LINE('Dept. Colleagues: ' || v_colleagues);
+  DBMS_OUTPUT.PUT_LINE('Dept. Highest Salary: RWF ' || TO_CHAR(v_dept_highest,'FM999,999,990'));
+  DBMS_OUTPUT.PUT_LINE('Colleagues Earning More: ' || v_earning_more);
+  DBMS_OUTPUT.PUT_LINE('========================================');
+END;
+/
+
+
+-- ============================================================================
+-- SECTION G: SQL CROSS-CHECK OF THE E2 REPORT (5 pts)
+-- ============================================================================
+
+-- ===========================================
+-- TASK G1: Same Figures as E2 in a Single SQL Query
+-- Student: RUTARO NGABONZIZA Didace | ID: 26591
+-- ===========================================
+-- Intent: prove that the six numbers produced by the WHILE loop in E2 are the
+-- same numbers a single aggregate query produces.
+--
+-- Technique notes:
+--   * Conditional aggregation replaces the IF/ELSIF counters of E2: each
+--     SUM(CASE WHEN ...) evaluates to 1 or 0 and the SUM counts the matches.
+--   * My first attempt reached for a scalar sub-query in the select list,
+--     (SELECT MAX(salary) FROM employees e2 WHERE e2.department = ...). It does
+--     not compile - ORA-00937, not a single-group group function - because the
+--     outer query is already at aggregate level and the optimiser folds the
+--     sub-query into it.
+--   * Instead the inline view x exposes the department maximum on every row with
+--     MAX(salary) OVER (), and the outer conditional MAX picks the name of
+--     whichever row actually carries that salary. That also means the query
+--     still returns exactly one row if two employees ever tie for the top
+--     salary, and it survives an empty department (aggregates return one row).
+--   * The outer aggregate always returns one row, so no GROUP BY is needed.
+SELECT COUNT(*)                                          AS total_employees,
+       SUM(x.salary)                                     AS total_salary,
+       ROUND(AVG(x.salary), 2)                           AS avg_salary,
+       SUM(CASE WHEN x.salary > 75000 THEN 1 ELSE 0 END) AS high_earners,
+       SUM(CASE WHEN x.salary < 65000 THEN 1 ELSE 0 END) AS low_earners,
+       MAX(x.salary)                                     AS highest_salary,
+       MAX(CASE WHEN x.salary = x.dept_max
+                THEN x.full_name END)                    AS highest_paid_name
+  FROM (SELECT e.salary,
+               e.first_name || ' ' || e.last_name AS full_name,
+               MAX(e.salary) OVER ()              AS dept_max
+          FROM employees e
+         WHERE e.department = 'Computer Science') x;
+
+-- End of script.
+EXIT;
