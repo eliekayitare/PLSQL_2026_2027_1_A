@@ -46,4 +46,11 @@ properly as instructed. The challenge is due to having many conditions and forge
 --Category 5: 100000+ 
 
 ### Section G:
-1. **G1**:
+1. **G1**: I did this simple query with the DENSE_RANK and as seen, everything in both outputs is exactly the same. 
+But I prefer the SQL approach because it is does its job in
+few lines while Cursor does a lot of work and repetitive aggregation. SQL is good for this essentially and with 
+the PL/SQL code, we were doing the work SQL was designed to do. SQL does summary easily. SQL is easy to modify 
+while PL/SQL requires more work to modify. The performance is better with SQL. With PL/SQL we had to do the 
+calculations manually like counting each employee after the iteration and using IF when I want to know the highest 
+salary yet MAX from SQL does that with ease. I learned that even though PL/SQL looks more intelligent but it does
+work that should otherwise be calculated by SQL itself instead. I didn't see it at first but now I do.
