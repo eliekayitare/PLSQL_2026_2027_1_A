@@ -34,7 +34,8 @@ when choosing between WHERE and HAVING properly.
 ### Section E: 
 1. **E1**: By using the LOOP EXIT WHEN END LOOP, the program runs an iteration that sums up and up every variable so that we get totals in the final. The output was a bit longer because I was thinking at the spot and had no variable placeholder was declared before unless where necessary. I learned how to make sure you have properly set the right values because I had accidentally set course_id initially as 100 and it has no data. That was the challenge beacuse I was getting errors and the SQL developer errors are a bit ambiguous.
 2. **E2**: This task is quite the hardest so far. It introduces the CURSOR so I created the c_report CURSOR that gets employee_id,salary, and names for Computer Science department employees. To use the cursor you have to OPEN it, then CLOSE it at the end of using it. And before the loop we fetch the first employee but for getting other employees, we fetch other employees inside the loop. Also the while loop has a new feature namely the WHILE c_report%FOUND LOOP so the loop will only run if The cursor have found values. Also I had 2 IFs, one to check for the highest earner and the second to check for how many types of earners in each category but the condition doesn't include some values, so I let it be like that instead. I learned the operations of an EXPLICIT cursor and WHILE LOOP using the CURSOR. The cursor was challenging, I had to do some extensive research and understand how to iterate for other employees.
-3. **E3**:
+3. **E3**:  A FOR Loop gets each value on the increment of 1, including even the boundaries. So for 1001 to 1010, it will display each and every student with the ID inside that range. I learned to make conditions carefully so that it works 
+properly as instructed. The challenge is due to having many conditions and forgetting to name variables as they should
 
 ### Section F: 
 1. **F1**:
