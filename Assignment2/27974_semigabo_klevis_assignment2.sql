@@ -458,3 +458,26 @@ dbms_output.put_line('Colleagues Earning More: '||more_earners);
 dbms_output.put_line('===================================');
 END;
 /
+--===========================
+--SECTION G:
+--===========================
+--TASK G1:
+--===========================
+/* I did this simple query with the DENSE_RANK and as seen, everything in both outputs is exactly the same. 
+But I prefer the SQL approach because it is does its job in
+few lines while Cursor does a lot of work and repetitive aggregation. SQL is good for this essentially and with 
+the PL/SQL code, we were doing the work SQL was designed to do. SQL does summary easily. SQL is easy to modify 
+while PL/SQL requires more work to modify. The performance is better with SQL. With PL/SQL we had to do the 
+calculations manually like counting each employee after the iteration and using IF when I want to know the highest 
+salary yet MAX from SQL does that with ease.
+ */
+SELECT COUNT(*) AS total_employees,
+SUM(salary) AS total_salary_bill,
+ROUND(AVG(salary), 2) AS avg_salary,
+COUNT(CASE WHEN salary > 75000 THEN 1 END) AS high_earners,
+COUNT(CASE WHEN salary < 65000 THEN 1 END) AS low_earners,
+MAX(first_name || ' ' || last_name)
+KEEP (DENSE_RANK FIRST ORDER BY salary DESC) AS highest_paid_name,
+MAX(salary) AS highest_paid_salary
+FROM employees WHERE department = 'Computer Science';
+
