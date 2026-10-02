@@ -54,3 +54,5 @@ while PL/SQL requires more work to modify. The performance is better with SQL. W
 calculations manually like counting each employee after the iteration and using IF when I want to know the highest 
 salary yet MAX from SQL does that with ease. I learned that even though PL/SQL looks more intelligent but it does
 work that should otherwise be calculated by SQL itself instead. I didn't see it at first but now I do.
+
+Done & Completed by Semigabo Irakoze Klevis ID 27974 on 02 Oct 2026.
