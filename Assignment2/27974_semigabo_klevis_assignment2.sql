@@ -358,4 +358,36 @@ dbms_output.put_line('Highest Paid: ['||highest_paid||'] - RWF '||highest_salary
 dbms_output.put_line('=========================================');
 END;
 /
-
+--=============================
+--TASK E3
+--=============================
+/* A FOR Loop gets each value on the increment of 1, including even the boundaries. So for 1001 to 1010, it will display
+each and every student with the ID inside that range. I learned to make conditions carefully so that it works 
+properly as instructed. The challenge is due to having many conditions and forgetting to name variables as they should*/
+SET SERVEROUTPUT ON;
+DECLARE
+v_student_name VARCHAR2(100);
+v_gpa students.gpa%TYPE;
+v_enr NUMBER;
+stud_count NUMBER:=0;
+v_label VARCHAR2(100);
+v_load VARCHAR2(100);
+BEGIN 
+FOR i IN 1001..1010 LOOP
+stud_count:=stud_count+1;
+SELECT s.first_name||' '||s.last_name ,s.gpa,COUNT(e.enrollment_id) 
+INTO v_student_name, v_gpa,v_enr FROM students s LEFT JOIN enrollments e ON s.student_id=e.student_id 
+WHERE s.student_id=i GROUP BY s.first_name||' '||s.last_name ,s.gpa;
+v_label := CASE WHEN v_gpa >= 3.9 THEN 'Summa Cum Laude' WHEN v_gpa >= 3.7 THEN 'Magna Cum Laude'
+WHEN v_gpa >= 3.5 THEN 'Cum Laude' WHEN v_gpa >= 3.0 THEN 'Satisfactory' ELSE 'Probation' END;
+v_load := CASE WHEN v_enr <= 1 THEN 'Under-enrolled' WHEN v_enr <= 3 THEN 'Normal Load' ELSE 'Full Load' END;
+dbms_output.put_line('ID:'||i||' | '||v_student_name||' | GPA:'||v_gpa||' | '||v_label||' | '||v_load);
+END LOOP;
+dbms_output.put_line('Number of students: '||stud_count);
+END;
+/
+--==========================
+--SECTION F
+--==========================
+-- TASK F1
+--==========================
