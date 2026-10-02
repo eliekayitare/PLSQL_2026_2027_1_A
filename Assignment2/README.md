@@ -38,7 +38,12 @@ when choosing between WHERE and HAVING properly.
 properly as instructed. The challenge is due to having many conditions and forgetting to name variables as they should
 
 ### Section F: 
-1. **F1**:
+1. **F1**: This was a combination of everything we learnt in this assignment all combined. I also learned about TO_CHAR. I used these conditions for pay grade category: 
+--Category 1: 0-49999
+--Category 2: 50000 to 59999
+--Category 3: 60000 to 79999
+--Category 4: 80000 to 99999
+--Category 5: 100000+ 
 
 ### Section G:
 1. **G1**:
