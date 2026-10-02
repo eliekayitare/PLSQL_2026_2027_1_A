@@ -303,6 +303,20 @@ here instead of silently rewriting someone's data.
 
 If you want to see 16 yourself, `SELECT COUNT(*) FROM employees WHERE REPLACE(department, CHR(10), ' ') = 'Computer Science';` returns 16 — but then remember A1(a) has to be changed the same way or the two will disagree.
 
+There is a second one of these. `DEPARTMENTS.location` for department 40
+(Engineering) is `'Building D - Floor' || CHR(10) || '4'` instead of
+`'Building D - Floor 4'`. That is why the Engineering row of A1(a) wraps onto two
+lines in my output — it is the data, not my column formatting:
+
+```
+Typ=1 Len=20: 66,117,105,108,100,105,110,103,32,68,32,45,32,70,108,111,111,114,10,52
+                                                                          ^^
+                                                          byte 10 = line feed
+```
+
+The counts and totals on that row are still correct; only the printed location
+looks odd. I left it alone for the same reason as above.
+
 ### Smaller things
 
 - `SET LINESIZE 200` at the top of the script. At the default 80 columns the
