@@ -284,5 +284,28 @@ END;
 --===============================
 --SECTION E
 --===============================
-
+--TASK E2:
+--===============================
+/*By using the LOOP EXIT WHEN END LOOP, the program runs an iteration that sums up and up every variable so that we 
+    get totals in the final. The output was a bit longer because I was thinking at the spot and had no variable 
+    placeholder was declared before unless where necessary.*/
+DECLARE
+tuition NUMBER:=150000;
+v_courses courses%ROWTYPE;
+c_id NUMBER:=101;
+tot_cred NUMBER:=0;
+tot_tuition NUMBER:=0;
+BEGIN 
+LOOP 
+SELECT * INTO v_courses FROM courses WHERE course_id=c_id;
+tot_cred:=tot_cred + v_courses.credits;
+c_id:=c_id+1;
+tot_tuition:=tot_tuition+(tuition * v_courses.credits);
+dbms_output.put_line('Added: '||v_courses.course_name||' ('||v_courses.credits||')
+    | Total: '||v_courses.credits||' credits | RWF '||(tuition * v_courses.credits));
+EXIT WHEN tot_cred>=15;
+END LOOP;
+dbms_output.put_line('Total tuition: '||tot_tuition||' Average cost per credit: '||(tot_tuition/tot_cred));
+END;
+/
 
