@@ -32,7 +32,7 @@ when choosing between WHERE and HAVING properly.
 4. **D3**: I did add the WHERE LIKE inside CASE WHEN. And I used an IF statement to check for promotion. Nothing was a challenge, as we covered previously. 
 
 ### Section E: 
-1. **E1**: 
+1. **E1**: By using the LOOP EXIT WHEN END LOOP, the program runs an iteration that sums up and up every variable so that we get totals in the final. The output was a bit longer because I was thinking at the spot and had no variable placeholder was declared before unless where necessary. I learned how to make sure you have properly set the right values because I had accidentally set course_id initially as 100 and it has no data. That was the challenge beacuse I was getting errors and the SQL developer errors are a bit ambiguous.
 2. **E2**: 
 3. **E3**:
 
