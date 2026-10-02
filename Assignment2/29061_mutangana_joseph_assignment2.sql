@@ -585,8 +585,8 @@ close emp_list;
 avg_salary := total_salary / total_emp;
 dbms_output.put_line('==== '||depart||' Salary Report ====');
 dbms_output.put_line('Total Employees: '||total_emp);
-dbms_output.put_line('Total Salary Bill: '||total_salary);
-dbms_output.put_line('Average Salary: '||avg_salary);
+dbms_output.put_line('Total Salary Bill: RWF '||total_salary);
+dbms_output.put_line('Average Salary: RWF '||avg_salary);
 dbms_output.put_line('Higher Earners (>75k): '||higher_earners);
 dbms_output.put_line('Low Earners (<65k): '||low_earners);
 dbms_output.put_line('Highest Paid: '||highest_paid_name||' - RWF '||highest_paid);
@@ -795,5 +795,55 @@ dbms_output.put_line('========================================');
 end;
 /
 
+-- ===========================================
+-- TASK G: SQL
+-- Student: MUTANGANA Joseph | ID: 29061
+-- ===========================================
+
+/*
+
+This task I used with clause to store specific data for temporary use, so i can display the result from those temporary data. So because each of the temporary data produces one row value, I used cross join to combine those two temporary data and display the result in one row.
+
+Approach I used was to first create a temporary table called stats to store the total number of employees, total salary, average salary, number of higher earners, number of lower earners, and the highest paid salary in the Computer Science department. Then I created another temporary table called top_employee to store the name and salary of the highest paid employee in the same department. Finally, I selected all the data from both temporary tables and displayed them in one row using a cross join.
+
+Challenges I faced, At first I used normal select statement, for total number of employees, total salary, average salary, number of higher earners, number of lower earners, and the highest paid salary in the Computer Science department and those only worked. But when I added another subquery to get names of highest paid employee, The query stopped working throwing error that i can't use aggregate function with non aggregate function. I did not know how to use with for temporary data, so I searched and found that I can use with clause to store temporary data and because both temporary data produces one row value, I can use cross join to combine those two temporary data and display the result in one row.
+
+I learned that with clause is very useful when you want to store temporary data for use in a query, and cross join can be used to combine two temporary tables that produce one row value each. I also learned that aggregate functions cannot be used with non-aggregate functions in the same select statement, and that using with clause can help to avoid this issue.
 
 
+So Between this Aprroach of SQL and the approach of PL/SQL, I would use PL/SQL approach, because it is more flexible for me, Because with PL/SQL I can declare separate variables and later i do query to select data i want into variables, and later I make deision based on thise variables.
+
+*/
+
+--G1 :
+
+WITH stats AS (
+    SELECT
+        COUNT(*) AS total_employees,
+        SUM(salary) AS total_salary,
+        AVG(salary) AS average_salary,
+        SUM(CASE WHEN salary > 75000 THEN 1 ELSE 0 END) AS higher_earners,
+        SUM(CASE WHEN salary < 65000 THEN 1 ELSE 0 END) AS lower_earners,
+        MAX(salary) AS highest_paid
+    FROM employees
+    WHERE department = 'Computer Science'
+),
+top_employee AS (
+    SELECT
+        first_name || ' ' || last_name AS highest_paid_name,
+        salary
+    FROM employees
+    WHERE department = 'Computer Science'
+    ORDER BY salary DESC
+    FETCH FIRST 1 ROW ONLY
+)
+SELECT
+    stats.total_employees,
+    stats.total_salary,
+    stats.average_salary,
+    stats.higher_earners,
+    stats.lower_earners,
+    stats.highest_paid,
+    top_employee.highest_paid_name
+FROM stats
+CROSS JOIN top_employee;

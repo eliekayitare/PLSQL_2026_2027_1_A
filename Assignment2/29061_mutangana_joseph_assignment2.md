@@ -155,18 +155,38 @@ I also learned `RPAD()`  used to format the output by padding strings to a speci
 ----
 
 
-
-Approach i used was to first declare variables and select the employee's data into a record variable, then calculate years of service and determine service class using a CASE statement. I also used another CASE statement to determine pay grade based on salary ranges.
+# Section F: Combined Challenge
+Approach I used was to first declare variables and select the employee's data into a record variable, then calculate years of service and determine service class using a CASE statement. I also used another CASE statement to determine pay grade based on salary ranges.
 
 I used function to_char() to format the output for better readability.
 
 
 ### Challenges I faced:
 
-In the task F1 i faced no challenges because i was able to combine all the concepts learned in previous tasks to create a comprehensive employee profile report. I can say that formatting the output for better readability was a bit challenging, because it was for first time    I was using it, then after some research i knew how to use it and why it mattered in thi task to improve the output readability.
+In the task F1 I faced no challenges because I was able to combine all the concepts learned in previous tasks to create a comprehensive employee profile report. I can say that formatting the output for better readability was a bit challenging, because it was for first time    I was using it, then after some research i knew how to use it and why it mattered in thi task to improve the output readability.
 
 
 ### Lesson I Learned:
 
 I learned how to work with multiple concept to solve a given problem, and how to format output for better readability by using the `to_char()` function. 
+
+
+---
+
+# Section G: `SQL`
+
+
+
+Approach I used was to first create a table called `stats` to store the total number of employees, total salary, average salary, number of higher earners, number of lower earners, and the highest paid salary in the Computer Science department. Then I created another temporary table called `top_employee` to store the name and salary of the highest paid employee in the same department. Finally, I selected all the data from both temporary tables and displayed them in one row using a `cross join`.
+
+### Challenges I faced
+
+At first I used normal `select statement`, for total number of employees, total salary, average salary, number of higher earners, number of lower earners, and the highest paid salary in the Computer Science department and those only worked. But when I added another subquery to get names of highest paid employee, The query stopped working throwing error that i can't use `aggregate function` with `non aggregate function`. I did not know how to use with for temporary data, so I searched and found that I can use with clause to store temporary data and because both temporary data produces one row value, I can use cross join to combine those two temporary data and display the result in one row.
+
+### Lesson I Learned
+
+I learned that `WITH` clause is very useful when you want to store temporary data for use in a query, and cross join can be used to combine two temporary tables that produce one row value each. I also learned that aggregate functions cannot be used with non-aggregate functions in the same select statement, and that using with clause can help to avoid this issue.
+
+
+----
 
