@@ -413,3 +413,178 @@ end if;
 end;
 /
 
+
+-- ===========================================
+-- TASK E1: Basic LOOP - Tuition Fee Calculator
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- I start at course 101 and use a basic LOOP to add one course at a time.
+-- Each time round, I fetch the course, add its credits to my running total,
+-- and work out the tuition so far (total credits x RWF 150,000).
+-- EXIT WHEN comes after the print line, so the course that takes me to
+-- 15 credits or more is still shown before the loop stops.
+-- TO_CHAR with 'FM9,999,999' adds the thousands commas, and FM removes
+-- the extra space Oracle normally puts in front of the number.
+declare
+v_rate          number := 150000;
+v_id            courses.course_id%type := 101;
+v_name          courses.course_name%type;
+v_credits       courses.credits%type;
+v_total_credits number := 0;
+v_total_tuition number := 0;
+begin
+loop
+select course_name, credits
+into v_name, v_credits
+from courses
+where course_id = v_id;
+
+v_total_credits := v_total_credits + v_credits;
+v_total_tuition := v_total_credits * v_rate;
+
+dbms_output.put_line('Added: ' || v_name || ' (' || v_credits || ') | Total: ' ||
+v_total_credits || ' credits | RWF ' ||
+to_char(v_total_tuition, 'FM9,999,999'));
+
+exit when v_total_credits >= 15;
+v_id := v_id + 1;
+end loop;
+
+dbms_output.put_line('Final total credits: ' || v_total_credits);
+dbms_output.put_line('Final tuition: RWF ' || to_char(v_total_tuition, 'FM9,999,999'));
+dbms_output.put_line('Average cost per credit: RWF ' ||
+                       to_char(round(v_total_tuition / v_total_credits, 2), 'FM9,999,999'));
+exception
+when no_data_found then
+dbms_output.put_line('Ran out of courses before reaching 15 credits');
+end;
+/
+
+
+-- ===========================================
+-- TASK E2: WHILE Loop - Department Salary Report
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- My cursor holds all the Computer Science employees.
+-- I fetch the first row before the loop, so WHILE c_cs%FOUND has something to check.
+-- Inside the loop I add to the total, count high and low earners, and keep the
+-- highest salary seen so far. The next fetch is the last line inside the loop:
+-- when there are no rows left, %FOUND becomes FALSE and the loop stops.
+-- Nothing is typed in by hand: the count, total and top earner all come from the data.
+-- My totals match the Computer Science row of A1(a).
+declare
+cursor c_cs is
+select first_name, last_name, salary
+from employees
+where department = 'Computer Science'
+order by employee_id;
+
+v_rec        c_cs%rowtype;
+v_count      number := 0;
+v_total      number := 0;
+v_high       number := 0;
+v_low        number := 0;
+v_max_salary employees.salary%type := -1;
+v_max_name   varchar2(101);
+begin
+open c_cs;
+fetch c_cs into v_rec;
+
+while c_cs%found loop
+v_count := v_count + 1;
+v_total := v_total + v_rec.salary;
+
+if v_rec.salary > 75000 then
+v_high := v_high + 1;
+end if;
+
+if v_rec.salary < 65000 then
+v_low := v_low + 1;
+end if;
+
+if v_rec.salary > v_max_salary then
+v_max_salary := v_rec.salary;
+v_max_name   := v_rec.first_name || ' ' || v_rec.last_name;
+end if;
+
+fetch c_cs into v_rec;
+end loop;
+close c_cs;
+
+dbms_output.put_line('===== Computer Science Salary Report =====');
+dbms_output.put_line('Total Employees: ' || v_count);
+dbms_output.put_line('Total Salary Bill: RWF ' || to_char(v_total, 'FM9,999,999'));
+dbms_output.put_line('Average Salary: RWF ' || to_char(round(v_total / v_count, 2), 'FM9,999,990.00'));
+dbms_output.put_line('High Earners (>75k): ' || v_high);
+dbms_output.put_line('Low Earners (<65k): ' || v_low);
+dbms_output.put_line('Highest Paid: ' || v_max_name || ' - RWF ' || to_char(v_max_salary, 'FM9,999,999'));
+dbms_output.put_line('==========================================');
+end;
+/
+
+
+-- ===========================================
+-- TASK E3: FOR Loop - Academic Performance Table
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- The numeric FOR loop goes through student IDs 1001 to 1010 by itself,
+-- so I don't need to declare or increase a counter.
+-- For each student I fetch the name and GPA, then count their enrollments.
+-- The first CASE gives the performance label and adds 1 to that label's counter.
+-- The second CASE gives the course load from the number of enrollments.
+-- After the loop I print how many students I printed and the count per label.
+declare
+v_name    varchar2(101);
+v_gpa     students.gpa%type;
+v_enr     number;
+v_label   varchar2(20);
+v_load    varchar2(20);
+v_printed number := 0;
+v_summa   number := 0;
+v_magna   number := 0;
+v_cum     number := 0;
+v_satis   number := 0;
+v_prob    number := 0;
+begin
+for i in 1001 .. 1010 loop
+select first_name || ' ' || last_name, gpa
+into v_name, v_gpa
+from students
+where student_id = i;
+
+select count(*)
+into v_enr
+from enrollments
+where student_id = i;
+
+-- first CASE: performance label
+case
+when v_gpa >= 3.9 then v_label := 'Summa Cum Laude'; v_summa := v_summa + 1;
+when v_gpa >= 3.7 then v_label := 'Magna Cum Laude'; v_magna := v_magna + 1;
+when v_gpa >= 3.5 then v_label := 'Cum Laude';       v_cum   := v_cum + 1;
+when v_gpa >= 3.0 then v_label := 'Satisfactory';    v_satis := v_satis + 1;
+else  v_label := 'Probation';       v_prob  := v_prob + 1;
+end case;
+
+-- second CASE: course load
+case
+  when v_enr <= 1 then v_load := 'Under-enrolled';
+  when v_enr <= 3 then v_load := 'Normal Load';
+  else v_load := 'Full Load';
+  end case;
+
+v_printed := v_printed + 1;
+
+dbms_output.put_line('ID:' || i || ' | ' || v_name || ' | GPA:' || v_gpa ||
+                         ' | ' || v_label || ' | ' || v_load);
+  end loop;
+
+dbms_output.put_line('Students printed: ' || v_printed);
+dbms_output.put_line('Summa Cum Laude: ' || v_summa);
+dbms_output.put_line('Magna Cum Laude: ' || v_magna);
+dbms_output.put_line('Cum Laude: ' || v_cum);
+dbms_output.put_line('Satisfactory: ' || v_satis);
+dbms_output.put_line('Probation: ' || v_prob);
+end;
+/
+
