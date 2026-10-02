@@ -473,3 +473,209 @@ dbms_output.put_line('Unexpected error');
 
 end;
 /
+
+
+-- ===========================================
+-- TASK E: Loops
+-- Student: MUTANGANA Joseph | ID: 29061
+-- ===========================================
+
+/*
+
+
+I used a loop to iterate through a range of course IDs, retrieving course information and calculating total credits and tuition fees. I also used a loop to iterate through a list of employees in a specific department, calculating total salary, average salary, and identifying the highest-paid employee. Additionally, I used a loop to iterate through a range of student IDs, retrieving student information and calculating GPA and enrollment load.
+
+I also used an if statement within the loops to check for specific conditions, such as whether the total credits have specified number. Based on these conditions, I performed different actions, such as updating totals or displaying specific messages.
+
+I used the `DBMS_OUTPUT.PUT_LINE` procedure to display the results of the calculations and actions performed within the loops. The loops allowed me to 
+process multiple records and perform calculations based on the retrieved data.
+
+A cursor was used to fetch employee data from the employees table, allowing me to iterate through the result set and perform calculations on each employee's salary. The loop continued until all employees in the specified department were processed.
+
+%Type was used to declare variables that correspond to the data types of specific columns in the tables, ensuring that the variables can hold the appropriate values retrieved from the database.
+
+%Found was used to check if the cursor has fetched any rows, allowing me to control the flow of the loop and exit when all employees have been processed.
+
+rpad() function was used to format the output by padding strings to a specified length on the right side, ensuring that the output is aligned and readable.
+*/
+
+--E1 :
+SET SERVEROUTPUT ON
+DECLARE 
+
+v_tuition number :=150000;
+v_c_name VARCHAR2(100);
+v_c_cr NUMBER;
+v_c_id number :=101;
+v_total_cr number :=0;
+v_frw number;
+v_total_frw number :=0;
+v_avg_cost number;
+
+begin
+
+loop
+
+select course_name, credits into v_c_name, v_c_cr 
+from courses where course_id = v_c_id;
+v_c_id := v_c_id +1;
+v_total_cr := v_total_cr + v_c_cr;
+v_frw := v_c_cr * v_tuition;
+v_total_frw :=v_total_frw + v_frw;
+
+
+dbms_output.put_line(rpad('Added: '||v_c_name,20)||' ('||v_c_cr||') |' || rpad(' Total: '||v_total_cr,10)||' credits | RWF '||v_frw );
+exit when v_total_cr >= 15;
+
+end loop;
+v_avg_cost := v_total_frw / v_total_cr;
+dbms_output.put_line('Total Cost: '||v_total_frw);
+dbms_output.put_line('Average cost per credit: '||v_avg_cost);
+end;
+/
+
+
+
+--E2 :
+
+
+SET SERVEROUTPUT ON
+
+DECLARE
+depart varchar(100) := 'Computer Science';
+total_salary number :=0;
+total_emp number :=0;
+higher_earners number :=0;
+low_earners number :=0;
+highest_paid number :=0;
+highest_paid_name varchar2(100);
+v_name employees.first_name%TYPE;
+v_last_name employees.last_name%TYPE;
+v_salary employees.salary%TYPE;
+avg_salary number;
+cursor emp_list is 
+select first_name, last_name,salary 
+from employees where department=depart;
+
+
+begin
+
+
+open emp_list;
+fetch emp_list into v_name,v_last_name, v_salary;
+while emp_list%found loop
+total_emp :=total_emp + 1;
+total_salary :=total_salary + v_salary;
+if v_salary > highest_paid then
+highest_paid := v_salary;
+highest_paid_name := v_name||' '||v_last_name;
+end if;
+if v_salary > 75000 then
+higher_earners := higher_earners + 1;
+elsif v_salary < 65000 then
+low_earners := low_earners + 1;
+end if;
+fetch emp_list into v_name,v_last_name, v_salary;
+end loop;
+close emp_list;
+avg_salary := total_salary / total_emp;
+dbms_output.put_line('==== '||depart||' Salary Report ====');
+dbms_output.put_line('Total Employees: '||total_emp);
+dbms_output.put_line('Total Salary Bill: '||total_salary);
+dbms_output.put_line('Average Salary: '||avg_salary);
+dbms_output.put_line('Higher Earners (>75k): '||higher_earners);
+dbms_output.put_line('Low Earners (<65k): '||low_earners);
+dbms_output.put_line('Highest Paid: '||highest_paid_name||' - RWF '||highest_paid);
+dbms_output.put_line('========================================');
+end;
+/
+
+
+-- E3 :
+
+set serveroutput on
+
+declare
+
+v_id number;
+v_name varchar2(100);
+v_gpa number;
+v_label varchar2(100);
+v_load varchar2(100);
+v_count number;
+
+v_students_printed number := 0;
+v_summa number := 0;
+v_magna number := 0;
+v_cum number := 0;
+v_satisfactory number := 0;
+v_probation number := 0;
+
+begin
+
+for v_id in 1001..1010 loop
+
+select first_name||' '||last_name,gpa into v_name,v_gpa
+from students where student_id = v_id;
+
+select count(student_id) as total into v_count
+from enrollments where student_id = v_id;
+
+v_students_printed := v_students_printed + 1;
+
+case
+
+when v_gpa >= 3.9 then
+    v_label := 'Summa Cum Laude';
+    v_summa := v_summa + 1;
+
+when v_gpa >= 3.7 then
+    v_label := 'Magna Cum Laude';
+    v_magna := v_magna + 1;
+
+when v_gpa >= 3.5 then
+    v_label := 'Cum Laude';
+    v_cum := v_cum + 1;
+
+when v_gpa >= 3.0 then
+    v_label := 'Satisfactory';
+    v_satisfactory := v_satisfactory + 1;
+
+else
+    v_label := 'Probation';
+    v_probation := v_probation + 1;
+
+end case;
+
+case
+
+when v_count >= 4 then
+    v_load := 'Full Load';
+
+when v_count >= 2 then
+    v_load := 'Normal Load';
+
+else
+    v_load := 'Under-enrolled';
+
+end case;
+
+dbms_output.put_line(
+    rpad('ID: ' || v_id, 10) || '| ' ||
+    rpad(v_name, 20) || '| ' ||
+    rpad('GPA: ' || v_gpa, 10) || '| ' ||
+    rpad(v_label, 20) || '| ' ||
+    rpad(v_load, 16)
+);
+
+end loop;
+
+dbms_output.put_line('Number of students printed: ' || v_students_printed);
+dbms_output.put_line('Summa Cum Laude: ' || v_summa);
+dbms_output.put_line('Magna Cum Laude: ' || v_magna);
+dbms_output.put_line('Cum Laude: ' || v_cum);
+dbms_output.put_line('Satisfactory: ' || v_satisfactory);
+dbms_output.put_line('Probation: ' || v_probation);
+
+end;
+/

@@ -68,7 +68,7 @@ Lastly, I learned that I can use the `TRUNC ()` function to get only one single 
 ----
 
 
-## TASK C:  IF / ELSIF / ELSE Conditions
+## TASK C: `IF` / `ELSIF` / `ELSE` Conditions
 
 In this task, the code I used were more about making decisions by using `IF`, `ELSIF` and `ELSE` conditions.
 But, To make a better decisions, I use included some variables under `DECLARE` section which helped me to decide
@@ -79,7 +79,7 @@ Lastly, the `EXCEPTION` to handle no data found error or others when unexpected 
 
 
 
-### Challanges I faced
+### Challenges I faced
 
 I struggled on task C2, where I was not getting this requirement well `enrolled above max_students * 0.8 but below max_students: 'Almost full, enroll soon` this confused me!
 
@@ -101,7 +101,7 @@ For example: having v_score in task D1 some variables like v_grade, v_score, v_s
 Helped me to compute the garde of score, and after computing the grade, the v_stored_grade helped me to compare what it
 to what i ccmputed mathes the stored grade.
 
-### Challanges I faced
+### Challenges I faced
 
 This task on task D2, I got challaged by getting `Computer Science` departments,
 I used it in where clause  to get exact same department, but error throws saying that
@@ -117,7 +117,39 @@ I learned that two many rows can't fit in one variable like
 that issue happended in `Task D2`, the query were returning more than one row, while query 
 saying put that  results into this variable, and dmbs said, no that can't work.
 
-`So better fetch one row, store in variable.`
+`So better fetch one row value, store in a variable.`
+
+
+----
+
+
+# Section E: `Loops`
+
+
+I used a loop to iterate through courses IDs, retrieving course information and calculating total credits and tuition fees. I also used a loop to iterate through a list of employees in a specific department, calculating total salary, average salary, and identifying the highest-paid employee. Additionally, I used a loop to iterate through a range of student IDs, retrieving student information and calculating GPA and enrollment load.
+
+I also used an `IF` statement within the `loops` to check for specific conditions, such as whether the total credits have specified number. Based on these conditions, I performed different actions, such as updating totals or displaying specific messages.
+
+I used the `DBMS_OUTPUT.PUT_LINE` procedure to display the results of the calculations and actions performed within the loops. The loops allowed me to 
+process multiple records and perform calculations based on the retrieved data.
+
+A `cursor` was used to `fetch` employee data from the employees table, allowing me to iterate through the result set and perform calculations on each employee's salary. The loop continued until all employees in the specified department were processed.
+
+`%TYPE` was used to declare variables that correspond to the data types of specific columns in the tables, ensuring that the variables can hold the appropriate values retrieved from the database.
+
+`%FOUND` was used to check if the cursor has fetched any rows, allowing me to control the flow of the loop and exit when all employees have been processed.
+
+
+### Challenges I faced
+
+On E2, I did not know what cursor means, and i tried to use normal while loop, but it did not work, so I had to research and learn about cursors and how to use them in PL/SQL. After understanding the concept of cursors, I was able to implement it correctly in my code.
+
+
+### Lesson I learned
+
+I learned how to use loops, cursors, mixed with conditional statements in PL/SQL to process data and perform calculations. I also learned how to use the  Additionally, I gained a better understanding of how to declare variable like cursors and use them to fetch data from the database. Overall, this task helped me improve my PL/SQL programming skills and understand how to work with loops and cursors.
+
+I also learned `RPAD()`  used to format the output by padding strings to a specified length on the right side, ensuring that the output is aligned and readable.
 
 
 ----
