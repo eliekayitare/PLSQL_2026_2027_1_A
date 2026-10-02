@@ -588,3 +588,114 @@ dbms_output.put_line('Probation: ' || v_prob);
 end;
 /
 
+
+-- ===========================================
+-- TASK F1: Employee Profile Report (combined challenge)
+-- Student: Cedrick Rukundo | ID: 27946
+-- ===========================================
+-- This block puts everything from Sections B to E together for employee 5 (Tom Engineer).
+--
+-- Step 1: I fetch his full row with %ROWTYPE, work out his years of service with
+--         MONTHS_BETWEEN / 12, and use IF/ELSIF/ELSE to give his service status.
+-- Step 2: A CASE gives his pay grade. These are the salary ranges I chose:
+--           grade 1: below 50,000
+--           grade 2: 50,000 to 59,999
+--           grade 3: 60,000 to 74,999
+--           grade 4: 75,000 to 89,999
+--           grade 5: 90,000 and above
+--         If he has more than 3 years of service and earns below 85,000,
+--         I recommend a raise of 10% (salary x 1.10).
+-- Step 3: A FOR loop goes through everyone in his department. I skip Tom himself
+--         when counting colleagues and who earns more, but I still include him
+--         when looking for the highest salary, because the task asks for the
+--         highest salary in the whole department.
+-- Step 4: I print the report in the layout from the task, with TO_CHAR adding
+--         the thousands commas and 'FM990.0' showing the years with one decimal.
+declare
+  v_emp          employees%rowtype;
+  v_years        number;
+  v_status       varchar2(20);
+  v_grade        number;
+  v_raise_status varchar2(30);
+  v_proposed     varchar2(20);
+  v_colleagues   number := 0;
+  v_dept_max     employees.salary%type := 0;
+  v_earn_more    number := 0;
+begin
+  -- step 1: profile
+  select *
+    into v_emp
+    from employees
+   where employee_id = 5;
+
+  v_years := months_between(sysdate, v_emp.hire_date) / 12;
+
+  if v_years < 2 then
+    v_status := 'Probationary';
+  elsif v_years <= 5 then
+    v_status := 'Confirmed';
+  else
+    v_status := 'Senior Staff';
+  end if;
+
+  -- step 2: salary analysis
+  case
+    when v_emp.salary < 50000 then v_grade := 1;
+    when v_emp.salary < 60000 then v_grade := 2;
+    when v_emp.salary < 75000 then v_grade := 3;
+    when v_emp.salary < 90000 then v_grade := 4;
+    else                           v_grade := 5;
+  end case;
+
+  if v_years > 3 and v_emp.salary < 85000 then
+    v_raise_status := 'Raise recommended';
+    v_proposed     := 'RWF ' || to_char(v_emp.salary * 1.10, 'FM999,999');
+  else
+    v_raise_status := 'No raise due';
+    v_proposed     := 'N/A';
+  end if;
+
+  -- step 3: department summary
+  for r in (select employee_id, salary
+              from employees
+             where department = v_emp.department) loop
+    if r.employee_id <> v_emp.employee_id then
+      v_colleagues := v_colleagues + 1;
+      if r.salary > v_emp.salary then
+        v_earn_more := v_earn_more + 1;
+      end if;
+    end if;
+
+    if r.salary > v_dept_max then
+      v_dept_max := r.salary;
+    end if;
+  end loop;
+
+  -- step 4: report
+  dbms_output.put_line('========================================');
+  dbms_output.put_line(' EMPLOYEE PROFILE REPORT');
+  dbms_output.put_line(' AUCA Staff Records System');
+  dbms_output.put_line('========================================');
+  dbms_output.put_line('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name ||
+                       ' (ID: ' || v_emp.employee_id || ')');
+  dbms_output.put_line('Department: ' || v_emp.department);
+  dbms_output.put_line('Job Title: ' || v_emp.job_title);
+  dbms_output.put_line('Hire Date: ' || to_char(v_emp.hire_date, 'DD-MON-YY') ||
+                       ' | Years of Service: ' || to_char(v_years, 'FM990.0'));
+  dbms_output.put_line('Service Status: ' || v_status);
+  dbms_output.put_line('----------------------------------------');
+  dbms_output.put_line('Salary: RWF ' || to_char(v_emp.salary, 'FM999,999') ||
+                       ' | Pay Grade: ' || v_grade);
+  dbms_output.put_line('Raise Status: ' || v_raise_status);
+  dbms_output.put_line('Proposed Salary: ' || v_proposed);
+  dbms_output.put_line('----------------------------------------');
+  dbms_output.put_line('Dept. Colleagues: ' || v_colleagues);
+  dbms_output.put_line('Dept. Highest Salary: RWF ' || to_char(v_dept_max, 'FM999,999'));
+  dbms_output.put_line('Colleagues Earning More: ' || v_earn_more);
+  dbms_output.put_line('========================================');
+exception
+  when no_data_found then
+    dbms_output.put_line('No employee found with that ID');
+end;
+/
+
