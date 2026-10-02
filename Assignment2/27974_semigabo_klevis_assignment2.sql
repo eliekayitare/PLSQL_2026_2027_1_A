@@ -481,3 +481,6 @@ KEEP (DENSE_RANK FIRST ORDER BY salary DESC) AS highest_paid_name,
 MAX(salary) AS highest_paid_salary
 FROM employees WHERE department = 'Computer Science';
 
+
+
+--DONE & COMPLETED BY: Semigabo Irakoze Klevis ID: 27974 on 02 Oct 2026.
