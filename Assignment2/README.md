@@ -24,3 +24,37 @@ used HAVING SUM(salary) > budget to filter only the over-budget ones.
 Challenge : Using WHERE instead of HAVING fails because you can't filter on 
 an aggregate before grouping, and joining on department_name instead of department_id risks 
 mixing employees if two departments share a name.
+
+Section B: Variables, %TYPE, %ROWTYPE and DBMS_OUTPUT
+(B1) I wrote an anonymous DECLARE ... BEGIN ... END; block in SQL Developer with SET 
+SERVEROUTPUT ON. I declared the four variables with explicit types and initial values, using 
+DATE '2024-09-01' for the date and an IF statement to derive the boolean from credits.
+For printing, I used TO_CHAR(semester_start, 'DD-MON-YY') and converted the boolean to 'TRUE'/
+'FALSE' text, since DBMS_OUTPUT can't print BOOLEAN directly. I then ran the block and checked 
+the four lines matched the expected output
+
+Challenge : Trying to pass the BOOLEAN straight into DBMS_OUTPUT.PUT_LINE throws a compile error, and forgetting SET SERVEROUTPUT ON makes the block run silently with no output.
+
+(B2)I first ran DESC courses to confirm the exact column names, then declared the four variables 
+using courses.column_name%TYPE so each one automatically matches the column's data type and 
+size. I used a SELECT ... INTO statement to pull the row for course 110, then printed the values 
+and added an IF to show the 25-seat message only when max_students is 25 or fewer.
+
+Challenge : Using SELECT ... INTO that returns zero or more than one row throws NO_DATA_FOUND or 
+TOO_MANY_ROWS, and declaring a variable by hand (e.g. VARCHAR2(50)) instead of %TYPE can cause a 
+"character string buffer too small" error if the actual column is larger.
+
+(B3)I ran DESC employees first to see how the name is stored — whether it's one name column or 
+separate first_name/last_name. I declared a v_emp employees%ROWTYPE variable so it copies the 
+whole row's structure, then used SELECT * INTO v_emp to load employee 22 (Amy, Full Professor). 
+I used EXTRACT(YEAR FROM SYSDATE) - EXTRACT(YEAR FROM v_emp.hire_date) only after switching to 
+TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12) for true complete years, and printed the 
+results with PUT_LINE.
+
+Why %ROWTYPE suits this task: It copies the entire row's structure in one declaration, 
+so I can read any column (v_emp.name, v_emp.hire_date, v_emp.job_title) without
+declaring each one separately — and it stays correct if the table's columns change.
+
+Challenge: Subtracting years directly (current year - hire year) gives the wrong "complete 
+years" count for anyone hired later in the year, and using the wrong employee ID would
+silently print the wrong person's details.
