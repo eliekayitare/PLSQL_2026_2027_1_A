@@ -126,7 +126,7 @@ saying put that  results into this variable, and dmbs said, no that can't work.
 # Section E: `Loops`
 
 
-I used a loop to iterate through courses IDs, retrieving course information and calculating total credits and tuition fees. I also used a loop to iterate through a list of employees in a specific department, calculating total salary, average salary, and identifying the highest-paid employee. Additionally, I used a loop to iterate through a range of student IDs, retrieving student information and calculating GPA and enrollment load.
+Aproach I used was to first declare variables and select the required data into those variables, then perform calculations and checks within loops, and finally display the results using DBMS_OUTPUT.PUT_LINE.
 
 I also used an `IF` statement within the `loops` to check for specific conditions, such as whether the total credits have specified number. Based on these conditions, I performed different actions, such as updating totals or displaying specific messages.
 
@@ -153,3 +153,20 @@ I also learned `RPAD()`  used to format the output by padding strings to a speci
 
 
 ----
+
+
+
+Approach i used was to first declare variables and select the employee's data into a record variable, then calculate years of service and determine service class using a CASE statement. I also used another CASE statement to determine pay grade based on salary ranges.
+
+I used function to_char() to format the output for better readability.
+
+
+### Challenges I faced:
+
+In the task F1 i faced no challenges because i was able to combine all the concepts learned in previous tasks to create a comprehensive employee profile report. I can say that formatting the output for better readability was a bit challenging, because it was for first time    I was using it, then after some research i knew how to use it and why it mattered in thi task to improve the output readability.
+
+
+### Lesson I Learned:
+
+I learned how to work with multiple concept to solve a given problem, and how to format output for better readability by using the `to_char()` function. 
+

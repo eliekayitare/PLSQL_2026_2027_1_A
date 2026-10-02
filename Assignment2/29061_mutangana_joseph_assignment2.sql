@@ -12,7 +12,7 @@ Then, correlated subqueries used to exapand logic so results comes accurately.
 */
 
 --A1 a:
-
+SET SERVEROUTPUT ON
 select d.department_name, d.location, nvl(count(e.employee_id),0) as number_of_employees,
 nvl(sum(e.salary),0) as total_salary_bill,
 round(nvl(avg(e.salary),0), 2) as average_salary, (select nvl(count(c.course_id),0)  from courses c where c.department = d.department_name) as total_courses
@@ -24,6 +24,7 @@ order by nvl(sum(e.salary),0) desc ;
 
 
 --A1 b:
+SET SERVEROUTPUT ON
 select d.department_name, d.budget, (select sum(e.salary) from employees e where e.department = d.department_name) as total_salary_bill,
 (select sum(e.salary) from employees e where e.department = d.department_name)- d.budget as Amount_over_budget
 from departments d
@@ -497,6 +498,9 @@ A cursor was used to fetch employee data from the employees table, allowing me t
 %Found was used to check if the cursor has fetched any rows, allowing me to control the flow of the loop and exit when all employees have been processed.
 
 rpad() function was used to format the output by padding strings to a specified length on the right side, ensuring that the output is aligned and readable.
+
+
+
 */
 
 --E1 :
@@ -679,3 +683,117 @@ dbms_output.put_line('Probation: ' || v_probation);
 
 end;
 /
+
+-- ===========================================
+-- TASK F: Combined Challenge
+-- Student: MUTANGANA Joseph | ID: 29061
+-- ===========================================
+
+/*
+
+In this task, I combined multiple concepts learned in previous tasks such as loops and conditional statements to create a comprehensive employee profile report. I declared variables to hold employee information, calculated years of service, determined service class and pay grade based on salary, and counted colleagues in the same department. I also identified the highest salary among colleagues and counted how many earn more than the selected employee.
+
+I used function to_char() to format the output for better readability.
+
+
+Approach i used was to first declare variables and select the employee's data into a record variable, then calculate years of service and determine service class using a CASE statement. I also used another CASE statement to determine pay grade based on salary ranges.
+*/
+
+--F1 :
+
+set serveroutput on
+
+declare
+
+emp employees%rowtype;
+emp_id number :=5;
+hired_year number;
+years_of_service number;
+service_class varchar(50);
+pay_grade number(1);
+depart varchar2(100);
+count_colleagues number :=0;
+highest_salary number;
+count_more_earners number :=0;
+proposed_salary number;
+raise_status varchar2(50);
+
+
+
+
+begin
+select * into emp from employees where employee_id = emp_id;
+
+years_of_service :=(months_between(sysdate, emp.hire_date) / 12);
+
+case 
+when years_of_service >5 then
+service_class :='Senior Staff';
+when years_of_service >=2 then
+service_class :='Confirmed';
+else
+service_class :='Probationary';
+end case;
+
+-- Pay grades: 1 = 100k+, 2 = 90k-99,999, 3 = 80k-89,999,
+--             4 = 70k-79,999, 5 = below 70k
+
+case 
+when emp.salary >= 100000 then
+pay_grade :=1;
+when emp.salary >= 90000 then
+pay_grade :=2;
+when emp.salary >= 80000 then
+pay_grade :=3;
+when emp.salary >= 70000 then
+pay_grade :=4;
+else
+pay_grade :=5;
+end case;
+
+highest_salary :=emp.salary;
+for new_emp in (select * from employees where department = emp.department and employee_id != emp.employee_id) loop
+
+count_colleagues :=count_colleagues +1;
+if new_emp.salary > highest_salary then
+highest_salary := new_emp.salary;
+end if;
+
+if new_emp.salary > emp.salary then
+count_more_earners := count_more_earners + 1;
+end if;
+
+end loop;
+dbms_output.put_line('========================================');
+dbms_output.put_line('   EMPLOYEE PROFILE REPORT
+   AUCA Staff Records System');
+dbms_output.put_line('========================================');
+dbms_output.put_line('Employee: '||emp.first_name||' '||emp.last_name||' (ID: '||emp.employee_id||')');
+dbms_output.put_line('Department: '||emp.department);
+dbms_output.put_line('Job Title: '||emp.job_title);
+dbms_output.put_line('Hire Date: '||emp.hire_date||' | Years of Service: '||to_char(years_of_service, 'fm0.0'));
+dbms_output.put_line('Service Status: '||service_class);
+dbms_output.put_line('----------------------------------------');
+dbms_output.put_line('Salary: RWF '||TO_CHAR(emp.salary, '999,999')||' | Pay Grade: '||pay_grade);
+if years_of_service > 3 and emp.salary <85000 then
+proposed_salary := emp.salary * 1.10;
+raise_status:='Raise recommended';
+dbms_output.put_line('Raise Status: '||raise_status);
+dbms_output.put_line('Proposed Salary: RWF '||TO_CHAR(proposed_salary, '999,999'));
+else
+raise_status:='No raise due';
+dbms_output.put_line('Raise Status: '||raise_status);
+end if;
+dbms_output.put_line('----------------------------------------');
+dbms_output.put_line('Dept. Colleagues: '||count_colleagues);
+dbms_output.put_line('Dept Highest Salary: RWF '||TO_CHAR(highest_salary, '999,999'));
+dbms_output.put_line('Colleagues Earning More: '||count_more_earners);
+dbms_output.put_line('========================================');
+
+
+
+end;
+/
+
+
+
