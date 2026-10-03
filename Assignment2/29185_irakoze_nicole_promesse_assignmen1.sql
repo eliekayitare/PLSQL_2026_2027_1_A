@@ -392,3 +392,352 @@ BEGIN
     END IF;
 END;
 /
+
+-- ============================================================
+-- SECTION E: LOOPS
+-- ============================================================
+
+-- ===========================================
+-- TASK E1: Basic LOOP - Tuition Fee Calculator
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- ===========================================
+DECLARE
+    v_course_id   courses.course_id%TYPE := 101;
+    v_course_name courses.course_name%TYPE;
+    v_credits     courses.credits%TYPE;
+    v_total_credits NUMBER := 0;
+    v_total_tuition NUMBER := 0;
+    v_fee_per_credit CONSTANT NUMBER := 150000;
+BEGIN
+    LOOP
+        SELECT course_name, credits
+        INTO v_course_name, v_credits
+        FROM courses
+        WHERE course_id = v_course_id;
+
+        v_total_credits := v_total_credits + v_credits;
+        v_total_tuition := v_total_tuition + (v_credits * v_fee_per_credit);
+
+        DBMS_OUTPUT.PUT_LINE(
+            'Added: ' || v_course_name ||
+            ' (' || v_credits || ') | Total: ' ||
+            v_total_credits || ' credits | RWF ' ||
+            TO_CHAR(v_total_tuition, '999,999')
+        );
+
+        EXIT WHEN v_total_credits >= 15;
+        v_course_id := v_course_id + 1;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Final Total: ' || v_total_credits ||
+        ' credits | RWF ' || TO_CHAR(v_total_tuition, '999,999')
+    );
+    DBMS_OUTPUT.PUT_LINE(
+        'Average Cost per Credit: RWF ' ||
+        TO_CHAR(v_total_tuition / v_total_credits, '999,999.00')
+    );
+END;
+/
+
+-- ===========================================
+-- TASK E2: WHILE Loop - Department Salary Report
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- ===========================================
+DECLARE
+    CURSOR c_cs_employees IS
+        SELECT employee_id, first_name, last_name, salary
+        FROM employees
+        WHERE department = 'Computer Science'
+        ORDER BY employee_id;
+
+    TYPE employee_table_type IS TABLE OF c_cs_employees%ROWTYPE;
+    v_employees employee_table_type;
+
+    v_index NUMBER := 1;
+    v_total_employees NUMBER := 0;
+    v_total_salary NUMBER := 0;
+    v_high_earners NUMBER := 0;
+    v_low_earners NUMBER := 0;
+    v_highest_salary NUMBER := 0;
+    v_highest_name VARCHAR2(200);
+BEGIN
+    OPEN c_cs_employees;
+    FETCH c_cs_employees BULK COLLECT INTO v_employees;
+    CLOSE c_cs_employees;
+
+    WHILE v_index <= v_employees.COUNT LOOP
+        v_total_employees := v_total_employees + 1;
+        v_total_salary := v_total_salary + v_employees(v_index).salary;
+
+        IF v_employees(v_index).salary > 75000 THEN
+            v_high_earners := v_high_earners + 1;
+        END IF;
+
+        IF v_employees(v_index).salary < 65000 THEN
+            v_low_earners := v_low_earners + 1;
+        END IF;
+
+        IF v_employees(v_index).salary > v_highest_salary THEN
+            v_highest_salary := v_employees(v_index).salary;
+            v_highest_name :=
+                v_employees(v_index).first_name || ' ' ||
+                v_employees(v_index).last_name;
+        END IF;
+
+        v_index := v_index + 1;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+    DBMS_OUTPUT.PUT_LINE('Total Employees: ' || v_total_employees);
+    DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' ||
+                         TO_CHAR(v_total_salary, '999,999'));
+    DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' ||
+                         TO_CHAR(v_total_salary / v_total_employees, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high_earners);
+    DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || v_low_earners);
+    DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || v_highest_name ||
+                         ' - RWF ' ||
+                         TO_CHAR(v_highest_salary, '999,999'));
+    DBMS_OUTPUT.PUT_LINE('==========================================');
+END;
+/
+
+-- ===========================================
+-- TASK E3: FOR Loop - Academic Performance Table
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- ===========================================
+DECLARE
+    v_name students.first_name%TYPE;
+    v_last_name students.last_name%TYPE;
+    v_gpa students.gpa%TYPE;
+    v_enrollment_count NUMBER;
+    v_performance VARCHAR2(30);
+    v_load VARCHAR2(30);
+
+    v_printed NUMBER := 0;
+    v_summa NUMBER := 0;
+    v_magna NUMBER := 0;
+    v_cum NUMBER := 0;
+    v_satisfactory NUMBER := 0;
+    v_probation NUMBER := 0;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(
+        'ID    | Student Name             | GPA  | Performance          | Course Load'
+    );
+    DBMS_OUTPUT.PUT_LINE(
+        '----------------------------------------------------------------------------'
+    );
+
+    FOR i IN 1001..1010 LOOP
+        BEGIN
+            SELECT first_name, last_name, gpa
+            INTO v_name, v_last_name, v_gpa
+            FROM students
+            WHERE student_id = i;
+
+            SELECT COUNT(*)
+            INTO v_enrollment_count
+            FROM enrollments
+            WHERE student_id = i;
+
+            v_performance :=
+                CASE
+                    WHEN v_gpa >= 3.9 THEN 'Summa Cum Laude'
+                    WHEN v_gpa >= 3.7 THEN 'Magna Cum Laude'
+                    WHEN v_gpa >= 3.5 THEN 'Cum Laude'
+                    WHEN v_gpa >= 3.0 THEN 'Satisfactory'
+                    ELSE 'Probation'
+                END;
+
+            v_load :=
+                CASE
+                    WHEN v_enrollment_count <= 1 THEN 'Under-enrolled'
+                    WHEN v_enrollment_count <= 3 THEN 'Normal Load'
+                    ELSE 'Full Load'
+                END;
+
+            DBMS_OUTPUT.PUT_LINE(
+                'ID:' || i ||
+                ' | ' || RPAD(v_name || ' ' || v_last_name, 24) ||
+                ' | GPA:' || TO_CHAR(v_gpa, '0.0') ||
+                ' | ' || RPAD(v_performance, 20) ||
+                ' | ' || v_load
+            );
+
+            v_printed := v_printed + 1;
+
+            CASE
+                WHEN v_gpa >= 3.9 THEN v_summa := v_summa + 1;
+                WHEN v_gpa >= 3.7 THEN v_magna := v_magna + 1;
+                WHEN v_gpa >= 3.5 THEN v_cum := v_cum + 1;
+                WHEN v_gpa >= 3.0 THEN v_satisfactory := v_satisfactory + 1;
+                ELSE v_probation := v_probation + 1;
+            END CASE;
+
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                DBMS_OUTPUT.PUT_LINE('ID:' || i || ' | Student not found');
+        END;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('Students Printed: ' || v_printed);
+    DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || v_summa);
+    DBMS_OUTPUT.PUT_LINE('Magna Cum Laude: ' || v_magna);
+    DBMS_OUTPUT.PUT_LINE('Cum Laude: ' || v_cum);
+    DBMS_OUTPUT.PUT_LINE('Satisfactory: ' || v_satisfactory);
+    DBMS_OUTPUT.PUT_LINE('Probation: ' || v_probation);
+END;
+/
+
+-- ============================================================
+-- SECTION F: COMBINED CHALLENGE
+-- ============================================================
+
+-- ===========================================
+-- TASK F1: Employee Profile Report
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- Salary ranges used for pay grade:
+-- Grade 1: salary >= 100,000
+-- Grade 2: 90,000 - 99,999
+-- Grade 3: 80,000 - 89,999
+-- Grade 4: 70,000 - 79,999
+-- Grade 5: below 70,000
+-- ===========================================
+DECLARE
+    v_employee employees%ROWTYPE;
+    v_years_service NUMBER;
+    v_service_status VARCHAR2(30);
+    v_pay_grade NUMBER;
+    v_raise_status VARCHAR2(30);
+    v_proposed_salary NUMBER;
+
+    v_colleagues NUMBER := 0;
+    v_department_highest NUMBER := 0;
+    v_colleagues_more NUMBER := 0;
+BEGIN
+    -- Step 1: Profile
+    SELECT *
+    INTO v_employee
+    FROM employees
+    WHERE employee_id = 5;
+
+    v_years_service :=
+        MONTHS_BETWEEN(SYSDATE, v_employee.hire_date) / 12;
+
+    IF v_years_service < 2 THEN
+        v_service_status := 'Probationary';
+    ELSIF v_years_service <= 5 THEN
+        v_service_status := 'Confirmed';
+    ELSE
+        v_service_status := 'Senior Staff';
+    END IF;
+
+    -- Step 2: Salary Analysis
+    v_pay_grade :=
+        CASE
+            WHEN v_employee.salary >= 100000 THEN 1
+            WHEN v_employee.salary >= 90000 THEN 2
+            WHEN v_employee.salary >= 80000 THEN 3
+            WHEN v_employee.salary >= 70000 THEN 4
+            ELSE 5
+        END;
+
+    IF v_years_service > 3 AND v_employee.salary < 85000 THEN
+        v_raise_status := 'Raise recommended';
+        v_proposed_salary := v_employee.salary * 1.10;
+    ELSE
+        v_raise_status := 'No raise due';
+        v_proposed_salary := v_employee.salary;
+    END IF;
+
+    -- Step 3: Department Summary
+    FOR r IN (
+        SELECT employee_id, salary
+        FROM employees
+        WHERE department = v_employee.department
+    ) LOOP
+        IF r.employee_id <> v_employee.employee_id THEN
+            v_colleagues := v_colleagues + 1;
+
+            IF r.salary > v_employee.salary THEN
+                v_colleagues_more := v_colleagues_more + 1;
+            END IF;
+        END IF;
+
+        IF r.salary > v_department_highest THEN
+            v_department_highest := r.salary;
+        END IF;
+    END LOOP;
+
+    -- Step 4: Report
+    DBMS_OUTPUT.PUT_LINE('========================================');
+    DBMS_OUTPUT.PUT_LINE(' EMPLOYEE PROFILE REPORT');
+    DBMS_OUTPUT.PUT_LINE(' AUCA Staff Records System');
+    DBMS_OUTPUT.PUT_LINE('========================================');
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee: ' || v_employee.first_name || ' ' ||
+        v_employee.last_name || ' (ID: ' || v_employee.employee_id || ')'
+    );
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_employee.department);
+    DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_employee.job_title);
+    DBMS_OUTPUT.PUT_LINE(
+        'Hire Date: ' || TO_CHAR(v_employee.hire_date, 'DD-MON-YY') ||
+        ' | Years of Service: ' || TO_CHAR(v_years_service, '0.0')
+    );
+    DBMS_OUTPUT.PUT_LINE('Service Status: ' || v_service_status);
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+    DBMS_OUTPUT.PUT_LINE(
+        'Salary: RWF ' || TO_CHAR(v_employee.salary, '999,999') ||
+        ' | Pay Grade: ' || v_pay_grade
+    );
+    DBMS_OUTPUT.PUT_LINE('Raise Status: ' || v_raise_status);
+    DBMS_OUTPUT.PUT_LINE(
+        'Proposed Salary: RWF ' || TO_CHAR(v_proposed_salary, '999,999')
+    );
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Dept. Colleagues: ' || v_colleagues);
+    DBMS_OUTPUT.PUT_LINE(
+        'Dept. Highest Salary: RWF ' ||
+        TO_CHAR(v_department_highest, '999,999')
+    );
+    DBMS_OUTPUT.PUT_LINE(
+        'Colleagues Earning More: ' || v_colleagues_more
+    );
+    DBMS_OUTPUT.PUT_LINE('========================================');
+END;
+/
+
+-- ============================================================
+-- SECTION G: SQL
+-- ============================================================
+
+-- ===========================================
+-- TASK G1: Computer Science Salary Report
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- ===========================================
+SELECT
+    COUNT(*) AS total_employees,
+    SUM(salary) AS total_salary_bill,
+    ROUND(AVG(salary), 2) AS average_salary,
+    SUM(CASE WHEN salary > 75000 THEN 1 ELSE 0 END) AS high_earners,
+    SUM(CASE WHEN salary < 65000 THEN 1 ELSE 0 END) AS low_earners,
+    MAX(salary) AS highest_salary,
+    (
+        SELECT first_name || ' ' || last_name
+        FROM employees e2
+        WHERE e2.department = 'Computer Science'
+          AND e2.salary = (
+              SELECT MAX(e3.salary)
+              FROM employees e3
+              WHERE e3.department = 'Computer Science'
+          )
+          AND ROWNUM = 1
+    ) AS highest_paid_employee
+FROM employees
+WHERE department = 'Computer Science';
+
+
+-- ============================================================
+-- END OF ASSIGNMENT 2
+-- ============================================================
