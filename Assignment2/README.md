@@ -58,3 +58,22 @@ declaring each one separately — and it stays correct if the table's columns ch
 Challenge: Subtracting years directly (current year - hire year) gives the wrong "complete 
 years" count for anyone hired later in the year, and using the wrong employee ID would
 silently print the wrong person's details.
+
+SECTION C:
+
+(C1)I declared v_salary and v_commission with %TYPE so they match the column types, then used 
+SELECT ... INTO to load employee 1's row. I chained IF/ELSIF/ELSE to pick the right message 
+based on commission and salary thresholds, then calculated earnings with NVL(v_commission, 0) so 
+a null commission doesn't wipe out the total.
+
+Challenge: A NULL commission_pct makes v_salary * v_commission NULL, so NVL is essential — and SELECT ... INTO throws NO_DATA_FOUND if the ID doesn't exist.
+
+(C2)I declared v_name and v_max using courses.column%TYPE so they match the column types, 
+plus a v_enrolled counter. I used two SELECT ... INTO statements — one to load the course
+row (103) and one to count enrollments for that course , then chained IF/ELSIF/ELSE to print
+the right message based on enrollment as a percentage of capacity, and finally printed the 
+course details.
+
+Challenge: Comparing enrollment against capacity using strict thresholds is easy to get
+wrong at the boundaries (e.g. exactly 80%), and SELECT ... INTO throws NO_DATA_FOUND if 
+the course ID doesn't exist , so the ID must be verified first.
