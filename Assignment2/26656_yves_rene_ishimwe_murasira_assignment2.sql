@@ -1,0 +1,31 @@
+-- ===========================================
+-- TASK A1: SQL Recap
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+
+-- A1(a): department name, location, employee count, total salary, average
+-- salary, and course count. LEFT JOIN keeps departments with no employees;
+-- the course count is a correlated subquery so it isn't distorted by the
+-- employee join's row multiplication.
+SELECT d.department_name,
+       d.location,
+       COUNT(e.employee_id)                                    AS num_employees,
+       NVL(SUM(e.salary), 0)                                   AS total_salary,
+       NVL(ROUND(AVG(e.salary), 2), 0)                         AS avg_salary,
+       (SELECT COUNT(*) FROM courses c
+        WHERE c.department = d.department_name)                AS num_courses
+FROM   departments d
+LEFT JOIN employees e ON e.department = d.department_name
+GROUP BY d.department_id, d.department_name, d.location
+ORDER BY total_salary DESC;
+
+-- A1(b): departments spending more than their budget. INNER JOIN is fine
+-- here since a department with no employees can't be over budget.
+SELECT d.department_name,
+       d.budget,
+       SUM(e.salary)              AS total_salary_bill,
+       SUM(e.salary) - d.budget   AS amount_over_budget
+FROM   departments d
+JOIN   employees e ON e.department = d.department_name
+GROUP BY d.department_id, d.department_name, d.budget
+HAVING SUM(e.salary) > d.budget;
