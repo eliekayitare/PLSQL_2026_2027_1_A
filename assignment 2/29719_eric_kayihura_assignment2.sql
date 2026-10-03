@@ -7,16 +7,41 @@
    
    --(a) Department summary showing employee count, salary matrics, and course counts using left join and correlated subquery
    
-   SELECT d.department_name, d.location, count(e.employee_id) as number_of_employees, NVL(SUM(salary), 0) as total_salary_bill,
-   ROUND(NVL(AVG(e.salary), 0),2) as average_salary, (SELECT count(*) from courses c where c.department = d.department_name)
-   as number_of_courses from departments d left join employees e on e.department = d.department_name group by d.department_name,
-   d.location order by total_salary_bill desc;
+    SELECT 
+        d.department_name,
+        d.location,
+        COUNT(e.employee_id) AS number_of_employees,
+        NVL(SUM(e.salary), 0) AS total_salary_bill,
+        ROUND(NVL(AVG(e.salary), 0), 2) AS average_salary,
+        (
+            SELECT COUNT(*)
+            FROM courses c
+            WHERE c.department = d.department_name
+        ) AS number_of_courses
+    FROM departments d
+    LEFT JOIN employees e 
+        ON e.department = d.department_name
+    GROUP BY 
+        d.department_name,
+        d.location
+    ORDER BY 
+        total_salary_bill DESC;
   
   --(b) Departments exceeding their budget using Group BY and HAVING
   
-    SELECT d.department_name, d.budget, SUM(e.salary) as total_salary_bill, (SUM(e.salary)-d.budget) as amount_over_budget
-    from departments d inner join employees e on d.department_name = e.department
-    GROUP BY d.department_name, d.budget HAVING SUM(e.salary) > d.budget;
+    SELECT 
+        d.department_name,
+        d.budget,
+        SUM(e.salary) AS total_salary_bill,
+        (SUM(e.salary) - d.budget) AS amount_over_budget
+    FROM departments d
+    INNER JOIN employees e 
+        ON d.department_name = e.department
+    GROUP BY 
+        d.department_name, 
+        d.budget
+    HAVING 
+        SUM(e.salary) > d.budget;
     
     
 /*===================================
@@ -30,11 +55,11 @@
     
     DECLARE
     
-    v_course varchar2(100):='Database management system';
-    v_credits number:= 4;
-    v_semster_start DATE:=DATE'2024-09-01';
-    v_heavy_course BOOLEAN;
-    v_heavy_text varchar2(30);
+        v_course varchar2(100):='Database management system';
+        v_credits number:= 4;
+        v_semster_start DATE:=DATE'2024-09-01';
+        v_heavy_course BOOLEAN;
+        v_heavy_text varchar2(30);
     
     BEGIN
     
@@ -95,23 +120,23 @@
     SET SERVEROUTPUT ON;
     
     DECLARE
-    
         v_emp employees%ROWTYPE;
         v_hire_year NUMBER;
         v_years_worked NUMBER;
-    
     BEGIN
+        SELECT * 
+        INTO v_emp 
+        FROM employees 
+        WHERE employee_id = 22;
     
-        select * into v_emp from employees where employee_id = 22;
-        v_hire_year := EXTRACT(YEAR FROM v_emp.hire_date);
+        v_hire_year    := EXTRACT(YEAR FROM v_emp.hire_date);
         v_years_worked := TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12);
-        
-        dbms_output.put_line('Full Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
-        dbms_output.put_line('Department: ' || v_emp.department);
-        dbms_output.put_line('Salary: ' || v_emp.salary);
-        dbms_output.put_line('Hire Year: ' || v_hire_year);
-        dbms_output.put_line('Years Worked: ' || v_years_worked);
-        
+    
+        DBMS_OUTPUT.PUT_LINE('Full Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
+        DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
+        DBMS_OUTPUT.PUT_LINE('Salary: ' || v_emp.salary);
+        DBMS_OUTPUT.PUT_LINE('Hire Year: ' || v_hire_year);
+        DBMS_OUTPUT.PUT_LINE('Years Worked: ' || v_years_worked);
     END;
     /
  
@@ -123,33 +148,33 @@
    Name: Eric Kayihura  Id: 29719
    =======================================*/ 
    
-   SET SERVEROUTPUT ON;
-   
-   DECLARE
-   
-       v_salary number;
-       v_commission_pct number;
-       v_total_earnings number;
-       v_profile_msg varchar2(50);
-   
-   BEGIN
-       select salary, commission_pct into v_salary, v_commission_pct from employees
-       where employee_id = 1;
-       
-        if v_commission_pct is not null and v_salary > 80000 then
-            v_profile_msg:= 'High-value manager with commission';
-        elsif v_commission_pct is not null and v_salary <= 80000 then
-            v_profile_msg:='Manager with commission, standard tier';
-        elsif v_commission_pct is not null and v_salary > 90000 then
-            v_profile_msg:='Senior employee, consider adding a commission incentive';
-        else
-            v_profile_msg:='Standard employee profile';
-        end if;
-        v_total_earnings:= v_salary + (v_salary * nvl(v_commission_pct, 0));
-        
-        dbms_output.put_line('Profile: ' || v_profile_msg);
-        dbms_output.put_line('Total potential Earnings: ' || v_total_earnings);
+    SET SERVEROUTPUT ON;
     
+    DECLARE
+        v_salary            employees.salary%TYPE;
+        v_commission_pct    employees.commission_pct%TYPE;
+        v_total_earnings    NUMBER;
+        v_profile_msg       VARCHAR2(100);
+    BEGIN
+        SELECT salary, commission_pct 
+        INTO v_salary, v_commission_pct 
+        FROM employees
+        WHERE employee_id = 1;
+    
+        IF v_commission_pct IS NOT NULL AND v_salary > 80000 THEN
+            v_profile_msg := 'High-value manager with commission';
+        ELSIF v_commission_pct IS NOT NULL AND v_salary <= 80000 THEN
+            v_profile_msg := 'Manager with commission, standard tier';
+        ELSIF v_commission_pct IS NULL AND v_salary > 90000 THEN
+            v_profile_msg := 'Senior employee, consider adding a commission incentive';
+        ELSE
+            v_profile_msg := 'Standard employee profile';
+        END IF;
+    
+        v_total_earnings := v_salary + (v_salary * NVL(v_commission_pct, 0));
+    
+        DBMS_OUTPUT.PUT_LINE('Profile: ' || v_profile_msg);
+        DBMS_OUTPUT.PUT_LINE('Total Potential Earnings: ' || v_total_earnings);
     END;
     /
     
@@ -236,6 +261,143 @@
         DBMS_OUTPUT.PUT_LINE('Calculated Age: ' || v_age);
         DBMS_OUTPUT.PUT_LINE('Age Category: ' || v_age_category);
         DBMS_OUTPUT.PUT_LINE('Cohort Note: ' || v_cohort_note);
+    END;
+    /
+    
+ -- Section D: CASE Statements and Expressions
+    
+    /* =======================================
+    Task D1. Score to grade conversion Using searched case
+    Name: Eric Kayihura  Id: 29719
+    =======================================*/ 
+    
+   SET SERVEROUTPUT ON;
+
+    DECLARE
+        v_score enrollments.score%TYPE;
+        v_stored_grade enrollments.grade%TYPE;
+        v_computed_grade VARCHAR2(20);
+    BEGIN
+        SELECT score, grade
+        INTO v_score, v_stored_grade
+        FROM enrollments
+        WHERE enrollment_id = 5;
+    
+        CASE
+            WHEN v_score IS NULL THEN
+                v_computed_grade := 'Not yet graded';
+            WHEN v_score >= 90 THEN
+                v_computed_grade := 'A';
+            WHEN v_score >= 80 THEN
+                v_computed_grade := 'B';
+            WHEN v_score >= 70 THEN
+                v_computed_grade := 'C';
+            WHEN v_score >= 60 THEN
+                v_computed_grade := 'D';
+            ELSE
+                v_computed_grade := 'F';
+        END CASE;
+    
+        IF (v_stored_grade IS NULL AND v_computed_grade = 'Not yet graded') OR (v_stored_grade = v_computed_grade) THEN
+            DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || NVL(v_stored_grade, 'NULL') || ', computed ' || v_computed_grade || ')');
+        END IF;
+    END;
+    / 
+    
+    /* =======================================
+    Task D2. Score to grade conversion Using searched case
+    Name: Eric Kayihura  Id: 29719
+    =======================================*/ 
+    
+    SET SERVEROUTPUT ON;
+
+    DECLARE
+        v_department employees.department%TYPE;
+        v_salary employees.salary%TYPE;
+        v_building VARCHAR2(50);
+    BEGIN
+        SELECT department, salary
+        INTO v_department, v_salary
+        FROM employees
+        WHERE employee_id = 15;
+    
+        CASE v_department
+            WHEN 'Computer Science' THEN
+                v_building := 'Building A - Tech Wing';
+            WHEN 'Mathematics' THEN
+                v_building := 'Building B - Science Center';
+            WHEN 'Physics' THEN
+                v_building := 'Building C - Labs';
+            WHEN 'Management' THEN
+                v_building := 'Building D - Executive Suites';
+            ELSE
+                v_building := 'Main Administration Building';
+        END CASE;
+    
+        DBMS_OUTPUT.PUT_LINE('Assigned Building: ' || v_building);
+    
+        IF v_department = 'Computer Science' AND v_salary < 60000 THEN
+            DBMS_OUTPUT.PUT_LINE('Eligible for technical training budget: YES');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Eligible for technical training budget: NO');
+        END IF;
+    END;
+    /
+    
+    /* =======================================
+    Task D2. Job Title Rank
+    Name: Eric Kayihura  Id: 29719
+    =======================================*/ 
+    
+    SET SERVEROUTPUT ON;
+
+    DECLARE
+        v_first_name employees.first_name%TYPE;
+        v_last_name employees.last_name%TYPE;
+        v_job_title employees.job_title%TYPE;
+        v_salary employees.salary%TYPE;
+        v_rank_num NUMBER;
+        v_rank_title VARCHAR2(50);
+    BEGIN
+        SELECT first_name, last_name, job_title, salary
+        INTO v_first_name, v_last_name, v_job_title, v_salary
+        FROM employees
+        WHERE employee_id = 14;
+    
+        CASE
+            WHEN v_job_title = 'Full Professor' THEN
+                v_rank_num   := 1;
+                v_rank_title := 'Senior Academic';
+            WHEN v_job_title = 'Associate Professor' THEN
+                v_rank_num   := 2;
+                v_rank_title := 'Mid Academic';
+            WHEN v_job_title = 'Assistant Professor' THEN
+                v_rank_num   := 3;
+                v_rank_title := 'Junior Academic';
+            WHEN v_job_title LIKE '%Developer%' OR v_job_title LIKE '%Engineer%' THEN
+                v_rank_num   := 4;
+                v_rank_title := 'Technical Staff';
+            WHEN v_job_title LIKE '%Admin%' OR v_job_title LIKE '%Coordinator%' THEN
+                v_rank_num   := 5;
+                v_rank_title := 'Administrative Staff';
+            ELSE
+                v_rank_num   := 6;
+                v_rank_title := 'General Staff';
+        END CASE;
+    
+        DBMS_OUTPUT.PUT_LINE('Employee: ' || v_first_name || ' ' || v_last_name);
+        DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_job_title);
+        DBMS_OUTPUT.PUT_LINE('Rank Number: ' || v_rank_num);
+        DBMS_OUTPUT.PUT_LINE('Rank Title: ' || v_rank_title);
+        DBMS_OUTPUT.PUT_LINE('Salary: ' || v_salary);
+    
+        IF v_rank_num <= 2 AND v_salary < 100000 THEN
+            DBMS_OUTPUT.PUT_LINE('Promotion eligible');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Not eligible for promotion yet');
+        END IF;
     END;
     /
     
