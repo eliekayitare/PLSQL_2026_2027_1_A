@@ -112,3 +112,70 @@ begin
   dbms_output.put_line('Years Worked: '|| v_years);
 end;
 /
+
+-- ===========================================
+-- TASK C1: Employee Commission Checker
+-- Student: Arnold Gusenga | ID: 29820
+-- ===========================================
+SET SERVEROUTPUT ON
+declare
+v_salary employees.salary%type;
+v_commission employees.commission_pct%type;
+v_earnings number;
+begin
+  select salary, commission_pct
+    into v_salary, v_commission
+    from employees
+   where employee_id = 1;
+
+  if v_commission is not null and v_salary > 80000 then
+    dbms_output.put_line('High-value manager with commission');
+  elsif v_commission is not null and v_salary <= 80000 then
+    dbms_output.put_line('Manager with commission, standard tier');
+  elsif v_commission is null and v_salary > 90000 then
+    dbms_output.put_line('Senior employee, consider adding a commission incentive');
+  else
+    dbms_output.put_line('Standard employee profile');
+  end if;
+
+  v_earnings := v_salary + (v_salary * nvl(v_commission, 0));
+
+  dbms_output.put_line('Total Potential Earnings: RWF ' || v_earnings);
+end;
+/
+
+-- ===========================================
+-- TASK C2: Course Availability Check
+-- Student: Arnold Gusenga | ID: 29820
+-- ===========================================
+
+declare
+  v_name     courses.course_name%type;
+  v_max      courses.max_students%type;
+  v_enrolled number;
+begin
+  select course_name, max_students
+    into v_name, v_max
+    from courses
+   where course_id = 103;
+
+  select count(*)
+    into v_enrolled
+    from enrollments
+   where course_id = 103;
+
+  if v_enrolled < v_max * 0.5 then
+    dbms_output.put_line('Open, plenty of seats available');
+  elsif v_enrolled <= v_max * 0.8 then
+    dbms_output.put_line('Filling up, limited seats');
+  elsif v_enrolled < v_max then
+    dbms_output.put_line('Almost full, enroll soon');
+  else
+    dbms_output.put_line('FULL, enrollment closed');
+  end if;
+
+  dbms_output.put_line('Course: ' || v_name);
+  dbms_output.put_line('Maximum Capacity: ' || v_max);
+  dbms_output.put_line('Current Enrollment: ' || v_enrolled);
+end;
+/
