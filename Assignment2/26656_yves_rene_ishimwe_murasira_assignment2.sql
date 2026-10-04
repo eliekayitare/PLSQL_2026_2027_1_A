@@ -29,3 +29,30 @@ FROM   departments d
 JOIN   employees e ON e.department = d.department_name
 GROUP BY d.department_id, d.department_name, d.budget
 HAVING SUM(e.salary) > d.budget;
+
+
+-- ===========================================
+-- TASK B1: Variables and DBMS_OUTPUT
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+DECLARE
+    v_course_name   VARCHAR2(100) := 'Database Management Systems';
+    v_credits       NUMBER(1)     := 4;
+    v_start_date    DATE          := DATE '2024-09-01';
+    v_is_heavy      BOOLEAN;
+    v_is_heavy_txt  VARCHAR2(5);
+BEGIN
+    -- BOOLEAN can't be printed directly, so convert it to text first.
+    v_is_heavy := v_credits >= 3;
+    IF v_is_heavy THEN
+        v_is_heavy_txt := 'TRUE';
+    ELSE
+        v_is_heavy_txt := 'FALSE';
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('Course: ' || v_course_name);
+    DBMS_OUTPUT.PUT_LINE('Credits: ' || v_credits);
+    DBMS_OUTPUT.PUT_LINE('Semester Start: ' || TO_CHAR(v_start_date, 'DD-MON-YY'));
+    DBMS_OUTPUT.PUT_LINE('Heavy Course: ' || v_is_heavy_txt);
+END;
+/
