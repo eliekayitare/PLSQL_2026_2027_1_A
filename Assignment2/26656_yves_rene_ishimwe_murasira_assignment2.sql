@@ -367,3 +367,56 @@ BEGIN
 END;
 /
 
+
+
+-- TASK E3: FOR Loop - Academic Performance Table
+
+DECLARE
+    v_name              VARCHAR2(100);
+    v_gpa               students.gpa%TYPE;
+    v_enroll_count      NUMBER;
+    v_perf_label        VARCHAR2(30);
+    v_load_label        VARCHAR2(30);
+    v_students_printed  NUMBER := 0;
+    v_summa  NUMBER := 0;
+    v_magna  NUMBER := 0;
+    v_cum    NUMBER := 0;
+    v_satis  NUMBER := 0;
+    v_prob   NUMBER := 0;
+BEGIN
+    FOR v_id IN 1001..1010 LOOP
+        SELECT first_name || ' ' || last_name, gpa
+        INTO   v_name, v_gpa
+        FROM   students WHERE student_id = v_id;
+
+        SELECT COUNT(*) INTO v_enroll_count
+        FROM   enrollments WHERE student_id = v_id;
+
+        CASE
+            WHEN v_gpa >= 3.9 THEN v_perf_label := 'Summa Cum Laude'; v_summa := v_summa + 1;
+            WHEN v_gpa >= 3.7 THEN v_perf_label := 'Magna Cum Laude'; v_magna := v_magna + 1;
+            WHEN v_gpa >= 3.5 THEN v_perf_label := 'Cum Laude';       v_cum   := v_cum + 1;
+            WHEN v_gpa >= 3.0 THEN v_perf_label := 'Satisfactory';    v_satis := v_satis + 1;
+            ELSE v_perf_label := 'Probation'; v_prob := v_prob + 1;
+        END CASE;
+
+        CASE
+            WHEN v_enroll_count <= 1 THEN v_load_label := 'Under-enrolled';
+            WHEN v_enroll_count <= 3 THEN v_load_label := 'Normal Load';
+            ELSE v_load_label := 'Full Load';
+        END CASE;
+
+        DBMS_OUTPUT.PUT_LINE('ID:' || v_id || ' | ' || RPAD(v_name, 18)
+            || '| GPA:' || v_gpa || ' | ' || RPAD(v_perf_label, 18) || '| ' || v_load_label);
+
+        v_students_printed := v_students_printed + 1;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('Students printed: ' || v_students_printed);
+    DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || v_summa);
+    DBMS_OUTPUT.PUT_LINE('Magna Cum Laude: ' || v_magna);
+    DBMS_OUTPUT.PUT_LINE('Cum Laude: ' || v_cum);
+    DBMS_OUTPUT.PUT_LINE('Satisfactory: ' || v_satis);
+    DBMS_OUTPUT.PUT_LINE('Probation: ' || v_prob);
+END;
+/
