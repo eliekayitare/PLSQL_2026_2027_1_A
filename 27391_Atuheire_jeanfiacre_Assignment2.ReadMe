@@ -1,0 +1,180 @@
+Database Development with PL/SQL
+Assignment 2 – PL/SQL Fundamentals
+
+1. Introduction
+This assignment focuses on the fundamentals of PL/SQL, including variables, conditional statements, CASE statements, loops, cursors, %TYPE, %ROWTYPE, SELECT INTO, and DBMS_OUTPUT.PUT_LINE.
+I completed the assignment using the Oracle XEPDB1 database and worked with the tables STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, and DEPARTMENTS.
+Before running the PL/SQL blocks, I enabled server output using:
+SET SERVEROUTPUT ON SIZE UNLIMITED;
+The assignment was divided into Sections A through G, covering SQL recap, variables and records, conditional statements, CASE statements, loops, a combined PL/SQL challenge, and SQL verification.
+________________________________________
+2. Approach Used
+Section A // SQL Recap
+In Section A, I used normal SQL queries to produce department summaries and identify departments whose employee salary expenses were above their budgets.
+For the department summary, I used a LEFT JOIN between departments and employees so that departments without employees could still appear in the results. I also used a correlated subquery to calculate the number of courses belonging to each department.
+I used GROUP BY and HAVING to identify departments whose total employee salaries exceeded their allocated budgets.
+One important lesson from this section was that directly joining employees and courses can produce duplicate combinations when a department has multiple employees and multiple courses. This can incorrectly increase salary totals and counts. Separating the course count using a correlated subquery avoids this problem.
+________________________________________
+3. Variables and Records
+Section B
+Section B introduced PL/SQL variables and output using DBMS_OUTPUT.PUT_LINE.
+I declared variables using datatypes such as VARCHAR2, NUMBER, DATE, and BOOLEAN.
+I also used %TYPE when storing values retrieved from database columns. This allows the PL/SQL variable to use the same datatype as the corresponding table column.
+For example:
+v_course_name courses.course_name%TYPE;
+I used %ROWTYPE when retrieving a complete employee record. This creates a PL/SQL record containing all the columns of the selected employee row.
+The main difference I learned is:
+•	%TYPE is useful when storing one column's value.
+•	%ROWTYPE is useful when storing an entire table row.
+________________________________________
+4. Conditional Statements
+Section C
+In Section C, I used IF, ELSIF, and ELSE statements to make decisions based on database values.
+The tasks included:
+•	Checking employee commission and salary information.
+•	Checking course availability.
+•	Calculating a student's age and enrollment cohort.
+For the course availability task, I compared the current enrollment with the maximum number of students and displayed an appropriate message depending on how full the course was.
+I learned that PL/SQL conditional statements allow database programs to make decisions instead of simply displaying stored data.
+________________________________________
+5. CASE Statements
+Section D
+Section D focused on searched and simple CASE statements.
+I used a searched CASE statement to convert a student's score into a letter grade. The score was checked against different ranges such as A, B, C, D, and F.
+I also used a simple CASE statement to assign a building code based on the department name.
+Another CASE statement was used to determine an employee's job rank and promotion eligibility.
+This section helped me understand the difference between:
+•	Simple CASE: compares one expression with several possible values.
+•	Searched CASE: evaluates different conditions.
+________________________________________
+6. Loops
+Section E
+Section E introduced three types of loops:
+1.	Basic LOOP
+2.	WHILE loop
+3.	Numeric FOR loop
+E1 // Basic LOOP
+The basic LOOP was used to calculate tuition fees by adding course credits until the total reached at least 15 credits.
+The loop used:
+EXIT WHEN v_total_credits >= 15;
+This taught me that a basic PL/SQL loop continues indefinitely unless an EXIT condition is provided.
+E2 // WHILE Loop and Cursor
+For the salary report, I used an explicit cursor and a WHILE loop to process Computer Science employees one row at a time.
+The basic cursor process was:
+DECLARE cursor
+       ↓
+OPEN cursor
+       ↓
+FETCH row
+       ↓
+Check %FOUND
+       ↓
+Process row
+       ↓
+FETCH next row
+       ↓
+Repeat
+       ↓
+Close cursor
+A cursor is useful when a PL/SQL program needs to process individual rows returned by a query.
+Why the cursor is closed
+After all rows have been processed, the cursor is closed using:
+CLOSE c_employees;
+When %NOTFOUND becomes TRUE, it means that the last FETCH did not find another row. Therefore, the loop should stop and the cursor should eventually be closed.
+For example:
+FETCH c_employees INTO ...;
+
+WHILE c_employees%FOUND LOOP
+
+    //Process the current row
+
+    FETCH c_employees INTO ...;
+
+END LOOP;
+
+CLOSE c_employees;
+The cursor is closed because it is no longer needed. Closing it releases the resources associated with the cursor and prevents further fetching from that open result set.
+I found the following analogy helpful:
+•	OPEN = open a book.
+•	FETCH = read the next page.
+•	%FOUND = check whether there is another page.
+•	%NOTFOUND = there are no more pages.
+•	CLOSE = close the book.
+E3 – FOR Loop
+The numeric FOR loop was used to process student IDs from 1001 through 1010.
+I used CASE statements inside the loop to determine academic performance and course load.
+The FOR loop automatically controls the counter, which makes it convenient when processing a known numerical range.
+________________________________________
+7. Combined PL/SQL Challenge
+Section F
+Section F combined several PL/SQL concepts into one employee profile report.
+I used:
+•	%ROWTYPE
+•	MONTHS_BETWEEN
+•	IF / ELSIF / ELSE
+•	CASE
+•	FOR loop
+•	DBMS_OUTPUT.PUT_LINE
+The employee profile included information such as:
+•	Employee name
+•	Department
+•	Job title
+•	Hire date
+•	Years of service
+•	Service status
+•	Salary
+•	Pay grade
+•	Raise recommendation
+•	Department colleagues
+•	Highest department salary
+•	Number of colleagues earning more
+This section helped me understand how different PL/SQL features can be combined to solve a larger database problem.
+________________________________________
+8. SQL Verification
+Section G
+In Section G, I used a normal SQL query to verify the salary calculations from the PL/SQL WHILE-loop solution in Section E2.
+The SQL query calculated:
+•	Total number of employees
+•	Total salary bill
+•	Average salary
+•	Number of high earners
+•	Number of low earners
+•	Highest-paid employee
+•	Highest salary
+I compared these results with the results produced by E2.
+The purpose of this comparison was to verify that the PL/SQL calculations were correct.
+________________________________________
+9. Challenges Encountered
+One challenge I encountered was understanding how explicit cursors work.
+At first, it was not immediately clear why the cursor needed to be opened, fetched, checked, and then closed.
+I learned that an explicit cursor follows this general process:
+OPEN → FETCH → CHECK → PROCESS → FETCH → ---- → CLOSE
+Another challenge was understanding %FOUND and %NOTFOUND.
+I learned that:
+•	%FOUND = TRUE means the most recent fetch successfully retrieved a row.
+•	%NOTFOUND = TRUE means the most recent fetch did not retrieve a row.
+Therefore, when %NOTFOUND becomes TRUE, the loop should stop processing rows.
+Another challenge was making sure that calculations performed in PL/SQL produced the same results as the equivalent SQL query. I solved this by comparing E2 with G1.
+________________________________________
+10. Lessons Learned
+Through this assignment, I learned the following:
+1.	How to declare and initialize PL/SQL variables.
+2.	How to use DBMS_OUTPUT.PUT_LINE to display results.
+3.	How %TYPE can inherit a column's datatype.
+4.	How %ROWTYPE can store an entire database row.
+5.	How SELECT INTO retrieves database values into PL/SQL variables.
+6.	How to use IF, ELSIF, and ELSE.
+7.	How simple and searched CASE statements work.
+8.	How to use basic, WHILE, and FOR loops.
+9.	How explicit cursors are opened, fetched, checked, and closed.
+10.	How %FOUND and %NOTFOUND control cursor processing.
+11.	How to calculate values using PL/SQL.
+12.	How to verify PL/SQL results using normal SQL.
+13.	How different PL/SQL constructs can be combined to solve a larger database problem.
+________________________________________
+11. Conclusion
+This assignment gave me practical experience with the fundamental features of PL/SQL. I learned how to move from simple SQL queries to procedural database programming using variables, conditions, CASE statements, loops, cursors, and records.
+The most important concept I learned was that PL/SQL allows database operations to include programming logic. Instead of only retrieving data, I can process that data, make decisions, repeat operations, calculate values, and produce formatted output.
+The cursor exercise also helped me understand row-by-row processing. In particular, I learned that when %NOTFOUND becomes TRUE, there are no more rows to process, so the loop should stop and the cursor should be closed.
+Finally, comparing the PL/SQL results with the SQL verification query helped me confirm that the calculations were consistent.
+
