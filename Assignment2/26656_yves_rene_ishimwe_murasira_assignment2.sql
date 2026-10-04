@@ -180,3 +180,39 @@ BEGIN
     END IF;
 END;
 /
+
+
+-- TASK D1: Score to Grade Conversion
+
+DECLARE
+    v_score           enrollments.score%TYPE;
+    v_stored_grade    enrollments.grade%TYPE;
+    v_computed_grade  VARCHAR2(20);
+BEGIN
+    SELECT score, grade INTO v_score, v_stored_grade
+    FROM   enrollments
+    WHERE  enrollment_id = 5;
+
+    IF v_score IS NULL THEN
+        v_computed_grade := 'Not yet graded';
+    ELSE
+        CASE
+            WHEN v_score >= 90 THEN v_computed_grade := 'A';
+            WHEN v_score >= 80 THEN v_computed_grade := 'B';
+            WHEN v_score >= 70 THEN v_computed_grade := 'C';
+            WHEN v_score >= 60 THEN v_computed_grade := 'D';
+            ELSE v_computed_grade := 'F';
+        END CASE;
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('Stored Grade: ' || v_stored_grade);
+    DBMS_OUTPUT.PUT_LINE('Computed Grade: ' || v_computed_grade);
+
+    IF v_stored_grade = v_computed_grade THEN
+        DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || v_stored_grade
+            || ', computed ' || v_computed_grade || ')');
+    END IF;
+END;
+/
