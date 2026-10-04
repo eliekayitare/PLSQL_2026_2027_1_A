@@ -230,3 +230,284 @@ BEGIN
   END IF;
 END;
 /
+
+-- ===========================================
+-- TASK D1: Score to Grade Conversion
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  v_score          enrollments.score%TYPE;
+  v_stored_grade   enrollments.grade%TYPE;
+  v_computed_grade VARCHAR2(20);
+BEGIN
+  SELECT score, grade
+  INTO   v_score, v_stored_grade
+  FROM   enrollments
+  WHERE  enrollment_id = 5;
+
+  CASE
+    WHEN v_score IS NULL THEN
+      v_computed_grade := 'Not yet graded';
+    WHEN v_score >= 90 THEN
+      v_computed_grade := 'A';
+    WHEN v_score >= 80 THEN
+      v_computed_grade := 'B';
+    WHEN v_score >= 70 THEN
+      v_computed_grade := 'C';
+    WHEN v_score >= 60 THEN
+      v_computed_grade := 'D';
+    ELSE
+      v_computed_grade := 'F';
+  END CASE;
+
+  DBMS_OUTPUT.PUT_LINE('Score: ' || v_score);
+  DBMS_OUTPUT.PUT_LINE('Stored Grade: ' || v_stored_grade);
+  DBMS_OUTPUT.PUT_LINE('Computed Grade: ' || v_computed_grade);
+
+  IF v_stored_grade = v_computed_grade THEN
+    DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || v_stored_grade || ', computed ' || v_computed_grade || ')');
+  END IF;
+END;
+/
+
+-- ===========================================
+-- TASK D2: Department Building Codes
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  v_department    departments%ROWTYPE;
+  v_building_code VARCHAR2(50);
+  v_budget_status VARCHAR2(30);
+BEGIN
+  SELECT * INTO v_department
+  FROM departments
+  WHERE department_name = 'Computer Science';
+
+  CASE v_department.department_name
+    WHEN 'Computer Science' THEN v_building_code := 'BLD-CS | ICT Wing';
+    WHEN 'Mathematics'      THEN v_building_code := 'BLD-MT | Science Wing';
+    WHEN 'Business'         THEN v_building_code := 'BLD-BS | Commerce Wing';
+    WHEN 'Engineering'      THEN v_building_code := 'BLD-EN | Technical Wing';
+    WHEN 'Psychology'       THEN v_building_code := 'BLD-PS | Humanities Wing';
+    ELSE v_building_code := 'BLD-GN | General Wing';
+  END CASE;
+
+  v_budget_status := CASE
+                        WHEN v_department.budget > 600000 THEN 'Well Funded'
+                        WHEN v_department.budget >= 400000 THEN 'Adequately Funded'
+                        ELSE 'Underfunded'
+                      END;
+
+  DBMS_OUTPUT.PUT_LINE('Department: ' || v_department.department_name);
+  DBMS_OUTPUT.PUT_LINE('Building Code: ' || v_building_code);
+  DBMS_OUTPUT.PUT_LINE('Budget: ' || v_department.budget);
+  DBMS_OUTPUT.PUT_LINE('Budget Status: ' || v_budget_status);
+END;
+/
+
+-- ===========================================
+-- TASK D3: Job Title Rank
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  v_employee    employees%ROWTYPE;
+  v_rank_number NUMBER;
+  v_rank_title  VARCHAR2(30);
+BEGIN
+  SELECT * INTO v_employee
+  FROM employees
+  WHERE employee_id = 14;
+
+  CASE
+    WHEN v_employee.job_title = 'Full Professor' THEN
+      v_rank_number := 1; v_rank_title := 'Senior Academic';
+    WHEN v_employee.job_title = 'Associate Professor' THEN
+      v_rank_number := 2; v_rank_title := 'Mid Academic';
+    WHEN v_employee.job_title = 'Assistant Professor' THEN
+      v_rank_number := 3; v_rank_title := 'Junior Academic';
+    WHEN v_employee.job_title LIKE '%Developer%' OR v_employee.job_title LIKE '%Engineer%' THEN
+      v_rank_number := 4; v_rank_title := 'Technical Staff';
+    WHEN v_employee.job_title LIKE '%Admin%' OR v_employee.job_title LIKE '%Coordinator%' THEN
+      v_rank_number := 5; v_rank_title := 'Administrative Staff';
+    ELSE
+      v_rank_number := 6; v_rank_title := 'General Staff';
+  END CASE;
+
+  DBMS_OUTPUT.PUT_LINE('Name: ' || v_employee.first_name || ' ' || v_employee.last_name);
+  DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_employee.job_title);
+  DBMS_OUTPUT.PUT_LINE('Rank Number: ' || v_rank_number);
+  DBMS_OUTPUT.PUT_LINE('Rank Title: ' || v_rank_title);
+  DBMS_OUTPUT.PUT_LINE('Salary: ' || v_employee.salary);
+
+  IF v_rank_number <= 2 AND v_employee.salary < 100000 THEN
+    DBMS_OUTPUT.PUT_LINE('Promotion eligible');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Not eligible for promotion yet');
+  END IF;
+END;
+/
+
+-- ===========================================
+-- TASK E1: Basic LOOP - Tuition Fee Calculator
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  v_course_id      NUMBER := 101;
+  v_course_name    courses.course_name%TYPE;
+  v_credits        courses.credits%TYPE;
+  v_total_credits  NUMBER := 0;
+  v_total_tuition  NUMBER := 0;
+  c_rate_per_credit CONSTANT NUMBER := 150000;
+BEGIN
+  LOOP
+    SELECT course_name, credits
+    INTO   v_course_name, v_credits
+    FROM   courses
+    WHERE  course_id = v_course_id;
+
+    v_total_credits := v_total_credits + v_credits;
+    v_total_tuition  := v_total_tuition + (v_credits * c_rate_per_credit);
+
+    DBMS_OUTPUT.PUT_LINE('Added: ' || v_course_name || ' (' || v_credits || ') | Total: ' ||
+                          v_total_credits || ' credits | RWF ' || v_total_tuition);
+
+    EXIT WHEN v_total_credits >= 15;
+
+    v_course_id := v_course_id + 1;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Final Total: ' || v_total_credits || ' credits, RWF ' || v_total_tuition);
+  DBMS_OUTPUT.PUT_LINE('Average Cost per Credit: RWF ' || ROUND(v_total_tuition / v_total_credits, 2));
+END;
+/
+
+-- ===========================================
+-- TASK E2: WHILE Loop - Department Salary Report
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  CURSOR c_cs_employees IS
+    SELECT * FROM employees WHERE department = 'Computer Science';
+
+  v_employee        employees%ROWTYPE;
+  v_total_employees NUMBER := 0;
+  v_total_salary     NUMBER := 0;
+  v_high_earners      NUMBER := 0;
+  v_low_earners       NUMBER := 0;
+  v_highest_salary    NUMBER := 0;
+  v_highest_paid_name VARCHAR2(100);
+BEGIN
+  OPEN c_cs_employees;
+  FETCH c_cs_employees INTO v_employee;
+
+  WHILE c_cs_employees%FOUND LOOP
+    v_total_employees := v_total_employees + 1;
+    v_total_salary     := v_total_salary + v_employee.salary;
+
+    IF v_employee.salary > 75000 THEN
+      v_high_earners := v_high_earners + 1;
+    END IF;
+
+    IF v_employee.salary < 65000 THEN
+      v_low_earners := v_low_earners + 1;
+    END IF;
+
+    IF v_employee.salary > v_highest_salary THEN
+      v_highest_salary    := v_employee.salary;
+      v_highest_paid_name := v_employee.first_name || ' ' || v_employee.last_name;
+    END IF;
+
+    FETCH c_cs_employees INTO v_employee;
+  END LOOP;
+
+  CLOSE c_cs_employees;
+
+  DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+  DBMS_OUTPUT.PUT_LINE('Total Employees: ' || v_total_employees);
+  DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' || v_total_salary);
+  DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' || ROUND(v_total_salary / v_total_employees, 2));
+  DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high_earners);
+  DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || v_low_earners);
+  DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || v_highest_paid_name || ' - RWF ' || v_highest_salary);
+  DBMS_OUTPUT.PUT_LINE('==========================================');
+END;
+/
+
+-- ===========================================
+-- TASK E3: FOR Loop - Academic Performance Table
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  v_name              students.first_name%TYPE;
+  v_full_name         VARCHAR2(100);
+  v_gpa               students.gpa%TYPE;
+  v_enrollment_count  NUMBER;
+  v_performance_label VARCHAR2(30);
+  v_load_label        VARCHAR2(20);
+  v_students_printed  NUMBER := 0;
+
+  v_summa_count   NUMBER := 0;
+  v_magna_count   NUMBER := 0;
+  v_cum_count     NUMBER := 0;
+  v_satis_count   NUMBER := 0;
+  v_probation_cnt NUMBER := 0;
+BEGIN
+  FOR v_student_id IN 1001..1010 LOOP
+    SELECT first_name || ' ' || last_name, gpa
+    INTO   v_full_name, v_gpa
+    FROM   students
+    WHERE  student_id = v_student_id;
+
+    SELECT COUNT(*)
+    INTO   v_enrollment_count
+    FROM   enrollments
+    WHERE  student_id = v_student_id;
+
+    CASE
+      WHEN v_gpa >= 3.9 THEN v_performance_label := 'Summa Cum Laude'; v_summa_count := v_summa_count + 1;
+      WHEN v_gpa >= 3.7 THEN v_performance_label := 'Magna Cum Laude'; v_magna_count := v_magna_count + 1;
+      WHEN v_gpa >= 3.5 THEN v_performance_label := 'Cum Laude'; v_cum_count := v_cum_count + 1;
+      WHEN v_gpa >= 3.0 THEN v_performance_label := 'Satisfactory'; v_satis_count := v_satis_count + 1;
+      ELSE v_performance_label := 'Probation'; v_probation_cnt := v_probation_cnt + 1;
+    END CASE;
+
+    CASE
+      WHEN v_enrollment_count <= 1 THEN v_load_label := 'Under-enrolled';
+      WHEN v_enrollment_count <= 3 THEN v_load_label := 'Normal Load';
+      ELSE v_load_label := 'Full Load';
+    END CASE;
+
+    DBMS_OUTPUT.PUT_LINE('ID:' || v_student_id || ' | ' || v_full_name || ' | GPA:' ||
+                          v_gpa || ' | ' || v_performance_label || ' | ' || v_load_label);
+
+    v_students_printed := v_students_printed + 1;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Students Printed: ' || v_students_printed);
+  DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || v_summa_count);
+  DBMS_OUTPUT.PUT_LINE('Magna Cum Laude: ' || v_magna_count);
+  DBMS_OUTPUT.PUT_LINE('Cum Laude: ' || v_cum_count);
+  DBMS_OUTPUT.PUT_LINE('Satisfactory: ' || v_satis_count);
+  DBMS_OUTPUT.PUT_LINE('Probation: ' || v_probation_cnt);
+END;
+/
