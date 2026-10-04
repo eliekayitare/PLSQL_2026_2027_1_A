@@ -155,3 +155,29 @@ students were processed at the end.
 Challenge: If any student ID in the 1001–1010 range doesn't exist, the SELECT ... INTO throws 
 NO_DATA_FOUND and the whole loop aborts — so either the range must be fully populated or a BEGIN/
 EXCEPTION handler per iteration is needed. 
+
+(F1)I declared v_emp as employees%ROWTYPE so one fetch gives me every column without
+listing them, then used SELECT * INTO to load employee 5. I calculated years of service
+with TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12), used an IF/ELSIF for status and
+a CASE for pay grade, and applied the raise rule (years > 3 AND salary < 85000). 
+For colleagues, I used a cursor FOR loop over the same department and skipped the employee 
+themselves with r.employee_id <> v_emp.employee_id, tallying colleagues, those earning more,
+and the highest colleague salary. Finally I printed the full report.
+
+Challenge: If employee 5 doesn't exist, SELECT ... INTO throws NO_DATA_FOUND, 
+and if they're the only person in their department, v_highest stays 0 — which looks like a real 
+salary rather than "none". Also, comparing r.salary > v_highest inside the loop means the first 
+colleague sets the baseline, so an empty department would silently report RWF 0.
+
+(G1)I wrote two plain SQL statements (no PL/SQL block needed) after SET SERVEROUTPUT ON. The 
+first aggregates the Computer Science department in one pass — COUNT(*), SUM(salary), ROUND(AVG
+(salary), 2), and two conditional SUM(CASE ...) expressions to count high earners (>75000) and 
+low earners (<65000). The second uses a correlated MAX(salary) subquery to return the name and 
+salary of the highest-paid employee in the same department.
+
+Challenge : The second query can return more than one row if two employees 
+share the top salary — that's fine for a plain SELECT, but it would break a SELECT ... INTO in 
+PL/SQL with TOO_MANY_ROWS. Also, ROUND(AVG(salary), 2) is essential; without rounding, the 
+average prints with many decimal places, and if the department name doesn't match exactly 
+(case-sensitive), both queries silently return zero rows.
+
