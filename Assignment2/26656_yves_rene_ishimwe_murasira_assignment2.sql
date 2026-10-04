@@ -56,3 +56,29 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Heavy Course: ' || v_is_heavy_txt);
 END;
 /
+
+-- ===========================================
+-- TASK B2: SELECT INTO with %TYPE
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+DECLARE
+    v_course_name   courses.course_name%TYPE;
+    v_instructor    courses.instructor%TYPE;
+    v_credits       courses.credits%TYPE;
+    v_max_students  courses.max_students%TYPE;
+BEGIN
+    SELECT course_name, instructor, credits, max_students
+    INTO   v_course_name, v_instructor, v_credits, v_max_students
+    FROM   courses
+    WHERE  course_id = 110;
+
+    DBMS_OUTPUT.PUT_LINE('Course: ' || v_course_name);
+    DBMS_OUTPUT.PUT_LINE('Instructor: ' || v_instructor);
+    DBMS_OUTPUT.PUT_LINE('Credits: ' || v_credits);
+    DBMS_OUTPUT.PUT_LINE('Max Students: ' || v_max_students);
+
+    IF v_max_students <= 25 THEN
+        DBMS_OUTPUT.PUT_LINE('Limited seats available!');
+    END IF;
+END;
+/
