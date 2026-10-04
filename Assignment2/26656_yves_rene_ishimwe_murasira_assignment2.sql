@@ -1,7 +1,17 @@
+SET SERVEROUTPUT ON;
+
 -- ===========================================
 -- TASK A1: SQL Recap
 -- Student: Yves Rene Ishimwe Murasira | ID: 26656
 -- ===========================================
+-- Approach: (a) builds department-level totals with a LEFT JOIN to
+-- EMPLOYEES so departments with zero employees still appear, and uses a
+-- correlated subquery for the course count instead of a second join, since
+-- joining both EMPLOYEES and COURSES to DEPARTMENTS in one query would
+-- multiply rows (a department with 5 employees and 3 courses would produce
+-- 15 joined rows), inflating SUM/COUNT/AVG. (b) groups salaries per
+-- department and uses HAVING to keep only departments whose salary bill
+-- exceeds their budget.
 
 -- A1(a): department name, location, employee count, total salary, average
 -- salary, and course count. LEFT JOIN keeps departments with no employees;
@@ -31,10 +41,13 @@ GROUP BY d.department_id, d.department_name, d.budget
 HAVING SUM(e.salary) > d.budget;
 
 
-
+-- ===========================================
 -- TASK B1: Variables and DBMS_OUTPUT
-
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: declares one variable of each required type, including a
+-- BOOLEAN that can't be printed directly by DBMS_OUTPUT, so it is converted
+-- to 'TRUE'/'FALSE' text with an IF before printing.
 DECLARE
     v_course_name   VARCHAR2(100) := 'Database Management Systems';
     v_credits       NUMBER(1)     := 4;
@@ -58,8 +71,13 @@ END;
 /
 
 
+-- ===========================================
 -- TASK B2: SELECT INTO with %TYPE
--
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: declares each variable with %TYPE against its source column
+-- instead of guessing a data type, fetches course 110 with SELECT INTO,
+-- then checks max_students with a simple IF for the seat warning.
 DECLARE
     v_course_name   courses.course_name%TYPE;
     v_instructor    courses.instructor%TYPE;
@@ -83,8 +101,13 @@ END;
 /
 
 
+-- ===========================================
 -- TASK B3: %ROWTYPE
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: declares one employees%ROWTYPE variable to hold the whole row
+-- for employee 22 in a single SELECT INTO, then derives hire year and years
+-- of service from its hire_date field with EXTRACT and MONTHS_BETWEEN.
 DECLARE
     v_emp     employees%ROWTYPE;
     v_years   NUMBER;
@@ -102,8 +125,14 @@ END;
 /
 
 
+-- ===========================================
 -- TASK C1: Employee Commission Checker
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: fetches employee 1 with %ROWTYPE, then uses IF/ELSIF/ELSE to
+-- test commission and salary conditions in the order given by the task so
+-- only one message ever prints, and computes total potential earnings with
+-- NVL to treat a NULL commission as 0.
 DECLARE
     v_emp             employees%ROWTYPE;
     v_total_earnings  NUMBER;
@@ -126,8 +155,13 @@ END;
 /
 
 
+-- ===========================================
 -- TASK C2: Course Availability Check
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: fetches course 103 with %ROWTYPE, counts its enrollments with a
+-- separate SELECT COUNT(*), then classifies availability with IF/ELSIF
+-- using max_students percentages rather than hardcoded seat numbers.
 DECLARE
     v_course    courses%ROWTYPE;
     v_enrolled  NUMBER;
@@ -155,8 +189,13 @@ END;
 /
 
 
+-- ===========================================
 -- TASK C3: Student Age Check
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: fetches student 1020 with %ROWTYPE, computes age in whole years
+-- with TRUNC(MONTHS_BETWEEN(...)/12), classifies it with one IF/ELSIF/ELSE,
+-- then runs a second, separate IF to label the enrollment cohort by year.
 DECLARE
     v_student  students%ROWTYPE;
     v_age      NUMBER;
@@ -182,8 +221,14 @@ END;
 /
 
 
+-- ===========================================
 -- TASK D1: Score to Grade Conversion
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: fetches the score and stored grade for enrollment 5, uses a
+-- searched CASE to convert score to a letter grade (handling NULL first so
+-- the CASE branches only run on non-NULL scores), then compares the
+-- computed grade against the stored one and reports a match or mismatch.
 DECLARE
     v_score           enrollments.score%TYPE;
     v_stored_grade    enrollments.grade%TYPE;
@@ -218,8 +263,14 @@ END;
 /
 
 
+-- ===========================================
 -- TASK D2: Department Building Codes
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: fetches the Computer Science row with %ROWTYPE, uses a simple
+-- CASE on department_name to assign a building code, then uses a CASE
+-- expression (assigned straight into a variable) to classify budget status
+-- by threshold.
 DECLARE
     v_dept            departments%ROWTYPE;
     v_building_code   VARCHAR2(50);
@@ -249,9 +300,14 @@ END;
 /
 
 
+-- ===========================================
 -- TASK D3: Job Title Rank
-
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: fetches employee 14 with %ROWTYPE, uses a searched CASE on
+-- job_title (including LIKE checks for titles containing 'Developer',
+-- 'Engineer', 'Admin' or 'Coordinator') to assign a rank number and rank
+-- title together, then runs an IF to flag promotion eligibility.
 DECLARE
     v_emp         employees%ROWTYPE;
     v_rank_num    NUMBER;
@@ -288,8 +344,14 @@ END;
 /
 
 
+-- ===========================================
 -- TASK E1: Basic LOOP - Tuition Fee Calculator
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: uses a basic LOOP starting at course_id 101, fetching one
+-- course at a time with SELECT INTO, accumulating credits and tuition, and
+-- exiting with EXIT WHEN once total credits reach 15. course_id is
+-- incremented manually since the basic LOOP has no built-in counter.
 DECLARE
     v_course_id      courses.course_id%TYPE := 101;
     v_course_name    courses.course_name%TYPE;
@@ -321,8 +383,14 @@ END;
 /
 
 
+-- ===========================================
 -- TASK E2: WHILE Loop - Department Salary Report
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: opens an explicit cursor over Computer Science employees,
+-- fetches the first row, then uses a WHILE loop keyed on c_emp%FOUND to
+-- process every row, accumulating totals, counting high/low earners and
+-- tracking the highest-paid employee, before printing the formatted report.
 DECLARE
     CURSOR c_emp IS
         SELECT * FROM employees WHERE department = 'Computer Science';
@@ -368,9 +436,15 @@ END;
 /
 
 
-
+-- ===========================================
 -- TASK E3: FOR Loop - Academic Performance Table
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: uses a numeric FOR loop over student IDs 1001 to 1010, fetches
+-- each student's name and GPA plus a separate enrollment count, assigns a
+-- performance label and a course-load label with two independent CASE
+-- statements, prints one formatted row per student, and tallies totals per
+-- performance label after the loop.
 DECLARE
     v_name              VARCHAR2(100);
     v_gpa               students.gpa%TYPE;
@@ -422,8 +496,18 @@ END;
 /
 
 
+-- ===========================================
 -- TASK F1: Combined Challenge - Employee Profile Report
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: Step 1 fetches employee 5 with %ROWTYPE and classifies service
+-- length with IF/ELSIF/ELSE. Step 2 assigns a pay grade with a CASE over
+-- five salary bands (stated in the comment below) and flags a raise using a
+-- combined IF condition on service and salary. Step 3 uses a FOR loop over
+-- a cursor subquery of same-department colleagues to count them, find the
+-- department's highest salary, and count colleagues earning more than Tom.
+-- Step 4 prints everything in the required layout with thousands-separator
+-- formatting via TO_CHAR.
 DECLARE
     v_emp               employees%ROWTYPE;
     v_years_service     NUMBER;
@@ -508,9 +592,14 @@ END;
 /
 
 
-
+-- ===========================================
 -- TASK G1: SQL Equivalent of E2
-
+-- Student: Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Approach: reproduces the E2 report in plain SQL using conditional SUM
+-- (SUM(CASE WHEN ... THEN 1 ELSE 0 END)) to count high and low earners, and
+-- two scalar subqueries to pull the highest-paid employee's name and
+-- salary, so the whole report comes from one SELECT with no PL/SQL.
 SELECT COUNT(*) AS total_employees,
        SUM(salary) AS total_salary_bill,
        ROUND(AVG(salary), 2) AS average_salary,
@@ -523,4 +612,3 @@ SELECT COUNT(*) AS total_employees,
         WHERE department = 'Computer Science')          AS highest_paid_salary
 FROM   employees
 WHERE  department = 'Computer Science';
-
