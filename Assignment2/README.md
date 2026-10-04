@@ -4,6 +4,7 @@ Student: Arnold Gusenga | ID: 29820
 My README FILE EXPLAINED APPROACH,TEXTING,CHALLEGES.
 
 SECTION A:
+
 A1.My A1(a) query started from DEPARTMENTS and used a LEFT JOIN to EMPLOYEES so
 departments with no staff still appeared, using COUNT(e.employee_id) and NVL(SUM(e.salary),0) 
 to avoid null issues. I used a correlated subquery for courses because the assignment 
@@ -26,6 +27,7 @@ an aggregate before grouping, and joining on department_name instead of departme
 mixing employees if two departments share a name.
 
 Section B: Variables, %TYPE, %ROWTYPE and DBMS_OUTPUT
+
 (B1) I wrote an anonymous DECLARE ... BEGIN ... END; block in SQL Developer with SET 
 SERVEROUTPUT ON. I declared the four variables with explicit types and initial values, using 
 DATE '2024-09-01' for the date and an IF statement to derive the boolean from credits.
@@ -88,4 +90,34 @@ and print the appropriate line.
 Challenge : Using EXTRACT(YEAR FROM SYSDATE) - EXTRACT(YEAR FROM v_dob) gives the wrong
 age for anyone whose birthday hasn't passed this year — MONTHS_BETWEEN with TRUNC is 
 the correct approach. Also, SELECT ... INTO throws NO_DATA_FOUND if the student ID doesn't exist.
+
+SECTION D:
+
+(D1) I declared v_score and v_stored_grade with enrollments.column%TYPE, then used
+SELECT ... INTO to load enrollment 5's row. I computed the grade with a CASE expression
+that handles NULL scores first, then bands the score into A–F, and finally compared the
+computed grade against the stored one to print a match or mismatch message.
+
+Challenge: If enrollment ID 5 doesn't exist, SELECT ... INTO throws NO_DATA_FOUND 
+and the block crashes 
+
+(D2)I declared v_name and v_budget with departments.column%TYPE, then used
+SELECT ... INTO to load the Computer Science row. I used one CASE on v_name to 
+map the department to its building code, and a second CASE on v_budget to classify 
+funding status, then printed all three lines.
+
+Challenge : If no department named 'Computer Science' exists, SELECT ... INTO 
+throws NO_DATA_FOUND and the block fails — the name must match exactly, including case. 
+
+(D3)I declared v_title and v_salary with employees.column%TYPE, plus v_rank and v_rank_title, 
+then used SELECT ... INTO to load employee 14's row. 
+I used a searched CASE (no selector) so each WHEN could test a different condition , exact 
+matches for professor titles, and LIKE patterns for developer, engineer, admin, and coordinator 
+roles  assigning both a numeric rank and a label in each branch. 
+Finally, I printed the details and used an IF to flag promotion eligibility for senior
+ academics earning under 100000.
+
+Challenge : Forgetting the END CASE; semicolon, or putting multiple statements in a 
+WHEN branch without separating them properly — each branch can hold multiple statements, 
+but they still need the ; terminators. 
 
