@@ -1,4 +1,4 @@
-# Assignment 1 - SQL Report
+# Assignment 2 - SQL Report
 
 Name: Cyomoro Kenny Ruzigana
 Student ID: 29323
