@@ -35,7 +35,7 @@ having sum(e.salary) > d.budget;
 
 -- ===========================================
 -- TASK B1: Variables and DBMS_OUTPUT
--- Student: Benitha Uwituze Rutagengwa | ID: [Your ID]
+-- Student: Benitha Uwituze Rutagengwa | ID: 20253SEN054
 -- ===========================================
 declare
   -- the 4 vars from the task
@@ -64,7 +64,7 @@ end;
 
 -- ===========================================
 -- TASK B2: SELECT INTO with %TYPE
--- Student: Benitha Uwituze Rutagengwa | ID: [Your ID]
+-- Student: Benitha Uwituze Rutagengwa | ID: 20253SEN054
 -- ===========================================
 declare
   -- %type so the vars copy the column types
@@ -486,7 +486,7 @@ begin
     end case;
 
     dbms_output.put_line('ID:' || v_id || ' | ' || v_first || ' ' || v_last
-      || ' | GPA:' || to_char(v_gpa, 'fm0.0#') || ' | ' || v_perf || ' | ' || v_load);
+      || ' | GPA:' || to_char(v_gpa, 'fm0.0') || ' | ' || v_perf || ' | ' || v_load);
 
     v_printed := v_printed + 1;
   end loop;
