@@ -468,3 +468,4 @@ SELECT
         KEEP (DENSE_RANK LAST ORDER BY salary) AS highest_paid_employee
     FROM employees
 WHERE department = 'Computer Science';
+/* */
