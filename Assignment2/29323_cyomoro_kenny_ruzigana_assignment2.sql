@@ -233,3 +233,112 @@ DBMS_OUTPUT.PUT_LINE('Cohort Note: ' || v_cohort_note);
 END;
 /
 
+-- Q3 SECTION D - SCORE TO GRADE CONVERTION
+DECLARE
+    v_score enrollments.score%TYPE;
+    v_stored_grade enrollments.grade%TYPE;
+    v_computed_grade VARCHAR2(20);
+BEGIN
+SELECT score, grade
+INTO v_score, v_stored_grade
+FROM enrollments
+WHERE enrollment_id = 5;
+
+v_computed_grade :=
+CASE
+WHEN v_score IS NULL   THEN 'Not yet graded'
+WHEN v_score >= 90 THEN 'A'
+WHEN v_score >= 80 THEN 'B'
+WHEN v_score >= 70 THEN 'C'
+WHEN v_score >= 60 THEN 'D'
+ELSE 'F'
+        END;
+
+IF v_computed_grade = v_stored_grade THEN
+    DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+ELSE
+    DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || v_stored_grade ||
+                             ', computed ' || v_computed_grade || ')');
+    END IF;
+END;
+/
+
+-- Q2 SECTION D - DEPARTMENT BUILD CODES
+DECLARE
+    v_dept_name   departments.department_name%TYPE;
+    v_budget      departments.budget%TYPE;
+    v_building    VARCHAR2(50);
+    v_budget_stat VARCHAR2(30);
+BEGIN
+    SELECT department_name, budget
+      INTO v_dept_name, v_budget
+      FROM departments
+     WHERE department_name = 'Computer Science';
+
+v_building :=
+CASE v_dept_name
+WHEN 'Computer Science' THEN 'BLD-CS | ICT Wing'
+ WHEN 'Mathematics' THEN 'BLD-MT | Science Wing'
+WHEN 'Business'  THEN 'BLD-BS | Commerce Wing'
+WHEN 'Engineering'THEN 'BLD-EN | Technical Wing'
+WHEN 'Psychology' THEN 'BLD-PS | Humanities Wing'
+ ELSE  'BLD-GN | General Wing'
+END;
+
+v_budget_stat :=
+CASE
+ WHEN v_budget > 600000 THEN 'Well Funded'
+WHEN v_budget >= 400000 THEN 'Adequately Funded'
+ELSE 'Underfunded'
+END;
+
+DBMS_OUTPUT.PUT_LINE('Department:  ' || v_dept_name);
+DBMS_OUTPUT.PUT_LINE('Budget: ' || v_budget);
+DBMS_OUTPUT.PUT_LINE('Building Code: ' || v_building);
+DBMS_OUTPUT.PUT_LINE('Budget Status: ' || v_budget_stat);
+END;
+/
+
+-- Q3 SECTION D - JOB TITLE RANK
+DECLARE
+v_first_name employees.first_name%TYPE;
+v_last_name employees.last_name%TYPE;
+v_job_title employees.job_title%TYPE;
+v_salary employees.salary%TYPE;
+v_rank_num NUMBER;
+v_rank_title VARCHAR2(50);
+BEGIN
+SELECT first_name, last_name, job_title, salary
+INTO v_first_name, v_last_name, v_job_title, v_salary
+FROM employees
+WHERE employee_id = 14;
+v_rank_num :=
+CASE
+WHEN v_job_title = 'Full Professor' THEN 1
+WHEN v_job_title = 'Associate Professor' THEN 2
+WHEN v_job_title = 'Assistant Professor' THEN 3
+WHEN v_job_title LIKE '%Developer%' OR v_job_title LIKE '%Engineer%' THEN 4
+WHEN v_job_title LIKE '%Admin%' OR v_job_title LIKE '%Coordinator%' THEN 5
+ELSE 6
+END;
+v_rank_title :=
+CASE v_rank_num
+WHEN 1 THEN 'Senior Academic'
+WHEN 2 THEN 'Mid Academic'
+WHEN 3 THEN 'Junior Academic'
+WHEN 4 THEN 'Technical Staff'
+WHEN 5 THEN 'Administrative Staff'
+ELSE 'General Staff'
+END;
+DBMS_OUTPUT.PUT_LINE('Name: ' || v_first_name || ' ' || v_last_name);
+DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_job_title);
+DBMS_OUTPUT.PUT_LINE('Rank Number: ' || v_rank_num);
+DBMS_OUTPUT.PUT_LINE('Rank Title: ' || v_rank_title);
+DBMS_OUTPUT.PUT_LINE('Salary: ' || v_salary);
+IF v_rank_num <= 2 AND v_salary < 100000 THEN
+DBMS_OUTPUT.PUT_LINE('Promotion eligible');
+ELSE
+DBMS_OUTPUT.PUT_LINE('Not eligible for promotion yet');
+END IF;
+END;
+/
