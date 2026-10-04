@@ -597,15 +597,20 @@ end;
 -- Student: Benitha Uwituze Rutagengwa | ID: 20253SEN054
 -- ===========================================
 -- same numbers as E2 but in 1 plain sql query, case inside sum is used to count the earners
-select count(*) as total_employees,
-       sum(salary) as total_salary,
-       round(avg(salary), 2) as avg_salary,
-       sum(case when salary > 75000 then 1 else 0 end) as high_earners,
-       sum(case when salary < 65000 then 1 else 0 end) as low_earners,
-       (select first_name || ' ' || last_name
-        from employees
-        where department = 'Computer Science'
-        and salary = (select max(salary) from employees where department = 'Computer Science')) as highest_paid,
-       max(salary) as highest_salary
-from employees
-where department = 'Computer Science';
+select s.total_employees,
+       s.total_salary,
+       s.avg_salary,
+       s.high_earners,
+       s.low_earners,
+       e.first_name || ' ' || e.last_name as highest_paid,
+       e.salary as highest_salary
+from (select count(*) as total_employees,
+             sum(salary) as total_salary,
+             round(avg(salary), 2) as avg_salary,
+             sum(case when salary > 75000 then 1 else 0 end) as high_earners,
+             sum(case when salary < 65000 then 1 else 0 end) as low_earners
+      from employees
+      where department = 'Computer Science') s
+cross join employees e
+where e.department = 'Computer Science'
+and e.salary = (select max(salary) from employees where department = 'Computer Science');
