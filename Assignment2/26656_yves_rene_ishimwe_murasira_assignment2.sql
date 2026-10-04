@@ -100,3 +100,27 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Years of Service: ' || v_years);
 END;
 /
+
+
+-- TASK C1: Employee Commission Checker
+
+DECLARE
+    v_emp             employees%ROWTYPE;
+    v_total_earnings  NUMBER;
+BEGIN
+    SELECT * INTO v_emp FROM employees WHERE employee_id = 1;
+
+    IF v_emp.commission_pct IS NOT NULL AND v_emp.salary > 80000 THEN
+        DBMS_OUTPUT.PUT_LINE('High-value manager with commission');
+    ELSIF v_emp.commission_pct IS NOT NULL AND v_emp.salary <= 80000 THEN
+        DBMS_OUTPUT.PUT_LINE('Manager with commission, standard tier');
+    ELSIF v_emp.commission_pct IS NULL AND v_emp.salary > 90000 THEN
+        DBMS_OUTPUT.PUT_LINE('Senior employee, consider adding a commission incentive');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Standard employee profile');
+    END IF;
+
+    v_total_earnings := v_emp.salary + (v_emp.salary * NVL(v_emp.commission_pct, 0));
+    DBMS_OUTPUT.PUT_LINE('Total Potential Earnings: ' || v_total_earnings);
+END;
+/
