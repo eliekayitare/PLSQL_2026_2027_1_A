@@ -188,10 +188,10 @@ end;
 
 SET SERVEROUTPUT ON
 declare
-  v_dob             students.date_of_birth%type;
+  v_dob students.date_of_birth%type;
   v_enrollment_date students.enrollment_date%type;
-  v_age             number;
-  v_year            number;
+  v_age  number;
+  v_year  number;
 begin
   select date_of_birth, enrollment_date
     into v_dob, v_enrollment_date
@@ -293,7 +293,6 @@ end;
 -- ===========================================
 
 
-
 declare
   v_title      employees.job_title%type;
   v_salary     employees.salary%type;
@@ -328,3 +327,161 @@ begin
 end;
 /
 
+--SECTION E:
+
+-- ===========================================
+-- TASK E1: Tuition Fee Calculator
+-- Student: Arnold Gusenga | ID: 29820
+-- ===========================================
+
+
+declare
+  v_id            number := 101;
+  v_name          courses.course_name%type;
+  v_credits       courses.credits%type;
+  v_total_credits number := 0;
+  v_total_fee     number := 0;
+begin
+  loop
+    select course_name, credits
+      into v_name, v_credits
+      from courses
+     where course_id = v_id;
+
+    v_total_credits := v_total_credits + v_credits;
+    v_total_fee     := v_total_fee + (v_credits * 150000);
+
+    dbms_output.put_line(
+      'Added: ' || v_name || ' (' || v_credits || ')' ||
+      ' | Total: ' || v_total_credits ||
+      ' credits | RWF ' || v_total_fee);
+
+    exit when v_total_credits >= 15;
+
+    v_id := v_id + 1;
+  end loop;
+
+  dbms_output.put_line('Final Total: ' || v_total_credits || ' credits');
+  dbms_output.put_line('Total Tuition: RWF ' || v_total_fee);
+  dbms_output.put_line(
+    'Average Cost per Credit: RWF ' ||
+    round(v_total_fee / v_total_credits, 2));
+end;
+/
+
+-- ===========================================
+-- TASK E2: Department Salary Report
+-- Student: Arnold Gusenga | ID: 29820
+-- ===========================================
+
+declare
+  v_count          number := 0;
+  v_total_employees number;
+  v_total_salary   number := 0;
+  v_high           number := 0;
+  v_low            number := 0;
+  v_highest_salary number := 0;
+  v_highest_name   varchar2(100);
+  v_name           varchar2(100);
+  v_salary         number;
+begin
+  select count(*) into v_total_employees
+    from employees
+   where department = 'Computer Science';
+
+  while v_count < v_total_employees loop
+    select first_name || ' ' || last_name, salary
+      into v_name, v_salary
+      from (
+        select first_name, last_name, salary,
+               row_number() over (order by employee_id) rn
+          from employees
+         where department = 'Computer Science'
+      )
+     where rn = v_count + 1;
+
+    v_total_salary := v_total_salary + v_salary;
+
+    if v_salary > 75000 then
+      v_high := v_high + 1;
+    end if;
+
+    if v_salary < 65000 then
+      v_low := v_low + 1;
+    end if;
+
+    if v_count = 0 or v_salary > v_highest_salary then
+      v_highest_salary := v_salary;
+      v_highest_name   := v_name;
+    end if;
+
+    v_count := v_count + 1;
+  end loop;
+
+  dbms_output.put_line('Department: Computer Science');
+  dbms_output.put_line('Total Employees: ' || v_count);
+  dbms_output.put_line('Total Salary: RWF ' || v_total_salary);
+  dbms_output.put_line('High Earners (>75000): ' || v_high);
+  dbms_output.put_line('Low Earners (<65000): ' || v_low);
+  dbms_output.put_line('Highest Paid: ' || v_highest_name);
+  dbms_output.put_line('Highest Salary: RWF ' || v_highest_salary);
+end;
+/
+
+
+-- ===========================================
+-- task e3: student performance and course load
+-- student: arnold gusenga | id: 29820
+-- ===========================================
+set serveroutput on
+
+declare
+  v_name        students.first_name%type;
+  v_gpa         students.gpa%type;
+  v_courses     number;
+  v_performance varchar2(30);
+  v_load        varchar2(30);
+  v_count       number := 0;
+begin
+  for i in 1001..1010 loop
+
+    select first_name || ' ' || last_name, gpa
+      into v_name, v_gpa
+      from students
+     where student_id = i;
+
+    select count(*)
+      into v_courses
+      from enrollments
+     where student_id = i;
+
+    v_performance :=
+      case
+        when v_gpa >= 3.9 then 'Summa Cum Laude'
+        when v_gpa >= 3.7 then 'Magna Cum Laude'
+        when v_gpa >= 3.5 then 'Cum Laude'
+        when v_gpa >= 3.0 then 'Satisfactory'
+        else 'Probation'
+      end;
+
+    v_load :=
+      case
+        when v_courses <= 1 then 'Under-enrolled'
+        when v_courses <= 3 then 'Normal Load'
+        else 'Full Load'
+      end;
+
+    dbms_output.put_line(
+      'Student: ' || v_name ||
+      ' | GPA: ' || v_gpa ||
+      ' | Courses: ' || v_courses ||
+      ' | Performance: ' || v_performance ||
+      ' | Load: ' || v_load);
+
+    v_count := v_count + 1;
+
+  end loop;
+
+  dbms_output.put_line('Number of Students Printed: ' || v_count);
+end;
+/
