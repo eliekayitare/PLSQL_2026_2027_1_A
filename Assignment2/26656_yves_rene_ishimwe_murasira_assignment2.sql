@@ -216,3 +216,34 @@ BEGIN
     END IF;
 END;
 /
+
+
+-- TASK D2: Department Building Codes
+
+DECLARE
+    v_dept            departments%ROWTYPE;
+    v_building_code   VARCHAR2(50);
+    v_funding_status  VARCHAR2(30);
+BEGIN
+    SELECT * INTO v_dept FROM departments WHERE department_name = 'Computer Science';
+
+    CASE v_dept.department_name
+        WHEN 'Computer Science' THEN v_building_code := 'BLD-CS | ICT Wing';
+        WHEN 'Mathematics'      THEN v_building_code := 'BLD-MT | Science Wing';
+        WHEN 'Business'         THEN v_building_code := 'BLD-BS | Commerce Wing';
+        WHEN 'Engineering'      THEN v_building_code := 'BLD-EN | Technical Wing';
+        WHEN 'Psychology'       THEN v_building_code := 'BLD-PS | Humanities Wing';
+        ELSE v_building_code := 'BLD-GN | General Wing';
+    END CASE;
+
+    v_funding_status := CASE
+        WHEN v_dept.budget > 600000 THEN 'Well Funded'
+        WHEN v_dept.budget >= 400000 THEN 'Adequately Funded'
+        ELSE 'Underfunded'
+    END;
+
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_dept.department_name);
+    DBMS_OUTPUT.PUT_LINE('Building Code: ' || v_building_code);
+    DBMS_OUTPUT.PUT_LINE('Budget Status: ' || v_funding_status);
+END;
+/
