@@ -77,3 +77,15 @@ course details.
 Challenge: Comparing enrollment against capacity using strict thresholds is easy to get
 wrong at the boundaries (e.g. exactly 80%), and SELECT ... INTO throws NO_DATA_FOUND if 
 the course ID doesn't exist , so the ID must be verified first.
+
+(C3)I declared v_dob and v_enrollment_date with students.column%TYPE so they match
+the table's types exactly, then used SELECT ... INTO to load student 1020's row.
+I calculated the age with TRUNC(MONTHS_BETWEEN(SYSDATE, v_dob) / 12) so it counts 
+complete years only, then chained IF/ELSIF/ELSE to pick the right age-band message.
+For the cohort check, I used EXTRACT(YEAR FROM v_enrollment_date) to test for 2023 
+and print the appropriate line.
+
+Challenge : Using EXTRACT(YEAR FROM SYSDATE) - EXTRACT(YEAR FROM v_dob) gives the wrong
+age for anyone whose birthday hasn't passed this year — MONTHS_BETWEEN with TRUNC is 
+the correct approach. Also, SELECT ... INTO throws NO_DATA_FOUND if the student ID doesn't exist.
+
