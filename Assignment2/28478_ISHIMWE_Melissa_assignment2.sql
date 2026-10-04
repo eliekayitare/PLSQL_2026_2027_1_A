@@ -265,3 +265,143 @@ END;
 
 
 -- ============================================================
+-- SECTION D: CASE STATEMENTS AND EXPRESSIONS (15 pts)
+-- ============================================================
+
+-- ===========================================
+-- TASK D1: Score to Grade Conversion
+-- Student: Melissa | ID: 28478
+-- ===========================================
+-- Fetches enrollment_id 78. A searched CASE converts the score to a letter grade.
+-- IS NULL is checked first so a missing score never falls into a numeric range.
+-- The computed grade is compared with the stored grade and a match message is printed.
+
+DECLARE
+    v_score          enrollments.score%TYPE;
+    v_stored_grade   enrollments.grade%TYPE;
+    v_computed_grade VARCHAR2(15);
+    v_match_msg      VARCHAR2(100);
+BEGIN
+    SELECT score, grade INTO v_score, v_stored_grade
+      FROM enrollments WHERE enrollment_id = 78;
+
+    v_computed_grade :=
+        CASE
+            WHEN v_score IS NULL THEN 'Not yet graded'
+            WHEN v_score >= 90   THEN 'A'
+            WHEN v_score >= 80   THEN 'B'
+            WHEN v_score >= 70   THEN 'C'
+            WHEN v_score >= 60   THEN 'D'
+            ELSE                      'F'
+        END;
+
+    IF v_stored_grade = v_computed_grade THEN
+        v_match_msg := 'Grade match: YES';
+    ELSE
+        v_match_msg := 'Grade match: NO (stored ' || NVL(v_stored_grade, 'NULL')
+                       || ', computed ' || v_computed_grade || ')';
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('Enrollment ID  : 78');
+    DBMS_OUTPUT.PUT_LINE('Score          : ' || NVL(TO_CHAR(v_score), 'NULL'));
+    DBMS_OUTPUT.PUT_LINE('Stored Grade   : ' || NVL(v_stored_grade, 'NULL'));
+    DBMS_OUTPUT.PUT_LINE('Computed Grade : ' || v_computed_grade);
+    DBMS_OUTPUT.PUT_LINE(v_match_msg);
+END;
+/
+
+
+-- ===========================================
+-- TASK D2: Department Building Codes
+-- Student: Melissa | ID: 28478
+-- ===========================================
+-- Fetches the Computer Science department row.
+-- Simple CASE (CASE value WHEN literal) maps department name to building code.
+-- Searched CASE expression inside PUT_LINE prints the budget status inline.
+
+DECLARE
+    v_dept     departments%ROWTYPE;
+    v_building VARCHAR2(50);
+BEGIN
+    SELECT * INTO v_dept FROM departments
+     WHERE department_name = 'Computer Science';
+
+    v_building :=
+        CASE v_dept.department_name
+            WHEN 'Computer Science' THEN 'BLD-CS | ICT Wing'
+            WHEN 'Mathematics'      THEN 'BLD-MT | Science Wing'
+            WHEN 'Business'         THEN 'BLD-BS | Commerce Wing'
+            WHEN 'Engineering'      THEN 'BLD-EN | Technical Wing'
+            WHEN 'Psychology'       THEN 'BLD-PS | Humanities Wing'
+            ELSE                         'BLD-GN | General Wing'
+        END;
+
+    DBMS_OUTPUT.PUT_LINE('Department   : ' || v_dept.department_name);
+    DBMS_OUTPUT.PUT_LINE('Location     : ' || v_dept.location);
+    DBMS_OUTPUT.PUT_LINE('Building Code: ' || v_building);
+    DBMS_OUTPUT.PUT_LINE('Budget       : RWF ' || TO_CHAR(v_dept.budget, '999,999,999'));
+    DBMS_OUTPUT.PUT_LINE('Budget Status: ' ||
+        CASE
+            WHEN v_dept.budget > 600000                  THEN 'Well Funded'
+            WHEN v_dept.budget BETWEEN 400000 AND 600000 THEN 'Adequately Funded'
+            ELSE                                              'Underfunded'
+        END);
+END;
+/
+
+
+-- ===========================================
+-- TASK D3: Job Title Rank
+-- Student: Melissa | ID: 28478
+-- ===========================================
+-- Fetches employee_id 14 (Nina, Assistant Professor).
+-- Two separate searched CASE expressions assign rank number and rank title.
+-- LIKE patterns match Developer/Engineer and Admin/Coordinator groups.
+-- IF checks promotion eligibility: rank <= 2 AND salary < 100,000.
+
+DECLARE
+    v_emp        employees%ROWTYPE;
+    v_rank_num   NUMBER;
+    v_rank_title VARCHAR2(30);
+BEGIN
+    SELECT * INTO v_emp FROM employees WHERE employee_id = 14;
+
+    v_rank_num :=
+        CASE
+            WHEN v_emp.job_title = 'Full Professor'      THEN 1
+            WHEN v_emp.job_title = 'Associate Professor' THEN 2
+            WHEN v_emp.job_title = 'Assistant Professor' THEN 3
+            WHEN v_emp.job_title LIKE '%Developer%'
+              OR v_emp.job_title LIKE '%Engineer%'       THEN 4
+            WHEN v_emp.job_title LIKE '%Admin%'
+              OR v_emp.job_title LIKE '%Coordinator%'    THEN 5
+            ELSE                                              6
+        END;
+
+    v_rank_title :=
+        CASE
+            WHEN v_emp.job_title = 'Full Professor'      THEN 'Senior Academic'
+            WHEN v_emp.job_title = 'Associate Professor' THEN 'Mid Academic'
+            WHEN v_emp.job_title = 'Assistant Professor' THEN 'Junior Academic'
+            WHEN v_emp.job_title LIKE '%Developer%'
+              OR v_emp.job_title LIKE '%Engineer%'       THEN 'Technical Staff'
+            WHEN v_emp.job_title LIKE '%Admin%'
+              OR v_emp.job_title LIKE '%Coordinator%'    THEN 'Administrative Staff'
+            ELSE                                              'General Staff'
+        END;
+
+    DBMS_OUTPUT.PUT_LINE('Employee  : ' || v_emp.first_name || ' ' || v_emp.last_name);
+    DBMS_OUTPUT.PUT_LINE('Job Title : ' || v_emp.job_title);
+    DBMS_OUTPUT.PUT_LINE('Rank      : ' || v_rank_num || ' - ' || v_rank_title);
+    DBMS_OUTPUT.PUT_LINE('Salary    : RWF ' || TO_CHAR(v_emp.salary, '999,999'));
+
+    IF v_rank_num <= 2 AND v_emp.salary < 100000 THEN
+        DBMS_OUTPUT.PUT_LINE('Promotion : Promotion eligible');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Promotion : Not eligible for promotion yet');
+    END IF;
+END;
+/
+
+
+-- ============================================================
