@@ -153,3 +153,30 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Status: ' || v_status);
 END;
 /
+
+
+-- TASK C3: Student Age Check
+
+DECLARE
+    v_student  students%ROWTYPE;
+    v_age      NUMBER;
+BEGIN
+    SELECT * INTO v_student FROM students WHERE student_id = 1020;
+
+    v_age := TRUNC(MONTHS_BETWEEN(SYSDATE, v_student.date_of_birth) / 12);
+
+    IF v_age < 18 THEN
+        DBMS_OUTPUT.PUT_LINE('Minor student, parental consent required');
+    ELSIF v_age <= 25 THEN
+        DBMS_OUTPUT.PUT_LINE('Traditional student age');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Mature student, eligible for the evening program');
+    END IF;
+
+    IF EXTRACT(YEAR FROM v_student.enrollment_date) = 2023 THEN
+        DBMS_OUTPUT.PUT_LINE('First-year cohort (2023)');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Joined in ' || EXTRACT(YEAR FROM v_student.enrollment_date));
+    END IF;
+END;
+/
