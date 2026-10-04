@@ -701,3 +701,26 @@ END;
 
 
 -- ============================================================
+-- SECTION G: SQL (5 pts)
+-- ============================================================
+
+-- ===========================================
+-- TASK G1: SQL Equivalent of E2 Report
+-- Student: Melissa | ID: 28478
+-- ===========================================
+-- One plain SQL query returning the same figures as the E2 WHILE loop.
+-- SUM(CASE WHEN ... THEN 1 ELSE 0 END) counts conditional rows in one pass.
+-- MAX(...) KEEP (DENSE_RANK LAST ORDER BY salary) retrieves the name that
+-- belongs to the highest salary without needing a subquery.
+
+SELECT
+    COUNT(*)                                              AS total_employees,
+    SUM(salary)                                           AS total_salary_bill,
+    ROUND(AVG(salary), 2)                                 AS avg_salary,
+    SUM(CASE WHEN salary > 75000 THEN 1 ELSE 0 END)      AS high_earners,
+    SUM(CASE WHEN salary < 65000 THEN 1 ELSE 0 END)      AS low_earners,
+    MAX(first_name || ' ' || last_name)
+        KEEP (DENSE_RANK LAST ORDER BY salary)            AS highest_paid_name,
+    MAX(salary)                                           AS highest_paid_salary
+FROM employees
+WHERE department = 'Computer Science';
