@@ -13,8 +13,8 @@ The tasks were performed against the university schema containing tables for `ST
 
 ## 2. Folder Structure
 The submission folder (`Assignment2`) contains the following files:
-*   `28953_keza_ntirivamunda_belyse_assignment2.sql`: The complete SQL and PL/SQL script containing all code blocks.
 *   `28953_keza_ntirivamunda_belyse_assignment2.pdf`: The PDF report containing all code, explanations, and output screenshots.
+*   `28953_keza_ntirivamunda_belyse_assignment2.sql`: The complete SQL and PL/SQL script containing all code blocks.
 *   `README.md`: This file, describing the approach, lessons learned, and challenges faced.
 *   `log.png`: The university logo used in the report.
 *   Screenshot files (`A1(output).PNG`, `B1(out).PNG`, etc.): All screenshots verifying the successful execution of the code.
