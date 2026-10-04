@@ -286,3 +286,37 @@ BEGIN
     END IF;
 END;
 /
+
+
+-- TASK E1: Basic LOOP - Tuition Fee Calculator
+
+DECLARE
+    v_course_id      courses.course_id%TYPE := 101;
+    v_course_name    courses.course_name%TYPE;
+    v_credits        courses.credits%TYPE;
+    v_total_credits  NUMBER := 0;
+    v_total_tuition  NUMBER := 0;
+    c_rate           CONSTANT NUMBER := 150000;
+BEGIN
+    LOOP
+        SELECT course_name, credits INTO v_course_name, v_credits
+        FROM   courses WHERE course_id = v_course_id;
+
+        v_total_credits := v_total_credits + v_credits;
+        v_total_tuition := v_total_tuition + (v_credits * c_rate);
+
+        DBMS_OUTPUT.PUT_LINE('Added: ' || v_course_name || ' (' || v_credits
+            || ') | Total: ' || v_total_credits || ' credits | RWF '
+            || TO_CHAR(v_total_tuition, '999,999,999'));
+
+        EXIT WHEN v_total_credits >= 15;
+        v_course_id := v_course_id + 1;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('Final Total: ' || v_total_credits || ' credits | RWF '
+        || TO_CHAR(v_total_tuition, '999,999,999'));
+    DBMS_OUTPUT.PUT_LINE('Average Cost per Credit: RWF '
+        || TO_CHAR(ROUND(v_total_tuition / v_total_credits, 2), '999,999.99'));
+END;
+/
+
