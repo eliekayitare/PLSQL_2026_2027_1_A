@@ -31,10 +31,10 @@ GROUP BY d.department_id, d.department_name, d.budget
 HAVING SUM(e.salary) > d.budget;
 
 
--- ===========================================
+
 -- TASK B1: Variables and DBMS_OUTPUT
--- Student: Yves Rene Ishimwe Murasira | ID: 26656
--- ===========================================
+
+
 DECLARE
     v_course_name   VARCHAR2(100) := 'Database Management Systems';
     v_credits       NUMBER(1)     := 4;
@@ -57,10 +57,9 @@ BEGIN
 END;
 /
 
--- ===========================================
+
 -- TASK B2: SELECT INTO with %TYPE
--- Student: Yves Rene Ishimwe Murasira | ID: 26656
--- ===========================================
+-
 DECLARE
     v_course_name   courses.course_name%TYPE;
     v_instructor    courses.instructor%TYPE;
@@ -80,5 +79,24 @@ BEGIN
     IF v_max_students <= 25 THEN
         DBMS_OUTPUT.PUT_LINE('Limited seats available!');
     END IF;
+END;
+/
+
+
+-- TASK B3: %ROWTYPE
+
+DECLARE
+    v_emp     employees%ROWTYPE;
+    v_years   NUMBER;
+BEGIN
+    SELECT * INTO v_emp FROM employees WHERE employee_id = 22;
+
+    v_years := TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12);
+
+    DBMS_OUTPUT.PUT_LINE('Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
+    DBMS_OUTPUT.PUT_LINE('Salary: ' || v_emp.salary);
+    DBMS_OUTPUT.PUT_LINE('Hire Year: ' || EXTRACT(YEAR FROM v_emp.hire_date));
+    DBMS_OUTPUT.PUT_LINE('Years of Service: ' || v_years);
 END;
 /
