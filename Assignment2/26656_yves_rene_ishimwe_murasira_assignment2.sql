@@ -320,3 +320,50 @@ BEGIN
 END;
 /
 
+
+-- TASK E2: WHILE Loop - Department Salary Report
+
+DECLARE
+    CURSOR c_emp IS
+        SELECT * FROM employees WHERE department = 'Computer Science';
+    v_emp           employees%ROWTYPE;
+    v_total_salary  NUMBER := 0;
+    v_count         NUMBER := 0;
+    v_high_earners  NUMBER := 0;
+    v_low_earners   NUMBER := 0;
+    v_max_salary    NUMBER := 0;
+    v_top_name      VARCHAR2(100);
+BEGIN
+    OPEN c_emp;
+    FETCH c_emp INTO v_emp;
+
+    WHILE c_emp%FOUND LOOP
+        v_count        := v_count + 1;
+        v_total_salary := v_total_salary + v_emp.salary;
+
+        IF v_emp.salary > 75000 THEN
+            v_high_earners := v_high_earners + 1;
+        ELSIF v_emp.salary < 65000 THEN
+            v_low_earners := v_low_earners + 1;
+        END IF;
+
+        IF v_emp.salary > v_max_salary THEN
+            v_max_salary := v_emp.salary;
+            v_top_name   := v_emp.first_name || ' ' || v_emp.last_name;
+        END IF;
+
+        FETCH c_emp INTO v_emp;
+    END LOOP;
+    CLOSE c_emp;
+
+    DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+    DBMS_OUTPUT.PUT_LINE('Total Employees: ' || v_count);
+    DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' || TO_CHAR(v_total_salary, '999,999,999'));
+    DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' || TO_CHAR(ROUND(v_total_salary / v_count, 2), '999,999.99'));
+    DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high_earners);
+    DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || v_low_earners);
+    DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || v_top_name || ' - RWF ' || TO_CHAR(v_max_salary, '999,999,999'));
+    DBMS_OUTPUT.PUT_LINE('==========================================');
+END;
+/
+
