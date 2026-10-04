@@ -179,3 +179,42 @@ begin
   dbms_output.put_line('Current Enrollment: ' || v_enrolled);
 end;
 /
+
+-- ===========================================
+-- TASK C3: Student Age Check
+-- Student: Arnold Gusenga | ID: 29820
+-- ===========================================
+
+
+SET SERVEROUTPUT ON
+declare
+  v_dob             students.date_of_birth%type;
+  v_enrollment_date students.enrollment_date%type;
+  v_age             number;
+  v_year            number;
+begin
+  select date_of_birth, enrollment_date
+    into v_dob, v_enrollment_date
+    from students
+   where student_id = 1020;
+
+  v_age := trunc(months_between(sysdate, v_dob) / 12);
+
+  dbms_output.put_line('Age: ' || v_age);
+
+  if v_age < 18 then
+    dbms_output.put_line('Minor student, parental consent required');
+  elsif v_age <= 25 then
+    dbms_output.put_line('Traditional student age');
+  else
+    dbms_output.put_line('Mature student, eligible for the evening program');
+  end if;
+
+  if extract(year from v_enrollment_date) = 2023 then
+    dbms_output.put_line('First-year cohort (2023)');
+  else
+    v_year := extract(year from v_enrollment_date);
+    dbms_output.put_line('Joined in ' || v_year);
+  end if;
+end;
+/
