@@ -218,3 +218,113 @@ begin
   end if;
 end;
 /
+
+-- ===========================================
+-- TASK D1: Score to Grade Conversion
+-- Student: Arnold Gusenga | ID: 29820
+-- ===========================================
+declare
+  v_score          enrollments.score%type;
+  v_stored_grade   enrollments.grade%type;
+  v_computed_grade varchar2(20);
+begin
+  select score, grade
+    into v_score, v_stored_grade
+    from enrollments
+   where enrollment_id = 5;
+
+  v_computed_grade :=
+    case
+      when v_score is null then 'Not yet graded'
+      when v_score >= 90 then 'A'
+      when v_score >= 80 then 'B'
+      when v_score >= 70 then 'C'
+      when v_score >= 60 then 'D'
+      else 'F'
+    end;
+
+  if v_stored_grade = v_computed_grade then
+    dbms_output.put_line('Grade match: YES');
+  else
+    dbms_output.put_line(
+      'Grade match: NO (stored ' || v_stored_grade ||
+      ', computed ' || v_computed_grade || ')'
+    );
+  end if;
+end;
+/
+
+-- ===========================================
+-- TASK D2: Department Building Codes
+-- Student: Arnold Gusenga | ID: 29820
+-- ===========================================
+declare
+  v_name   departments.department_name%type;
+  v_budget departments.budget%type;
+begin
+  select department_name, budget
+    into v_name, v_budget
+    from departments
+   where department_name = 'Computer Science';
+
+  dbms_output.put_line(
+    case v_name
+      when 'Computer Science' then 'BLD-CS | ICT Wing'
+      when 'Mathematics'      then 'BLD-MT | Science Wing'
+      when 'Business'         then 'BLD-BS | Commerce Wing'
+      when 'Engineering'      then 'BLD-EN | Technical Wing'
+      when 'Psychology'       then 'BLD-PS | Humanities Wing'
+      else 'BLD-GN | General Wing'
+    end);
+
+  dbms_output.put_line(
+    case
+      when v_budget > 600000  then 'Well Funded'
+      when v_budget >= 400000 then 'Adequately Funded'
+      else 'Underfunded'
+    end);
+end;
+/
+
+
+-- ===========================================
+-- TASK D3: Department Building Codes
+-- Student: Arnold Gusenga | ID: 29820
+-- ===========================================
+
+
+
+declare
+  v_title      employees.job_title%type;
+  v_salary     employees.salary%type;
+  v_rank       number;
+  v_rank_title varchar2(30);
+begin
+  select job_title, salary
+    into v_title, v_salary
+    from employees
+   where employee_id = 14;
+
+  case
+    when v_title = 'Full Professor' then v_rank := 1; v_rank_title := 'Senior Academic';
+    when v_title = 'Associate Professor' then v_rank := 2; v_rank_title := 'Mid Academic';
+    when v_title = 'Assistant Professor' then v_rank := 3; v_rank_title := 'Junior Academic';
+    when v_title like '%Developer%' or v_title like '%Engineer%'
+      then v_rank := 4; v_rank_title := 'Technical Staff';
+    when v_title like '%Admin%' or v_title like '%Coordinator%'
+      then v_rank := 5; v_rank_title := 'Administrative Staff';
+    else v_rank := 6; v_rank_title := 'General Staff';
+  end case;
+
+  dbms_output.put_line('Job Title: ' || v_title);
+  dbms_output.put_line('Rank: ' || v_rank || ' - ' || v_rank_title);
+  dbms_output.put_line('Salary: RWF ' || v_salary);
+
+  if v_rank <= 2 and v_salary < 100000 then
+    dbms_output.put_line('Promotion eligible');
+  else
+    dbms_output.put_line('Not eligible for promotion yet');
+  end if;
+end;
+/
+
