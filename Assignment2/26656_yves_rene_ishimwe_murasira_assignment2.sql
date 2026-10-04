@@ -247,3 +247,42 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Budget Status: ' || v_funding_status);
 END;
 /
+
+
+-- TASK D3: Job Title Rank
+
+
+DECLARE
+    v_emp         employees%ROWTYPE;
+    v_rank_num    NUMBER;
+    v_rank_title  VARCHAR2(30);
+BEGIN
+    SELECT * INTO v_emp FROM employees WHERE employee_id = 14;
+
+    CASE
+        WHEN v_emp.job_title = 'Full Professor' THEN
+            v_rank_num := 1; v_rank_title := 'Senior Academic';
+        WHEN v_emp.job_title = 'Associate Professor' THEN
+            v_rank_num := 2; v_rank_title := 'Mid Academic';
+        WHEN v_emp.job_title = 'Assistant Professor' THEN
+            v_rank_num := 3; v_rank_title := 'Junior Academic';
+        WHEN v_emp.job_title LIKE '%Developer%' OR v_emp.job_title LIKE '%Engineer%' THEN
+            v_rank_num := 4; v_rank_title := 'Technical Staff';
+        WHEN v_emp.job_title LIKE '%Admin%' OR v_emp.job_title LIKE '%Coordinator%' THEN
+            v_rank_num := 5; v_rank_title := 'Administrative Staff';
+        ELSE
+            v_rank_num := 6; v_rank_title := 'General Staff';
+    END CASE;
+
+    DBMS_OUTPUT.PUT_LINE('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
+    DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_emp.job_title);
+    DBMS_OUTPUT.PUT_LINE('Rank: ' || v_rank_num || ' - ' || v_rank_title);
+    DBMS_OUTPUT.PUT_LINE('Salary: ' || v_emp.salary);
+
+    IF v_rank_num <= 2 AND v_emp.salary < 100000 THEN
+        DBMS_OUTPUT.PUT_LINE('Promotion eligible');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Not eligible for promotion yet');
+    END IF;
+END;
+/
