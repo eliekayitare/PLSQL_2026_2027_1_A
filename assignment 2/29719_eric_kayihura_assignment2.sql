@@ -307,7 +307,7 @@
     / 
     
     /* =======================================
-    Task D2. Score to grade conversion Using searched case
+    Task D2. Department building codes
     Name: Eric Kayihura  Id: 29719
     =======================================*/ 
     
@@ -347,7 +347,7 @@
     /
     
     /* =======================================
-    Task D2. Job Title Rank
+    Task D3. Job Title Rank
     Name: Eric Kayihura  Id: 29719
     =======================================*/ 
     
@@ -400,6 +400,179 @@
         END IF;
     END;
     /
+
+
+-- Section E: loops
+
+    /* =======================================
+    Task E1. Basic loop: Tuition Fee Calculator
+    Name: Eric Kayihura  Id: 29719
+    =======================================*/
+    SET SERVEROUTPUT ON;
+    
+    DECLARE
+        v_course_id courses.course_id%TYPE := 101;
+        v_course_name courses.course_name%TYPE;
+        v_credits courses.credits%TYPE;
+        v_total_credits NUMBER := 0;
+        v_total_tuition NUMBER := 0;
+        v_rate_per_credit NUMBER := 150000;
+        v_avg_cost NUMBER;
+    BEGIN
+        LOOP
+            SELECT course_name, credits
+            INTO v_course_name, v_credits
+            FROM courses
+            WHERE course_id = v_course_id;
+        
+            v_total_credits := v_total_credits + v_credits;
+            v_total_tuition := v_total_tuition + (v_credits * v_rate_per_credit);
+        
+            DBMS_OUTPUT.PUT_LINE('Added: ' || v_course_name || ' (' || v_credits || ') | Total: ' || v_total_credits || ' credits | RWF ' || TO_CHAR(v_total_tuition, 'FM999,999,999'));
+        
+            EXIT WHEN v_total_credits >= 15;
+        
+            v_course_id := v_course_id + 1;
+        END LOOP;
+    
+        v_avg_cost := v_total_tuition / v_total_credits;
+    
+        DBMS_OUTPUT.PUT_LINE('Final Total: ' || v_total_credits || ' credits | RWF ' || TO_CHAR(v_total_tuition, 'FM999,999,999'));
+        DBMS_OUTPUT.PUT_LINE('Average Cost per Credit: RWF ' || TO_CHAR(v_avg_cost, 'FM999,999,999'));
+    END;
+    /
+    
+    /* =======================================
+    Task E2. While loop: Department Salary Report
+    Name: Eric Kayihura  Id: 29719
+    =======================================*/
+    
+    DECLARE
+        CURSOR c_cs_emp IS
+            SELECT first_name, last_name, salary
+            FROM employees
+            WHERE department = 'Computer Science';
+    
+        v_first_name employees.first_name%TYPE;
+        v_last_name employees.last_name%TYPE;
+        v_salary employees.salary%TYPE;
+        v_total_employees NUMBER := 0;
+        v_total_salary NUMBER := 0;
+        v_high_earners NUMBER := 0;
+        v_low_earners NUMBER := 0;
+        v_highest_salary NUMBER := -1;
+        v_highest_paid_name VARCHAR2(100);
+        v_avg_salary NUMBER := 0;
+    BEGIN
+        OPEN c_cs_emp;
+        FETCH c_cs_emp INTO v_first_name, v_last_name, v_salary;
+    
+        WHILE c_cs_emp%FOUND LOOP
+            v_total_employees := v_total_employees + 1;
+            v_total_salary    := v_total_salary + v_salary;
+    
+            IF v_salary > 75000 THEN
+                v_high_earners := v_high_earners + 1;
+            ELSIF v_salary < 65000 THEN
+                v_low_earners := v_low_earners + 1;
+            END IF;
+    
+            IF v_salary > v_highest_salary THEN
+                v_highest_salary    := v_salary;
+                v_highest_paid_name := v_first_name || ' ' || v_last_name;
+            END IF;
+    
+            FETCH c_cs_emp INTO v_first_name, v_last_name, v_salary;
+        END LOOP;
+    
+        CLOSE c_cs_emp;
+    
+        IF v_total_employees > 0 THEN
+            v_avg_salary := ROUND(v_total_salary / v_total_employees, 2);
+        END IF;
+    
+        DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+        DBMS_OUTPUT.PUT_LINE('Total Employees: ' || v_total_employees);
+        DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' || TO_CHAR(v_total_salary, 'FM999,999,999'));
+        DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' || TO_CHAR(v_avg_salary, 'FM999,999,999.00'));
+        DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high_earners);
+        DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || v_low_earners);
+        DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || v_highest_paid_name || ' RWF ' || TO_CHAR(v_highest_salary, 'FM999,999,999'));
+        DBMS_OUTPUT.PUT_LINE('==========================================');
+    END;
+    /
+    
+    
+    /* =======================================
+    Task E3. For loop: Academic Performance Table
+    Name: Eric Kayihura  Id: 29719
+    =======================================*/
+    SET SERVEROUTPUT ON;
+    
+    DECLARE
+        v_first_name students.first_name%TYPE;
+        v_last_name students.last_name%TYPE;
+        v_gpa students.gpa%TYPE;
+        v_enrollment_count NUMBER;
+        v_perf_label VARCHAR2(30);
+        v_load_label VARCHAR2(30);
+        v_total_printed NUMBER := 0;
+        v_summa_count NUMBER := 0;
+        v_magna_count NUMBER := 0;
+        v_cum_count NUMBER := 0;
+        v_sat_count NUMBER := 0;
+        v_prob_count NUMBER := 0;
+    BEGIN
+        FOR v_student_id IN 1001..1010 LOOP
+            SELECT first_name, last_name, gpa
+            INTO v_first_name, v_last_name, v_gpa
+            FROM students
+            WHERE student_id = v_student_id;
+    
+            SELECT COUNT(*)
+            INTO v_enrollment_count
+            FROM enrollments
+            WHERE student_id = v_student_id;
+    
+            v_perf_label := CASE
+                WHEN v_gpa >= 3.90 THEN 'Summa Cum Laude'
+                WHEN v_gpa >= 3.70 THEN 'Magna Cum Laude'
+                WHEN v_gpa >= 3.50 THEN 'Cum Laude'
+                WHEN v_gpa >= 3.00 THEN 'Satisfactory'
+                ELSE 'Probation'
+            END;
+    
+            v_load_label := CASE
+                WHEN v_enrollment_count <= 1 THEN 'Under-enrolled'
+                WHEN v_enrollment_count <= 3 THEN 'Normal Load'
+                ELSE 'Full Load'
+            END;
+    
+            v_total_printed := v_total_printed + 1;
+            CASE v_perf_label
+                WHEN 'Summa Cum Laude' THEN v_summa_count := v_summa_count + 1;
+                WHEN 'Magna Cum Laude' THEN v_magna_count := v_magna_count + 1;
+                WHEN 'Cum Laude'       THEN v_cum_count   := v_cum_count + 1;
+                WHEN 'Satisfactory'    THEN v_sat_count   := v_sat_count + 1;
+                WHEN 'Probation'       THEN v_prob_count  := v_prob_count + 1;
+            END CASE;
+    
+            DBMS_OUTPUT.PUT_LINE('ID:' || v_student_id || ' | ' || RPAD(v_first_name || ' ' || v_last_name, 18) || 
+                                 ' | GPA:' || TO_CHAR(v_gpa, 'FM0.00') || ' | ' || RPAD(v_perf_label, 16) || 
+                                 ' | ' || v_load_label);
+        END LOOP;
+    
+        DBMS_OUTPUT.PUT_LINE('------------------------------------------------------------');
+        DBMS_OUTPUT.PUT_LINE('Total Students Printed: ' || v_total_printed);
+        DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || v_summa_count);
+        DBMS_OUTPUT.PUT_LINE('Magna Cum Laude: ' || v_magna_count);
+        DBMS_OUTPUT.PUT_LINE('Cum Laude: ' || v_cum_count);
+        DBMS_OUTPUT.PUT_LINE('Satisfactory: ' || v_sat_count);
+        DBMS_OUTPUT.PUT_LINE('Probation: ' || v_prob_count);
+    END;
+    /
+    
+    
     
     
     
