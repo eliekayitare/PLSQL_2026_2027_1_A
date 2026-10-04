@@ -124,3 +124,32 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Total Potential Earnings: ' || v_total_earnings);
 END;
 /
+
+
+-- TASK C2: Course Availability Check
+
+DECLARE
+    v_course    courses%ROWTYPE;
+    v_enrolled  NUMBER;
+    v_status    VARCHAR2(50);
+BEGIN
+    SELECT * INTO v_course FROM courses WHERE course_id = 103;
+
+    SELECT COUNT(*) INTO v_enrolled FROM enrollments WHERE course_id = 103;
+
+    IF v_enrolled < v_course.max_students * 0.5 THEN
+        v_status := 'Open, plenty of seats available';
+    ELSIF v_enrolled <= v_course.max_students * 0.8 THEN
+        v_status := 'Filling up, limited seats';
+    ELSIF v_enrolled < v_course.max_students THEN
+        v_status := 'Almost full, enroll soon';
+    ELSE
+        v_status := 'FULL, enrollment closed';
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('Course: ' || v_course.course_name);
+    DBMS_OUTPUT.PUT_LINE('Max Capacity: ' || v_course.max_students);
+    DBMS_OUTPUT.PUT_LINE('Current Enrollment: ' || v_enrolled);
+    DBMS_OUTPUT.PUT_LINE('Status: ' || v_status);
+END;
+/
