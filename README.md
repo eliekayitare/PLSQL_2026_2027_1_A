@@ -3,7 +3,7 @@
 ## Student: DUSHIMIMANA Daniel 
 ## ID: 29496
 ## Course: Database Development with PL/SQL (INSY 8311), Group A 
-## Date: 4 October 2026
+## Date: 4 October 2026 
 
 -------------------------------------------------------------------
 
@@ -13,7 +13,7 @@ This assignment starts with a SQL recap and moves through variables, conditions,
 case logic and loops , the end with a combined challenges and apure SQL re-write of ear;lier PL/SQL Logic.
 It also use the following table: Department, Employees, Course, Students and Enrollments.
 
-# APPROACH
+# APPROACH 
 
 ## Read first, then code.
 For each task, I identified which tables and columns were needed before writing any code, 
