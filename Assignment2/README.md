@@ -121,3 +121,37 @@ Challenge : Forgetting the END CASE; semicolon, or putting multiple statements i
 WHEN branch without separating them properly — each branch can hold multiple statements, 
 but they still need the ; terminators. 
 
+SECTION E:
+
+(E1)I declared v_id starting at 101, plus accumulators v_total_credits and v_total_fee set to 0,
+and used %TYPE for the course fields.
+Inside a LOOP, I fetched each course by ID, added its credits and fee (credits × 150000), 
+printed a running line, then checked EXIT WHEN v_total_credits >= 15 before incrementing the ID.
+After the loop I printed the final totals and the average cost per credit.
+
+Challenge: If a course ID in the sequence doesn't exist, SELECT ... INTO throws NO_DATA_FOUND and the loop crashes mid-run — the IDs 101, 102, 103… must actually exist in courses. Also, the
+EXIT WHEN must come before incrementing v_id, otherwise the loop adds an extra course past
+the 15-credit target, and if v_total_credits stayed 0 you'd get a divide-by-zero on the average.
+
+(E2)I first counted the Computer Science employees into v_total_employees, then used a WHILE
+loop to walk through them one at a time. Inside the loop, I fetched each employee using a
+ROW_NUMBER() subquery ordered by employee_id and filtered by rn = v_count + 1, which gives a
+stable, repeatable "nth row" without a cursor. I accumulated the total salary, counted high
+earners (>75000) and low earners (<65000), and tracked the highest-paid employee by updating
+v_highest_salary/v_highest_name whenever a bigger salary appeared. After the loop I printed all
+seven summary lines.
+
+Challenge: The WHILE loop re-runs the whole ROW_NUMBER() subquery on every iteration, which is 
+slow and error-prone — a FOR cursor loop would be cleaner and safer. Also, if v_total_employees 
+is 0 the loop never runs (fine), but if the department name has different casing than stored, 
+the count is 0 and the report prints empty totals with v_highest_name as NULL.
+
+(E3)I used a FOR i IN 1001..1010 loop to walk through a fixed range of student IDs, 
+fetching each student's name and GPA with one SELECT ... INTO and their course count with 
+another. I mapped GPA to a performance label and course count to a load label using two CASE 
+expressions, printed a combined line per student, and incremented v_count to report how many 
+students were processed at the end.
+
+Challenge: If any student ID in the 1001–1010 range doesn't exist, the SELECT ... INTO throws 
+NO_DATA_FOUND and the whole loop aborts — so either the range must be fully populated or a BEGIN/
+EXCEPTION handler per iteration is needed. 
