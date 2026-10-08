@@ -31,6 +31,9 @@ DECLARE
     V_NUM_ENROLLMENTS NUMBER;
     V_FILL_RATE NUMBER(5, 1);
     V_DEMAND VARCHAR2(100);
+    V_COUNT_LOW NUMBER := 0;
+    V_COUNT_MOD NUMBER := 0;
+    V_COUNT_HIGH NUMBER := 0;
 
 BEGIN
     FOR I IN 101 .. 115 LOOP
@@ -48,6 +51,15 @@ BEGIN
             WHEN V_FILL_RATE >= 20 AND V_FILL_RATE <= 50 THEN V_DEMAND := 'Moderate Demand';
             WHEN V_FILL_RATE > 50 THEN V_DEMAND := 'High Demand';
         END CASE;  
+
+
+        IF v_demand = 'Low Demand' THEN
+            v_count_low := v_count_low + 1;
+        ELSIF v_demand = 'Moderate Demand' THEN
+            v_count_mod := v_count_mod + 1;
+        ELSE
+            v_count_high := v_count_high + 1;
+        END IF;
         
         DBMS_OUTPUT.PUT_LINE('Course Code: ' || ' '|| v_course_code);
         DBMS_OUTPUT.PUT_LINE('Course Credit: ' || ' '|| V_CREDIT);
@@ -140,6 +152,8 @@ DECLARE
     
     V_STUDENT STUDENT_CURSOR%ROWTYPE;   
     V_COUNTER NUMBER := 1;
+    V_GPA_SUM NUMBER := 0;
+    GPA_AVG NUMBER(3,1);
 
 BEGIN
     OPEN STUDENT_CURSOR;
@@ -147,15 +161,16 @@ BEGIN
         FETCH STUDENT_CURSOR INTO V_STUDENT;
     
         DBMS_OUTPUT.PUT_LINE(
-        V_COUNTER || '. [ ' || V_STUDENT.FULL_NAME || ' ] ' || ' [' || V_STUDENT.STUDENT_ID || '] ' 
-        || ' [' || V_STUDENT.EMAIL|| '] ' || 'GPA:' || '['|| V_STUDENT.GPA ||'] ');
-
+        V_COUNTER || '. [ ' || V_STUDENT.FULL_NAME || ' ] ' || ' [' || V_STUDENT.STUDENT_ID || '] ' || ' [' || V_STUDENT.EMAIL|| '] ' || 'GPA:' || '['|| V_STUDENT.GPA ||'] ');
+        V_GPA_SUM := V_GPA_SUM + V_STUDENT.GPA;
         V_COUNTER := V_COUNTER + 1;
         
         EXIT WHEN STUDENT_CURSOR%NOTFOUND;
         
     END LOOP;  
     CLOSE STUDENT_CURSOR;
+    GPA_AVG := V_GPA_SUM/ V_COUNTER;
+    DBMS_OUTPUT.PUT_LINE('Cohort Average GPA: ' || GPA_AVG);
 
 END;
 /
