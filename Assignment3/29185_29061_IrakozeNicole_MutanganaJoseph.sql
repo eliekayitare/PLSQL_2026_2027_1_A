@@ -1,0 +1,125 @@
+-- ============================================================
+-- INSY 8311 - Database Development with PL/SQL
+-- Assignment 3: PL/SQL Fundamentals
+-- Student1: Irakoze Nicole Promesse | ID: 29185
+-- Student2: Mutangana Joseph | ID: 29061
+-- ============================================================
+
+
+-- ===========================================
+-- Section A:Recap of Previous Chapters
+-- TASK A1: Sql query to return students with average score greater than 85
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student2: Mutangana Joseph | ID: 29061
+-- ===========================================
+
+/*
+
+on this task A1 we use select to filter the columns we want sql to return 
+we use agrregate fuctions such as count() to count the total graded at least that are not null,
+Round() to specify number of decimal places after to point,
+avg() to calculate the avarega score and final we used Rank() to specify value by rank.
+and also we used join to macth result from enlloment table and student table.
+
+*/
+---Query---
+
+select s.first_name , s.last_name , count(e.grade)as total_graded ,round(avg(e.score),1)as Average_score , max(e.score)
+as highest_score , RANK() over (order by avg(e.score) desc) as Rank
+from students s 
+JOIN enrollments e on s.student_id = e.student_id 
+group by s.first_name , s.last_name 
+having count(e.grade)>0 and avg(e.score)>= 85;
+
+
+-- ===========================================
+-- TASK A2: 
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student2: Mutangana Joseph | ID: 29061
+-- ===========================================
+/*
+
+In this task TA2, we used set serveroutput on, to make sure that ouptput from query will show up one the screen.
+
+We used declare section to specify variables we will need in implementation.
+
+We used for loop to iterate from course_id that start from 101 and for lopp make sure the course_id will top at course_id as 115.
+
+Inside for we used select queries:
+1st query selected courses details from courses table
+where the course_id was same as what for loop provided.
+
+2nd query selected total count enrollements of current course_id.
+
+We used Case condition to provide the label for courses based on their rate.
+
+We used If condition to count the number of labels from courses.
+
+we used dbms_output.put_line to print the output on the screen.
+*/
+set SERVEROUTPUT ON;
+
+declare
+v_courseCode courses.course_code%type;
+v_courseName courses.course_name%type;
+v_credit courses.credits%type;
+v_enrolled number ;
+
+v_rate number ;
+v_max_students courses.max_students%type;
+v_label varchar(50);
+v_latter VARCHAR2(1);
+count_L number :=0;
+count_H number :=0;
+count_M number :=0;
+
+begin
+for c_id in 101..115 loop
+
+select course_code , course_name , credits , max_students into
+v_coursecode ,v_coursename,v_credit,v_max_students
+from courses where course_id=c_id;
+
+select count(*) into v_enrolled from enrollments where course_id = c_id ;
+
+v_rate := (v_enrolled/v_max_students)*100;
+
+case
+when v_rate >=50 then 
+v_label := 'High Demand';
+v_latter := 'H';
+
+when v_rate >=20 then 
+v_label := 'Moderate Demand';
+v_latter := 'M';
+
+else
+v_label := 'Low Demand';
+v_latter := 'L';
+
+end case;
+
+if v_latter = 'H' then 
+count_H := count_H+1;
+ELSIF v_latter = 'M' then 
+count_M := count_M+1;
+ELSIF v_latter = 'L' then 
+count_L := count_L+1;
+end if;
+
+dbms_output.put_line( ' | Course Code: ' || v_courseCode
+|| ' | Course Name: ' || v_courseName 
+|| ' | Credits: ' || v_credit
+|| ' | Max Students: ' || v_max_students
+|| ' | Enrolled Student: ' || v_enrolled
+|| ' | Rate: ' || v_rate || '%'
+|| ' | Label: '|| v_label);
+
+end loop;
+
+dbms_output.put_line('High Demand : ' || count_H);
+dbms_output.put_line('Moderate Demand : ' || count_M);
+dbms_output.put_line('Low Demand : ' || count_L);
+
+end;
+/
