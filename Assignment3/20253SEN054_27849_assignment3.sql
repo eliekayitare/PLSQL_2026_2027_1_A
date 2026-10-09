@@ -57,3 +57,56 @@ exception
     dbms_output.put_line('Error: ' || sqlerrm);
 end;
 /
+
+-- Section F
+
+-- ===========================================
+-- TASK F1: Score curve with FOR UPDATE and WHERE CURRENT OF
+-- Student 1: Benitha Uwituze Rutagengwa | ID: 20253SEN054
+-- Student 2: Merveille Kabisuba Sekya | ID: 27849
+-- ===========================================
+
+-- for update locks the rows so nobody else can change them while im curving, locks go away at commit or rollback
+declare
+  cursor c_curve is
+    select enrollment_id, student_id, score, grade
+    from enrollments
+    where course_id = 101
+    and score is not null
+    and score < 80
+    for update of score, grade;
+
+  v_new_score enrollments.score%type;
+  v_new_grade enrollments.grade%type;
+  v_count     number := 0;
+begin
+  for r in c_curve loop
+    -- add 3 points but never go above 100
+    v_new_score := least(r.score + 3, 100);
+
+    -- grade scale from assignment 2
+    v_new_grade := case
+                     when v_new_score >= 90 then 'A'
+                     when v_new_score >= 80 then 'B'
+                     when v_new_score >= 70 then 'C'
+                     when v_new_score >= 60 then 'D'
+                     else 'F'
+                   end;
+
+    -- update the row the cursor is on
+    update enrollments
+    set score = v_new_score,
+        grade = v_new_grade
+    where current of c_curve;
+
+    v_count := v_count + 1;
+    dbms_output.put_line('Student ' || r.student_id || ': ' || r.score || ' (' || r.grade ||
+                         ') -> ' || v_new_score || ' (' || v_new_grade || ')');
+  end loop;
+
+  dbms_output.put_line('Enrollments curved: ' || v_count);
+
+  -- commit would have saved the curve for good, rollback puts the old scores back
+  rollback;
+end;
+/
