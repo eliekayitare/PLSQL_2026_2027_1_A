@@ -123,3 +123,113 @@ dbms_output.put_line('Low Demand : ' || count_L);
 
 end;
 /
+
+
+-- ===========================================
+-- Section B: Implicit Cursors
+-- TASK B1: SQL%ROWCOUNT and SQL%FOUND
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student2: Mutangana Joseph | ID: 29061
+-- ===========================================
+
+/*
+in this task B1 we were supposed to updates the enrollment status to 'Completed' so we did the 
+update query to make status 'complete ' and we used SQL%FOUND to check if any rows were updated 
+and also for displaying the affected rows we use SQL%ROWCOUNT and finaly
+we use ROLLBACK to undo the changes made by update statement
+*/
+
+
+set serveroutput on;
+
+begin
+
+UPDATE enrollments SET status='Completed'
+where course_id in (select course_id from courses c  
+where c.department='Mathematics');
+
+
+if sql%found then
+dbms_output.put_line(sql%rowcount || ' rows affected');
+ROLLBACK;
+
+dbms_output.put_line('changes rolled back');
+
+ELSE
+
+dbms_output.put_line('no Lows affected');
+
+end if;
+end ;
+/
+
+-- ===========================================
+-- TASK B2: SQL%NOTFOUND
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student2: Mutangana Joseph | ID: 29061
+-- ===========================================
+
+/*
+In this task B2, we used data manipulation language command to delete the student_id and course_id enrollments table, but we used two different pairs of student_id and course_id,
+
+pair one student_id = 1050 and course_id = 999, and pair two student_id = 1050 and course_id = 105.
+The sql%notfound was used to check weather the query or data was not found from the table then it notified us through dbms_output.put_line() that enrollment. then the rollback helped to uncommit the changes.
+
+SQL%ISOPEN always returns FALSE because the implicit cursor is managed by Oracle and is closed automatically after the SQL statement finishes. It is not like explicit cursors, we cannot manually open or close it.
+*/
+
+SET SERVEROUTPUT ON ;
+
+declare 
+v_student_id number := 1050;
+v_course_id number := 105; 
+
+begin
+delete from enrollments where course_id = v_course_id and 
+student_id = v_student_id;
+
+if sql%notfound then
+dbms_output.put_line('no enrollement  found for student ' || v_student_id ||
+' in course '
+ ||  v_course_id );
+
+else
+
+dbms_output.put_line('Enrollment removed');
+
+END IF;
+
+ROLLBACK;
+
+
+end;
+/
+
+--B2
+
+SET SERVEROUTPUT ON ;
+
+declare 
+v_student_id number := 1050;
+v_course_id number := 999;
+
+begin
+delete from enrollments where course_id = v_course_id and 
+student_id = v_student_id;
+
+if sql%notfound then
+dbms_output.put_line('no enrollement  found for student ' || v_student_id ||
+' in course '
+ ||  v_course_id );
+
+else
+
+dbms_output.put_line('Enrollment removed');
+
+END IF;
+
+ROLLBACK;
+
+
+end;
+/
