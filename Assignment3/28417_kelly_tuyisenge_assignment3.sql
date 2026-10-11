@@ -81,3 +81,59 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('High Demand: ' || v_high_count);
 END;
 /
+
+-- ===========================================
+-- TASK B1: SQL%ROWCOUNT and SQL%FOUND
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+BEGIN
+  UPDATE enrollments
+  SET    status = 'Completed'
+  WHERE  score IS NOT NULL
+  AND    course_id IN (SELECT course_id FROM courses WHERE department = 'Mathematics');
+
+  IF SQL%FOUND THEN
+    DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' enrollment(s) marked as Completed');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('No enrollments updated');
+  END IF;
+
+  ROLLBACK;
+  DBMS_OUTPUT.PUT_LINE('Changes rolled back');
+  -- COMMIT would have made the status change permanent in the database;
+  -- ROLLBACK undoes it instead, so the data matches the lab setup again.
+END;
+/
+
+-- ===========================================
+-- TASK B2: SQL%NOTFOUND
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  v_student_id enrollments.student_id%TYPE := 1050;
+  v_course_id  enrollments.course_id%TYPE := 999;  -- change to 105 for the second run
+BEGIN
+  DELETE FROM enrollments
+  WHERE student_id = v_student_id
+  AND   course_id = v_course_id;
+
+  IF SQL%NOTFOUND THEN
+    DBMS_OUTPUT.PUT_LINE('No enrollment found for student ' || v_student_id || ' in course ' || v_course_id);
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Enrollment removed');
+  END IF;
+
+  ROLLBACK;
+  -- SQL%ISOPEN always returns FALSE for the implicit cursor because
+  -- Oracle opens it, executes the statement, and closes it again
+  -- automatically, all within that single statement. By the time your
+  -- code can even check %ISOPEN, the cursor is already closed, so it
+  -- can never be seen as open from PL/SQL.
+END;
+/
