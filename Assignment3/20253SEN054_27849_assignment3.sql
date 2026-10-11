@@ -2,8 +2,8 @@
 
 -- ===========================================
 -- TASK E1: One cursor variable, three reports
--- Student 1: Benitha Uwituze Rutagengwa | ID: 20253SEN054
--- Student 2: Merveille Kabisuba Sekya | ID: 27849
+-- Benitha Uwituze Rutagengwa | ID: 20253SEN054
+-- Merveille Kabisuba Sekya | ID: 27849
 -- ===========================================
 -- to test the 4 cases change v_report to HONOURS, PROBATION, NEW_INTAKE and something else
 declare
@@ -62,8 +62,8 @@ end;
 
 -- ===========================================
 -- TASK F1: Score curve with FOR UPDATE and WHERE CURRENT OF
--- Student 1: Benitha Uwituze Rutagengwa | ID: 20253SEN054
--- Student 2: Merveille Kabisuba Sekya | ID: 27849
+-- Benitha Uwituze Rutagengwa | ID: 20253SEN054
+-- Merveille Kabisuba Sekya | ID: 27849
 -- ===========================================
 
 -- for update locks the rows so nobody else can change them while im curving, locks go away at commit or rollback
@@ -115,8 +115,8 @@ end;
 
 -- ===========================================
 -- TASK G1: Computer Science course performance report
--- Student 1: Benitha Uwituze Rutagengwa | ID: 20253SEN054
--- Student 2: Merveille Kabisuba Sekya | ID: 27849
+-- Benitha Uwituze Rutagengwa | ID: 20253SEN054
+-- Merveille Kabisuba Sekya | ID: 27849
 -- ===========================================
 
 declare
