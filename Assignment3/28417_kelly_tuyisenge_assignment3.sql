@@ -318,3 +318,68 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Total employees listed: ' || v_total_listed);
 END;
 /
+
+-- ===========================================
+-- TASK E1: One Cursor, Three Reports
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+-- Tested with v_report = 'HONOURS': 17 rows (GPA >= 3.7), matches the
+-- Assignment 1 A3 Honors group. Still to test: 'PROBATION',
+-- 'NEW_INTAKE', and an invalid value (e.g. 'XYZ') before the report.
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  v_cursor  SYS_REFCURSOR;
+  v_report  VARCHAR2(20) := 'HONOURS';  -- change to 'PROBATION', 'NEW_INTAKE', or anything else to test
+
+  v_student_id      students.student_id%TYPE;
+  v_full_name       VARCHAR2(100);
+  v_gpa             students.gpa%TYPE;
+  v_enrollment_date students.enrollment_date%TYPE;
+  v_row_count       NUMBER;
+BEGIN
+  IF v_report = 'HONOURS' THEN
+    OPEN v_cursor FOR
+      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+      FROM students
+      WHERE gpa >= 3.7
+      ORDER BY gpa DESC;
+
+  ELSIF v_report = 'PROBATION' THEN
+    OPEN v_cursor FOR
+      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+      FROM students
+      WHERE gpa < 3.0
+      ORDER BY gpa ASC;
+
+  ELSIF v_report = 'NEW_INTAKE' THEN
+    OPEN v_cursor FOR
+      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+      FROM students
+      WHERE enrollment_date >= DATE '2024-09-01'
+      ORDER BY enrollment_date DESC;
+
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Unknown report type');
+  END IF;
+
+  IF v_report IN ('HONOURS', 'PROBATION', 'NEW_INTAKE') THEN
+    DBMS_OUTPUT.PUT_LINE('=== ' || v_report || ' REPORT ===');
+
+    LOOP
+      FETCH v_cursor INTO v_student_id, v_full_name, v_gpa, v_enrollment_date;
+      EXIT WHEN v_cursor%NOTFOUND;
+
+      DBMS_OUTPUT.PUT_LINE(v_student_id || ' | ' || v_full_name || ' | GPA ' ||
+                            v_gpa || ' | Enrolled ' || TO_CHAR(v_enrollment_date, 'DD-MON-YY'));
+    END LOOP;
+
+    v_row_count := v_cursor%ROWCOUNT;
+    CLOSE v_cursor;
+
+    DBMS_OUTPUT.PUT_LINE('Total rows: ' || v_row_count);
+  END IF;
+END;
+/
