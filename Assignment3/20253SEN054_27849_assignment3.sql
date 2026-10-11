@@ -3,7 +3,7 @@
 -- TASK A1: Plain SQL query (no PL/SQL) 
 -- Merveille Kabisuba Sekya || 27849
 -- Benitha Uwituze Rutagengwa || 20253SEN054
-============================================
+-- ============================================
 set serveroutput on
 select 
     s.first_name || ' ' || s.last_name as full_name,
@@ -23,7 +23,7 @@ order by score_rank;
 -- TASK A2: PL/SQL Fundamentals (no cursors). 
 -- Merveille Kabisuba Sekya || 27849
 -- Benitha Uwituze Rutagengwa || 20253SEN054
-=========================================== 
+-- =========================================== 
 set serveroutput on
 declare
    v_max courses.max_students%type;
@@ -91,7 +91,7 @@ end;
 -- TASK B1: SQL%ROWCOUNT and SQL%FOUND. 
 -- Merveille Kabisuba Sekya || 27849
 -- Benitha Uwituze Rutagengwa || 20253SEN054
-=========================================== 
+-- =========================================== 
 set serveroutput on
 begin
    update enrollments
@@ -117,7 +117,7 @@ Output:
 -- TASK B2:SQL%NOTFOUND. . 
 -- Merveille Kabisuba Sekya || 27849
 -- Benitha Uwituze Rutagengwa || 20253SEN054
-=========================================== 
+-- =========================================== 
 set serveroutput on
 declare
    v_student_id number := 1050;
@@ -142,7 +142,7 @@ end;
 -- TASK C1: OPEN, FETCH, CLOSE, and %ROWTYPE. 
 -- Merveille Kabisuba Sekya || 27849
 -- Benitha Uwituze Rutagengwa || 20253SEN054
-=========================================== 
+-- =========================================== 
 set serveroutput on
 declare 
 
@@ -183,7 +183,7 @@ end;
 -- TASK C2: PL/SQL Fundamentals (no cursors). 
 -- Merveille Kabisuba Sekya || 27849
 -- Benitha Uwituze Rutagengwa || 20253SEN054
-=========================================== 
+-- =========================================== 
 set serveroutput on
 declare
 
@@ -216,7 +216,7 @@ end;
 -- TASK D1: Course Roster.
 -- Merveille Kabisuba Sekya || 27849
 -- Benitha Uwituze Rutagengwa || 20253SEN054
-=========================================== 
+-- =========================================== 
 set serveroutput on
 declare
    cursor c_roster(p_course_id number) is
@@ -256,7 +256,7 @@ end;
 -- TASK D2: Staff Above Their Department Average using cursor FOR LOOP
 -- Merveille Kabisuba Sekya || 27849
 -- Benitha Uwituze Rutagengwa || 20253SEN054
-=========================================== 
+-- =========================================== 
 set serveroutput on
 declare
    v_avg number;
