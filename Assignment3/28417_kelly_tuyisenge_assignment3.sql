@@ -212,3 +212,59 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('After CLOSE, %ISOPEN: ' || CASE WHEN c_top_earners%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
 END;
 /
+
+-- ===========================================
+-- TASK D1: Course Roster
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  CURSOR c_roster (p_course_id NUMBER) IS
+    SELECT s.first_name || ' ' || s.last_name AS full_name,
+           e.score,
+           e.grade
+    FROM enrollments e
+    JOIN students s ON s.student_id = e.student_id
+    WHERE e.course_id = p_course_id
+    ORDER BY e.score DESC NULLS LAST;
+
+  v_course_name courses.course_name%TYPE;
+  v_total       NUMBER;
+  v_graded      NUMBER;
+  v_score_sum   NUMBER;
+BEGIN
+  FOR v_course_id IN (SELECT course_id FROM courses WHERE course_id IN (101, 103, 110) ORDER BY course_id) LOOP
+
+    SELECT course_name INTO v_course_name FROM courses WHERE course_id = v_course_id.course_id;
+
+    DBMS_OUTPUT.PUT_LINE('=== ' || v_course_name || ' ===');
+
+    v_total     := 0;
+    v_graded    := 0;
+    v_score_sum := 0;
+
+    FOR v_row IN c_roster(v_course_id.course_id) LOOP
+      v_total := v_total + 1;
+
+      IF v_row.score IS NULL THEN
+        DBMS_OUTPUT.PUT_LINE(v_row.full_name || ' | Not graded');
+      ELSE
+        v_graded    := v_graded + 1;
+        v_score_sum := v_score_sum + v_row.score;
+        DBMS_OUTPUT.PUT_LINE(v_row.full_name || ' | ' || v_row.score || ' | ' || v_row.grade);
+      END IF;
+    END LOOP;
+
+    IF v_total = 0 THEN
+      DBMS_OUTPUT.PUT_LINE('No students enrolled');
+    ELSE
+      DBMS_OUTPUT.PUT_LINE('Students: ' || v_total || ' | Graded: ' || v_graded ||
+                            ' | Avg Score: ' || CASE WHEN v_graded > 0 THEN ROUND(v_score_sum / v_graded, 1) ELSE NULL END);
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE(' ');
+  END LOOP;
+END;
+/
