@@ -383,3 +383,60 @@ BEGIN
   END IF;
 END;
 /
+
+-- ===========================================
+-- TASK F1: Score Curve for Introduction to Programming
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  CURSOR c_low_scores IS
+    SELECT enrollment_id, student_id, score, grade
+    FROM enrollments
+    WHERE course_id = 101
+    AND   score IS NOT NULL
+    AND   score < 80
+    FOR UPDATE OF score, grade;
+
+  v_old_score NUMBER;
+  v_new_score NUMBER;
+  v_old_grade VARCHAR2(2);
+  v_new_grade VARCHAR2(2);
+  v_count     NUMBER := 0;
+BEGIN
+  FOR v_row IN c_low_scores LOOP
+    v_old_score := v_row.score;
+    v_old_grade := v_row.grade;
+
+    v_new_score := LEAST(v_row.score + 3, 100);
+
+    CASE
+      WHEN v_new_score >= 90 THEN v_new_grade := 'A';
+      WHEN v_new_score >= 80 THEN v_new_grade := 'B';
+      WHEN v_new_score >= 70 THEN v_new_grade := 'C';
+      WHEN v_new_score >= 60 THEN v_new_grade := 'D';
+      ELSE v_new_grade := 'F';
+    END CASE;
+
+    UPDATE enrollments
+    SET    score = v_new_score, grade = v_new_grade
+    WHERE  CURRENT OF c_low_scores;
+
+    DBMS_OUTPUT.PUT_LINE('Student ' || v_row.student_id || ': ' || v_old_score || ' (' || v_old_grade ||
+                          ') -> ' || v_new_score || ' (' || v_new_grade || ')');
+
+    v_count := v_count + 1;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Enrollments curved: ' || v_count);
+
+  ROLLBACK;
+  -- FOR UPDATE locks the selected rows as soon as the cursor opens, so no
+  -- other session can modify or delete them while this block processes
+  -- and updates them via WHERE CURRENT OF, preventing a race condition.
+  -- The row locks are released when the transaction ends, here that's
+  -- the ROLLBACK (a COMMIT would release them too).
+END;
+/
