@@ -268,3 +268,53 @@ BEGIN
   END LOOP;
 END;
 /
+
+-- ===========================================
+-- TASK D2: Staff Above Their Department Average
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  CURSOR c_above_avg (p_department VARCHAR2, p_min_salary NUMBER) IS
+    SELECT first_name || ' ' || last_name AS full_name, salary
+    FROM employees
+    WHERE department = p_department
+    AND   salary > p_min_salary
+    ORDER BY salary DESC;
+
+  v_dept_avg       NUMBER;
+  v_staff_count    NUMBER;
+  v_total_listed   NUMBER := 0;
+BEGIN
+  FOR v_dept IN (SELECT department_name FROM departments ORDER BY department_name) LOOP
+
+    SELECT AVG(salary) INTO v_dept_avg
+    FROM employees
+    WHERE department = v_dept.department_name;
+
+    DBMS_OUTPUT.PUT_LINE('=== ' || v_dept.department_name || ' (avg: ' ||
+                          NVL(ROUND(v_dept_avg, 2), 0) || ') ===');
+
+    v_staff_count := 0;
+
+    IF v_dept_avg IS NOT NULL THEN
+      FOR v_emp IN c_above_avg(v_dept.department_name, v_dept_avg) LOOP
+        v_staff_count  := v_staff_count + 1;
+        v_total_listed := v_total_listed + 1;
+        DBMS_OUTPUT.PUT_LINE(v_emp.full_name || ' | RWF ' || v_emp.salary ||
+                              ' | +' || ROUND(v_emp.salary - v_dept_avg, 2) || ' above average');
+      END LOOP;
+    END IF;
+
+    IF v_staff_count = 0 THEN
+      DBMS_OUTPUT.PUT_LINE('No staff in this department');
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE(' ');
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Total employees listed: ' || v_total_listed);
+END;
+/
