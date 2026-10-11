@@ -137,3 +137,78 @@ BEGIN
   -- can never be seen as open from PL/SQL.
 END;
 /
+
+-- ===========================================
+-- TASK C1: OPEN, FETCH, CLOSE with %ROWTYPE
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  CURSOR c_cohort IS
+    SELECT student_id, first_name || ' ' || last_name AS full_name, email, gpa
+    FROM students
+    WHERE enrollment_date = DATE '2024-09-01'
+    ORDER BY gpa DESC;
+
+  v_student    c_cohort%ROWTYPE;
+  v_count      NUMBER := 0;
+  v_gpa_total  NUMBER := 0;
+BEGIN
+  OPEN c_cohort;
+  LOOP
+    FETCH c_cohort INTO v_student;
+    EXIT WHEN c_cohort%NOTFOUND;
+
+    v_count     := v_count + 1;
+    v_gpa_total := v_gpa_total + v_student.gpa;
+
+    DBMS_OUTPUT.PUT_LINE(v_count || '. ' || v_student.full_name || ' (' || v_student.student_id ||
+                          ') | ' || v_student.email || ' | GPA ' || v_student.gpa);
+  END LOOP;
+  CLOSE c_cohort;
+
+  DBMS_OUTPUT.PUT_LINE('Total students: ' || v_count);
+  DBMS_OUTPUT.PUT_LINE('Average GPA: ' || ROUND(v_gpa_total / v_count, 2));
+END;
+/
+
+-- ===========================================
+-- TASK C2: Cursor Attributes
+-- Student: Kelly TUYISENGE | ID: 28417
+-- ===========================================
+
+SET SERVEROUTPUT ON
+
+DECLARE
+  CURSOR c_top_earners IS
+    SELECT first_name, last_name, salary
+    FROM employees
+    ORDER BY salary DESC;
+
+  v_employee c_top_earners%ROWTYPE;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Before OPEN, %ISOPEN: ' || CASE WHEN c_top_earners%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
+
+  OPEN c_top_earners;
+  DBMS_OUTPUT.PUT_LINE('After OPEN, %ISOPEN: ' || CASE WHEN c_top_earners%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
+
+  LOOP
+    FETCH c_top_earners INTO v_employee;
+    EXIT WHEN c_top_earners%NOTFOUND OR c_top_earners%ROWCOUNT > 5;
+
+    DBMS_OUTPUT.PUT_LINE(c_top_earners%ROWCOUNT || '. ' || v_employee.first_name || ' ' ||
+                          v_employee.last_name || ' - RWF ' || v_employee.salary);
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('%ROWCOUNT after loop: ' || c_top_earners%ROWCOUNT);
+  -- %ROWCOUNT after the loop is not the number of employees in the table
+  -- because the loop stopped itself at 5 fetches (once %ROWCOUNT exceeded
+  -- 5), never fetching through the remaining employees, so it only
+  -- reflects how many rows were actually fetched, not the table's size.
+
+  CLOSE c_top_earners;
+  DBMS_OUTPUT.PUT_LINE('After CLOSE, %ISOPEN: ' || CASE WHEN c_top_earners%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
+END;
+/
