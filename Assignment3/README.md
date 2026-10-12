@@ -1,24 +1,12 @@
-# INSY 8311 - Assignment 3: Cursors and Advanced Data Processing
+# Assignment 3:
 
-Group: Klevis and [Partner Name] | IDs: 27974 and 29524
-Branch: `27974_29524_assignment3` | Folder: `Assignment3/`
-Files: `27974_29524_assignment.sql` (all code), `27974_29524_assignment.docx` / PDF report (code, outputs, approach), `README.md`
+Semigabo Irakoze Klevis IDs: 27974 and Ishimwe Divin 29524
 
-Run the .sql file in SQL Developer (F5) or SQL*Plus as `lecturer` on `XEPDB1`. It already runs `SET SERVEROUTPUT ON`. B1, B2 and F1 end with `ROLLBACK`, so the data stays as in the lab setup.
+## Section A:
 
-## Steps used to write the .sql file
-
-1. Check the table columns with `DESCRIBE` and look at a few rows.
-2. Write each cursor's SELECT on its own and test it.
-3. Wrap it in a block using the technique the task asks for (explicit cursor, cursor FOR loop, parameters, SYS_REFCURSOR, implicit cursor attributes, FOR UPDATE).
-4. Close every explicit cursor (also in the EXCEPTION section), add `EXIT WHEN %NOTFOUND` to fetch loops and end data-changing tasks with `ROLLBACK`.
-5. Add the comment header and comments, run the whole file and capture the outputs.
-
-## Section A: Recap of Previous Chapters
-
-### A1 - Students with an average of 85 or above
-A plain SQL query joins students to their enrollments and keeps only graded rows. It groups by student to get the number of graded courses, the average (rounded to 1 decimal) and the highest score. `HAVING` keeps averages of 85 or more, and `RANK()` ranks the students by average. The result is ordered by that rank.
-Number of students returned: `N = ____` (fill in after running).
+### A1 
+A plain SQL query joins students to their enrollments and keeps only graded rows. It groups by student to get the number of graded courses, the average (rounded to 1 decimal) and the highest score. HAVING keeps averages of 85 or more, and RANK() ranks the students by average. The result is ordered by that rank.
+Number of students returned: N=28 
 
 ### A2 - Course fill rate with SELECT INTO
 A numeric FOR loop goes through course IDs 101 to 115. For each course one `SELECT INTO` reads the code, credits and capacity, and another counts the enrollments. The fill rate is enrolled divided by max students times 100. A `CASE` gives the label (Low, Moderate or High Demand) and `IF` statements add to a counter for each label, which are printed after the loop.
