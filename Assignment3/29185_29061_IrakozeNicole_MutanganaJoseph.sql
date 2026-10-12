@@ -233,3 +233,130 @@ ROLLBACK;
 
 end;
 /
+
+-- ===========================================
+-- Section C: Explicit Cursors and Cursor Attributes 
+-- TASK C1: OPEN, FETCH, CLOSE with %ROWTYPE
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student2: Mutangana Joseph | ID: 29061
+-- ===========================================
+
+/*
+This query retrieves students enrolled on September 1, 2024,ordered by GPA from highest to lowest.
+It uses an explicit cursor and `%ROWTYPE` to fetch and store student records, then 
+calculates the total number of students and their average GPA.
+
+*/
+
+set SERVEROUTPUT on;
+
+declare
+cursor student_cursor is select student_id, first_name || ' ' || last_name as fullname,email, gpa
+from students where enrollment_date = date '2024-09-01' order by gpa desc;
+
+v_student student_cursor%rowtype;
+v_count number :=0;
+v_total number :=0;
+v_avg number;
+
+begin
+
+open student_cursor;
+
+
+loop
+fetch student_cursor into v_student;
+v_count :=v_count +1;
+dbms_output.put_line(v_count || '. '|| v_student.fullname|| ' (' || v_student.student_id||') ' || v_student.email || '| GPA: '||v_student.gpa);
+v_total := v_total + v_student.gpa;
+
+exit when student_cursor%notfound;
+end loop;
+close student_cursor;
+
+v_avg := v_total/v_count;
+dbms_output.put_line('TotaL Students: ' || v_count);
+dbms_output.put_line('Average GPA: ' || to_char(v_avg, 'fm99.00'));
+
+
+
+end;
+/
+
+
+-- ===========================================
+-- TASK C2: Cursor Attributes.
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student2: Mutangana Joseph | ID: 29061
+-- ===========================================
+/*
+This query retrieves employees ordered by salary from highest to lowest and displays 
+the top five earners. It uses `%ISOPEN` to check the cursor state and `%ROWCOUNT` 
+to number fetched employees and control the loop.
+
+*/
+
+
+set SERVEROUTPUT on;
+
+declare
+
+cursor employee_cursor is select * from employees order by salary desc;
+v_emp employee_cursor%rowtype;
+
+begin
+
+if employee_cursor%isopen then
+dbms_output.put_line('Cursor is open');
+else
+dbms_output.put_line('Cursor is closed');
+end if;
+
+open employee_cursor;
+if employee_cursor%isopen then
+dbms_output.put_line('Cursor is open');
+else
+dbms_output.put_line('Cursor is closed');
+end if;
+
+loop
+
+fetch employee_cursor into v_emp;
+dbms_output.put_line(v_emp.first_name ||' ' ||v_emp.last_name || ' ' || v_emp.salary);
+
+exit when employee_cursor%rowcount =5;
+end loop;
+dbms_output.put_line(employee_cursor%ROWCOUNT ||' Rows');
+close employee_cursor;
+
+if employee_cursor%isopen then
+dbms_output.put_line('Cursor is open');
+else
+dbms_output.put_line('Cursor is closed');
+end if;
+
+end;
+/
+
+-- ===========================================
+-- Section D: Cursor FOR Loops and Cursors with Parameters  
+-- TASK D1: Course Roster
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student2: Mutangana Joseph | ID: 29061
+-- ===========================================
+
+/*
+
+*/
+
+
+
+-- ===========================================
+-- TASK D2: Staff Above Their Department Average 
+-- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student2: Mutangana Joseph | ID: 29061
+-- ===========================================
+
+/*
+
+*/
