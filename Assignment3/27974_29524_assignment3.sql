@@ -1,38 +1,24 @@
 -- ============================================================================
--- INSY 8311 - Database Development with PL/SQL
--- Assignment 3: Cursors and Advanced Data Processing (Group Assignment)
--- Students: Klevis and [Partner Name] | IDs: 27974 and 29524
--- Schema: lecturer @ XEPDB1 (STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, DEPARTMENTS)
--- Run the whole file in SQL Developer (F5) or SQL*Plus.
---
--- Column names assumed (adjust if your install guide differs):
---   STUDENTS    : student_id, first_name, last_name, email, gpa, enrollment_date
---   COURSES     : course_id, course_code, course_name, credits, department, instructor, max_students
---   ENROLLMENTS : student_id, course_id, score, grade, status
---   EMPLOYEES   : employee_id, first_name, last_name, salary, department_id
---   DEPARTMENTS : department_id, department_name
+-- Database Development with PL/SQL
+-- Assignment 3:
+-- Semigabo Irakoze Klevis IDs: 27974 and Ishimwe Divin 29524
 -- ============================================================================
-SET SERVEROUTPUT ON SIZE UNLIMITED
-SET DEFINE OFF
-
--- ############ Section A: Recap of Previous Chapters ############
-
+-- ############ Section A: ############
 -- ===========================================
--- TASK A1: Plain SQL: students with an average of 85 or above
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
+-- TASK A1: 
 -- ===========================================
--- Purpose: List students with at least one graded enrollment and an average of 85 or more, ranked by average.
+-- List students with at least one graded enrollment and an average of 85 or more, ranked by average.
 -- Full name, graded course count, rounded average, best score and rank
 SELECT s.first_name || ' ' || s.last_name   AS full_name,
-       COUNT(e.score)                       AS graded_courses,
-       ROUND(AVG(e.score), 1)               AS avg_score,
-       MAX(e.score)                         AS highest_score,
-       RANK() OVER (ORDER BY AVG(e.score) DESC) AS avg_rank   -- window function runs after GROUP BY / HAVING
+COUNT(e.score) AS graded_courses,
+ROUND(AVG(e.score), 1) AS avg_score,
+MAX(e.score) AS highest_score,
+RANK() OVER (ORDER BY AVG(e.score) DESC) AS avg_rank   -
 FROM   students s
 JOIN   enrollments e ON e.student_id = s.student_id
 WHERE  e.score IS NOT NULL                  -- only graded enrollments count
 GROUP  BY s.student_id, s.first_name, s.last_name
-HAVING AVG(e.score) >= 85                   -- keep only students averaging 85 or more
+HAVING AVG(e.score) >= 85                   -- checks  only students averaging 85 or more
 ORDER  BY avg_rank, full_name;
 
 -- ===========================================
