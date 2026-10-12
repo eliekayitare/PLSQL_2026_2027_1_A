@@ -181,3 +181,103 @@ END IF;
 ROLLBACK;
 END;
 /
+
+-- ===========================================
+-- TASK C1: Explicit Cursor with OPEN-FETCH-CLOSE and %ROWTYPE
+-- Students: Cedrick Rukundo (27946) | Muhirwa Evase (27957)
+-- ===========================================
+-- The cursor returns the students of the 2024-09-01 cohort, best GPA first
+-- (student_id breaks ties so the order is always the same).
+-- r_student is declared as c_cohort%ROWTYPE, so it has exactly the cursor's columns.
+-- OPEN runs the query, FETCH takes one row per turn, EXIT WHEN %NOTFOUND stops
+-- after the last row, and CLOSE frees the cursor.
+-- The average GPA is built inside the loop (a running total divided by the count),
+-- not with AVG. If an error happens, the EXCEPTION section closes the cursor.
+DECLARE
+CURSOR c_cohort IS
+SELECT student_id,
+first_name || ' ' || last_name AS full_name, email, gpa
+FROM students
+WHERE enrollment_date = DATE '2024-09-01'
+ORDER BY gpa DESC, student_id;
+
+r_student c_cohort%ROWTYPE;
+v_count NUMBER := 0;
+v_total_gpa NUMBER := 0;
+BEGIN
+OPEN c_cohort;
+LOOP
+FETCH c_cohort INTO r_student;
+EXIT WHEN c_cohort%NOTFOUND;
+
+v_count     := v_count + 1;
+v_total_gpa := v_total_gpa + r_student.gpa;
+
+DBMS_OUTPUT.PUT_LINE(v_count || '. ' || r_student.full_name || ' (' || r_student.student_id || ') | ' || r_student.email || ' | GPA ' || TO_CHAR(r_student.gpa, 'FM0.0'));
+END LOOP;
+CLOSE c_cohort;
+
+DBMS_OUTPUT.PUT_LINE('-----------------------------------');
+DBMS_OUTPUT.PUT_LINE('Total students: ' || v_count);
+IF v_count > 0 THEN
+DBMS_OUTPUT.PUT_LINE('Cohort average GPA: ' || TO_CHAR(ROUND(v_total_gpa / v_count, 2), 'FM0.00'));
+END IF;
+EXCEPTION
+WHEN OTHERS THEN
+IF c_cohort%ISOPEN THEN
+CLOSE c_cohort;
+END IF;
+RAISE;
+END;
+/
+
+
+-- ===========================================
+-- TASK C2: Explicit Cursor Attributes (%ISOPEN and %ROWCOUNT)
+-- Students: Cedrick Rukundo (27946) | Muhirwa Evase (27957)
+-- ===========================================
+-- The cursor lists all employees, highest salary first.
+-- %ISOPEN is checked three times: before OPEN (closed), after OPEN (open)
+-- and after CLOSE (closed again).
+-- %ROWCOUNT is the number of rows fetched so far, so it numbers each line
+-- and also stops the loop once 5 rows have been fetched. No extra counter is used.
+-- Why %ROWCOUNT is 5 after the loop and not 40: %ROWCOUNT counts the rows we have
+-- FETCHED so far, not the rows the query could return. We stopped after 5 fetches,
+-- so the other 35 employees were never fetched.
+-- %ROWCOUNT is printed before CLOSE, because reading it after CLOSE raises INVALID_CURSOR.
+DECLARE
+CURSOR c_top IS
+SELECT first_name || ' ' || last_name AS full_name,
+salary
+FROM employees
+ORDER BY salary DESC;
+
+r_emp c_top%ROWTYPE;
+BEGIN
+DBMS_OUTPUT.PUT_LINE('Before OPEN: cursor is ' || CASE WHEN c_top%ISOPEN THEN 'OPEN' ELSE 'CLOSED' END);
+
+OPEN c_top;
+DBMS_OUTPUT.PUT_LINE('After OPEN: cursor is '  || CASE WHEN c_top%ISOPEN THEN 'OPEN' ELSE 'CLOSED' END);
+
+LOOP
+FETCH c_top INTO r_emp;
+EXIT WHEN c_top%NOTFOUND;
+
+DBMS_OUTPUT.PUT_LINE(c_top%ROWCOUNT || '. ' || r_emp.full_name ||
+' - RWF ' || TO_CHAR(r_emp.salary, 'FM999,999'));
+
+EXIT WHEN c_top%ROWCOUNT = 5;
+END LOOP;
+
+DBMS_OUTPUT.PUT_LINE('Rows fetched (%ROWCOUNT): ' || c_top%ROWCOUNT);
+
+CLOSE c_top;
+DBMS_OUTPUT.PUT_LINE('After CLOSE: cursor is ' || CASE WHEN c_top%ISOPEN THEN 'OPEN' ELSE 'CLOSED' END);
+EXCEPTION
+WHEN OTHERS THEN
+IF c_top%ISOPEN THEN
+CLOSE c_top;
+END IF;
+RAISE;
+END;
+/
