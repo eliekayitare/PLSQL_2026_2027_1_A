@@ -88,3 +88,96 @@ DBMS_OUTPUT.PUT_LINE('Moderate Demand: ' || v_moderate);
 DBMS_OUTPUT.PUT_LINE('High Demand: '     || v_high);
 END;
 /
+
+
+
+-- ===========================================
+-- TASK B1: Implicit Cursor - SQL%ROWCOUNT and SQL%FOUND
+-- Students: Cedrick Rukundo (27946) | Muhirwa Evase (27957)
+-- ===========================================
+-- One UPDATE marks every graded enrollment in a Mathematics course as 'Completed'.
+-- The course IDs come from a subquery on COURSES.department, so none are typed in.
+-- Oracle runs the UPDATE through an implicit cursor, so right after it:
+--   SQL%FOUND is TRUE if at least one row was changed,
+--   SQL%ROWCOUNT is the number of rows changed.
+-- ROLLBACK undoes the change. COMMIT would have saved it permanently,
+-- and the other tasks would then see 'Completed' instead of 'Active'.
+BEGIN
+UPDATE enrollments
+SET status = 'Completed'
+WHERE score IS NOT NULL
+AND course_id IN (SELECT course_id
+FROM courses
+WHERE department = 'Mathematics');
+
+IF SQL%FOUND THEN
+DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' enrollment(s) marked as Completed');
+ELSE
+DBMS_OUTPUT.PUT_LINE('No enrollments updated');
+END IF;
+
+ROLLBACK;
+DBMS_OUTPUT.PUT_LINE('Changes rolled back');
+EXCEPTION
+WHEN OTHERS THEN
+ROLLBACK;
+RAISE;
+END;
+/
+
+
+-- ===========================================
+-- TASK B2 (run 1): Implicit Cursor - SQL%NOTFOUND (student 1050, course 999)
+-- Students: Cedrick Rukundo (27946) | Muhirwa Evase (27957)
+-- ===========================================
+-- The DELETE removes the enrollment that matches BOTH the student and the course.
+-- SQL%NOTFOUND is TRUE when the DELETE removed nothing. Course 999 does not exist,
+-- so this run should print the "No enrollment found" message.
+-- Why SQL%ISOPEN is always FALSE: Oracle opens the implicit cursor for the DELETE
+-- and closes it automatically as soon as the statement finishes, so by the time
+-- we can check it, it is already closed.
+-- ROLLBACK undoes the delete. COMMIT would have removed the enrollment for good.
+DECLARE
+v_student_id enrollments.student_id%TYPE := 1050;
+v_course_id  enrollments.course_id%TYPE  := 999;
+BEGIN
+DELETE FROM enrollments
+WHERE student_id = v_student_id
+AND course_id  = v_course_id;
+
+IF SQL%NOTFOUND THEN
+DBMS_OUTPUT.PUT_LINE('No enrollment found for student ' || v_student_id ||
+                         ' in course ' || v_course_id);
+ELSE
+DBMS_OUTPUT.PUT_LINE('Enrollment removed');
+END IF;
+
+ROLLBACK;
+END;
+/
+
+
+-- ===========================================
+-- TASK B2 (run 2): Implicit Cursor - SQL%NOTFOUND (student 1050, course 105)
+-- Students: Cedrick Rukundo (27946) | Muhirwa Evase (27957)
+-- ===========================================
+-- Same block, but student 1050 really is enrolled in course 105,
+-- so the DELETE removes one row, SQL%NOTFOUND is FALSE and we print 'Enrollment removed'.
+-- ROLLBACK puts the enrollment back so the other tasks still see 75 enrollments.
+DECLARE
+v_student_id enrollments.student_id%TYPE := 1050;
+v_course_id  enrollments.course_id%TYPE  := 105;
+BEGIN
+DELETE FROM enrollments
+WHERE student_id = v_student_id
+AND course_id  = v_course_id;
+
+IF SQL%NOTFOUND THEN
+DBMS_OUTPUT.PUT_LINE('No enrollment found for student ' || v_student_id || ' in course ' || v_course_id);
+ELSE
+DBMS_OUTPUT.PUT_LINE('Enrollment removed');
+END IF;
+
+ROLLBACK;
+END;
+/
