@@ -1,0 +1,639 @@
+
+
+
+------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------
+
+-- Student: Dushimimana Daniel | ID: 29496
+-- Student: Gusenga Arnold | ID: 29820
+-- Course: INSY 8311 - Database Development with PL/SQL
+-- Group D Assignment 3: Cursors and Advanced Data Processing
+-- Released: 2026-10-05  | Deadline: 2026-10-18 23:59
+
+--------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------
+
+SET SERVEROUTPUT ON
+-- Use a single script file. Each task is an independent anonymous block.
+-- Follow the assignment instructions: use the cursor technique requested for each task.
+-- All blocks that modify data end with ROLLBACK.
+
+ 
+
+/**************************************************************************
+ SECTION A: Recap of Previous Chapters
+**************************************************************************/
+/* A1 (5 pts) SQL only: students with at least one graded enrollment,
+   show full name, number of graded courses, average score (1 decimal),
+   highest score, rank by average, keep only avg >= 85, order by rank.
+*/
+-- TASK A1: SQL
+-- Student: Dushimimana Daniel | ID: 29496
+
+SELECT
+  s.student_id,
+  s.first_name || ' ' || s.last_name AS full_name,
+  COUNT(e.enrollment_id) AS graded_courses,
+  ROUND(AVG(e.score), 1) AS avg_score,
+  MAX(e.score) AS highest_score,
+  RANK() OVER (ORDER BY AVG(e.score) DESC) AS avg_rank
+FROM students s
+JOIN enrollments e ON e.student_id = s.student_id
+WHERE e.score IS NOT NULL
+GROUP BY s.student_id, s.first_name, s.last_name
+HAVING AVG(e.score) >= 85
+ORDER BY avg_rank;
+
+-- README note: number of students returned by this query should be 27 students  
+
+--------------------------------------------------------------------------------
+/* A2 (10 pts) PL/SQL fundamentals: numeric FOR loop over course_id 101..115,
+   use SELECT INTO with %TYPE variables (no cursors), print course code, credits,
+   number enrolled, fill rate, label by CASE, keep counts for each label.
+*/
+-- TASK A2: PL/SQL (no cursors)
+-- Student: Dushimimana Daniel | ID: 29496
+
+DECLARE
+  v_course_id   courses.course_id%TYPE;
+  v_course_code courses.course_code%TYPE;
+  v_credits     courses.credits%TYPE;
+  v_max_students courses.max_students%TYPE;
+  v_enrolled    NUMBER;
+  v_fill_rate   NUMBER;
+  v_low_count   NUMBER := 0;
+  v_mod_count   NUMBER := 0;
+  v_high_count  NUMBER := 0;
+BEGIN
+  FOR v_course_id IN 101 .. 115 LOOP
+    BEGIN
+      SELECT course_code, credits, max_students
+      INTO v_course_code, v_credits, v_max_students
+      FROM courses
+      WHERE course_id = v_course_id;
+
+      SELECT COUNT(*) INTO v_enrolled
+      FROM enrollments
+      WHERE course_id = v_course_id;
+
+      IF v_max_students IS NULL OR v_max_students = 0 THEN
+        v_fill_rate := 0;
+      ELSE
+        v_fill_rate := ROUND((v_enrolled / v_max_students) * 100, 1);
+      END IF;
+
+      DBMS_OUTPUT.PUT_LINE(
+        'Course ' || v_course_code || ' (' || v_course_id || '): ' ||
+        v_credits || ' credits | Enrolled: ' || v_enrolled ||
+        ' | Fill: ' || v_fill_rate || '%'
+      );
+
+      CASE
+        WHEN v_fill_rate < 20 THEN
+          v_low_count := v_low_count + 1;
+        WHEN v_fill_rate >= 20 AND v_fill_rate < 50 THEN
+          v_mod_count := v_mod_count + 1;
+        ELSE
+          v_high_count := v_high_count + 1;
+      END CASE;
+
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Course ID ' || v_course_id || ' not found.');
+    END;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Low Demand courses: ' || v_low_count);
+  DBMS_OUTPUT.PUT_LINE('Moderate Demand courses: ' || v_mod_count);
+  DBMS_OUTPUT.PUT_LINE('High Demand courses: ' || v_high_count);
+END;
+/
+
+-- README note: This approach runs one SELECT per piece of data per course (multiple queries per course).
+-- The cursor that would do the same work more efficiently is an explicit cursor or a cursor FOR loop
+-- that selects all courses 101..115 once and iterates, reducing round trips.
+
+/**************************************************************************
+ SECTION B: Implicit Cursors
+**************************************************************************/
+/* B1 (5 pts) Use SQL%FOUND and SQL%ROWCOUNT after a single UPDATE that sets
+   status = 'Completed' for graded enrollments in Mathematics department courses.
+   End with ROLLBACK and print 'Changes rolled back'.
+*/
+-- TASK B1: Implicit cursor attributes
+-- Student: Dushimimana Daniel | ID: 29496
+
+DECLARE
+  v_updated_count NUMBER;
+BEGIN
+  UPDATE enrollments e
+  SET status = 'Completed'
+  WHERE e.score IS NOT NULL
+    AND e.course_id IN (
+      SELECT c.course_id FROM courses c WHERE c.department = 'Mathematics'
+    );
+
+  IF SQL%FOUND THEN
+    v_updated_count := SQL%ROWCOUNT;
+    DBMS_OUTPUT.PUT_LINE(v_updated_count || ' enrollment(s) marked as Completed');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('No enrollments updated');
+  END IF;
+
+  ROLLBACK;
+  DBMS_OUTPUT.PUT_LINE('Changes rolled back');
+END;
+/
+
+-- TASK B2: SQL%NOTFOUND
+-- Student: Dushimimana Daniel | ID: 29496
+-- Run twice: once with student 1050 & course 999 (expected no row), once with student 1050 & course 105.
+
+DECLARE
+  v_student_id enrollments.student_id%TYPE := 1050;
+  v_course_id  enrollments.course_id%TYPE := 999; -- change to 105 for second run
+BEGIN
+  DELETE FROM enrollments
+  WHERE student_id = v_student_id
+    AND course_id = v_course_id;
+
+  IF SQL%NOTFOUND THEN
+    DBMS_OUTPUT.PUT_LINE('No enrollment found for student ' || v_student_id || ' in course ' || v_course_id);
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Enrollment removed for student ' || v_student_id || ' in course ' || v_course_id);
+  END IF;
+
+  ROLLBACK;
+  DBMS_OUTPUT.PUT_LINE('Changes rolled back');
+END;
+/
+
+-- Comment: SQL%ISOPEN always returns FALSE because implicit SQL cursors used by 
+DML statements are not exposed as open cursor objects in PL/SQL;
+they are managed internally and not "open" in the explicit cursor sense.
+
+/**************************************************************************
+ SECTION C: Explicit Cursors and Cursor Attributes
+**************************************************************************/
+/* C1 (10 pts) Explicit cursor with OPEN, FETCH, CLOSE and %ROWTYPE for
+   students in cohort 2024-09-01 ordered by GPA desc.
+*/
+-- TASK C1: Explicit cursor OPEN-FETCH-CLOSE with %ROWTYPE
+-- Student: Dushimimana Daniel | ID: 29496
+
+DECLARE
+  CURSOR c_cohort IS
+    SELECT student_id,
+           first_name || ' ' || last_name AS full_name,
+           email,
+           gpa
+    FROM students
+    WHERE enrollment_date = DATE '2024-09-01'
+    ORDER BY gpa DESC;
+
+  r_student c_cohort%ROWTYPE;
+  v_counter NUMBER := 0;
+  v_total_gpa NUMBER := 0;
+BEGIN
+  OPEN c_cohort;
+  LOOP
+    FETCH c_cohort INTO r_student;
+    EXIT WHEN c_cohort%NOTFOUND;
+    v_counter := v_counter + 1;
+    v_total_gpa := NVL(v_total_gpa,0) + NVL(r_student.gpa,0);
+    DBMS_OUTPUT.PUT_LINE(
+      v_counter || '. ' || r_student.full_name || ' (' || r_student.student_id || ') | ' ||
+      r_student.email || ' | GPA ' || NVL(TO_CHAR(r_student.gpa, 'FM9.9'), 'N/A')
+    );
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Total students: ' || v_counter);
+  IF v_counter > 0 THEN
+    DBMS_OUTPUT.PUT_LINE('Cohort average GPA: ' || ROUND(v_total_gpa / v_counter, 2));
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Cohort average GPA: N/A');
+  END IF;
+  CLOSE c_cohort;
+END;
+/
+
+-- C2 (10 pts) Cursor attributes: employees ordered by salary desc, print top 5 using %ROWCOUNT
+-- TASK C2: Cursor attributes and %ISOPEN, %ROWCOUNT
+-- Student: Dushimimana Daniel | ID: 29496
+
+DECLARE
+  CURSOR c_emp IS
+    SELECT employee_id, first_name || ' ' || last_name AS full_name, salary
+    FROM employees
+    ORDER BY salary DESC;
+
+  r_emp c_emp%ROWTYPE;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Before OPEN: c_emp%ISOPEN = ' || CASE WHEN c_emp%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
+  OPEN c_emp;
+  DBMS_OUTPUT.PUT_LINE('After OPEN: c_emp%ISOPEN = ' || CASE WHEN c_emp%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
+
+  LOOP
+    FETCH c_emp INTO r_emp;
+    EXIT WHEN c_emp%NOTFOUND OR c_emp%ROWCOUNT > 5;
+    DBMS_OUTPUT.PUT_LINE(c_emp%ROWCOUNT || '. ' || r_emp.full_name || ' | Salary: ' || r_emp.salary);
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Rows fetched (c_emp%ROWCOUNT): ' || c_emp%ROWCOUNT);
+  CLOSE c_emp;
+  DBMS_OUTPUT.PUT_LINE('After CLOSE: c_emp%ISOPEN = ' || CASE WHEN c_emp%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
+
+  -- Comment: %ROWCOUNT after the loop shows the number of rows fetched so far (here 5),
+  -- not the total number of employees in the table, because we stopped fetching after 5 rows.
+END;
+/
+
+/**************************************************************************
+ SECTION D: Cursor FOR Loops and Cursors with Parameters
+**************************************************************************/
+/* D1 (10 pts) Course roster: cursor with parameter p_course_id, use cursor FOR loop
+   for courses 101, 103, 110.
+*/
+-- TASK D1: Course roster with parameterized cursor and cursor FOR loop
+-- Student: Dushimimana Daniel | ID: 29496
+
+DECLARE
+  CURSOR c_roster(p_course_id NUMBER) IS
+    SELECT s.first_name || ' ' || s.last_name AS full_name,
+           e.score,
+           e.grade
+    FROM enrollments e
+    JOIN students s ON s.student_id = e.student_id
+    WHERE e.course_id = p_course_id
+    ORDER BY CASE WHEN e.score IS NULL THEN 1 ELSE 0 END, e.score DESC;
+
+  v_course_name courses.course_name%TYPE;
+  v_total NUMBER;
+  v_graded NUMBER;
+  v_sum_scores NUMBER;
+BEGIN
+  FOR v_course_id IN (SELECT 101 AS cid FROM dual UNION ALL SELECT 103 FROM dual UNION ALL SELECT 110 FROM dual) LOOP
+    BEGIN
+      SELECT course_name INTO v_course_name FROM courses WHERE course_id = v_course_id.cid;
+    EXCEPTION WHEN NO_DATA_FOUND THEN
+      v_course_name := 'Unknown Course';
+    END;
+
+    DBMS_OUTPUT.PUT_LINE('Course: ' || v_course_name || ' (' || v_course_id.cid || ')');
+    v_total := 0;
+    v_graded := 0;
+    v_sum_scores := 0;
+
+    FOR r IN c_roster(v_course_id.cid) LOOP
+      v_total := v_total + 1;
+      IF r.score IS NULL THEN
+        DBMS_OUTPUT.PUT_LINE('  ' || r.full_name || ' | Not graded | ' || NVL(r.grade,'-'));
+      ELSE
+        v_graded := v_graded + 1;
+        v_sum_scores := v_sum_scores + r.score;
+        DBMS_OUTPUT.PUT_LINE('  ' || r.full_name || ' | ' || r.score || ' | ' || NVL(r.grade,'-'));
+      END IF;
+    END LOOP;
+
+    IF v_total = 0 THEN
+      DBMS_OUTPUT.PUT_LINE('  No students enrolled');
+    ELSE
+      DBMS_OUTPUT.PUT_LINE('  Students: ' || v_total || ' | Graded: ' || v_graded);
+      IF v_graded > 0 THEN
+        DBMS_OUTPUT.PUT_LINE('  Average graded score: ' || ROUND(v_sum_scores / v_graded, 2));
+      END IF;
+    END IF;
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+  END LOOP;
+END;
+/
+
+/* D2 (10 pts) Staff above department average: outer cursor over departments,
+   inner cursor with two parameters p_department and p_min_salary.
+*/
+-- TASK D2: Staff above department average
+-- Student: Dushimimana Daniel | ID: 29496
+
+
+
+SET SERVEROUTPUT ON SIZE UNLIMITED;
+
+DECLARE
+    -- Outer cursor over DEPARTMENTS (used in a cursor FOR loop)
+    CURSOR c_dept IS
+        SELECT department_id, department_name
+        FROM   departments
+        ORDER  BY department_id;
+
+    -- Second cursor with two parameters
+    CURSOR c_emp (p_department VARCHAR2, p_min_salary NUMBER) IS
+        SELECT employee_id,
+               first_name || ' ' || last_name AS emp_name,
+               salary
+        FROM   employees
+        WHERE  UPPER(TRIM(department)) = UPPER(TRIM(p_department))
+        AND    salary > p_min_salary
+        ORDER  BY salary DESC;
+
+    v_staff_count   NUMBER;
+    v_avg_salary    NUMBER;
+    v_listed        NUMBER;
+    v_total_listed  NUMBER := 0;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== STAFF ABOVE THEIR DEPARTMENT AVERAGE ===');
+    DBMS_OUTPUT.PUT_LINE(' ');
+
+    FOR d IN c_dept LOOP
+        DBMS_OUTPUT.PUT_LINE('Department: ' || d.department_name);
+
+        -- Staff count and average salary for this department
+        SELECT COUNT(*), AVG(salary)
+        INTO   v_staff_count, v_avg_salary
+        FROM   employees
+        WHERE  UPPER(TRIM(department)) = UPPER(TRIM(d.department_name));
+
+        IF v_staff_count = 0 THEN
+            DBMS_OUTPUT.PUT_LINE('   No staff in this department');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('   Average salary: ' || ROUND(v_avg_salary, 2));
+            v_listed := 0;
+
+            -- Department name and its average passed as the two parameters
+            FOR e IN c_emp(d.department_name, v_avg_salary) LOOP
+                DBMS_OUTPUT.PUT_LINE('   - ' || e.emp_name
+                                     || ' | Salary: ' || e.salary
+                                     || ' | Above average by: '
+                                     || ROUND(e.salary - v_avg_salary, 2));
+                v_listed := v_listed + 1;
+            END LOOP;
+
+            IF v_listed = 0 THEN
+                DBMS_OUTPUT.PUT_LINE('   (no employees earn above the average)');
+            END IF;
+
+            v_total_listed := v_total_listed + v_listed;
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE('-----------------------------------------------');
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE(' ');
+    DBMS_OUTPUT.PUT_LINE('Total employees listed across all departments: ' || v_total_listed);
+END;
+/
+
+
+/**************************************************************************
+ SECTION E: Cursor Variables (SYS_REFCURSOR)
+**************************************************************************/
+/* E1 (10 pts) One cursor, three reports using SYS_REFCURSOR and v_report variable.
+   Run block with each of 'HONOURS', 'PROBATION', 'NEW_INTAKE', and 'UNKNOWN' to show behavior.
+*/
+-- TASK E1: Cursor variable reports
+-- Student: Dushimimana Daniel | ID: 29496
+
+DECLARE
+  v_report VARCHAR2(20) := 'HONOURS'; -- change to 'PROBATION', 'NEW_INTAKE', 'UNKNOWN' for other runs
+  rc SYS_REFCURSOR;
+  v_student_id students.student_id%TYPE;
+  v_full_name  VARCHAR2(200);
+  v_gpa        students.gpa%TYPE;
+  v_enrol_date students.enrollment_date%TYPE;
+  v_count NUMBER := 0;
+BEGIN
+  IF v_report = 'HONOURS' THEN
+    OPEN rc FOR
+      SELECT student_id, first_name || ' ' || last_name AS full_name, gpa, enrollment_date
+      FROM students
+      WHERE gpa >= 3.7
+      ORDER BY gpa DESC;
+  ELSIF v_report = 'PROBATION' THEN
+    OPEN rc FOR
+      SELECT student_id, first_name || ' ' || last_name AS full_name, gpa, enrollment_date
+      FROM students
+      WHERE gpa < 3.0
+      ORDER BY gpa ASC;
+  ELSIF v_report = 'NEW_INTAKE' THEN
+    OPEN rc FOR
+      SELECT student_id, first_name || ' ' || last_name AS full_name, gpa, enrollment_date
+      FROM students
+      WHERE enrollment_date >= DATE '2024-09-01'
+      ORDER BY enrollment_date DESC;
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Unknown report type');
+  END IF;
+
+  IF v_report IN ('HONOURS','PROBATION','NEW_INTAKE') THEN
+    LOOP
+      FETCH rc INTO v_student_id, v_full_name, v_gpa, v_enrol_date;
+      EXIT WHEN rc%NOTFOUND;
+      v_count := v_count + 1;
+      DBMS_OUTPUT.PUT_LINE(v_count || '. ' || v_full_name || ' (' || v_student_id || ') | GPA: ' || v_gpa || ' | Enrolled: ' || TO_CHAR(v_enrol_date,'YYYY-MM-DD'));
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('Rows returned: ' || rc%ROWCOUNT);
+    CLOSE rc;
+  END IF;
+END;
+/
+
+/**************************************************************************
+ SECTION F: FOR UPDATE and WHERE CURRENT OF
+**************************************************************************/
+/* F1 (10 pts) Score curve for course 101: cursor FOR UPDATE OF score, grade
+   for graded enrollments with score < 80. Apply +3 points (cap 100), recalc grade.
+   Use UPDATE ... WHERE CURRENT OF and ROLLBACK at the end.
+*/
+-- TASK F1: Score curve with FOR UPDATE and WHERE CURRENT OF
+-- Student: Dushimimana Daniel | ID: 29496
+
+DECLARE
+  CURSOR c_curve IS
+    SELECT e.enrollment_id, e.student_id, e.score, e.grade
+    FROM enrollments e
+    WHERE e.course_id = 101
+      AND e.score IS NOT NULL
+      AND e.score < 80
+    FOR UPDATE OF score, grade;
+
+  v_count NUMBER := 0;
+  v_new_score NUMBER;
+  v_new_grade VARCHAR2(2);
+BEGIN
+  FOR r IN c_curve LOOP
+    v_new_score := r.score + 3;
+    IF v_new_score > 100 THEN
+      v_new_score := 100;
+    END IF;
+
+    -- recalculate grade using scale from Assignment 2
+    IF v_new_score >= 90 THEN
+      v_new_grade := 'A';
+    ELSIF v_new_score >= 80 THEN
+      v_new_grade := 'B';
+    ELSIF v_new_score >= 70 THEN
+      v_new_grade := 'C';
+    ELSIF v_new_score >= 60 THEN
+      v_new_grade := 'D';
+    ELSE
+      v_new_grade := 'F';
+    END IF;
+
+    UPDATE enrollments
+    SET score = v_new_score, grade = v_new_grade
+    WHERE CURRENT OF c_curve;
+
+    DBMS_OUTPUT.PUT_LINE('Student ' || r.student_id || ': ' || r.score || ' (' || r.grade || ')' ||
+                         ' -> ' || v_new_score || ' (' || v_new_grade || ')');
+
+    v_count := v_count + 1;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Enrollments curved: ' || v_count);
+
+  -- ROLLBACK so the lab data remains unchanged for other students.
+  ROLLBACK;
+
+  -- Comment: FOR UPDATE protects rows from concurrent updates by locking them until commit/rollback.
+  -- Row locks are released at COMMIT or ROLLBACK.
+END;
+/
+
+/**************************************************************************
+ SECTION G: Combined Challenge
+**************************************************************************/
+/* G1 (15 pts) Computer Science Course Performance Report
+   - Outer explicit cursor OPEN/FETCH/CLOSE over CS courses ordered by course_code
+   - Inner parameterized cursor processed with cursor FOR loop over enrollments
+   - Compute counts, min, max, avg, label, below-average students list
+   - Summary after last course
+*/
+-- TASK G1: Computer Science Course Performance Report
+-- Student: Dushimimana Daniel | ID: 29496
+
+ SET SERVEROUTPUT ON SIZE UNLIMITED;
+
+DECLARE
+    -- Outer explicit cursor: CS courses in course_code order
+    CURSOR c_courses IS
+        SELECT c.course_id,
+               c.course_code,
+               c.course_name,
+               c.instructor,
+               c.max_students
+        FROM   courses c
+        WHERE  UPPER(c.department) IN ('COMPUTER SCIENCE', 'CS')
+        ORDER  BY c.course_code;
+
+    -- Inner cursor with a parameter: one course's enrollments
+    CURSOR c_enr (p_course_id NUMBER) IS
+        SELECT e.student_id,
+               s.first_name || ' ' || s.last_name AS student_name,
+               e.score
+        FROM   enrollments e
+        JOIN   students s ON s.student_id = e.student_id
+        WHERE  e.course_id = p_course_id
+        ORDER  BY s.last_name, s.first_name;
+
+    v_course        c_courses%ROWTYPE;
+
+    v_enrolled      NUMBER;
+    v_graded        NUMBER;
+    v_sum           NUMBER;
+    v_min           NUMBER;
+    v_max           NUMBER;
+    v_avg           NUMBER;
+    v_label         VARCHAR2(20);
+    v_below_cnt     NUMBER;
+
+    v_courses_done  NUMBER := 0;
+    v_total_below   NUMBER := 0;
+    v_best_avg      NUMBER := NULL;
+    v_best_course   VARCHAR2(200) := NULL;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== COMPUTER SCIENCE COURSE PERFORMANCE REPORT ===');
+    DBMS_OUTPUT.PUT_LINE(' ');
+
+    OPEN c_courses;
+    LOOP
+        FETCH c_courses INTO v_course;
+        EXIT WHEN c_courses%NOTFOUND;
+
+        v_enrolled  := 0;
+        v_graded    := 0;
+        v_sum       := 0;
+        v_min       := NULL;
+        v_max       := NULL;
+        v_avg       := NULL;
+        v_below_cnt := 0;
+
+        -- Pass 1: statistics
+        FOR r IN c_enr(v_course.course_id) LOOP
+            v_enrolled := v_enrolled + 1;
+            IF r.score IS NOT NULL THEN
+                v_graded := v_graded + 1;
+                v_sum    := v_sum + r.score;
+                IF v_min IS NULL OR r.score < v_min THEN v_min := r.score; END IF;
+                IF v_max IS NULL OR r.score > v_max THEN v_max := r.score; END IF;
+            END IF;
+        END LOOP;
+
+        IF v_graded > 0 THEN
+            v_avg := v_sum / v_graded;
+        END IF;
+
+        v_label := CASE
+                       WHEN v_graded = 0 THEN 'No results yet'
+                       WHEN v_avg >= 85  THEN 'Strong'
+                       WHEN v_avg >= 75  THEN 'Satisfactory'
+                       ELSE 'Needs Attention'
+                   END;
+
+        v_courses_done := v_courses_done + 1;
+
+        IF v_avg IS NOT NULL AND (v_best_avg IS NULL OR v_avg > v_best_avg) THEN
+            v_best_avg    := v_avg;
+            v_best_course := v_course.course_code || ' - ' || v_course.course_name;
+        END IF;
+
+        DBMS_OUTPUT.PUT_LINE('Course     : ' || v_course.course_code || ' - ' || v_course.course_name);
+        DBMS_OUTPUT.PUT_LINE('Instructor : ' || NVL(v_course.instructor, 'Not assigned'));
+        DBMS_OUTPUT.PUT_LINE('Enrolled   : ' || v_enrolled || ' / ' || v_course.max_students);
+        DBMS_OUTPUT.PUT_LINE('Graded     : ' || v_graded);
+        IF v_graded > 0 THEN
+            DBMS_OUTPUT.PUT_LINE('Min / Max / Avg : ' || v_min || ' / ' || v_max || ' / ' || ROUND(v_avg, 2));
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Min / Max / Avg : N/A');
+        END IF;
+        DBMS_OUTPUT.PUT_LINE('Label      : ' || v_label);
+
+        -- Pass 2: students below the course average
+        DBMS_OUTPUT.PUT_LINE('Below average:');
+        IF v_graded > 0 THEN
+            FOR r IN c_enr(v_course.course_id) LOOP
+                IF r.score IS NOT NULL AND r.score < v_avg THEN
+                    DBMS_OUTPUT.PUT_LINE('   - ' || r.student_name || ' (' || r.score || ')');
+                    v_below_cnt := v_below_cnt + 1;
+                END IF;
+            END LOOP;
+        END IF;
+        IF v_below_cnt = 0 THEN
+            DBMS_OUTPUT.PUT_LINE('   (none)');
+        END IF;
+
+        v_total_below := v_total_below + v_below_cnt;
+        DBMS_OUTPUT.PUT_LINE('-----------------------------------------------');
+    END LOOP;
+    CLOSE c_courses;
+
+    DBMS_OUTPUT.PUT_LINE(' ');
+    DBMS_OUTPUT.PUT_LINE('=== SUMMARY ===');
+    DBMS_OUTPUT.PUT_LINE('Courses processed           : ' || v_courses_done);
+    IF v_best_course IS NOT NULL THEN
+        DBMS_OUTPUT.PUT_LINE('Highest average course      : ' || v_best_course
+                             || ' (' || ROUND(v_best_avg, 2) || ')');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Highest average course      : N/A (no graded courses)');
+    END IF;
+    DBMS_OUTPUT.PUT_LINE('Total below-average students: ' || v_total_below);
+END;
+/
