@@ -9,7 +9,7 @@
 -- ===========================================
 -- Section A:Recap of Previous Chapters
 -- TASK A1: Sql query to return students with average score greater than 85
--- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student1: Irakoze Nicole Promesse | ID: 29185
 -- Student2: Mutangana Joseph | ID: 29061
 -- ===========================================
 
@@ -34,7 +34,7 @@ having count(e.grade)>0 and avg(e.score)>= 85;
 
 -- ===========================================
 -- TASK A2: 
--- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student1: Irakoze Nicole Promesse | ID: 29185
 -- Student2: Mutangana Joseph | ID: 29061
 -- ===========================================
 /*
@@ -128,7 +128,7 @@ end;
 -- ===========================================
 -- Section B: Implicit Cursors
 -- TASK B1: SQL%ROWCOUNT and SQL%FOUND
--- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student1: Irakoze Nicole Promesse | ID: 29185
 -- Student2: Mutangana Joseph | ID: 29061
 -- ===========================================
 
@@ -165,7 +165,7 @@ end ;
 
 -- ===========================================
 -- TASK B2: SQL%NOTFOUND
--- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student1: Irakoze Nicole Promesse | ID: 29185
 -- Student2: Mutangana Joseph | ID: 29061
 -- ===========================================
 
@@ -237,7 +237,7 @@ end;
 -- ===========================================
 -- Section C: Explicit Cursors and Cursor Attributes 
 -- TASK C1: OPEN, FETCH, CLOSE with %ROWTYPE
--- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student1: Irakoze Nicole Promesse | ID: 29185
 -- Student2: Mutangana Joseph | ID: 29061
 -- ===========================================
 
@@ -286,7 +286,7 @@ end;
 
 -- ===========================================
 -- TASK C2: Cursor Attributes.
--- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student1: Irakoze Nicole Promesse | ID: 29185
 -- Student2: Mutangana Joseph | ID: 29061
 -- ===========================================
 /*
@@ -341,22 +341,142 @@ end;
 -- ===========================================
 -- Section D: Cursor FOR Loops and Cursors with Parameters  
 -- TASK D1: Course Roster
--- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student1: Irakoze Nicole Promesse | ID: 29185
 -- Student2: Mutangana Joseph | ID: 29061
 -- ===========================================
 
 /*
-
+This query uses a parameterized cursor to retrieve students enrolled in a
+specific course and a cursor FOR loop to display their names, scores, and grades.
+It calculates the number of students, the number graded, and the average score
+for courses 101, 103, and 110.
 */
 
+set serveroutput on
+
+declare
+cursor stu_cursor(p_course_id number)
+is select s.first_name || ' ' ||s.last_name as fullname, e.score, e.grade
+from students s 
+join enrollments e on e.student_id = s.student_id
+join courses c on c.course_id = e.course_id
+where c.course_id = p_course_id;
+
+v_total_students number :=0;
+v_total_score number :=0;
+v_number_graded number :=0;
+v_average_score number :=0;
+
+
+
+begin
+
+for course_rec in (select course_id, course_name from courses where course_id in(101,103,110)) loop
+dbms_output.put_line(' ');
+dbms_output.put_line('==================================');
+dbms_output.put_line(course_rec.course_name);
+dbms_output.put_line('==================================');
+
+v_total_students := 0;
+v_total_score :=0;
+v_number_graded :=0;
+v_average_score :=0;
+for student_rec in stu_cursor(course_rec.course_id) loop
+
+v_total_students := v_total_students +1;
+
+if student_rec.grade is not null then
+v_number_graded := v_number_graded + 1;
+end if;
+
+if student_rec.score is null then
+dbms_output.put_line(student_rec.fullname||': Not Graded');
+else
+dbms_output.put_line(student_rec.fullname|| ' | Score: '||student_rec.score);
+v_total_score :=v_total_score + student_rec.score;
+end if;
+
+end loop;
+v_average_score :=v_total_score / v_total_students;
+if v_total_students = 0 then
+dbms_output.put_line('No students enrolled');
+end if;
+dbms_output.put_line(' ');
+dbms_output.put_line('Number of Students: '||v_total_students);
+dbms_output.put_line('Number of graded: '||v_number_graded);
+dbms_output.put_line('Average Score: '||v_average_score);
+end loop;
+
+end;
+/
 
 
 -- ===========================================
 -- TASK D2: Staff Above Their Department Average 
--- Student: Irakoze Nicole Promesse | ID: 29185
+-- Student1: Irakoze Nicole Promesse | ID: 29185
+-- Student2: Mutangana Joseph | ID: 29061
+-- ===========================================
+
+/*
+This query uses an outer cursor FOR loop to process departments and calculate
+their average salaries. A second parameterized cursor retrieves employees earning
+above their department's average and calculates how much their salaries exceed
+the average, while counting the employees listed.
+*/
+
+
+set serveroutput on
+
+declare
+cursor department_cursor is select d.department_id, d.department_name, avg(e.salary) as average_salary
+from departments d 
+join employees e on d.department_name = e.department
+group by d.department_id,d.department_name;
+
+cursor employee_cursor(p_department varchar2, p_min_salary number) is
+select first_name || ' ' ||last_name as full_name, salary from employees  where
+salary > p_min_salary and department = p_department;
+
+v_how_far number;
+v_total_employees number :=0;
+v_has_staff boolean :=false;
+
+begin
+
+for dep in department_cursor loop
+
+dbms_output.put_line('');
+dbms_output.put_line('=========================================');
+dbms_output.put_line(dep.department_name || ' Average salary: ' || to_char(dep.average_salary, 'FM999,999.00'));
+dbms_output.put_line('=========================================');
+dbms_output.put_line('');
+
+for emp in employee_cursor(dep.department_name, dep.average_salary) loop
+v_has_staff :=true;
+v_total_employees := v_total_employees + 1;
+v_how_far := emp.salary - dep.average_salary;
+dbms_output.put_line(rpad(emp.full_name,18) || rpad('| Salary: Rwf '|| to_char(emp.salary, 'FM999,999.00'),22) || rpad(' | How far above the average: Rwf ' || to_char(v_how_far, 'FM999,999.00'),300));
+end loop;
+
+if not v_has_staff then
+dbms_output.put_line('No staff for '||dep.department_name);
+end if;
+end loop;
+dbms_output.put_line('');
+dbms_output.put_line('Total Employees across all departments: '||v_total_employees);
+end;
+/
+
+
+
+-- ===========================================
+-- Section E: Cursor Variables
+-- TASK E1: One Cursor, Three Reports
+-- Student1: Irakoze Nicole Promesse | ID: 29185
 -- Student2: Mutangana Joseph | ID: 29061
 -- ===========================================
 
 /*
 
 */
+
