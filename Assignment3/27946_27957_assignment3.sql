@@ -471,3 +471,69 @@ END IF;
 RAISE;
 END;
 /
+
+
+
+
+
+-- ===========================================
+-- TASK F1: FOR UPDATE and WHERE CURRENT OF - Score Curve for Course 101
+-- Students: Cedrick Rukundo (27946) | Muhirwa Evase (27957)
+-- ===========================================
+-- The cursor selects the graded enrollments of course 101 with a score below 80.
+-- FOR UPDATE OF score, grade LOCKS those rows as soon as the cursor opens,
+-- so nobody else can change them while we are curving them. It protects against
+-- "lost updates", where another session changes the same row at the same time
+-- and one of the two changes is silently overwritten.
+-- The locks are released when the transaction ends, with COMMIT or ROLLBACK.
+-- WHERE CURRENT OF c_curve updates exactly the row the cursor is on, with no need
+-- to repeat the WHERE condition.
+-- New score = score + 3, but never above 100 (LEAST). The grade is recalculated
+-- from the new score with the scale from Assignment 2.
+-- ROLLBACK undoes the curve and releases the locks. COMMIT would have saved the new
+-- scores and grades permanently and also released the locks.
+DECLARE
+CURSOR c_curve IS
+SELECT student_id, score, grade
+FROM enrollments
+WHERE course_id = 101
+AND score IS NOT NULL
+AND score < 80
+ORDER BY score
+FOR UPDATE OF score, grade;
+
+v_new_score enrollments.score%TYPE;
+v_new_grade enrollments.grade%TYPE;
+v_curved    NUMBER := 0;
+BEGIN
+FOR r IN c_curve LOOP
+v_new_score := LEAST(r.score + 3, 100);
+
+v_new_grade := CASE
+WHEN v_new_score >= 90 THEN 'A'
+WHEN v_new_score >= 80 THEN 'B'
+WHEN v_new_score >= 70 THEN 'C'
+WHEN v_new_score >= 60 THEN 'D'
+ELSE 'F'
+END;
+
+UPDATE enrollments
+SET score = v_new_score, grade = v_new_grade
+WHERE CURRENT OF c_curve;
+
+v_curved := v_curved + 1;
+DBMS_OUTPUT.PUT_LINE('Student ' || r.student_id || ': ' ||
+                     TO_CHAR(r.score, 'FM990.0') || ' (' || r.grade || ') -> ' ||
+                     TO_CHAR(v_new_score, 'FM990.0') || ' (' || v_new_grade || ')');
+END LOOP;
+
+DBMS_OUTPUT.PUT_LINE('Enrollments curved: ' || v_curved);
+
+ROLLBACK;
+DBMS_OUTPUT.PUT_LINE('Changes rolled back');
+EXCEPTION
+WHEN OTHERS THEN
+ROLLBACK;
+RAISE;
+END;
+/
