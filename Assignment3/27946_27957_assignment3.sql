@@ -406,3 +406,68 @@ END LOOP;
 DBMS_OUTPUT.PUT_LINE('Total employees listed: ' || v_total);
 END;
 /
+
+-- ===========================================
+-- TASK E1: Cursor Variable (SYS_REFCURSOR) - One Cursor, Three Reports
+-- Students: Cedrick Rukundo (27946) | Muhirwa Evase (27957)
+-- ===========================================
+-- c_report is a cursor VARIABLE: its query is not fixed when it is declared.
+-- The IF/ELSIF opens it FOR a different query depending on v_report.
+-- All three queries return the same four columns, so one common loop can
+-- fetch and print any of them.
+-- For an unknown report type we print a message and never open the cursor.
+-- %ROWCOUNT gives the number of rows fetched, then the cursor is closed.
+-- Run this block four times, typing HONOURS, PROBATION, NEW_INTAKE and any
+-- other word (for example TEST) when SQL Developer asks for report_type.
+DECLARE
+c_report   SYS_REFCURSOR;
+v_report   VARCHAR2(20) := UPPER(TRIM('&report_type'));
+v_id       students.student_id%TYPE;
+v_name     VARCHAR2(101);
+v_gpa      students.gpa%TYPE;
+v_date     students.enrollment_date%TYPE;
+v_opened   BOOLEAN := TRUE;
+BEGIN
+DBMS_OUTPUT.PUT_LINE('Report: ' || v_report);
+
+IF v_report = 'HONOURS' THEN
+OPEN c_report FOR
+SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC, student_id;
+ELSIF v_report = 'PROBATION' THEN
+OPEN c_report FOR
+SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+FROM students
+WHERE gpa < 3.0
+ORDER BY gpa ASC, student_id;
+ELSIF v_report = 'NEW_INTAKE' THEN
+OPEN c_report FOR
+SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+FROM students
+WHERE enrollment_date >= DATE '2024-09-01'
+ORDER BY enrollment_date DESC, student_id;
+ELSE
+DBMS_OUTPUT.PUT_LINE('Unknown report type');
+v_opened := FALSE;
+END IF;
+
+IF v_opened THEN
+LOOP
+FETCH c_report INTO v_id, v_name, v_gpa, v_date;
+EXIT WHEN c_report%NOTFOUND;
+DBMS_OUTPUT.PUT_LINE(v_id || ' | ' || RPAD(v_name, 18) || ' | GPA ' ||
+                          TO_CHAR(v_gpa, 'FM0.0') || ' | ' || TO_CHAR(v_date, 'DD-MON-YYYY'));
+END LOOP;
+DBMS_OUTPUT.PUT_LINE('Rows: ' || c_report%ROWCOUNT);
+CLOSE c_report;
+END IF;
+EXCEPTION
+WHEN OTHERS THEN
+IF c_report%ISOPEN THEN
+CLOSE c_report;
+END IF;
+RAISE;
+END;
+/
