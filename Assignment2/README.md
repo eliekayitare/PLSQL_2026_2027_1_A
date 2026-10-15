@@ -1,56 +1,71 @@
-# Assignment 2: PL/SQL Fundamentals (Variables, Conditions and Loops)
+# Assignment 3: Cursors and Advanced Data Processing
 
-## What is in this folder
+Branch / file naming: `29059_20251SEN002_assignment3`
 
-- `29059_shema_remy_assignment2.sql` has every query and block, each one starting with the task comment header and explained with comments
-- `29059_shema_remy_assignment2.pdf` is the report with every query and block, a screenshot of each output and what I checked when testing
-- `README.md` is this file
+## Group members
 
-## The approach I used
+- Shema Remy, ID: 29059
+- Mugisha Freddy, ID: 20251SEN002
 
-Everything runs against the same schema from Assignment 1 in my XEPDB1 database (STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES and DEPARTMENTS)
+## Files
 
-Section A is plain SQL and every other task is an anonymous block that prints its results with DBMS_OUTPUT.PUT_LINE
+| File                                | Description                                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `README.md`                         | Assignment overview, testing notes, and instructions for running the SQL file                         |
+| `29059_20251SEN002_assignment3.sql` | SQL and PL/SQL code for tasks A1–G1                                                                   |
+| `29059_20251SEN002_assignment3.pdf` | Assignment report with code, output screenshots, testing notes, lessons learned, and challenges faced |
 
-I took the tasks one at a time and used exactly the construct each one asked for
+## How to run the .sql file
 
-- **A1(a):** a LEFT JOIN on employees so departments with no employees still show up, and a subquery for the course count so the employee rows are not repeated
-- **A1(b):** GROUP BY with HAVING, so only the departments where the salary bill is above the budget appear, along with the amount over budget
-- **B1 to B3:** plain variables first, then %TYPE with SELECT INTO, then %ROWTYPE for a whole employee row. Since DBMS_OUTPUT cannot print a BOOLEAN, I turn it into the text TRUE or FALSE before printing
-- **C1 to C3:** IF/ELSIF/ELSE chains, checked from the emptiest or smallest case to the biggest so only one message prints. NVL turns a missing commission into 0 so the maths still works
-- **D1 to D3:** a searched CASE for the grade (with the NULL check first), a simple CASE on department_name for the building code, and a CASE expression for the budget status
-- **E1:** a basic LOOP that adds courses from course_id 101 and uses EXIT WHEN once the total reaches 15 credits
-- **E2:** an explicit cursor and a WHILE loop that runs while rows are found
-- **E3:** a numeric FOR loop over student IDs 1001 to 1010 with two CASE statements and a counter for each performance label
-- **F1:** one block that combines everything, with %ROWTYPE, IF/ELSIF/ELSE, CASE and a FOR loop over Tom's department. The pay grade ranges are stated in a comment inside the block (1 >= 120,000 | 2 >= 100,000 | 3 >= 85,000 | 4 >= 65,000 | 5 below 65,000)
-- **G1:** one plain SQL query that gives the same figures as E2, using SUM(CASE ...) to count the high and low earners and KEEP (DENSE_RANK LAST ...) to pick the highest paid name, so no subquery is needed
+1. Enable output so that `DBMS_OUTPUT.PUT_LINE` messages are displayed: SET SERVEROUTPUT ON
+2. The file contains the tasks in sequence, from A1 through G1. Run the complete file to execute each task in order. A1 is a standalone SQL query; the other tasks are PL/SQL blocks or cursor-based reports.
 
-Variables that hold a column value use %TYPE or %ROWTYPE, and I did not hardcode anything I could get from the tables (the only fixed numbers are the IDs given in the task statements)
+3. For E1, change the value assigned to `v_report` and run the E1 block four times:
+   - `'HONOURS'`
+   - `'PROBATION'`
+   - `'NEW_INTAKE'`
+   - An invalid value such as `'TEST'`
 
-## Why joining EMPLOYEES and COURSES to DEPARTMENTS in the same query gives wrong counts
+4. B2 contains two separate blocks. Run both blocks separately to test student 1050 with course 999 and then course 105.
 
-If I join both EMPLOYEES and COURSES to DEPARTMENTS in the same query, every employee row is repeated once for each course in that department (and every course row once for each employee). COUNT and SUM then count the same rows many times, so the numbers come out too big. That is why I used a LEFT JOIN for employees and a separate subquery for the course count in A1(a)
+5. B1, both B2 blocks, and F1 end with `ROLLBACK`, so their test changes are undone rather than permanently saved.
 
-## How I tested
+## How I tested each task
 
-- I ran SET SERVEROUTPUT ON, then ran each block on its own against the XEPDB1 database
-- I compared each output with the sample layout in the assignment
-- I checked the logic by hand, for example the CASE ranges and the IF boundary values (like exactly 80,000 or exactly 25 seats)
-- I checked that E2 and G1 give the same numbers as the Computer Science row of A1(a)
-- I reran the blocks again after fixing number formats and screenshotted the new output
+- A1: I ran the query on its own. It returned 28 students, starting with Opal Turner (95) and ending with Leo Jackson (85), tied with Amy King at rank 27. Sara Robinson and Maya Perez both have an average of 93, so they share rank 5 and the next rank is 7.
 
-The screenshots and the full list of what I checked for each task are in the pdf report
+- A2: The block prints 15 lines (CS101 to ENG101) and then the counts: 11 Low Demand, 4 Moderate Demand, 0 High Demand. I checked CS301 by hand because its fill rate is exactly 20.0%, which is not below 20, so it counts as Moderate.
 
-## Lessons I learned
+  The FOR loop processes course IDs 101 to 115 and runs two queries per course: one SELECT INTO for course details and another COUNT(\*) query for enrollments, making approximately 30 queries in total. A single cursor FOR loop using a LEFT JOIN between COURSES and ENROLLMENTS, together with GROUP BY and COUNT, could calculate the same results more efficiently while retaining courses with no enrollments. The loop could then calculate each fill rate, demand label, and summary count from the returned rows.
 
-- %TYPE and %ROWTYPE save time, I do not have to guess data types and the code still works if a column changes
-- A searched CASE runs top to bottom and the first true condition wins, that is why the NULL check must come first in D1
-- NVL is useful whenever a value can be NULL, for example commission in C1 and the grade comparison in D1
-- Plain SQL can often do what a whole PL/SQL loop does (see E2 and G1), and in practice I would pick the SQL query for a simple summary like that because it is shorter and easier to read. PL/SQL makes more sense when you need step-by-step logic or many decisions in one process
+- B1: The output is `8 enrollment(s) marked as Completed` followed by `Changes rolled back`. The 8 matches the Mathematics courses (111 and 112), which have 4 graded enrollments each.
 
-## Challenges I faced
+- B2: Run 1 (student 1050, course 999) prints `No enrollment found for student 1050 in course 999`. Run 2 (student 1050, course 105) prints `Enrollment removed`, because student 1050 really is enrolled in 105 (score 90.5). Both runs end with `ROLLBACK`, so the row is back afterwards. The explanation of why `SQL%ISOPEN` is always FALSE is in the comment inside the block.
 
-- **Number format:** the format '999,999' shows ####### for amounts above 999,999. In E1 the final tuition is more than 2 million, so I changed it to 'FM9,999,999'
-- **Extra space:** the plain '999,999' format adds a leading space, so I used the FM format to match the sample layout
-- **Highest paid in F1:** because I skip Tom inside the loop, I had to check his own salary separately when finding the department highest
-- **Comments:** I added short comments to explain the steps, as the assignment asks
+- C1: It lists 12 students from the 2024-09-01 cohort, from GPA 3.9 down to 3.5, then `Total students: 12` and `Average GPA: 3.71`. Students with the same GPA can come in a different order, because the `ORDER BY` only uses GPA.
+
+- C2: The cursor state prints CLOSED, then OPEN, then the top 5 earners from Amy Professor (RWF 102,000) down to Kyle Researcher (RWF 89,250), then `Rows fetched: 5`, and CLOSED at the end. The 5 is only the number of rows fetched before the loop stopped, not the number of employees in the table.
+
+- D1: I checked the three rosters one by one:
+  - Introduction to Programming: 10 students, 10 graded, average 82.5
+  - PL/SQL Programming: 10 students, 8 graded, average 86.1, and the two ungraded students (Alice Johnson and Carol White) show `Not graded` at the bottom
+  - Machine Learning: 2 students, 2 graded, average 93.8
+
+- D2: It prints one section for each of the 6 departments with the average salary and the people above it. English has no employees, so it prints `No staff in this department`. The final line is `Total employees listed: 22`.
+
+- E1: I ran the block four times:
+  - `HONOURS`: 17 rows (GPA 3.7 and above)
+  - `PROBATION`: 8 rows (GPA below 3.0)
+  - `NEW_INTAKE`: 12 rows (the same students as in C1)
+  - Any other value: only `Unknown report type`, with no rows and no error
+
+- F1: Three enrollments in course 101 are curved (students 1008, 1040 and 1046), each by 3 points, and the block prints `Enrollments curved: 3`. No letter grade changes (for example 78.5 (B) becomes 81.5 (B)). The block then rolls back, so the scores are back to the original values. The order of the lines can differ because the cursor has no `ORDER BY`.
+
+- G1: The report covers all 10 Computer Science courses (CS101 to CS501) in course-code order. The summary at the end says 10 courses processed, highest average CS501 - Machine Learning (93.75), and 26 below-average students. CS202 (10 enrolled, 8 graded), CS402, and CS404 have fewer graded students than enrolled students because some scores are empty.
+
+## Notes
+
+- Every explicit cursor that is opened (C1, C2, E1, G1) is closed in the normal flow and also in the `EXCEPTION` section if it is still open.
+- Every `FETCH` loop has an `EXIT WHEN ...%NOTFOUND`.
+- Nothing is hardcoded that could be calculated, so averages and counts all come from the loops. Only the IDs and names given in the task statement are typed in.
+- Submission was done by pushing the branch only. Nothing was pushed to `main`.
