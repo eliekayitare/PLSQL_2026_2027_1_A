@@ -281,3 +281,128 @@ END IF;
 RAISE;
 END;
 /
+
+
+
+-- ===========================================
+-- TASK D1: Cursor FOR Loop with a Parameter - Course Roster
+-- Students: Cedrick Rukundo (27946) | Muhirwa Evase (27957)
+-- ===========================================
+-- c_roster takes one parameter, p_course_id, and returns that course's students.
+-- ORDER BY score DESC NULLS LAST puts the best scores first and ungraded students last
+-- (in Oracle, NULLs would come FIRST in a DESC sort without NULLS LAST).
+-- A small VARRAY holds the three course IDs, and the outer FOR loop goes through them.
+-- The cursor FOR loop opens, fetches and closes c_roster by itself for each course.
+-- Counters are reset for every course, and the average uses only graded scores.
+DECLARE
+TYPE t_course_ids IS VARRAY(3) OF courses.course_id%TYPE;
+v_courses t_course_ids := t_course_ids(101, 103, 110);
+
+CURSOR c_roster (p_course_id courses.course_id%TYPE) IS
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+e.score,
+e.grade
+FROM enrollments e
+JOIN students s ON s.student_id = e.student_id
+WHERE e.course_id = p_course_id
+ORDER BY e.score DESC NULLS LAST;
+
+v_course_name courses.course_name%TYPE;
+v_count       NUMBER;
+v_graded      NUMBER;
+v_sum         NUMBER;
+BEGIN
+FOR i IN 1 .. v_courses.COUNT LOOP
+SELECT course_name
+INTO v_course_name
+FROM courses
+WHERE course_id = v_courses(i);
+
+DBMS_OUTPUT.PUT_LINE('===== ' || v_course_name || ' (' || v_courses(i) || ') =====');
+
+v_count  := 0;
+v_graded := 0;
+v_sum    := 0;
+
+FOR r IN c_roster(v_courses(i)) LOOP
+v_count := v_count + 1;
+
+IF r.score IS NULL THEN
+DBMS_OUTPUT.PUT_LINE(v_count || '. ' || r.full_name || ' | Not graded');
+ELSE
+v_graded := v_graded + 1;
+v_sum    := v_sum + r.score;
+DBMS_OUTPUT.PUT_LINE(v_count || '. ' || r.full_name || ' | ' || r.score || ' (' || r.grade || ')');
+END IF;
+END LOOP;
+
+IF v_count = 0 THEN
+DBMS_OUTPUT.PUT_LINE('No students enrolled');
+ELSE
+DBMS_OUTPUT.PUT_LINE('Students: ' || v_count || ' | Graded: ' || v_graded);
+IF v_graded > 0 THEN
+DBMS_OUTPUT.PUT_LINE('Average of graded scores: ' || ROUND(v_sum / v_graded, 2));
+ELSE
+DBMS_OUTPUT.PUT_LINE('Average of graded scores: no graded scores yet');
+END IF;
+END IF;
+DBMS_OUTPUT.PUT_LINE(' ');
+END LOOP;
+END;
+/
+
+
+-- ===========================================
+-- TASK D2: Two-Parameter Cursor - Staff Above Their Department Average
+-- Students: Cedrick Rukundo (27946) | Muhirwa Evase (27957)
+-- ===========================================
+-- The outer cursor FOR loop goes through every department.
+-- For each one, a single-row SELECT INTO gets the number of staff and the average salary.
+-- The inner cursor takes two parameters: the department and a minimum salary.
+-- We pass the department's average as p_min_salary, so it only returns the people
+-- earning MORE than their own department's average.
+-- A department with no staff (English) skips the inner cursor and prints a message.
+DECLARE
+CURSOR c_depts IS
+SELECT department_name
+FROM departments
+ORDER BY department_id;
+
+CURSOR c_staff (p_department employees.department%TYPE,
+p_min_salary NUMBER) IS
+SELECT first_name || ' ' || last_name AS full_name, salary
+ FROM employees
+WHERE department = p_department
+AND salary > p_min_salary
+ORDER BY salary DESC;
+
+v_staff_count NUMBER;
+v_avg_salary  NUMBER;
+v_total       NUMBER := 0;
+BEGIN
+FOR d IN c_depts LOOP
+DBMS_OUTPUT.PUT_LINE('===== ' || d.department_name || ' =====');
+
+SELECT COUNT(*), AVG(salary)
+INTO v_staff_count, v_avg_salary
+FROM employees
+WHERE department = d.department_name;
+
+IF v_staff_count = 0 THEN
+DBMS_OUTPUT.PUT_LINE('No staff in this department');
+ELSE
+DBMS_OUTPUT.PUT_LINE('Average salary: RWF ' || TO_CHAR(v_avg_salary, 'FM999,990.00'));
+
+FOR s IN c_staff(d.department_name, v_avg_salary) LOOP
+v_total := v_total + 1;
+DBMS_OUTPUT.PUT_LINE('  ' || RPAD(s.full_name, 20) || ' RWF ' ||
+                             LPAD(TO_CHAR(s.salary, 'FM999,999'), 7) ||
+                             ' | +' || TO_CHAR(s.salary - v_avg_salary, 'FM999,990.00') || ' above average');
+END LOOP;
+END IF;
+DBMS_OUTPUT.PUT_LINE(' ');
+END LOOP;
+
+DBMS_OUTPUT.PUT_LINE('Total employees listed: ' || v_total);
+END;
+/
