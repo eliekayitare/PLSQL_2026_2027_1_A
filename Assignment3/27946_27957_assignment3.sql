@@ -6,7 +6,7 @@
 -- ============================================================
 
 SET SERVEROUTPUT ON
-
+SET VERIFY OFF
 
 -- ===========================================
 -- TASK A1: SQL Recap - Top Students by Average Score
@@ -665,3 +665,4 @@ END IF;
 RAISE;
 END;
 /
+
