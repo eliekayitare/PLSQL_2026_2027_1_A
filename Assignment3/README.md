@@ -1,4 +1,10 @@
 
+## Course Code and Name: INSY 8311 – Database Development with PL/SQL 
+## Assignment 3 Report: Cursors and Advanced Data Processing 
+## Student-1: IRAKOZE Nicole Promesse | ID: 29185
+## Student-2: MUTANGANA Joseph | ID: 29061
+
+
 ## Section A:Recap of Previous Chapters
 # Task A1
 
@@ -36,3 +42,40 @@ In this task, I declared a parameterized cursor that retrieves students enrolled
 ### Task D2
 
 In this task, I used an outer cursor FOR loop to process each department and calculate its average salary. I then used a second parameterized cursor to retrieve employees earning more than their department's average salary and display how much their salaries exceeded the average. I also handled departments without staff and calculated the total number of employees listed across all departments.
+
+
+## Section E:  Cursor Variables
+
+### Task E
+
+In this task we used the variables as specfied, such as variable of sys_ref_cursor to create the reference cursor
+, and v_report to holr what kind of report cursor will hold. 
+then we used if/else condion to check for valid report and open cursor to hold the query that performs the logic 
+to display the report.
+
+We used the %rowcount to show the total number of rows fetched.
+
+And we used the loop to iterate through the cursor so that it displays the result based on report selected
+We also used the dbms_output.put_line() function to display the outout to the screen.
+
+and finaly we closed the cursor.
+
+## Challenges we faced 
+
+At first we were not understanding that the v_report will be the variable to hold the report type like
+HONOURS, then later in condition we check using the v_report.
+
+## Section F: FOR UPDATE and WHERE CURRENT OF
+
+### Task F
+
+In this task, based what we were asked, we created `cursor` to get student ID , score and grade 
+from enrollments table where those rows matches the given course id of 101.
+
+We declare cursod for upodate score, grade, so that we get notified when somene else is updating same rows as our cursor.
+
+To be able to keep track of orginal values before update,we used different variables to old old values, and other variables
+to hold new values.
+
+FOR `UPDATE` locks the selected rows to prevent others from changing them
+while we work on them. Locks are released after COMMIT or `ROLLBACK`.
