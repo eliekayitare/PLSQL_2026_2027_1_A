@@ -30,7 +30,7 @@ it will always be false.
 We used the explicit cursor on this question. The cursor followed the DECLARE,OPEN,FETCH,CLOSE inside the LOOP. 
 
 ### C2 - 
-A cursor lists employees by salary, highest first. `%ISOPEN` is printed before OPEN, after OPEN and after CLOSE. The loop uses `%ROWCOUNT` to number each line and to stop after 5 rows. After the loop `%ROWCOUNT` is 5 because it counts the rows fetched so far, not the rows in the table.
+We declared the cursor but before opening the cursor we used an implicit cursor to check if it is open. We used %ROWCOUNT to list the top 5 earners and to exit the loop
 
 ## Section D: Cursor FOR Loops and Cursors with Parameters
 
