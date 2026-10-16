@@ -339,66 +339,51 @@ END IF;
 END;
 /
 
--- ############ Section F: FOR UPDATE and WHERE CURRENT OF ############
+-- ############ Section F: ############
 
 -- ===========================================
--- TASK F1: FOR UPDATE and WHERE CURRENT OF: score curve for course 101
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
+-- TASK F1: 
 -- ===========================================
--- Purpose: Apply the course 101 score curve with FOR UPDATE and WHERE CURRENT OF, then roll back.
+/* We declare a cursor for graded enrollments in course 101 with scores below 80 and use FOR UPDATE OF score, grade to lock 
+the selected rows so other transactions cannot modify them while we apply the curve. In the cursor FOR loop, we add 3 
+points without allowing the score to exceed 100, recalculate the letter grade using the given scale, and use WHERE 
+CURRENT OF to update the exact row currently  fetched by the cursor. SQL%ROWCOUNT counts the enrollments updated. 
+ROLLBACK undoes the changes and releases the row locks; otherwise, the locks remain until the transaction is committed 
+or rolled back.
+*/
+
 DECLARE
-  -- FOR UPDATE OF locks the selected rows so nobody else can change them while we work
-  CURSOR c_curve IS
-    SELECT student_id, score, grade
-    FROM   enrollments
-    WHERE  course_id = 101
-    AND    score IS NOT NULL
-    AND    score < 80
-    FOR UPDATE OF score, grade;
+CURSOR c_curve IS SELECT student_id, score, grade
+FROM enrollments WHERE course_id = 101 AND score IS NOT NULL
+AND score < 80 FOR UPDATE OF score, grade;
 
-  v_new_score enrollments.score%TYPE;
-  v_new_grade enrollments.grade%TYPE;
-  v_curved    PLS_INTEGER := 0;
+v_new_score enrollments.score%TYPE;
+v_new_grade enrollments.grade%TYPE;
+v_count NUMBER := 0;
 BEGIN
-  FOR r IN c_curve LOOP
-    v_new_score := LEAST(r.score + 3, 100);  -- 3 extra points, never above 100
-
-    -- Letter grade recalculated with the Assignment 2 scale
-    v_new_grade := CASE
-                     WHEN v_new_score >= 90 THEN 'A'
-                     WHEN v_new_score >= 80 THEN 'B'
-                     WHEN v_new_score >= 70 THEN 'C'
-                     WHEN v_new_score >= 60 THEN 'D'
-                     ELSE 'F'
-                   END;
-
-    -- Update exactly the row the cursor is positioned on
-    UPDATE enrollments
-    SET    score = v_new_score,
-           grade = v_new_grade
-    WHERE  CURRENT OF c_curve;
-
-    v_curved := v_curved + 1;
-    DBMS_OUTPUT.PUT_LINE('Student ' || r.student_id || ': ' ||
-                         TO_CHAR(r.score, 'FM990.0') || ' (' || r.grade || ') -> ' ||
-                         TO_CHAR(v_new_score, 'FM990.0') || ' (' || v_new_grade || ')');
-  END LOOP;
-
-  DBMS_OUTPUT.PUT_LINE('Enrollments curved: ' || v_curved);
-
-  -- FOR UPDATE protects against lost updates: other sessions cannot modify or lock these rows
-  -- until we finish, so the score we read is still the score we update.
-  -- The row locks are released when the transaction ends, i.e. at COMMIT or ROLLBACK.
-  -- COMMIT would have made the curve permanent; ROLLBACK undoes it and releases the locks.
-  ROLLBACK;
-  DBMS_OUTPUT.PUT_LINE('Changes rolled back');
-EXCEPTION
-  WHEN OTHERS THEN
-    ROLLBACK;                                -- also releases the locks if an error occurs
-    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
-    RAISE;
+FOR r IN c_curve LOOP
+v_new_score := LEAST(r.score + 3, 100);
+IF v_new_score >= 90 THEN
+v_new_grade := 'A';
+ELSIF v_new_score >= 80 THEN
+v_new_grade := 'B';
+ELSIF v_new_score >= 70 THEN
+v_new_grade := 'C';
+ELSIF v_new_score >= 60 THEN
+v_new_grade := 'D';
+ELSE
+v_new_grade := 'F';
+END IF;
+UPDATE enrollments SET score = v_new_score, grade = v_new_grade WHERE CURRENT OF c_curve;
+DBMS_OUTPUT.PUT_LINE('Student ' || r.student_id || ': ' ||r.score || ' (' || r.grade || ') -> ' ||
+v_new_score || ' (' || v_new_grade || ')');
+v_count := v_count + 1;
+END LOOP;
+DBMS_OUTPUT.PUT_LINE('Total enrollments curved: ' || v_count);
+ROLLBACK;
 END;
 /
+
 
 -- ############ Section G: Combined Challenge ############
 
