@@ -7,8 +7,9 @@
 -- ===========================================
 -- TASK A1: 
 -- ===========================================
--- List students with at least one graded enrollment and an average of 85 or more, ranked by average.
--- Full name, graded course count, rounded average, best score and rank
+/* We joined STUDENTS to ENROLLMENTS, keeping only where SCORE is not null  in WHERE, then GROUP BY student. 
+We used  85 filter with HAVING because it depends on an aggregate. RANK() OVER (ORDER BY AVG(score) DESC) is evaluated after 
+grouping, so it can rank the grouped rows directly. Students with the same average receive the same rank because we used RANK */
 SELECT s.first_name || ' ' || s.last_name   AS full_name,
 COUNT(e.score) AS graded_courses,
 ROUND(AVG(e.score), 1) AS avg_score,
