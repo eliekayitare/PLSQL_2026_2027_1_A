@@ -70,32 +70,26 @@ END;
 -- ############ Section B: Implicit Cursors ############
 
 -- ===========================================
--- TASK B1: Implicit cursor: SQL%FOUND and SQL%ROWCOUNT
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
+-- TASK B1: 
 -- ===========================================
--- Purpose: Mark graded Mathematics enrollments as Completed, report the result with SQL%FOUND/ROWCOUNT, then roll back.
+/*As the assignment says, we update the enrollments table and change the status for enrollments for graded enrollments(these are 
+enrollments that have grades that are not null) and the department is Mathematics. So we also used the subquery instead of 
+doing any join or setting the course id numbers. Here we had to use implicit cursors like SQL%FOUND that returns TRUE when the 
+SQL statement has run and SQL%ROWCOUNT returns a number of rows that have been affected by the sql statement. We used a ROLLBACK 
+that reverses what we had done before. The update statement is reversed and it returns the original state of the enrollments. */
 DECLARE
-  v_rows PLS_INTEGER;                        -- copy of SQL%ROWCOUNT, taken straight after the UPDATE
+v_rows NUMBER:=0;
 BEGIN
-  UPDATE enrollments
-  SET    status = 'Completed'
-  WHERE  score IS NOT NULL                   -- graded enrollments only
-  AND    course_id IN (SELECT course_id
-                       FROM   courses
-                       WHERE  department = 'Mathematics');   -- no hardcoded course IDs
-
-  -- Read the implicit cursor attributes immediately after the UPDATE
-  IF SQL%FOUND THEN
-    v_rows := SQL%ROWCOUNT;
-    DBMS_OUTPUT.PUT_LINE(v_rows || ' enrollment(s) marked as Completed');
-  ELSE
+UPDATE enrollments SET status='Completed' WHERE grade IS NOT NULL AND course_id 
+IN (SELECT course_id FROM courses WHERE department='Mathematics');
+IF SQL%FOUND THEN 
+    v_rows:=SQL%ROWCOUNT;
+    DBMS_OUTPUT.PUT_LINE(v_rows||' enrollments(s) marked as Completed');
+ELSE 
     DBMS_OUTPUT.PUT_LINE('No enrollments updated');
-  END IF;
-
-  -- COMMIT would have made the update permanent and released the locks;
-  -- ROLLBACK undoes it so the database stays identical to the lab setup.
-  ROLLBACK;
-  DBMS_OUTPUT.PUT_LINE('Changes rolled back');
+END IF;
+ROLLBACK;
+ DBMS_OUTPUT.PUT_LINE('Changes rolled back');
 END;
 /
 
