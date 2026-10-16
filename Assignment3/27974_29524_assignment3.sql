@@ -94,34 +94,43 @@ END;
 /
 
 -- ===========================================
--- TASK B2 (Run 1: student 1050, course 999): Implicit cursor: SQL%NOTFOUND
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
+-- TASK B2:
 -- ===========================================
--- Purpose: Delete one enrollment, report the result with SQL%NOTFOUND, then roll back. (Run 1: student 1050, course 999)
-DECLARE
-  v_student_id enrollments.student_id%TYPE := 1050;
-  v_course_id  enrollments.course_id%TYPE  := 999;
-BEGIN
-  DELETE FROM enrollments
-  WHERE  student_id = v_student_id
-  AND    course_id  = v_course_id;
-
-  -- SQL%NOTFOUND is TRUE when the DELETE removed no row
-  IF SQL%NOTFOUND THEN
-    DBMS_OUTPUT.PUT_LINE('No enrollment found for student ' || v_student_id ||
-                         ' in course ' || v_course_id);
-  ELSE
-    DBMS_OUTPUT.PUT_LINE('Enrollment removed');
-  END IF;
-
-  -- COMMIT would have made the delete permanent; ROLLBACK restores the row.
-  ROLLBACK;
-
-  -- Why SQL%ISOPEN is always FALSE: an implicit cursor is opened, executed and closed
-  -- automatically by Oracle inside the single DML statement itself. By the time the next
-  -- PL/SQL statement runs, the cursor has already been closed, so SQL%ISOPEN is always FALSE.
+/*We declare the two variables for each run but with the first the student_id is 1050 and course_id is 999 then the second 
+we change the course_id to 105. Using implicit cursors, the first run didn’t find the student with those values so it 
+displayed the message as seen in the output but luckily the second run found some values and it made then run and displayed 
+as seen in the output. Why SQL%ISOPEN is always FALSE: an implicit cursor is opened, executed and closed automatically so
+it will always be false*/
+DECLARE  ------RUN 1 
+v_student_id enrollments.student_id%TYPE:=1050;
+v_course_id enrollments.course_id%TYPE:=999;
+BEGIN 
+DELETE FROM enrollments WHERE student_id=v_student_id AND course_id=v_course_id; 
+IF SQL%NOTFOUND THEN 
+    dbms_output.put_line('No enrollment found for student '||v_student_id||' in course '||v_course_id);
+ELSIF SQL%FOUND THEN 
+    dbms_output.put_line('Enrollment Removed');
+END IF;
+ROLLBACK;
 END;
 /
+DECLARE ----RUN 2
+v_student_id enrollments.student_id%TYPE:=1050;
+v_course_id enrollments.course_id%TYPE:=105;
+BEGIN 
+DELETE FROM enrollments WHERE student_id=v_student_id AND course_id=v_course_id; 
+IF SQL%NOTFOUND THEN 
+    dbms_output.put_line('No enrollment found for student '||v_student_id||' in course '||v_course_id);
+ELSIF SQL%FOUND THEN 
+    dbms_output.put_line('Enrollment Removed');
+END IF;
+ROLLBACK;
+END;
+/
+
+
+
+
 
 -- ===========================================
 -- TASK B2 (Run 2: student 1050, course 105): Implicit cursor: SQL%NOTFOUND
