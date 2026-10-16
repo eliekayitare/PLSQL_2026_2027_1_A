@@ -251,64 +251,44 @@ END;
 
 
 -- ===========================================
--- TASK D2: Nested cursors: staff above their department average
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
+-- TASK D2: 
 -- ===========================================
--- Purpose: List employees earning above their department average using an outer cursor and a two-parameter cursor.
+/*We use an outer cursor FOR loop to process every department. A parameterized cursor accepts the department name and
+minimum salary, returning employees earning more than their department's average salary. We calculate the average salary
+for each department and pass it to the parameterized cursor. The cursor FOR loop automatically opens, fetches and closes
+the cursor. Departments without staff display the required message. Finally, we print the total number of employees listed.*/
+
 DECLARE
-  -- Outer cursor: every department, including those with no staff
-  CURSOR c_dept IS
-    SELECT department_id, department_name
-    FROM   departments
-    ORDER  BY department_name;
-
-  -- Inner cursor with two parameters: employees of one department paid above a minimum
-  CURSOR c_above (p_department employees.department_id%TYPE,
-                  p_min_salary employees.salary%TYPE) IS
-    SELECT first_name || ' ' || last_name AS full_name,
-           salary
-    FROM   employees
-    WHERE  department_id = p_department
-    AND    salary > p_min_salary
-    ORDER  BY salary DESC;
-
-  v_staff   PLS_INTEGER;                     -- head count of the department
-  v_avg     NUMBER;                          -- average salary of the department
-  v_listed  PLS_INTEGER;                     -- employees listed for this department
-  v_total   PLS_INTEGER := 0;                -- employees listed across all departments
+CURSOR c_high_salary(p_department departments.department_name%TYPE,
+p_min_salary employees.salary%TYPE) IS
+SELECT first_name, last_name, salary
+FROM employees WHERE department = p_department AND salary > p_min_salary;
+v_average_salary employees.salary%TYPE;
+v_count NUMBER := 0;
+v_department_count NUMBER;
 BEGIN
-  FOR d IN c_dept LOOP
-    -- AVG over zero rows returns NULL (not an error), COUNT returns 0
-    SELECT COUNT(*), AVG(salary)
-    INTO   v_staff, v_avg
-    FROM   employees
-    WHERE  department_id = d.department_id;
-
-    DBMS_OUTPUT.PUT_LINE('=== ' || d.department_name || ' ===');
-
-    IF v_staff = 0 THEN
-      DBMS_OUTPUT.PUT_LINE('  No staff in this department');
-    ELSE
-      DBMS_OUTPUT.PUT_LINE('  Average salary: ' || TO_CHAR(v_avg, 'FM999999990.00'));
-      v_listed := 0;
-
-      -- Pass the department and its average to the parameterised cursor
-      FOR e IN c_above(d.department_id, v_avg) LOOP
-        v_listed := v_listed + 1;
-        DBMS_OUTPUT.PUT_LINE('  ' || RPAD(e.full_name, 25) || ' Salary ' || e.salary ||
-                             ' | above average by ' || TO_CHAR(e.salary - v_avg, 'FM999999990.00'));
-      END LOOP;
-
-      IF v_listed = 0 THEN
-        DBMS_OUTPUT.PUT_LINE('  No employee earns above the average');
-      END IF;
-      v_total := v_total + v_listed;
-    END IF;
-  END LOOP;
-
-  DBMS_OUTPUT.PUT_LINE('Total employees listed across all departments: ' || v_total);
+FOR d IN (SELECT department_name FROM departments) LOOP
+SELECT AVG(salary), COUNT(*)INTO v_average_salary, v_department_count
+FROM employees
+WHERE department = d.department_name;
+DBMS_OUTPUT.PUT_LINE('Department: ' || d.department_name);
+DBMS_OUTPUT.PUT_LINE('------------------------------');
+IF v_department_count = 0 THEN
+DBMS_OUTPUT.PUT_LINE('No staff in this department');
+ELSE
+FOR e IN c_high_salary(d.department_name,v_average_salary) LOOP
+DBMS_OUTPUT.PUT_LINE(e.first_name || ' ' || e.last_name ||' | Salary: ' 
+|| e.salary ||' | Above average by: ' ||ROUND(e.salary - v_average_salary, 2));
+v_count := v_count + 1;
+END LOOP;
+END IF;
+DBMS_OUTPUT.PUT_LINE(' ');
+END LOOP;
+DBMS_OUTPUT.PUT_LINE('Total employees listed: ' || v_count);
 END;
 /
+
+
 
 -- ############ Section E: Cursor Variables ############
 
