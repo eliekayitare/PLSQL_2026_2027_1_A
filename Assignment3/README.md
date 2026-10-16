@@ -8,9 +8,9 @@ Semigabo Irakoze Klevis IDs: 27974 and Ishimwe Divin 29524
 We joined STUDENTS to ENROLLMENTS, keeping only where SCORE is not null  in WHERE, then GROUP BY student. We used  85 filter with HAVING because it depends on an aggregate. RANK() OVER (ORDER BY AVG(score) DESC) is evaluated after grouping, so it can rank the grouped rows directly. Students with the same receive the same rank because we used RANK
 Number of students returned: N=28 
 
-### A2 - Course fill rate with SELECT INTO
-A numeric FOR loop goes through course IDs 101 to 115. For each course one `SELECT INTO` reads the code, credits and capacity, and another counts the enrollments. The fill rate is enrolled divided by max students times 100. A `CASE` gives the label (Low, Moderate or High Demand) and `IF` statements add to a counter for each label, which are printed after the loop.
-Why it runs one query per course: the loop repeats the same SELECT statements for every course ID, so 15 courses need about 30 separate queries. A cursor (an explicit cursor or a cursor FOR loop over one joined, grouped query) would read all courses in a single pass and be more efficient.
+### A2 
+The code uses a FOR loop where it reads details for courses with course_id from 101 to 105. It reads the course ID, credits, and maximum number of students per course for each course and then for each course, we used CASE WHEN to label each course by how many students are enrolled in the course (FROM the enrollments table) compared to the maximum students a course can have. We also added an IF to always add courses according to their label so that the program counts courses in each label category.
+Why it runs one query per course: the loop repeats the same SELECT statements for every course ID.  A cursor would read all courses in a single pass and be more efficient for many items. 
 
 ## Section B: Implicit Cursors
 
