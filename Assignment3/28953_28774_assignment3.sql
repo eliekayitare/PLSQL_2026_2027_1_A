@@ -1,11 +1,4 @@
 -- INSY 8311 - Assignment 3: Cursors and Advanced Data Processing
--- COLUMN NAMES (verified against user_tab_columns):
---   STUDENTS    (student_id, first_name, last_name, email, gpa, enrollment_date)
---   COURSES     (course_id, course_code, course_name, credits, department, instructor, max_students)
---   ENROLLMENTS (enrollment_id, student_id, course_id, score, grade, status)
---   EMPLOYEES   (employee_id, first_name, last_name, salary, department  <- text, matches departments.department_name)
---   DEPARTMENTS (department_id, department_name)
--- Run in SQL Developer with "Run Script" (F5). Run each block separately for screenshots.
 -- ##########################################################################
 SET SERVEROUTPUT ON
 
