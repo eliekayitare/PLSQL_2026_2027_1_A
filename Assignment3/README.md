@@ -12,10 +12,10 @@ Number of students returned: N=28
 The code uses a FOR loop where it reads details for courses with course_id from 101 to 105. It reads the course ID, credits, and maximum number of students per course for each course and then for each course, we used CASE WHEN to label each course by how many students are enrolled in the course (FROM the enrollments table) compared to the maximum students a course can have. We also added an IF to always add courses according to their label so that the program counts courses in each label category.
 Why it runs one query per course: the loop repeats the same SELECT statements for every course ID.  A cursor would read all courses in a single pass and be more efficient for many items. 
 
-## Section B: Implicit Cursors
+## Section B: 
 
-### B1 - SQL%FOUND and SQL%ROWCOUNT
-One `UPDATE` sets the status to 'Completed' for graded enrollments in Mathematics courses, found with a subquery on `courses.department`. Right after it, `SQL%FOUND` and `SQL%ROWCOUNT` decide which message prints and how many rows were updated. The block ends with `ROLLBACK`.
+### B1 
+As the assignment says, we update the enrollments table and change the status for enrollments for graded enrollments(these are enrollments that have grades that are not null) and the department is Mathematics. So we also used the subquery instead of doing any join or setting the course id numbers. Here we had to use implicit cursors like SQL%FOUND that returns TRUE when the SQL statement has run and SQL%ROWCOUNT returns a number of rows that have been affected by the sql statement. We used a ROLLBACK that reverses what we had done before. The update statement is reversed and it returns the original state of the enrollments.
 
 ### B2 - SQL%NOTFOUND
 Two variables hold the student ID and course ID, and a `DELETE` removes the matching enrollment. `SQL%NOTFOUND` chooses between 'No enrollment found...' and 'Enrollment removed'. It is run twice (student 1050 with course 999, then student 1050 with course 105) and each run ends with `ROLLBACK`. `SQL%ISOPEN` is always FALSE because Oracle closes the implicit cursor as soon as the statement finishes.
