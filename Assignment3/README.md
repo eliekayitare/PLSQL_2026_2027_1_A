@@ -49,10 +49,15 @@ the cursor. Departments without staff display the required message. Finally, we 
 ### E1 
 We use SYS_REFCURSOR because one cursor variable can be opened for different queries depending on the value of v_report. IF/ELSIF selects the correct query, and all queries return the same four columns so they can be fetched using one common loop. We use FETCH to retrieve each row into variables and EXIT WHEN v_cursor%NOTFOUND to stop when there are no more rows. The %ROWCOUNT attribute gives the number of rows fetched. The cursor is closed after printing the results. If the report type is invalid, the program prints 'Unknown report type' without opening or fetching from the cursor.
 
-## Section F: FOR UPDATE and WHERE CURRENT OF
+## Section F: 
 
-### F1 - Score curve for course 101
-A cursor selects the graded enrollments of course 101 with a score below 80 and locks them with `FOR UPDATE OF score, grade`. In a cursor FOR loop each score gets 3 extra points (never above 100), the letter grade is recalculated with a `CASE`, and `UPDATE ... WHERE CURRENT OF` changes the current row. Each change is printed, then the number of curved enrollments, and the block ends with `ROLLBACK`. The locks protect the rows from other sessions and are released at COMMIT or ROLLBACK.
+### F1
+We declare a cursor for graded enrollments in course 101 with scores below 80 and use FOR UPDATE OF score, grade to lock 
+the selected rows so other transactions cannot modify them while we apply the curve. In the cursor FOR loop, we add 3 
+points without allowing the score to exceed 100, recalculate the letter grade using the given scale, and use WHERE 
+CURRENT OF to update the exact row currently  fetched by the cursor. SQL%ROWCOUNT counts the enrollments updated. 
+ROLLBACK undoes the changes and releases the row locks; otherwise, the locks remain until the transaction is committed 
+or rolled back.
 
 ## Section G: Combined Challenge
 
