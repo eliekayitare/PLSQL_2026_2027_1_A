@@ -24,12 +24,12 @@ displayed the message as seen in the output but luckily the second run found som
 as seen in the output. Why SQL%ISOPEN is always FALSE: an implicit cursor is opened, executed and closed automatically so
 it will always be false.
 
-## Section C: Explicit Cursors and Cursor Attributes
+## Section C: 
 
-### C1 - OPEN, FETCH, CLOSE with %ROWTYPE
-An explicit cursor returns the students of the 2024-09-01 cohort ordered by GPA from highest to lowest. A `%ROWTYPE` record receives each row. A basic loop with `FETCH` and `EXIT WHEN %NOTFOUND` prints the numbered list, and the student count and GPA total are accumulated in the loop so the average is calculated without `AVG`. The cursor is closed after the loop and in the exception handler.
+### C1 
+We used the explicit cursor on this question. The cursor followed the DECLARE,OPEN,FETCH,CLOSE inside the LOOP. 
 
-### C2 - Cursor attributes
+### C2 - 
 A cursor lists employees by salary, highest first. `%ISOPEN` is printed before OPEN, after OPEN and after CLOSE. The loop uses `%ROWCOUNT` to number each line and to stop after 5 rows. After the loop `%ROWCOUNT` is 5 because it counts the rows fetched so far, not the rows in the table.
 
 ## Section D: Cursor FOR Loops and Cursors with Parameters
