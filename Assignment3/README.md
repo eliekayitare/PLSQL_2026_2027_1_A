@@ -38,8 +38,11 @@ We declared the cursor but before opening the cursor we used an implicit cursor 
 We used parameterised cursor that accepts a course ID and returns the full name, score and grade of each enrolled student and also ORDER BY DESC NULLS LAST sorts scores from highest to lowest, placing ungraded students last.The average is calculated using graded scores only, and division by zero is avoided by checking whether any students have been graded.
 
 
-### D2 - Staff above their department average
-An outer cursor FOR loop goes through the departments. For each one the block calculates the number of staff and the average salary. A second cursor with parameters `p_department` and `p_min_salary` returns the employees earning more than the average, which are printed with how far above the average they are. Departments without staff print 'No staff in this department', and a final line shows the total of employees listed.
+### D2
+We use an outer cursor FOR loop to process every department. A parameterized cursor accepts the department name and
+minimum salary, returning employees earning more than their department's average salary. We calculate the average salary
+for each department and pass it to the parameterized cursor. The cursor FOR loop automatically opens, fetches and closes
+the cursor. Departments without staff display the required message. Finally, we print the total number of employees listed.
 
 ## Section E: Cursor Variables
 
