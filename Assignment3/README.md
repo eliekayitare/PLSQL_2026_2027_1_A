@@ -59,7 +59,12 @@ CURRENT OF to update the exact row currently  fetched by the cursor. SQL%ROWCOUN
 ROLLBACK undoes the changes and releases the row locks; otherwise, the locks remain until the transaction is committed 
 or rolled back.
 
-## Section G: Combined Challenge
+## Section G: 
 
-### G1 - Computer Science course performance report
-An explicit outer cursor (OPEN, FETCH, CLOSE) goes through the Computer Science courses in course_code order. For each course an inner cursor with the parameter `p_course_id` is read with a cursor FOR loop to count enrolled and graded students and to find the minimum, maximum and average score. A `CASE` labels the course (Strong, Satisfactory, Needs Attention or No results yet). The inner cursor is read a second time to list the students below the course average. After the last course a summary shows the courses processed, the course with the highest average and the total number of below-average students.
+### G1 
+We used an explicit outer cursor with OPEN, FETCH and CLOSE to process Computer Science courses in course_code order, 
+and a  parameterized inner cursor FOR loop to retrieve each course's enrollments. Inside the loops, we count enrolled and 
+graded students, calculate the minimum, maximum and average of graded scores, and identify students scoring below the course
+average. CASE assigns a performance label based on the average, or 'No results yet' if no scores are graded. We also track 
+the number of courses processed, the course with the highest average, and the total number of below-average students for the 
+final summary. All statistics are calculated inside the loops without a separate aggregate query
