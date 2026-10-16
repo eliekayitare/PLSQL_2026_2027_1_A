@@ -17,8 +17,12 @@ Why it runs one query per course: the loop repeats the same SELECT statements fo
 ### B1 
 As the assignment says, we update the enrollments table and change the status for enrollments for graded enrollments(these are enrollments that have grades that are not null) and the department is Mathematics. So we also used the subquery instead of doing any join or setting the course id numbers. Here we had to use implicit cursors like SQL%FOUND that returns TRUE when the SQL statement has run and SQL%ROWCOUNT returns a number of rows that have been affected by the sql statement. We used a ROLLBACK that reverses what we had done before. The update statement is reversed and it returns the original state of the enrollments.
 
-### B2 - SQL%NOTFOUND
-Two variables hold the student ID and course ID, and a `DELETE` removes the matching enrollment. `SQL%NOTFOUND` chooses between 'No enrollment found...' and 'Enrollment removed'. It is run twice (student 1050 with course 999, then student 1050 with course 105) and each run ends with `ROLLBACK`. `SQL%ISOPEN` is always FALSE because Oracle closes the implicit cursor as soon as the statement finishes.
+### B2 
+We declare the two variables for each run but with the first the student_id is 1050 and course_id is 999 then the second 
+we change the course_id to 105. Using implicit cursors, the first run didn’t find the student with those values so it 
+displayed the message as seen in the output but luckily the second run found some values and it made then run and displayed 
+as seen in the output. Why SQL%ISOPEN is always FALSE: an implicit cursor is opened, executed and closed automatically so
+it will always be false.
 
 ## Section C: Explicit Cursors and Cursor Attributes
 
