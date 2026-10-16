@@ -5,7 +5,7 @@ Semigabo Irakoze Klevis IDs: 27974 and Ishimwe Divin 29524
 ## Section A:
 
 ### A1 
-A plain SQL query joins students to their enrollments and keeps only graded rows. It groups by student to get the number of graded courses, the average (rounded to 1 decimal) and the highest score. HAVING keeps averages of 85 or more, and RANK() ranks the students by average. The result is ordered by that rank.
+We joined STUDENTS to ENROLLMENTS, keeping only where SCORE is not null  in WHERE, then GROUP BY student. We used  85 filter with HAVING because it depends on an aggregate. RANK() OVER (ORDER BY AVG(score) DESC) is evaluated after grouping, so it can rank the grouped rows directly. Students with the same receive the same rank because we used RANK
 Number of students returned: N=28 
 
 ### A2 - Course fill rate with SELECT INTO
