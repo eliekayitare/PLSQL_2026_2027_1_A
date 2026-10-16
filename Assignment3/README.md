@@ -65,7 +65,7 @@ The tasks are organised into Sections A–G. Each task contains a SQL query or P
 - `ROLLBACK` helps preserve the original lab data when testing changes.
 - Clear comments and well-organised output make PL/SQL code easier to understand and verify.
 
-## 6. Challenges Addressed
+## 6. Challenges Faced
 
 - Using the cursor technique required by each task.
 - Ensuring each PL/SQL block can be executed independently.
