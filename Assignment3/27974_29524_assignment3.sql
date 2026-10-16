@@ -188,65 +188,67 @@ CLOSE emp_c;
 END;
 /
 
--- ############ Section D: Cursor FOR Loops and Cursors with Parameters ############
+-- ############ Section D:  ############
 
 -- ===========================================
--- TASK D1: Cursor with a parameter and cursor FOR loop: course roster
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
+-- TASK D1: 
 -- ===========================================
--- Purpose: Print a roster for courses 101, 103 and 110 using a parameterised cursor and cursor FOR loops.
+/*We used parameterised cursor that accepts a course ID and returns the full name, score and grade of each enrolled student 
+and also ORDER BY DESC NULLS LAST sorts scores from highest to lowest, placing ungraded students last.The average 
+is calculated using graded scores only, and division by zero is avoided by checking whether any students have been graded.*/
+
 DECLARE
-  -- Parameterised cursor: the same query is reused for every course
-  CURSOR c_roster (p_course_id courses.course_id%TYPE) IS
-    SELECT s.first_name || ' ' || s.last_name AS full_name,
-           e.score,
-           e.grade
-    FROM   enrollments e
-    JOIN   students s ON s.student_id = e.student_id
-    WHERE  e.course_id = p_course_id
-    ORDER  BY e.score DESC NULLS LAST, full_name;   -- highest first, ungraded last
+CURSOR pmt_c(p_course_id courses.course_id%TYPE) IS
+SELECT s.first_name || ' ' || s.last_name AS full_name,e.score,e.grade
+FROM enrollments e
+JOIN students s ON s.student_id = e.student_id
+WHERE e.course_id = p_course_id
+ORDER BY e.score DESC NULLS LAST;
+v_course_name courses.course_name%TYPE;
+v_count       NUMBER;
+v_graded      NUMBER;
+v_total_score NUMBER;
+v_average     NUMBER;
 
-  TYPE t_id_list IS VARRAY(3) OF courses.course_id%TYPE;
-  v_ids    t_id_list := t_id_list(101, 103, 110);   -- the three courses to report on
-
-  v_cname  courses.course_name%TYPE;
-  v_total  PLS_INTEGER;                       -- students in the course
-  v_graded PLS_INTEGER;                       -- students with a score
-  v_sum    NUMBER;                            -- sum of graded scores
 BEGIN
-  FOR i IN 1 .. v_ids.COUNT LOOP
-    SELECT course_name INTO v_cname FROM courses WHERE course_id = v_ids(i);
+FOR i IN 101..110 LOOP
+IF i IN (101, 103, 110) THEN
+SELECT course_name INTO v_course_name FROM courses WHERE course_id = i;
+v_count := 0;
+v_graded := 0;
+v_total_score := 0;
+DBMS_OUTPUT.PUT_LINE('Course: ' || v_course_name);
+DBMS_OUTPUT.PUT_LINE('------------------------------');
 
-    DBMS_OUTPUT.PUT_LINE('=== Course ' || v_ids(i) || ': ' || v_cname || ' ===');
-    v_total := 0;  v_graded := 0;  v_sum := 0;
+FOR r IN pmt_c(i) LOOP
+v_count := v_count + 1;
 
-    -- Cursor FOR loop: opens, fetches and closes c_roster automatically
-    FOR r IN c_roster(v_ids(i)) LOOP
-      v_total := v_total + 1;
-      IF r.score IS NULL THEN
-        DBMS_OUTPUT.PUT_LINE('  ' || RPAD(r.full_name, 25) || ' Not graded');
-      ELSE
-        v_graded := v_graded + 1;
-        v_sum    := v_sum + r.score;
-        DBMS_OUTPUT.PUT_LINE('  ' || RPAD(r.full_name, 25) || ' ' ||
-                             LPAD(TO_CHAR(r.score, 'FM990.0'), 6) || '  ' || r.grade);
-      END IF;
-    END LOOP;
-
-    IF v_total = 0 THEN
-      DBMS_OUTPUT.PUT_LINE('  No students enrolled');
-    ELSE
-      DBMS_OUTPUT.PUT_LINE('  Students: ' || v_total || ' | Graded: ' || v_graded ||
-                           ' | Average of graded scores: ' ||
-                           CASE WHEN v_graded > 0
-                                THEN TO_CHAR(v_sum / v_graded, 'FM990.0')
-                                ELSE 'n/a'
-                           END);
-    END IF;
-    DBMS_OUTPUT.PUT_LINE(' ');
-  END LOOP;
+IF r.score IS NOT NULL THEN
+v_graded := v_graded + 1;
+v_total_score := v_total_score + r.score;
+DBMS_OUTPUT.PUT_LINE(r.full_name || ' | Score: ' || r.score ||' | Grade: ' || r.grade);
+ELSE
+DBMS_OUTPUT.PUT_LINE(r.full_name || ' | Score: Not graded' ||' | Grade: ' || r.grade);
+END IF;
+END LOOP;
+IF v_count = 0 THEN
+DBMS_OUTPUT.PUT_LINE('No students enrolled');
+ELSE
+IF v_graded > 0 THEN
+v_average := v_total_score / v_graded;
+DBMS_OUTPUT.PUT_LINE('Average score: ' || ROUND(v_average, 2));
+ELSE
+DBMS_OUTPUT.PUT_LINE('Average score: No graded scores');
+END IF;
+DBMS_OUTPUT.PUT_LINE('Number of students: ' || v_count);
+DBMS_OUTPUT.PUT_LINE('Number graded: ' || v_graded);
+END IF;
+DBMS_OUTPUT.PUT_LINE(' ');
+END IF;
+END LOOP;
 END;
 /
+
 
 -- ===========================================
 -- TASK D2: Nested cursors: staff above their department average
