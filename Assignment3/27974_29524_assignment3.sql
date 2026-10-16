@@ -127,89 +127,34 @@ END IF;
 ROLLBACK;
 END;
 /
-
-
-
-
+-- ############ Section C:############
 
 -- ===========================================
--- TASK B2 (Run 2: student 1050, course 105): Implicit cursor: SQL%NOTFOUND
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
+-- TASK C1: 
 -- ===========================================
--- Purpose: Delete one enrollment, report the result with SQL%NOTFOUND, then roll back. (Run 2: student 1050, course 105)
+/* We used the explicit cursor on this question. The cursor followed the DECLARE,OPEN,FETCH,CLOSE inside the LOOP.  */
 DECLARE
-  v_student_id enrollments.student_id%TYPE := 1050;
-  v_course_id  enrollments.course_id%TYPE  := 105;
+CURSOR c_cohort IS SELECT student_id,first_name,last_name,email,gpa FROM students
+WHERE enrollment_date= DATE '2024-09-01' ORDER BY gpa DESC;
+v_rec c_cohort%ROWTYPE;
+v_count_students NUMBER:=0;
+avg_gpa NUMBER;
+total_gpa NUMBER:=0;
 BEGIN
-  DELETE FROM enrollments
-  WHERE  student_id = v_student_id
-  AND    course_id  = v_course_id;
-
-  -- SQL%NOTFOUND is TRUE when the DELETE removed no row
-  IF SQL%NOTFOUND THEN
-    DBMS_OUTPUT.PUT_LINE('No enrollment found for student ' || v_student_id ||
-                         ' in course ' || v_course_id);
-  ELSE
-    DBMS_OUTPUT.PUT_LINE('Enrollment removed');
-  END IF;
-
-  -- COMMIT would have made the delete permanent; ROLLBACK restores the row.
-  ROLLBACK;
-
-  -- Why SQL%ISOPEN is always FALSE: an implicit cursor is opened, executed and closed
-  -- automatically by Oracle inside the single DML statement itself. By the time the next
-  -- PL/SQL statement runs, the cursor has already been closed, so SQL%ISOPEN is always FALSE.
-END;
-/
-
--- ############ Section C: Explicit Cursors and Cursor Attributes ############
-
--- ===========================================
--- TASK C1: Explicit cursor with OPEN-FETCH-CLOSE and %ROWTYPE
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
--- ===========================================
--- Purpose: Print the 2024-09-01 cohort with an explicit cursor (OPEN, FETCH, CLOSE) and compute the average GPA in the loop.
-DECLARE
-  -- Cursor: every student of the 2024-09-01 cohort, best GPA first
-  CURSOR c_cohort IS
-    SELECT student_id,
-           first_name || ' ' || last_name AS full_name,
-           email,
-           gpa
-    FROM   students
-    WHERE  enrollment_date = DATE '2024-09-01'
-    ORDER  BY gpa DESC;
-
-  v_rec     c_cohort%ROWTYPE;                -- one record that matches the cursor's columns
-  v_count   PLS_INTEGER := 0;                -- number of students, counted inside the loop
-  v_gpa_sum NUMBER      := 0;                -- running GPA total, used to compute the average
-BEGIN
-  OPEN c_cohort;                             -- run the query
-  LOOP
-    FETCH c_cohort INTO v_rec;               -- get the next row
-    EXIT WHEN c_cohort%NOTFOUND;             -- stop when there are no more rows
-
-    v_count   := v_count + 1;
-    v_gpa_sum := v_gpa_sum + v_rec.gpa;
-
-    DBMS_OUTPUT.PUT_LINE(v_count || '. ' || v_rec.full_name || ' (' || v_rec.student_id ||
-                         ') | ' || v_rec.email || ' | GPA ' || TO_CHAR(v_rec.gpa, 'FM0.0'));
-  END LOOP;
-  CLOSE c_cohort;                            -- always close what you open
-
-  DBMS_OUTPUT.PUT_LINE('Total students: ' || v_count);
-  IF v_count > 0 THEN
-    DBMS_OUTPUT.PUT_LINE('Cohort average GPA: ' || TO_CHAR(v_gpa_sum / v_count, 'FM0.00'));
-  ELSE
-    DBMS_OUTPUT.PUT_LINE('Cohort average GPA: n/a (no students)');
-  END IF;
-EXCEPTION
-  WHEN OTHERS THEN
-    IF c_cohort%ISOPEN THEN                  -- close the cursor even when an error occurs
-      CLOSE c_cohort;
-    END IF;
-    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
-    RAISE;
+OPEN c_cohort;
+LOOP
+FETCH c_cohort INTO v_rec;
+EXIT WHEN c_cohort%NOTFOUND;
+v_count_students:=v_count_students+1;
+total_gpa:=total_gpa+v_rec.gpa;
+dbms_output.put_line(v_count_students||'. '||v_rec.first_name||' '||v_rec.last_name||' '||v_rec.student_id||' | '||v_rec.email
+||' | GPA: '||v_rec.gpa);
+END LOOP;
+CLOSE c_cohort;
+avg_gpa:=total_gpa/v_count_students;
+dbms_output.put_line('--------------------------------------');
+dbms_output.put_line('Total number of students: '||v_count_students);
+dbms_output.put_line('Cohort''s Average GPA: '||avg_gpa);
 END;
 /
 
