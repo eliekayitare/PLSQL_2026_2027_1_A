@@ -46,8 +46,8 @@ the cursor. Departments without staff display the required message. Finally, we 
 
 ## Section E: Cursor Variables
 
-### E1 - One cursor, three reports
-A `SYS_REFCURSOR` variable is opened for a different query depending on `v_report`: HONOURS (GPA 3.7 or more), PROBATION (GPA below 3.0) or NEW_INTAKE (enrolled on or after 1 September 2024). Any other value prints 'Unknown report type' and the cursor is not opened. All queries return the same columns, so one loop fetches and prints the rows. The row count comes from the cursor variable's `%ROWCOUNT` before it is closed. The block is run once for each of the four cases.
+### E1 
+We use SYS_REFCURSOR because one cursor variable can be opened for different queries depending on the value of v_report. IF/ELSIF selects the correct query, and all queries return the same four columns so they can be fetched using one common loop. We use FETCH to retrieve each row into variables and EXIT WHEN v_cursor%NOTFOUND to stop when there are no more rows. The %ROWCOUNT attribute gives the number of rows fetched. The cursor is closed after printing the results. If the report type is invalid, the program prints 'Unknown report type' without opening or fetching from the cursor.
 
 ## Section F: FOR UPDATE and WHERE CURRENT OF
 
