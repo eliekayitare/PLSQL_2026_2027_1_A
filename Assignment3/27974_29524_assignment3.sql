@@ -159,56 +159,32 @@ END;
 /
 
 -- ===========================================
--- TASK C2: Cursor attributes: %ISOPEN, %ROWCOUNT, %NOTFOUND
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
+-- TASK C2: 
 -- ===========================================
--- Purpose: Show the top 5 earners and the cursor state using %ISOPEN and %ROWCOUNT.
+--We declared the cursor but before opening the cursor we used an implicit cursor to check if it is open
+--We used %ROWCOUNT to list the top 5 earners and to exit the loop
+
 DECLARE
-  CURSOR c_top IS
-    SELECT employee_id,
-           first_name || ' ' || last_name AS full_name,
-           salary
-    FROM   employees
-    ORDER  BY salary DESC;                   -- highest earners first
-
-  v_emp c_top%ROWTYPE;
-
-  -- Small helper so the three state lines print the same way
-  PROCEDURE show_state(p_when IN VARCHAR2) IS
-  BEGIN
-    IF c_top%ISOPEN THEN
-      DBMS_OUTPUT.PUT_LINE('Cursor state ' || p_when || ': OPEN');
-    ELSE
-      DBMS_OUTPUT.PUT_LINE('Cursor state ' || p_when || ': CLOSED');
-    END IF;
-  END show_state;
+CURSOR emp_c IS SELECT first_name,last_name,salary FROM employees ORDER BY salary DESC;
+v_rec emp_c%ROWTYPE;
 BEGIN
-  show_state('before OPEN');                 -- 1st state check: not opened yet
-  OPEN c_top;
-  show_state('after OPEN');                  -- 2nd state check: now open
-
-  LOOP
-    FETCH c_top INTO v_emp;
-    EXIT WHEN c_top%NOTFOUND;                -- safety exit if the table has fewer than 5 rows
-    -- %ROWCOUNT = number of rows fetched so far, so it numbers the lines
-    DBMS_OUTPUT.PUT_LINE(c_top%ROWCOUNT || '. ' || v_emp.full_name ||
-                         ' (' || v_emp.employee_id || ') | Salary ' || v_emp.salary);
-    EXIT WHEN c_top%ROWCOUNT >= 5;           -- %ROWCOUNT also stops the loop at 5 rows
-  END LOOP;
-
-  -- %ROWCOUNT after the loop is the number of rows FETCHED SO FAR (5), not the number of
-  -- employees in the table: the loop stopped early, so the remaining rows were never fetched.
-  DBMS_OUTPUT.PUT_LINE('%ROWCOUNT after the loop: ' || c_top%ROWCOUNT);
-
-  CLOSE c_top;
-  show_state('after CLOSE');                 -- 3rd state check: closed again
-EXCEPTION
-  WHEN OTHERS THEN
-    IF c_top%ISOPEN THEN
-      CLOSE c_top;
-    END IF;
-    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
-    RAISE;
+IF emp_c%ISOPEN THEN
+DBMS_OUTPUT.PUT_LINE('The cursor is open');
+ELSE
+DBMS_OUTPUT.PUT_LINE('The cursor is not yet open');
+END IF;
+OPEN emp_c;
+IF emp_c%ISOPEN THEN
+DBMS_OUTPUT.PUT_LINE('The cursor is now open');
+END IF;
+LOOP 
+FETCH emp_c INTO v_rec;
+EXIT WHEN emp_c%NOTFOUND;
+dbms_output.put_line(emp_c%ROWCOUNT||' '||v_rec.first_name||' '||v_rec.last_name||' '||v_rec.salary);
+EXIT WHEN emp_c%ROWCOUNT>=5;
+END LOOP;
+dbms_output.put_line('The count of %ROWCOUNT after closing the cursor: '||emp_c%ROWCOUNT);
+CLOSE emp_c;
 END;
 /
 
