@@ -290,253 +290,52 @@ END;
 
 
 
--- ############ Section E: Cursor Variables ############
+-- ############ Section E: ############
 
 -- ===========================================
--- TASK E1 (Case 1: HONOURS): Cursor variable (SYS_REFCURSOR): one cursor, three reports
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
+-- TASK E1 
 -- ===========================================
--- Purpose: Open one SYS_REFCURSOR for a different query per report type and print the rows with one common loop. (Case 1: HONOURS)
+/*We use SYS_REFCURSOR because one cursor variable can be opened for different queries depending on the value of v_report. 
+    IF/ELSIF selects the correct query, and all queries return the same four columns so they can be fetched using one 
+common loop. We use FETCH to retrieve each row into variables and EXIT WHEN v_cursor%NOTFOUND to stop when there are
+ no more rows. The %ROWCOUNT attribute gives the number of rows fetched. The cursor is closed after printing the 
+results. If the report type is invalid, the program prints 'Unknown report type' without opening or fetching from the 
+cursor. We will just change the line to HONOURS, PROBATION,NEW_INTAKE and unknown value
+*/
 DECLARE
-  v_cur     SYS_REFCURSOR;                   -- cursor variable, can point at different queries
-  v_report  VARCHAR2(20) := 'HONOURS';         -- HONOURS, PROBATION or NEW_INTAKE
-  v_id      students.student_id%TYPE;
-  v_name    VARCHAR2(100);
-  v_gpa     students.gpa%TYPE;
-  v_date    students.enrollment_date%TYPE;
-  v_valid   BOOLEAN := TRUE;                 -- FALSE when the report type is unknown
+v_cursor SYS_REFCURSOR;
+v_report VARCHAR2(20) := 'XYZ';
+v_student_id students.student_id%TYPE;
+v_full_name VARCHAR2(100);
+v_gpa students.gpa%TYPE;
+v_enrollment_date students.enrollment_date%TYPE;
+
 BEGIN
-  DBMS_OUTPUT.PUT_LINE('Report: ' || v_report);
-
-  -- Each branch opens the SAME cursor variable for a different query with the same four columns
-  IF v_report = 'HONOURS' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  gpa >= 3.7
-      ORDER  BY gpa DESC;
-  ELSIF v_report = 'PROBATION' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  gpa < 3.0
-      ORDER  BY gpa ASC;
-  ELSIF v_report = 'NEW_INTAKE' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  enrollment_date >= DATE '2024-09-01'
-      ORDER  BY enrollment_date DESC;
-  ELSE
-    v_valid := FALSE;                        -- the cursor is never opened in this case
-    DBMS_OUTPUT.PUT_LINE('Unknown report type');
-  END IF;
-
-  IF v_valid THEN
-    -- One common loop prints the rows whichever query was opened
-    LOOP
-      FETCH v_cur INTO v_id, v_name, v_gpa, v_date;
-      EXIT WHEN v_cur%NOTFOUND;
-      DBMS_OUTPUT.PUT_LINE(v_cur%ROWCOUNT || '. ' || v_id || ' | ' || RPAD(v_name, 25) ||
-                           ' | GPA ' || TO_CHAR(v_gpa, 'FM0.0') ||
-                           ' | Enrolled ' || TO_CHAR(v_date, 'YYYY-MM-DD'));
-    END LOOP;
-    DBMS_OUTPUT.PUT_LINE('Rows returned: ' || v_cur%ROWCOUNT);
-    CLOSE v_cur;
-  END IF;
-EXCEPTION
-  WHEN OTHERS THEN
-    IF v_cur%ISOPEN THEN
-      CLOSE v_cur;
-    END IF;
-    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
-    RAISE;
-END;
-/
-
--- ===========================================
--- TASK E1 (Case 2: PROBATION): Cursor variable (SYS_REFCURSOR): one cursor, three reports
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
--- ===========================================
--- Purpose: Open one SYS_REFCURSOR for a different query per report type and print the rows with one common loop. (Case 2: PROBATION)
-DECLARE
-  v_cur     SYS_REFCURSOR;                   -- cursor variable, can point at different queries
-  v_report  VARCHAR2(20) := 'PROBATION';         -- HONOURS, PROBATION or NEW_INTAKE
-  v_id      students.student_id%TYPE;
-  v_name    VARCHAR2(100);
-  v_gpa     students.gpa%TYPE;
-  v_date    students.enrollment_date%TYPE;
-  v_valid   BOOLEAN := TRUE;                 -- FALSE when the report type is unknown
-BEGIN
-  DBMS_OUTPUT.PUT_LINE('Report: ' || v_report);
-
-  -- Each branch opens the SAME cursor variable for a different query with the same four columns
-  IF v_report = 'HONOURS' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  gpa >= 3.7
-      ORDER  BY gpa DESC;
-  ELSIF v_report = 'PROBATION' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  gpa < 3.0
-      ORDER  BY gpa ASC;
-  ELSIF v_report = 'NEW_INTAKE' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  enrollment_date >= DATE '2024-09-01'
-      ORDER  BY enrollment_date DESC;
-  ELSE
-    v_valid := FALSE;                        -- the cursor is never opened in this case
-    DBMS_OUTPUT.PUT_LINE('Unknown report type');
-  END IF;
-
-  IF v_valid THEN
-    -- One common loop prints the rows whichever query was opened
-    LOOP
-      FETCH v_cur INTO v_id, v_name, v_gpa, v_date;
-      EXIT WHEN v_cur%NOTFOUND;
-      DBMS_OUTPUT.PUT_LINE(v_cur%ROWCOUNT || '. ' || v_id || ' | ' || RPAD(v_name, 25) ||
-                           ' | GPA ' || TO_CHAR(v_gpa, 'FM0.0') ||
-                           ' | Enrolled ' || TO_CHAR(v_date, 'YYYY-MM-DD'));
-    END LOOP;
-    DBMS_OUTPUT.PUT_LINE('Rows returned: ' || v_cur%ROWCOUNT);
-    CLOSE v_cur;
-  END IF;
-EXCEPTION
-  WHEN OTHERS THEN
-    IF v_cur%ISOPEN THEN
-      CLOSE v_cur;
-    END IF;
-    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
-    RAISE;
-END;
-/
-
--- ===========================================
--- TASK E1 (Case 3: NEW_INTAKE): Cursor variable (SYS_REFCURSOR): one cursor, three reports
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
--- ===========================================
--- Purpose: Open one SYS_REFCURSOR for a different query per report type and print the rows with one common loop. (Case 3: NEW_INTAKE)
-DECLARE
-  v_cur     SYS_REFCURSOR;                   -- cursor variable, can point at different queries
-  v_report  VARCHAR2(20) := 'NEW_INTAKE';         -- HONOURS, PROBATION or NEW_INTAKE
-  v_id      students.student_id%TYPE;
-  v_name    VARCHAR2(100);
-  v_gpa     students.gpa%TYPE;
-  v_date    students.enrollment_date%TYPE;
-  v_valid   BOOLEAN := TRUE;                 -- FALSE when the report type is unknown
-BEGIN
-  DBMS_OUTPUT.PUT_LINE('Report: ' || v_report);
-
-  -- Each branch opens the SAME cursor variable for a different query with the same four columns
-  IF v_report = 'HONOURS' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  gpa >= 3.7
-      ORDER  BY gpa DESC;
-  ELSIF v_report = 'PROBATION' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  gpa < 3.0
-      ORDER  BY gpa ASC;
-  ELSIF v_report = 'NEW_INTAKE' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  enrollment_date >= DATE '2024-09-01'
-      ORDER  BY enrollment_date DESC;
-  ELSE
-    v_valid := FALSE;                        -- the cursor is never opened in this case
-    DBMS_OUTPUT.PUT_LINE('Unknown report type');
-  END IF;
-
-  IF v_valid THEN
-    -- One common loop prints the rows whichever query was opened
-    LOOP
-      FETCH v_cur INTO v_id, v_name, v_gpa, v_date;
-      EXIT WHEN v_cur%NOTFOUND;
-      DBMS_OUTPUT.PUT_LINE(v_cur%ROWCOUNT || '. ' || v_id || ' | ' || RPAD(v_name, 25) ||
-                           ' | GPA ' || TO_CHAR(v_gpa, 'FM0.0') ||
-                           ' | Enrolled ' || TO_CHAR(v_date, 'YYYY-MM-DD'));
-    END LOOP;
-    DBMS_OUTPUT.PUT_LINE('Rows returned: ' || v_cur%ROWCOUNT);
-    CLOSE v_cur;
-  END IF;
-EXCEPTION
-  WHEN OTHERS THEN
-    IF v_cur%ISOPEN THEN
-      CLOSE v_cur;
-    END IF;
-    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
-    RAISE;
-END;
-/
-
--- ===========================================
--- TASK E1 (Case 4: unknown value (XYZ)): Cursor variable (SYS_REFCURSOR): one cursor, three reports
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
--- ===========================================
--- Purpose: Open one SYS_REFCURSOR for a different query per report type and print the rows with one common loop. (Case 4: unknown value (XYZ))
-DECLARE
-  v_cur     SYS_REFCURSOR;                   -- cursor variable, can point at different queries
-  v_report  VARCHAR2(20) := 'XYZ';         -- HONOURS, PROBATION or NEW_INTAKE
-  v_id      students.student_id%TYPE;
-  v_name    VARCHAR2(100);
-  v_gpa     students.gpa%TYPE;
-  v_date    students.enrollment_date%TYPE;
-  v_valid   BOOLEAN := TRUE;                 -- FALSE when the report type is unknown
-BEGIN
-  DBMS_OUTPUT.PUT_LINE('Report: ' || v_report);
-
-  -- Each branch opens the SAME cursor variable for a different query with the same four columns
-  IF v_report = 'HONOURS' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  gpa >= 3.7
-      ORDER  BY gpa DESC;
-  ELSIF v_report = 'PROBATION' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  gpa < 3.0
-      ORDER  BY gpa ASC;
-  ELSIF v_report = 'NEW_INTAKE' THEN
-    OPEN v_cur FOR
-      SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
-      FROM   students
-      WHERE  enrollment_date >= DATE '2024-09-01'
-      ORDER  BY enrollment_date DESC;
-  ELSE
-    v_valid := FALSE;                        -- the cursor is never opened in this case
-    DBMS_OUTPUT.PUT_LINE('Unknown report type');
-  END IF;
-
-  IF v_valid THEN
-    -- One common loop prints the rows whichever query was opened
-    LOOP
-      FETCH v_cur INTO v_id, v_name, v_gpa, v_date;
-      EXIT WHEN v_cur%NOTFOUND;
-      DBMS_OUTPUT.PUT_LINE(v_cur%ROWCOUNT || '. ' || v_id || ' | ' || RPAD(v_name, 25) ||
-                           ' | GPA ' || TO_CHAR(v_gpa, 'FM0.0') ||
-                           ' | Enrolled ' || TO_CHAR(v_date, 'YYYY-MM-DD'));
-    END LOOP;
-    DBMS_OUTPUT.PUT_LINE('Rows returned: ' || v_cur%ROWCOUNT);
-    CLOSE v_cur;
-  END IF;
-EXCEPTION
-  WHEN OTHERS THEN
-    IF v_cur%ISOPEN THEN
-      CLOSE v_cur;
-    END IF;
-    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
-    RAISE;
+IF v_report = 'HONOURS' THEN
+OPEN v_cursor FOR
+SELECT student_id,first_name || ' ' || last_name AS full_name,gpa,enrollment_date FROM students
+WHERE gpa >= 3.7 ORDER BY gpa DESC;
+ELSIF v_report = 'PROBATION' THEN
+OPEN v_cursor FOR
+SELECT student_id,first_name || ' ' || last_name AS full_name,gpa,enrollment_date FROM students
+WHERE gpa < 3.0 ORDER BY gpa ASC;
+ELSIF v_report = 'NEW_INTAKE' THEN
+OPEN v_cursor FOR
+SELECT student_id,first_name || ' ' || last_name AS full_name,gpa,enrollment_date FROM students
+WHERE enrollment_date >= DATE '2024-09-01' ORDER BY enrollment_date DESC;
+ELSE
+DBMS_OUTPUT.PUT_LINE('Unknown report type');
+END IF;
+IF v_report IN ('HONOURS', 'PROBATION', 'NEW_INTAKE') THEN
+LOOP
+FETCH v_cursor
+INTO v_student_id, v_full_name, v_gpa, v_enrollment_date;
+EXIT WHEN v_cursor%NOTFOUND;
+DBMS_OUTPUT.PUT_LINE(v_student_id || ' | ' ||v_full_name || ' | GPA: ' ||v_gpa || ' | Enrolled: ' ||TO_CHAR(v_enrollment_date, 'DD-MON-YYYY'));
+END LOOP;
+DBMS_OUTPUT.PUT_LINE('Total rows: ' || v_cursor%ROWCOUNT);
+CLOSE v_cursor;
+END IF;
 END;
 /
 
