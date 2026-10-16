@@ -17,80 +17,53 @@ MAX(e.score) AS highest_score,
 RANK() OVER (ORDER BY AVG(e.score) DESC) AS avg_rank   -
 FROM   students s
 JOIN   enrollments e ON e.student_id = s.student_id
-WHERE  e.score IS NOT NULL                  -- only graded enrollments count
+WHERE  e.score IS NOT NULL                  
 GROUP  BY s.student_id, s.first_name, s.last_name
-HAVING AVG(e.score) >= 85                   -- checks  only students averaging 85 or more
+HAVING AVG(e.score) >= 85     
 ORDER  BY avg_rank, full_name;
 
 -- ===========================================
--- TASK A2: PL/SQL fundamentals: course fill rate (no cursors)
--- Student: Klevis and [Partner Name] | ID: 27974 and 29524
+-- TASK A2: 
 -- ===========================================
--- Purpose: Loop over courses 101 to 115 with SELECT INTO, compute fill rate, label demand and count each label.
+/*The code uses a FOR loop where it reads details for courses with course_id from 101 to 105. 
+It reads the course ID, credits, and maximum number of students per course for each course and then for each course, 
+we used CASE WHEN to label each course by how many students are enrolled in the course (FROM the enrollments table) 
+compared to the maximum students a course can have. We also added an IF to always add courses according to their label 
+so that the program counts courses in each label category. */
 DECLARE
-  v_code      courses.course_code%TYPE;      -- receives course_code from the SELECT INTO
-  v_credits   courses.credits%TYPE;
-  v_max       courses.max_students%TYPE;
-  v_enrolled  PLS_INTEGER;                   -- result of COUNT(*), no table column to anchor to
-  v_fill      NUMBER(6,1);                   -- fill rate in percent, 1 decimal place
-  v_label     VARCHAR2(20);
-  v_low       PLS_INTEGER := 0;              -- counters for each demand label
-  v_moderate  PLS_INTEGER := 0;
-  v_high      PLS_INTEGER := 0;
+v_course_id courses.course_id%TYPE;
+v_credits courses.credits%TYPE;
+v_max courses.max_students%TYPE;
+v_enrolled NUMBER;
+fill_rate NUMBER;
+v_label VARCHAR2(100);
+v_low NUMBER:=0;
+v_moderate NUMBER:=0;
+v_high NUMBER:=0;
+
 BEGIN
-  DBMS_OUTPUT.PUT_LINE('Code       Credits  Enrolled  Fill %   Label');
-  DBMS_OUTPUT.PUT_LINE('---------------------------------------------------');
-
-  FOR v_id IN 101 .. 115 LOOP                -- numeric FOR loop over the course IDs
-    BEGIN
-      -- Query 1 for this course: course details (exactly one row per course_id)
-      SELECT course_code, credits, max_students
-      INTO   v_code, v_credits, v_max
-      FROM   courses
-      WHERE  course_id = v_id;
-
-      -- Query 2 for this course: number of enrolled students
-      SELECT COUNT(*)
-      INTO   v_enrolled
-      FROM   enrollments
-      WHERE  course_id = v_id;
-
-      -- Fill rate, guarding against a zero or NULL capacity
-      IF v_max IS NOT NULL AND v_max > 0 THEN
-        v_fill := ROUND(v_enrolled / v_max * 100, 1);
-      ELSE
-        v_fill := 0;
-      END IF;
-
-      -- Label the course with a CASE expression
-      v_label := CASE
-                   WHEN v_fill < 20 THEN 'Low Demand'
-                   WHEN v_fill < 50 THEN 'Moderate Demand'
-                   ELSE 'High Demand'
-                 END;
-
-      -- Keep a running count for each label with IF statements
-      IF v_label = 'Low Demand' THEN
-        v_low := v_low + 1;
-      ELSIF v_label = 'Moderate Demand' THEN
-        v_moderate := v_moderate + 1;
-      ELSE
-        v_high := v_high + 1;
-      END IF;
-
-      DBMS_OUTPUT.PUT_LINE(RPAD(v_code, 10) || ' ' || LPAD(v_credits, 7) || '  ' ||
-                           LPAD(v_enrolled, 8) || '  ' || LPAD(TO_CHAR(v_fill, 'FM990.0'), 6) ||
-                           '   ' || v_label);
-    EXCEPTION
-      WHEN NO_DATA_FOUND THEN
-        DBMS_OUTPUT.PUT_LINE('Course ' || v_id || ' not found');
-    END;
-  END LOOP;
-
-  DBMS_OUTPUT.PUT_LINE('---------------------------------------------------');
-  DBMS_OUTPUT.PUT_LINE('Low Demand courses      : ' || v_low);
-  DBMS_OUTPUT.PUT_LINE('Moderate Demand courses : ' || v_moderate);
-  DBMS_OUTPUT.PUT_LINE('High Demand courses     : ' || v_high);
+FOR i IN 101..105 LOOP
+SELECT course_id,credits,max_students INTO v_course_id,v_credits,v_max FROM courses WHERE course_id=i;
+SELECT COUNT(*) INTO v_enrolled FROM enrollments WHERE course_id=i;
+fill_rate:=ROUND((v_enrolled/v_max)*100,1);
+v_label:= CASE 
+WHEN fill_rate<20 THEN 'Low Demand'
+WHEN fill_rate BETWEEN 20 AND 49.9 THEN 'Moderate Demand'
+WHEN fill_rate>=50 THEN 'High Demand'
+END;
+IF v_label='Low Demand' THEN
+v_low:=v_low+1;
+ELSIF v_label='Moderate Demand' THEN
+v_moderate:=v_moderate+1;
+ELSIF v_label='High Demand' THEN 
+v_high:=v_high+1;
+END IF;
+DBMS_OUTPUT.PUT_LINE('Course Code: '||v_course_id||' '||'Credits: '||v_credits||' '||'Number of enrolled students: '||v_enrolled||' '
+||'Fill rate: '||fill_rate||' '||'Label: '||v_label);
+END LOOP;
+DBMS_OUTPUT.PUT_LINE('LOW DEMAND COURSES: '||v_low);
+DBMS_OUTPUT.PUT_LINE('MODERATE DEMAND COURSES: '||v_moderate);
+DBMS_OUTPUT.PUT_LINE('HIGH DEMAND COURSES: '||v_high);
 END;
 /
 
