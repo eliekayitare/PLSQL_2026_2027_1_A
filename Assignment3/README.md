@@ -32,10 +32,11 @@ We used the explicit cursor on this question. The cursor followed the DECLARE,OP
 ### C2 - 
 We declared the cursor but before opening the cursor we used an implicit cursor to check if it is open. We used %ROWCOUNT to list the top 5 earners and to exit the loop
 
-## Section D: Cursor FOR Loops and Cursors with Parameters
+## Section D: 
 
-### D1 - Course roster
-One cursor with the parameter `p_course_id` returns name, score and grade for a course, with ungraded students last. For courses 101, 103 and 110 the block prints a heading, then a cursor FOR loop prints one line per student ('Not graded' for a NULL score). It then prints the number of students, the number graded and the average of graded scores, or 'No students enrolled' for an empty course.
+### D1 
+We used parameterised cursor that accepts a course ID and returns the full name, score and grade of each enrolled student and also ORDER BY DESC NULLS LAST sorts scores from highest to lowest, placing ungraded students last.The average is calculated using graded scores only, and division by zero is avoided by checking whether any students have been graded.
+
 
 ### D2 - Staff above their department average
 An outer cursor FOR loop goes through the departments. For each one the block calculates the number of staff and the average salary. A second cursor with parameters `p_department` and `p_min_salary` returns the employees earning more than the average, which are printed with how far above the average they are. Departments without staff print 'No staff in this department', and a final line shows the total of employees listed.
