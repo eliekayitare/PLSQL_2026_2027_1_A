@@ -54,44 +54,8 @@ The tasks are organised into Sections A–G. Each task contains a SQL query or P
 - Row-by-row updates using `FOR UPDATE` and `WHERE CURRENT OF`.
 - Aggregation, ranking, NULL handling, exception handling, and formatted output with `DBMS_OUTPUT`.
 
-## 5. Requirements
 
-- Access to an Oracle Database environment.
-- An Oracle SQL tool that supports PL/SQL blocks, such as Oracle SQL Developer.
-- The assignment database tables and data required by the queries, including `STUDENTS`, `ENROLLMENTS`, `COURSES`, `EMPLOYEES`, and `DEPARTMENTS`.
-- Permission to query the tables and, where required, update or delete rows within a transaction.
-
-> **Note:** This README describes the work in the submitted assignment. It does not include the database schema or setup scripts.
-
-## 6. How to Run
-
-1. Open Oracle SQL Developer and connect to the database containing the assignment tables.
-2. Open the SQL worksheet for the task you want to run.
-3. Copy the relevant SQL query or PL/SQL block from the assignment.
-4. Enable `DBMS_OUTPUT` in SQL Developer so that output from `DBMS_OUTPUT.PUT_LINE` can be viewed.
-5. Execute the statement or PL/SQL block and inspect the output.
-6. For Task E1, change the value of `v_report` to `HONOURS`, `PROBATION`, `NEW_INTAKE`, or an unsupported value to reproduce the four demonstrated runs.
-7. For Task B2, run both student/course combinations shown in the assignment.
-8. Compare the results with the output screenshots included in the assignment.
-
-Run each block in the appropriate database environment. Tasks B1, B2, and F1 contain `ROLLBACK` statements to restore the affected lab data after their demonstrations. Do not remove these statements unless you intentionally want to keep the changes and understand the consequences.
-
-## 7. Expected Results
-
-When the required tables and data are available, the scripts produce results such as:
-
-- Ranked students whose average score is at least 85.
-- Course enrollment fill rates and demand classifications.
-- Messages showing whether DML statements affected rows and how many.
-- Student cohort and employee reports.
-- Course rosters and department salary comparisons.
-- Student reports selected through a `SYS_REFCURSOR`.
-- Course 101 score-curve details, with changes rolled back afterward.
-- A Computer Science course performance summary.
-
-Exact output depends on the data in the database.
-
-## 8. Lessons Learned
+## 5. Lessons Learned
 
 - Cursors allow PL/SQL to process query results one row at a time.
 - Different cursor techniques suit different tasks: implicit cursors for individual DML statements, explicit cursors for controlled fetching, cursor `FOR` loops for simpler iteration, parameterised cursors for reusable queries, and `SYS_REFCURSOR` for choosing a query at runtime.
@@ -101,7 +65,7 @@ Exact output depends on the data in the database.
 - `ROLLBACK` helps preserve the original lab data when testing changes.
 - Clear comments and well-organised output make PL/SQL code easier to understand and verify.
 
-## 9. Challenges Addressed
+## 6. Challenges Addressed
 
 - Using the cursor technique required by each task.
 - Ensuring each PL/SQL block can be executed independently.
@@ -109,6 +73,6 @@ Exact output depends on the data in the database.
 - Performing calculations inside loops for the combined course report.
 - Capturing output for the required test cases, including multiple runs for Tasks B2 and E1.
 
-## 10. Conclusion
+## 7. Conclusion
 
-Assignment 3 demonstrates practical use of SQL and PL/SQL for database reporting, cursor-based processing, conditional logic, and controlled data modification. Completing the tasks strengthens understanding of cursor lifecycle management, cursor attributes, reusable cursor queries, and row-by-row processing in Oracle Database.
+Assignment 3 demonstrates practical use of SQL and PL/SQL for database reporting, cursor-based processing, conditional logic, and controlled data modification. 
