@@ -296,3 +296,56 @@ BEGIN
     END LOOP;
 END;
 /
+
+
+-- ===========================================
+-- TASK D2: Nested Cursors with Parameters - Staff Above Department Average
+-- Student: [Yves Rene Ishimwe Murasira - 26656] | ID: [26656_28915]
+-- ===========================================
+-- Approach: an outer cursor FOR loop walks every department. For each one,
+-- a plain SELECT INTO computes its average salary, then an inner cursor
+-- with two parameters (p_department, p_min_salary) is opened via a cursor
+-- FOR loop, passing that department's average as the salary floor, and
+-- prints each qualifying employee with how far above average they are. A
+-- flag tracks whether any row was printed so 'No staff in this department'
+-- can be shown for empty departments (including NULL average salary).
+DECLARE
+    CURSOR c_staff(p_department departments.department_name%TYPE, p_min_salary NUMBER) IS
+        SELECT first_name || ' ' || last_name AS full_name, salary
+        FROM   employees
+        WHERE  department = p_department
+        AND    salary > p_min_salary
+        ORDER BY salary DESC;
+ 
+    v_avg_salary      NUMBER;
+    v_staff_found     BOOLEAN;
+    v_total_listed    NUMBER := 0;
+BEGIN
+    FOR v_dept IN (SELECT department_name FROM departments ORDER BY department_name) LOOP
+        SELECT AVG(salary) INTO v_avg_salary
+        FROM   employees WHERE department = v_dept.department_name;
+ 
+        DBMS_OUTPUT.PUT_LINE('=== ' || v_dept.department_name || ' (Avg Salary: '
+            || NVL(TO_CHAR(ROUND(v_avg_salary, 2)), 'N/A') || ') ===');
+ 
+        v_staff_found := FALSE;
+ 
+        IF v_avg_salary IS NOT NULL THEN
+            FOR v_emp IN c_staff(v_dept.department_name, v_avg_salary) LOOP
+                v_staff_found  := TRUE;
+                v_total_listed := v_total_listed + 1;
+                DBMS_OUTPUT.PUT_LINE(v_emp.full_name || ' | RWF ' || v_emp.salary
+                    || ' | +' || ROUND(v_emp.salary - v_avg_salary, 2) || ' above average');
+            END LOOP;
+        END IF;
+ 
+        IF NOT v_staff_found THEN
+            DBMS_OUTPUT.PUT_LINE('No staff in this department');
+        END IF;
+        DBMS_OUTPUT.PUT_LINE(' ');
+    END LOOP;
+ 
+    DBMS_OUTPUT.PUT_LINE('Total Employees Listed: ' || v_total_listed);
+END;
+/
+ 
