@@ -75,3 +75,33 @@ BEGIN
 END;
 /
  
+
+  
+-- ===========================================
+-- TASK B1: Implicit Cursor - SQL%FOUND and SQL%ROWCOUNT
+-- Student: [Yves Rene Ishimwe Murasira - 26656] | ID: [26656_28915]
+-- ===========================================
+-- Approach: a single UPDATE marks graded Mathematics enrollments as
+-- Completed, finding the course IDs with a subquery instead of typing them.
+-- Right after the UPDATE, the implicit cursor's SQL%FOUND and
+-- SQL%ROWCOUNT attributes report what happened, then ROLLBACK undoes the
+-- change so the shared schema stays untouched.
+BEGIN
+    UPDATE enrollments
+    SET    status = 'Completed'
+    WHERE  score IS NOT NULL
+    AND    course_id IN (SELECT course_id FROM courses WHERE department = 'Mathematics');
+ 
+    IF SQL%FOUND THEN
+        DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' enrollment(s) marked as Completed');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('No enrollments updated');
+    END IF;
+ 
+    ROLLBACK;
+    DBMS_OUTPUT.PUT_LINE('Changes rolled back');
+    -- COMMIT would have made the Completed status change permanent in the
+    -- database instead of undoing it.
+END;
+/
+ 
