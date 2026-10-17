@@ -349,3 +349,52 @@ BEGIN
 END;
 /
  
+-- ===========================================
+-- TASK E1: Cursor Variable - One Cursor, Three Reports
+-- Student: [Yves Rene Ishimwe Murasira - 26656] | ID: [26656_28915]
+-- ===========================================
+-- Approach: declares a SYS_REFCURSOR and a v_report switch. IF/ELSIF opens
+-- the same cursor variable FOR a different query depending on v_report's
+-- value, all four branches returning the same four columns so one common
+-- FETCH loop can print any of them. %ROWCOUNT on the cursor variable
+-- reports the row count after the loop, then the cursor is closed. Change
+-- v_report below and re-run to test each of the four cases; capture all
+-- four outputs for the pdf report.
+DECLARE
+    v_cursor   SYS_REFCURSOR;
+    v_report   VARCHAR2(20) := 'HONOURS'; -- change to 'PROBATION', 'NEW_INTAKE', or any other value to test
+    v_id       students.student_id%TYPE;
+    v_name     VARCHAR2(100);
+    v_gpa      students.gpa%TYPE;
+    v_enroll   students.enrollment_date%TYPE;
+BEGIN
+    IF v_report = 'HONOURS' THEN
+        OPEN v_cursor FOR
+            SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+            FROM   students WHERE gpa >= 3.7 ORDER BY gpa DESC;
+    ELSIF v_report = 'PROBATION' THEN
+        OPEN v_cursor FOR
+            SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+            FROM   students WHERE gpa < 3.0 ORDER BY gpa ASC;
+    ELSIF v_report = 'NEW_INTAKE' THEN
+        OPEN v_cursor FOR
+            SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+            FROM   students WHERE enrollment_date >= DATE '2024-09-01' ORDER BY enrollment_date DESC;
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Unknown report type');
+    END IF;
+ 
+    IF v_report IN ('HONOURS', 'PROBATION', 'NEW_INTAKE') THEN
+        DBMS_OUTPUT.PUT_LINE('=== ' || v_report || ' REPORT ===');
+        LOOP
+            FETCH v_cursor INTO v_id, v_name, v_gpa, v_enroll;
+            EXIT WHEN v_cursor%NOTFOUND;
+            DBMS_OUTPUT.PUT_LINE(v_id || ' | ' || v_name || ' | GPA ' || v_gpa
+                || ' | ' || TO_CHAR(v_enroll, 'DD-MON-YYYY'));
+        END LOOP;
+        DBMS_OUTPUT.PUT_LINE('Rows returned: ' || v_cursor%ROWCOUNT);
+        CLOSE v_cursor;
+    END IF;
+END;
+/
+ 
