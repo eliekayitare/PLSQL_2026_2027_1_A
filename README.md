@@ -41,3 +41,8 @@ There was no challenge and the code is runnig fine.
 ===
 C2
 ===
+For this task we had to use an explicit cursor over EMPLOYEES. Before opening it, we used %ISOPEN to print the cursor state, then after opening it we printed the state again. we used %ROWCOUNT to number the employees. The %rowcount after the loop is not the number of employees in the table because the %rowcount returns the number of affected rows only.
+
+===
+D1
+===
