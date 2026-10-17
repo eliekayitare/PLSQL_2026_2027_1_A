@@ -237,3 +237,62 @@ BEGIN
     -- total.
 END;
 /
+
+
+-- ===========================================
+-- TASK D1: Cursor with Parameter and Cursor FOR Loop - Course Roster
+-- Student: [Yves Rene Ishimwe Murasira - 26656] | ID: [26656_28915]
+-- ===========================================
+-- Approach: declares one cursor with a p_course_id parameter, ordered by
+-- score descending with NULLs last so ungraded students appear at the
+-- bottom. An outer cursor FOR loop walks a small inline result set of the
+-- three target course IDs (101, 103, 110) so the roster logic is written
+-- once; for each course, an inner cursor FOR loop opens the parameterized
+-- cursor and accumulates count/graded/total as it prints each row.
+DECLARE
+    CURSOR c_roster(p_course_id courses.course_id%TYPE) IS
+        SELECT s.first_name || ' ' || s.last_name AS full_name, e.score, e.grade
+        FROM   enrollments e
+        JOIN   students s ON s.student_id = e.student_id
+        WHERE  e.course_id = p_course_id
+        ORDER BY e.score DESC NULLS LAST;
+ 
+    v_course_name   courses.course_name%TYPE;
+    v_count         NUMBER;
+    v_graded        NUMBER;
+    v_total         NUMBER;
+BEGIN
+    FOR v_target IN (SELECT 101 AS course_id FROM dual
+                     UNION ALL SELECT 103 FROM dual
+                     UNION ALL SELECT 110 FROM dual) LOOP
+ 
+        SELECT course_name INTO v_course_name FROM courses WHERE course_id = v_target.course_id;
+        DBMS_OUTPUT.PUT_LINE('=== ' || v_course_name || ' ===');
+ 
+        v_count  := 0;
+        v_graded := 0;
+        v_total  := 0;
+ 
+        FOR v_row IN c_roster(v_target.course_id) LOOP
+            v_count := v_count + 1;
+            IF v_row.score IS NULL THEN
+                DBMS_OUTPUT.PUT_LINE(v_row.full_name || ' | Not graded');
+            ELSE
+                v_graded := v_graded + 1;
+                v_total  := v_total + v_row.score;
+                DBMS_OUTPUT.PUT_LINE(v_row.full_name || ' | ' || v_row.score || ' | ' || v_row.grade);
+            END IF;
+        END LOOP;
+ 
+        IF v_count = 0 THEN
+            DBMS_OUTPUT.PUT_LINE('No students enrolled');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Students: ' || v_count || ' | Graded: ' || v_graded);
+            IF v_graded > 0 THEN
+                DBMS_OUTPUT.PUT_LINE('Average Score: ' || ROUND(v_total / v_graded, 1));
+            END IF;
+        END IF;
+        DBMS_OUTPUT.PUT_LINE(' ');
+    END LOOP;
+END;
+/
