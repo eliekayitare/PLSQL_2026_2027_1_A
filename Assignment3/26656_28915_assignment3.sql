@@ -21,4 +21,57 @@ GROUP BY s.student_id, s.first_name, s.last_name
 HAVING AVG(e.score) >= 85
 ORDER BY score_rank;
 
-
+-- ===========================================
+-- TASK A2: PL/SQL Fundamentals (no cursors) - Course Fill Rate
+-- Student: [Yves Rene Ishimwe Murasira - 26656] | ID: [26656_28915]
+-- ===========================================
+-- Approach: a numeric FOR loop walks course_id 101 to 115; each iteration
+-- uses two separate SELECT INTO statements (one per table) with %TYPE
+-- variables, since this task deliberately avoids cursors. Fill rate is
+-- enrolled / max_students * 100, labeled with a CASE, and three IF
+-- statements keep running counts per label.
+DECLARE
+    v_course_code    courses.course_code%TYPE;
+    v_credits        courses.credits%TYPE;
+    v_max_students   courses.max_students%TYPE;
+    v_enrolled       NUMBER;
+    v_fill_rate      NUMBER;
+    v_label          VARCHAR2(20);
+    v_low            NUMBER := 0;
+    v_moderate       NUMBER := 0;
+    v_high           NUMBER := 0;
+BEGIN
+    FOR v_course_id IN 101..115 LOOP
+        SELECT course_code, credits, max_students
+        INTO   v_course_code, v_credits, v_max_students
+        FROM   courses WHERE course_id = v_course_id;
+ 
+        SELECT COUNT(*) INTO v_enrolled FROM enrollments WHERE course_id = v_course_id;
+ 
+        v_fill_rate := ROUND(v_enrolled / v_max_students * 100, 1);
+ 
+        CASE
+            WHEN v_fill_rate < 20 THEN v_label := 'Low Demand';
+            WHEN v_fill_rate < 50 THEN v_label := 'Moderate Demand';
+            ELSE v_label := 'High Demand';
+        END CASE;
+ 
+        IF v_label = 'Low Demand' THEN
+            v_low := v_low + 1;
+        ELSIF v_label = 'Moderate Demand' THEN
+            v_moderate := v_moderate + 1;
+        ELSE
+            v_high := v_high + 1;
+        END IF;
+ 
+        DBMS_OUTPUT.PUT_LINE(v_course_code || ' | Credits: ' || v_credits
+            || ' | Enrolled: ' || v_enrolled || ' | Fill Rate: ' || v_fill_rate
+            || '% | ' || v_label);
+    END LOOP;
+ 
+    DBMS_OUTPUT.PUT_LINE('Low Demand: ' || v_low);
+    DBMS_OUTPUT.PUT_LINE('Moderate Demand: ' || v_moderate);
+    DBMS_OUTPUT.PUT_LINE('High Demand: ' || v_high);
+END;
+/
+ 
