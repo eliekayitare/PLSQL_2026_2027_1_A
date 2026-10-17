@@ -193,3 +193,47 @@ BEGIN
     END IF;
 END;
 /
+
+
+-- ===========================================
+-- TASK C2: Cursor Attributes - %ISOPEN and %ROWCOUNT
+-- Student: [Yves Rene Ishimwe Murasira - 26656] | ID: [26656_28915]
+-- ===========================================
+-- Approach: declares an explicit cursor over EMPLOYEES ordered by salary
+-- descending and checks %ISOPEN before OPEN, right after OPEN, and after
+-- CLOSE, to show the state changing. The FETCH loop uses %ROWCOUNT itself
+-- (no separate counter variable) both to number each printed line and,
+-- with EXIT WHEN %ROWCOUNT = 5, to stop after the top 5 earners.
+DECLARE
+    CURSOR c_emp IS
+        SELECT * FROM employees ORDER BY salary DESC;
+    v_emp   c_emp%ROWTYPE;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Before OPEN - Is Open: '
+        || CASE WHEN c_emp%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
+ 
+    OPEN c_emp;
+    DBMS_OUTPUT.PUT_LINE('After OPEN - Is Open: '
+        || CASE WHEN c_emp%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
+ 
+    LOOP
+        FETCH c_emp INTO v_emp;
+        EXIT WHEN c_emp%NOTFOUND;
+ 
+        DBMS_OUTPUT.PUT_LINE(c_emp%ROWCOUNT || '. ' || v_emp.first_name || ' ' || v_emp.last_name
+            || ' - RWF ' || v_emp.salary);
+ 
+        EXIT WHEN c_emp%ROWCOUNT = 5;
+    END LOOP;
+ 
+    DBMS_OUTPUT.PUT_LINE('Final Row Count: ' || c_emp%ROWCOUNT);
+    CLOSE c_emp;
+    DBMS_OUTPUT.PUT_LINE('After CLOSE - Is Open: '
+        || CASE WHEN c_emp%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
+    -- %ROWCOUNT after the loop is not the number of employees in the table
+    -- because the loop deliberately stops once %ROWCOUNT reaches 5 (EXIT
+    -- WHEN c_emp%ROWCOUNT = 5); it only ever reflects how many rows have
+    -- been fetched so far, not how many the cursor's query could return in
+    -- total.
+END;
+/
