@@ -11,7 +11,7 @@ In this task we had to use a numeric FOR loop over course_id 101 to 115, and SEL
 Using the FOR loop we managed to loop over those ids and there was no challenge at all since all the details needed were already discussed in class. The query runs one row at a time because the ids are in sync with the FOR loop counter, therefore as it shifts to the next number the next id is selected until the table is finished. The fill rate is stored in a NUMBER(5,1) variable, which rounds it to 1 decimal place (for example CS101 has 10 students and a fill rate of 28.6%).
 
 SECTION B
-
+===
 B1
 ===
 In this task we had to write a block that sets the status of every graded enrollment in the Mathematics department's courses to 'Completed' with a single UPDATE. Immediately after the UPDATE, use SQL%FOUND and SQL%ROWCOUNT to print either 'X enrollment(s) marked as Completed' or 'No enrollments updated'.
@@ -23,7 +23,7 @@ For this one we had to declare two variables, v_student_id and v_course_id, and 
 The first input was student_id 1050 and course_id 999, nothing was deleted, but for the second one, where the course was 105, one enrollment was deleted. We rolled back after the DELETE so the test can be repeated.
 
 SECTION C
-
+===
 C1
 ===
 For this task we had to declare an explicit cursor that returns the student_id, full name, email and GPA of every student in the 2024-09-01 cohort, ordered by GPA from highest to lowest. We had to declare one record variable with cursor_name%ROWTYPE. Using OPEN, a basic LOOP with FETCH and EXIT WHEN %NOTFOUND, and CLOSE, we printed a numbered list, then the total number of students and the cohort's average GPA.
@@ -34,7 +34,7 @@ C2
 For this task we had to use an explicit cursor over EMPLOYEES. Before opening it, we used %ISOPEN to print the cursor state (CLOSED), then after opening it we printed the state again (OPEN). We used %ROWCOUNT to number the employees. The %ROWCOUNT after the loop is 5 and not the number of employees in the table, because for an explicit cursor %ROWCOUNT returns the number of rows fetched so far, and our loop only fetched 5 rows.
 
 SECTION D
-
+===
 D1
 ===
 For this task we had to process courses 101, 103 and 110, print a header for each course and list its students with score and grade (graded students first from highest to lowest, ungraded students last), then print the number of students, the number graded and the average of the graded scores.
@@ -46,21 +46,21 @@ For this task we had to go through every department, print its average salary, a
 To achieve this we used an outer cursor FOR loop over the departments and an inner cursor with two parameters (department and minimum salary), where the minimum salary is the department's average. English has no staff so 'No staff in this department' is printed, Mathematics has an average of RWF 82,500 with 3 employees above it, and Psychology has an average of RWF 67,000 with 2 employees above it. The total number of employees listed is 19.
 
 SECTION E
-
+===
 E1
 ===
 For this task we had to use one cursor variable (SYS_REFCURSOR) to produce a student report chosen at run time: HONOURS (GPA of 3.7 or more), PROBATION (GPA below 3.0) or NEW_INTAKE (enrolled on or after 2024-09-01).
 To achieve this we used IF / ELSIF to open the cursor variable with a different query for each report, and an ELSE that prints 'Unknown report type'. All three queries return the same four columns so that one FETCH and one loop can be used for all of them. The HONOURS report returned 17 students, and to get another report we only change the value of v_report.
 
 SECTION F
-
+===
 F1
 ===
 For this task we had to curve the scores of the students in course 101 who have a score below 80 by adding 3 points (maximum 100), recalculate the grade, and update each row using FOR UPDATE and WHERE CURRENT OF.
 To achieve this we declared the cursor with FOR UPDATE OF SCORE, GRADE, used LEAST(score + 3, 100) for the new score and a CASE for the new grade, and updated each row with WHERE CURRENT OF. Three enrollments were curved (students 1008, 1040 and 1046) and we rolled back at the end. FOR UPDATE locks the selected rows against conflicting updates by other transactions while this transaction holds the locks. The locks are released by COMMIT or ROLLBACK, or when the session ends and the transaction is terminated.
 
 SECTION G
-
+===
 G1
 ===
 For this task we had to combine everything into one performance report for the Computer Science courses, using an explicit outer cursor, a parameterised inner cursor and a CASE.
