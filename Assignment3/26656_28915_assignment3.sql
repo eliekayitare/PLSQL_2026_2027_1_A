@@ -105,3 +105,52 @@ BEGIN
 END;
 /
  
+-- ===========================================
+-- TASK B2: Implicit Cursor - SQL%NOTFOUND
+-- Student: [Yves Rene Ishimwe Murasira - 26656] | ID: [26656_28915]
+-- ===========================================
+-- Approach: declares v_student_id and v_course_id, runs a DELETE matching
+-- both, and checks SQL%NOTFOUND to report whether a row was actually
+-- removed. Run once with a non-matching pair (1050, 999) and once with a
+-- matching pair (1050, 105); each run ends with ROLLBACK.
+ 
+-- Run 1: student 1050, course 999 (expected: no match)
+DECLARE
+    v_student_id   students.student_id%TYPE := 1050;
+    v_course_id    courses.course_id%TYPE   := 999;
+BEGIN
+    DELETE FROM enrollments
+    WHERE  student_id = v_student_id AND course_id = v_course_id;
+ 
+    IF SQL%NOTFOUND THEN
+        DBMS_OUTPUT.PUT_LINE('No enrollment found for student ' || v_student_id || ' in course ' || v_course_id);
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Enrollment removed');
+    END IF;
+ 
+    ROLLBACK;
+END;
+/
+ 
+-- Run 2: student 1050, course 105 (expected: match, if that enrollment exists)
+DECLARE
+    v_student_id   students.student_id%TYPE := 1050;
+    v_course_id    courses.course_id%TYPE   := 105;
+BEGIN
+    DELETE FROM enrollments
+    WHERE  student_id = v_student_id AND course_id = v_course_id;
+ 
+    IF SQL%NOTFOUND THEN
+        DBMS_OUTPUT.PUT_LINE('No enrollment found for student ' || v_student_id || ' in course ' || v_course_id);
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Enrollment removed');
+    END IF;
+ 
+    ROLLBACK;
+END;
+/
+-- SQL%ISOPEN always returns FALSE for the implicit cursor because Oracle
+-- opens and closes it automatically around each individual SQL statement;
+-- by the time the next line of PL/SQL code runs, that implicit cursor has
+-- already been closed, so %ISOPEN has nothing left open to report.
+ 
