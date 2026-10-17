@@ -397,4 +397,59 @@ BEGIN
     END IF;
 END;
 /
+
+
+-- ===========================================
+-- TASK F1: FOR UPDATE / WHERE CURRENT OF - Score Curve
+-- Student: [Yves Rene Ishimwe Murasira - 26656] | ID: [26656_28915]
+-- ===========================================
+-- Approach: declares a cursor over course 101's graded enrollments scoring
+-- below 80, with FOR UPDATE OF score, grade so those rows are locked for
+-- the duration of the transaction. A cursor FOR loop applies the curve
+-- (LEAST caps the new score at 100) and recalculates the grade with a
+-- searched CASE, then UPDATE ... WHERE CURRENT OF changes exactly the row
+-- just fetched without a separate WHERE condition. Ends with ROLLBACK so
+-- the shared schema is unaffected.
+DECLARE
+    CURSOR c_curve IS
+        SELECT enrollment_id, student_id, score, grade
+        FROM   enrollments
+        WHERE  course_id = 101 AND score IS NOT NULL AND score < 80
+        FOR UPDATE OF score, grade;
+ 
+    v_new_score   enrollments.score%TYPE;
+    v_new_grade   enrollments.grade%TYPE;
+    v_count       NUMBER := 0;
+BEGIN
+    FOR v_row IN c_curve LOOP
+        v_new_score := LEAST(v_row.score + 3, 100);
+ 
+        CASE
+            WHEN v_new_score >= 90 THEN v_new_grade := 'A';
+            WHEN v_new_score >= 80 THEN v_new_grade := 'B';
+            WHEN v_new_score >= 70 THEN v_new_grade := 'C';
+            WHEN v_new_score >= 60 THEN v_new_grade := 'D';
+            ELSE v_new_grade := 'F';
+        END CASE;
+ 
+        UPDATE enrollments
+        SET    score = v_new_score, grade = v_new_grade
+        WHERE  CURRENT OF c_curve;
+ 
+        DBMS_OUTPUT.PUT_LINE('Student ' || v_row.student_id || ': ' || v_row.score
+            || ' (' || v_row.grade || ') -> ' || v_new_score || ' (' || v_new_grade || ')');
+ 
+        v_count := v_count + 1;
+    END LOOP;
+ 
+    DBMS_OUTPUT.PUT_LINE('Enrollments curved: ' || v_count);
+    ROLLBACK;
+    -- COMMIT would have made the curved scores and grades permanent instead
+    -- of undoing them.
+    -- FOR UPDATE protects against another session changing or deleting the
+    -- same rows while this cursor is curving them (a lost-update race). The
+    -- row locks it takes are released when the transaction ends, by COMMIT
+    -- or ROLLBACK, not when the cursor itself is closed.
+END;
+/
  
