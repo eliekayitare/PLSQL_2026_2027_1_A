@@ -154,3 +154,42 @@ END;
 -- by the time the next line of PL/SQL code runs, that implicit cursor has
 -- already been closed, so %ISOPEN has nothing left open to report.
  
+
+-- ===========================================
+-- TASK C1: Explicit Cursor with OPEN-FETCH-CLOSE and %ROWTYPE
+-- Student: [Yves Rene Ishimwe Murasira - 26656] | ID: [26656_28915]
+-- ===========================================
+-- Approach: declares an explicit cursor for the 2024-09-01 cohort ordered
+-- by GPA descending, with a record variable of cursor_name%ROWTYPE. A basic
+-- LOOP with FETCH and EXIT WHEN %NOTFOUND reads rows one at a time; the
+-- running count and GPA total are kept in loop variables rather than a
+-- separate AVG() query, and the cursor is explicitly CLOSEd afterward.
+DECLARE
+    CURSOR c_cohort IS
+        SELECT student_id, first_name || ' ' || last_name AS full_name, email, gpa
+        FROM   students
+        WHERE  enrollment_date = DATE '2024-09-01'
+        ORDER BY gpa DESC;
+    v_student     c_cohort%ROWTYPE;
+    v_count       NUMBER := 0;
+    v_total_gpa   NUMBER := 0;
+BEGIN
+    OPEN c_cohort;
+    LOOP
+        FETCH c_cohort INTO v_student;
+        EXIT WHEN c_cohort%NOTFOUND;
+ 
+        v_count     := v_count + 1;
+        v_total_gpa := v_total_gpa + v_student.gpa;
+ 
+        DBMS_OUTPUT.PUT_LINE(v_count || '. ' || v_student.full_name || ' (' || v_student.student_id
+            || ') | ' || v_student.email || ' | GPA ' || v_student.gpa);
+    END LOOP;
+    CLOSE c_cohort;
+ 
+    DBMS_OUTPUT.PUT_LINE('Total Students: ' || v_count);
+    IF v_count > 0 THEN
+        DBMS_OUTPUT.PUT_LINE('Average GPA: ' || ROUND(v_total_gpa / v_count, 2));
+    END IF;
+END;
+/
