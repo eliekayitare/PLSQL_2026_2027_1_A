@@ -79,3 +79,27 @@ to hold new values.
 
 FOR `UPDATE` locks the selected rows to prevent others from changing them
 while we work on them. Locks are released after COMMIT or `ROLLBACK`.
+
+
+## Section G: Combined Challenge
+
+### Task G
+
+We used the two `cursors` in this task, one to get thedepartment name and other with parameter
+to help us make reposrt of each course under the department name
+We also used loops to help us calculate the statistics without using 
+aggreagte functions, such as `avg()`, `count()`,... to update number of enrolled students, 
+Totalscore score or total below.
+We rested the values at the top of each course before it is processed, so the statisctic remain 
+consistency on each course.
+
+
+### Steps You can use to run 
+
+1. Open Oracle SQL Developer.
+2. make sure you have  same schema you already set up in your XEPDB1 database as the lecturer user: STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, and DEPARTMENTS. 
+3. open this sql file `29185_29061_IrakozeNicole_MutanganaJoseph.sql` 
+4. Check that the connection at the top right of the worksheet is `lecturer`.
+5. Select one block at a time, from its `-- TASK` header down to the closing `/`.
+6. in oracle sql Developer make sure u `SET SERVEROUTPUT ON`
+7. then after paste the code there click run and get the output .
