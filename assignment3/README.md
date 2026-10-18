@@ -32,3 +32,25 @@ We tested this twice. First with student 1050 and course 999 which didn't exist 
 
 The first block returned a message saying "No enrollment found for student 1050 in course 999"
 And the second block successfully got executed and returned a message confirming the rollback "Enrollment removed"
+
+SECTION C
+
+## 1. Explicit Cursor with %ROWTYPE
+**Query/Block:** We wrote a block using an explicit cursor, OPEN/FETCH/CLOSE, and a `%ROWTYPE` record to get students enrolled on 2024-09-01, ordered by GPA descending. we calculated the average GPA inside the loop.
+Testing: We ran the block and checked the DBMS Output. 
+
+
+## 2. Cursor Attributes (%ISOPEN, %ROWCOUNT)
+**Query/Block:** We created an explicit cursor over employees ordered by salary. We used `%ISOPEN` to check the state before opening, after opening, and after closing. We used `%ROWCOUNT` to number the top 5 earners and stop the loop.
+**Testing:** We ran the block and checked the output.
+**Result:** The cursor printed FALSE before opening, TRUE after opening, and FALSE after closing. The loop correctly stopped at 5.
+**Observation:** The final `%ROWCOUNT` printed 5. It did not print the total number of employees (which is 40). This is because the loop exited early once `%ROWCOUNT > 5`. `%ROWCOUNT` counts how many has processed, not the size of the whole table.
+
+## 3. Parameterized Cursor FOR Loop (Course Roster)
+**Query/Block:** I declared a cursor with a parameter (`p_course_id`) and used a `FOR` loop to print rosters for courses 101, 103, and 110. It printed the student name, score, grade, count of students, count of graded students, and the average graded score.
+**Testing:** I ran the block and verified the output for each course.
+
+## 4. Staff Above Their Department Average (Nested Cursors)
+**Query/Block:** I used an outer cursor to loop through departments, calculated the average salary for each, and passed that average to an inner cursor to find employees earning above it.
+**Testing:** I ran the block and checked the output.
+
