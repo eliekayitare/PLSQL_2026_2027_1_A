@@ -317,3 +317,201 @@ END LOOP;
 DBMS_OUTPUT.PUT_LINE('Total employees listed across all departments: ' || v_total_listed);
 END;
 /
+
+
+-- ===========================================
+-- TASK: SYS_REFCURSOR with Multiple Reports
+-- Student1: Cyomoro Ruzigana Kenny | ID: 29323
+-- Student2: Ishimwe Melissa | ID: 28478
+-- ===========================================
+SET SERVEROUTPUT ON;
+DECLARE
+v_cursor SYS_REFCURSOR;
+v_report VARCHAR2(20) := 'HONOURS';
+v_student_id students.student_id%TYPE;
+v_full_name VARCHAR2(100);
+v_gpa students.gpa%TYPE;
+v_enroll_date students.enrollment_date%TYPE;
+BEGIN
+IF v_report = 'HONOURS' THEN
+OPEN v_cursor FOR
+SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+ELSIF v_report = 'PROBATION' THEN
+OPEN v_cursor FOR
+SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+FROM students
+WHERE gpa < 3.0
+ORDER BY gpa ASC;
+ELSIF v_report = 'NEW_INTAKE' THEN
+OPEN v_cursor FOR
+SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+FROM students
+WHERE enrollment_date >= DATE '2024-09-01'
+ORDER BY enrollment_date DESC;
+ELSE
+DBMS_OUTPUT.PUT_LINE('Unknown report type');
+END IF;
+IF v_report IN ('HONOURS', 'PROBATION', 'NEW_INTAKE') THEN
+LOOP
+FETCH v_cursor INTO v_student_id, v_full_name, v_gpa, v_enroll_date;
+EXIT WHEN v_cursor%NOTFOUND;
+DBMS_OUTPUT.PUT_LINE(v_student_id || ' | ' || v_full_name || ' | GPA ' || v_gpa || ' | ' || TO_CHAR(v_enroll_date, 'YYYY-MM-DD'));
+END LOOP;
+DBMS_OUTPUT.PUT_LINE('Total rows: ' || v_cursor%ROWCOUNT);
+CLOSE v_cursor;
+END IF;
+END;
+/
+
+-- ===========================================
+-- TASK: FOR UPDATE and WHERE CURRENT OF
+-- Student1: Cyomoro Ruzigana Kenny | ID: 29323
+-- Student2: Ishimwe Melissa | ID: 28478
+-- ===========================================
+-- FOR UPDATE locks the selected rows so no other user can change them while we are looping, and the locks are released when the transaction ends (COMMIT or ROLLBACK).
+SET SERVEROUTPUT ON;
+DECLARE
+CURSOR c_curved IS
+SELECT student_id, score, grade
+FROM enrollments
+WHERE course_id = 101
+AND score IS NOT NULL
+AND score < 80
+FOR UPDATE OF score, grade;
+v_new_score NUMBER;
+v_new_grade VARCHAR2(5);
+v_curved_count NUMBER := 0;
+BEGIN
+FOR rec IN c_curved LOOP
+v_new_score := rec.score + 3;
+IF v_new_score > 100 THEN
+v_new_score := 100;
+END IF;
+IF v_new_score >= 90 THEN
+v_new_grade := 'A';
+ELSIF v_new_score >= 80 THEN
+v_new_grade := 'B';
+ELSIF v_new_score >= 70 THEN
+v_new_grade := 'C';
+ELSIF v_new_score >= 60 THEN
+v_new_grade := 'D';
+ELSE
+v_new_grade := 'F';
+END IF;
+UPDATE enrollments
+SET score = v_new_score,
+grade = v_new_grade
+WHERE CURRENT OF c_curved;
+v_curved_count := v_curved_count + 1;
+DBMS_OUTPUT.PUT_LINE('Student ' || rec.student_id || ': ' || rec.score || ' (' || rec.grade || ') -> ' || v_new_score || ' (' || v_new_grade || ')');
+END LOOP;
+DBMS_OUTPUT.PUT_LINE('Total enrollments curved: ' || v_curved_count);
+ROLLBACK;
+END;
+/
+
+-- ===========================================
+-- TASK: Computer Science Course Performance Report
+-- Student1: Cyomoro Ruzigana Kenny | ID: 29323
+-- Student2: Ishimwe Melissa | ID: 28478
+-- ===========================================
+SET SERVEROUTPUT ON;
+DECLARE
+CURSOR c_courses IS
+SELECT course_id, course_code, course_name, instructor, max_students
+FROM courses
+WHERE department = 'Computer Science'
+ORDER BY course_code;
+CURSOR c_enrollments (p_course_id NUMBER) IS
+SELECT s.first_name || ' ' || s.last_name AS full_name, e.score
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+WHERE e.course_id = p_course_id;
+v_course_id courses.course_id%TYPE;
+v_course_code courses.course_code%TYPE;
+v_course_name courses.course_name%TYPE;
+v_instructor courses.instructor%TYPE;
+v_max_students courses.max_students%TYPE;
+v_enrolled NUMBER;
+v_graded NUMBER;
+v_min_score NUMBER;
+v_max_score NUMBER;
+v_total_score NUMBER;
+v_avg_score NUMBER;
+v_label VARCHAR2(20);
+v_below_avg_names VARCHAR2(4000);
+v_below_avg_count NUMBER;
+v_total_below_avg NUMBER := 0;
+v_courses_processed NUMBER := 0;
+v_highest_avg NUMBER := 0;
+v_highest_avg_course VARCHAR2(100);
+v_is_open BOOLEAN := FALSE;
+BEGIN
+OPEN c_courses;
+LOOP
+FETCH c_courses INTO v_course_id, v_course_code, v_course_name, v_instructor, v_max_students;
+EXIT WHEN c_courses%NOTFOUND;
+v_enrolled := 0;
+v_graded := 0;
+v_min_score := 999;
+v_max_score := 0;
+v_total_score := 0;
+v_below_avg_names := '';
+v_below_avg_count := 0;
+FOR rec IN c_enrollments(v_course_id) LOOP
+v_enrolled := v_enrolled + 1;
+IF rec.score IS NOT NULL THEN
+v_graded := v_graded + 1;
+v_total_score := v_total_score + rec.score;
+IF rec.score < v_min_score THEN v_min_score := rec.score; END IF;
+IF rec.score > v_max_score THEN v_max_score := rec.score; END IF;
+END IF;
+END LOOP;
+IF v_graded > 0 THEN
+v_avg_score := v_total_score / v_graded;
+FOR rec2 IN c_enrollments(v_course_id) LOOP
+IF rec2.score IS NOT NULL AND rec2.score < v_avg_score THEN
+v_below_avg_names := v_below_avg_names || rec2.full_name || ', ';
+v_below_avg_count := v_below_avg_count + 1;
+END IF;
+END LOOP;
+ELSE
+v_avg_score := 0;
+v_min_score := 0;
+v_max_score := 0;
+END IF;
+CASE
+WHEN v_graded = 0 THEN v_label := 'No results yet';
+WHEN v_avg_score >= 85 THEN v_label := 'Strong';
+WHEN v_avg_score >= 75 THEN v_label := 'Satisfactory';
+ELSE v_label := 'Needs Attention';
+END CASE;
+DBMS_OUTPUT.PUT_LINE('Course: ' || v_course_code || ' - ' || v_course_name);
+DBMS_OUTPUT.PUT_LINE('Instructor: ' || v_instructor);
+DBMS_OUTPUT.PUT_LINE('Enrolled: ' || v_enrolled || '/' || v_max_students);
+DBMS_OUTPUT.PUT_LINE('Graded: ' || v_graded);
+IF v_graded > 0 THEN
+DBMS_OUTPUT.PUT_LINE('Min: ' || v_min_score || ' | Max: ' || v_max_score || ' | Avg: ' || ROUND(v_avg_score, 2));
+END IF;
+DBMS_OUTPUT.PUT_LINE('Label: ' || v_label);
+IF v_below_avg_count > 0 THEN
+DBMS_OUTPUT.PUT_LINE('Below avg: ' || SUBSTR(v_below_avg_names, 1, LENGTH(v_below_avg_names) - 2));
+END IF;
+DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+v_courses_processed := v_courses_processed + 1;
+v_total_below_avg := v_total_below_avg + v_below_avg_count;
+IF v_graded > 0 AND v_avg_score > v_highest_avg THEN
+v_highest_avg := v_avg_score;
+v_highest_avg_course := v_course_code || ' - ' || v_course_name;
+END IF;
+END LOOP;
+CLOSE c_courses;
+DBMS_OUTPUT.PUT_LINE('Summary:');
+DBMS_OUTPUT.PUT_LINE('Courses processed: ' || v_courses_processed);
+DBMS_OUTPUT.PUT_LINE('Highest average course: ' || v_highest_avg_course || ' (' || ROUND(v_highest_avg, 2) || ')');
+DBMS_OUTPUT.PUT_LINE('Total below-average students: ' || v_total_below_avg);
+END;
+/

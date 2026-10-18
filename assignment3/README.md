@@ -54,3 +54,21 @@ Testing: We ran the block and checked the DBMS Output.
 **Query/Block:** I used an outer cursor to loop through departments, calculated the average salary for each, and passed that average to an inner cursor to find employees earning above it.
 **Testing:** I ran the block and checked the output.
 
+## One Cursor, Three Reports (SYS_REFCURSOR)
+**Query/Block:** I used a SYS_REFCURSOR and an IF/ELSIF statement to open the same cursor variable with three different queries based on the value of v_report ('HONOURS', 'PROBATION', or 'NEW_INTAKE'). I used one loop to fetch the data and `%ROWCOUNT` to print the total.
+
+**Testing:**
+1. **HONOURS:** I ran the block with v_report = 'HONOURS'. ordered by highest GPA.
+2. **PROBATION:** I ran it with v_report = 'PROBATION'. 
+3. **NEW_INTAKE:** I ran it with v_report = 'NEW_INTAKE'. It printed students enrolled on or after 2024-09-01.
+4. **Invalid input:** I ran it with v_report = 'TEST'. It correctly printed "Unknown report type" and did not open the cursor.
+
+**Cross-check:** I ran plain SQL queries for the three cases and confirmed the row counts matched my output.
+
+## Computer Science Course Performance Report
+**Query/Block:** I used an explicit outer cursor for CS courses and a parameterized inner cursor FOR loop for enrollments. I calculated min, max, and average scores inside the loop, used a CASE to assign labels, and used a second inner loop to gather the names of students scoring below the class average.
+
+**Testing:** I ran the block and checked the output for all courses.
+
+**Observation:** Courses with zero graded enrollments correctly showed the label 'No results yet'. Courses with students correctly listed the names of the students who fell below the average, and I verified one course by hand to make sure the names were accurate.
+
