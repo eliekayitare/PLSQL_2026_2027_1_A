@@ -60,3 +60,73 @@ DBMS_OUTPUT.PUT_LINE('Moderate Demand: ' || v_mod_count);
 DBMS_OUTPUT.PUT_LINE('High Demand: ' || v_high_count);
 END;
 /
+
+
+
+-- ===========================================
+-- TASK: SQL%ROWCOUNT and SQL%FOUND
+-- Student1: Cyomoro Ruzigana Kenny | ID: 29323
+-- Student2: Ishimwe Melissa | ID: 28478
+-- ===========================================
+SET SERVEROUTPUT ON;
+BEGIN
+UPDATE enrollments
+SET status = 'Completed'
+WHERE score IS NOT NULL
+AND course_id IN (
+SELECT course_id
+FROM courses
+WHERE department = 'Mathematics'
+);
+IF SQL%FOUND THEN
+DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' enrollment(s) marked as Completed');
+ELSE
+DBMS_OUTPUT.PUT_LINE('No enrollments updated');
+END IF;
+ROLLBACK;
+DBMS_OUTPUT.PUT_LINE('Changes rolled back');
+END;
+/
+
+-- ===========================================
+-- TASK: SQL%NOTFOUND and SQL%ISOPEN
+-- Student1: Cyomoro Ruzigana Kenny | ID: 29323
+-- Student2: Ishimwe Melissa | ID: 28478
+-- ===========================================
+SET SERVEROUTPUT ON;
+DECLARE
+v_student_id NUMBER := 1050;
+v_course_id NUMBER := 999;
+BEGIN
+DELETE FROM enrollments
+WHERE student_id = v_student_id
+AND course_id = v_course_id;
+IF SQL%NOTFOUND THEN
+DBMS_OUTPUT.PUT_LINE('No enrollment found for student ' || v_student_id || ' in course ' || v_course_id);
+ELSE
+DBMS_OUTPUT.PUT_LINE('Enrollment removed');
+END IF;
+ROLLBACK;
+END;
+/
+SET SERVEROUTPUT ON;
+DECLARE
+v_student_id NUMBER := 1050;
+v_course_id NUMBER := 105;
+BEGIN
+DELETE FROM enrollments
+WHERE student_id = v_student_id
+AND course_id = v_course_id;
+IF SQL%NOTFOUND THEN
+DBMS_OUTPUT.PUT_LINE('No enrollment found for student ' || v_student_id || ' in course ' || v_course_id);
+ELSE
+DBMS_OUTPUT.PUT_LINE('Enrollment removed');
+END IF;
+ROLLBACK;
+END;
+/
+-- SQL%ISOPEN always returns FALSE because the SQL cursor is an 
+-- implicit cursor that Oracle opens and closes automatically in 
+-- the background for every query(SQL) statement, so by the time the
+-- next line of code tries to check if it is open, Oracle has already closed it.
+
