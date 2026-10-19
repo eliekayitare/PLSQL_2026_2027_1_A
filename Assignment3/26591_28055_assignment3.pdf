@@ -1,0 +1,2384 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 21
+/Kids [ 4 0 R 12 0 R 15 0 R 18 0 R 21 0 R 24 0 R 27 0 R 30 0 R 33 0 R 35 0 R 38 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 52 0 R 54 0 R 57 0 R 59 0 R 62 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Contents 5 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 7 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+5 0 obj
+<<
+/Length 5073
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 62.69291 744.8661 cm
+Q
+q
+1 0 0 1 62.69291 732.8661 cm
+q
+.352941 .392157 .447059 rg
+BT 1 0 0 1 0 1 Tm /F1 11 Tf 12 TL (INSY 8311 \226 Database Development with PL/SQL) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 686.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 24 Tm /F2 20 Tf 22 TL 29.34488 0 Td (Assignment 3: Cursors and Advanced Data) Tj T* 151.69 0 Td (Processing) Tj T* -181.0349 0 Td ET
+Q
+Q
+q
+1 0 0 1 62.69291 670.8661 cm
+q
+.352941 .392157 .447059 rg
+BT 1 0 0 1 0 1 Tm /F1 11 Tf 12 TL (Group Assignment Report) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 650.8661 cm
+Q
+q
+1 0 0 1 62.69291 648.8661 cm
+q
+1 w
+1 J
+.843137 .862745 .898039 RG
+n 0 0 m 469.8898 0 l S
+Q
+Q
+q
+1 0 0 1 62.69291 633.8661 cm
+Q
+q
+1 0 0 1 55.1378 507.8661 cm
+q
+.105882 .164706 .290196 rg
+BT /F2 9.5 Tf 12 TL ET
+BT 1 0 0 1 6 114.5 Tm (Students) Tj T* ET
+.109804 .121569 .14902 rg
+BT /F1 9.5 Tf 12 TL ET
+BT 1 0 0 1 91 114.5 Tm (David Iyera \(ID: 28055\)  &  Didace Rutaro Ngabonziza \(ID: 26591\)) Tj T* ET
+.105882 .164706 .290196 rg
+BT /F2 9.5 Tf 12 TL ET
+BT 1 0 0 1 6 93.5 Tm (Branch) Tj T* ET
+.109804 .121569 .14902 rg
+BT /F1 9.5 Tf 12 TL ET
+BT 1 0 0 1 91 93.5 Tm (26591_28055_assignment3) Tj T* ET
+.105882 .164706 .290196 rg
+BT /F2 9.5 Tf 12 TL ET
+BT 1 0 0 1 6 72.5 Tm (SQL file) Tj T* ET
+.109804 .121569 .14902 rg
+BT /F1 9.5 Tf 12 TL ET
+BT 1 0 0 1 91 72.5 Tm (26591_28055_assignment3.sql) Tj T* ET
+.105882 .164706 .290196 rg
+BT /F2 9.5 Tf 12 TL ET
+BT 1 0 0 1 6 51.5 Tm (Released) Tj T* ET
+.109804 .121569 .14902 rg
+BT /F1 9.5 Tf 12 TL ET
+BT 1 0 0 1 91 51.5 Tm (Sunday, 5 October 2026) Tj T* ET
+.105882 .164706 .290196 rg
+BT /F2 9.5 Tf 12 TL ET
+BT 1 0 0 1 6 30.5 Tm (Deadline) Tj T* ET
+.109804 .121569 .14902 rg
+BT /F1 9.5 Tf 12 TL ET
+BT 1 0 0 1 91 30.5 Tm (Sunday, 18 October 2026, 11:59 PM) Tj T* ET
+.105882 .164706 .290196 rg
+BT /F2 9.5 Tf 12 TL ET
+BT 1 0 0 1 6 9.5 Tm (Schema) Tj T* ET
+.109804 .121569 .14902 rg
+BT /F1 9.5 Tf 12 TL ET
+BT 1 0 0 1 91 9.5 Tm (XEPDB1 lecturer schema \227 STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, DEPARTMENTS) Tj T* ET
+q
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 491.8661 cm
+Q
+q
+1 0 0 1 55.1378 388.3661 cm
+q
+1 .968627 .901961 rg
+n 0 103.5 485 -103.5 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+BT 1 0 0 1 0 78.7 Tm 12.5 TL /F3 8.8 Tf .478431 .352941 0 rg (Before submitting:) Tj /F4 8.8 Tf ( this report was generated from the final, reviewed ) Tj /F5 8.8 Tf (26591_28055_assignment3.sql) Tj /F4 8.8 Tf ( script.) Tj T* (Every task's approach, lessons learned and challenges below are final. The green \223OUTPUT\224 panel under each task is) Tj T* /F3 8.8 Tf (not a live database capture) Tj /F4 8.8 Tf ( \227 it was computed in Python from a synthetic dataset shaped like the lab schema \(50) Tj T* (students, 15 courses, 75 enrollments, 40 employees, 6 departments\), replaying each block's exact logic, so the) Tj T* (numbers are internally consistent but will not match your real XEPDB1 data. Before submitting, run each block in SQL) Tj T* (Developer / SQL*Plus against the real schema with ) Tj /F5 8.8 Tf (SET SERVEROUTPUT ON) Tj /F4 8.8 Tf ( and replace every green panel with a) Tj T* (screenshot of the actual output \(plus the result grid for A1\).) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.85098 .65098 .180392 RG
+.8 w
+n 0 103.5 m 485 103.5 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 103.5 l S
+n 485 0 m 485 103.5 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 368.3661 cm
+Q
+q
+1 0 0 1 62.69291 340.3661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Contents) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 322.3661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 4.4 Tm /F1 9.6 Tf 14 TL (\177 Section A \227 Recap of Previous Chapters: A1 \(SQL ranking query\), A2 \(PL/SQL fundamentals, no cursors\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 302.3661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 4.4 Tm /F1 9.6 Tf 14 TL (\177 Section B \227 Implicit Cursors: B1 \(SQL%FOUND / %ROWCOUNT\), B2 \(SQL%NOTFOUND\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 282.3661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 4.4 Tm /F1 9.6 Tf 14 TL (\177 Section C \227 Explicit Cursors: C1 \(OPEN/FETCH/CLOSE with %ROWTYPE\), C2 \(cursor attributes\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 262.3661 cm
+q
+BT 1 0 0 1 0 4.4 Tm 14 TL /F1 9.6 Tf .109804 .121569 .14902 rg (\177 Section D \227 Cursor FOR Loops & Parameters: D1 \(course roster\), D2 \(staff above department average\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 242.3661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 4.4 Tm /F1 9.6 Tf 14 TL (\177 Section E \227 Cursor Variables: E1 \(SYS_REFCURSOR, three report types\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 222.3661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 4.4 Tm /F1 9.6 Tf 14 TL (\177 Section F \227 FOR UPDATE: F1 \(score curve with WHERE CURRENT OF\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 202.3661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 4.4 Tm /F1 9.6 Tf 14 TL (\177 Section G \227 Combined Challenge: G1 \(Computer Science course performance report\)) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+53.1 386.3898 489 107.5 re
+f*
+Q
+
+
+endstream
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+8 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+9 0 obj
+<<
+/BaseFont /Helvetica-BoldOblique
+/Encoding /WinAnsiEncoding
+/Name /F3
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+10 0 obj
+<<
+/BaseFont /Helvetica-Oblique
+/Encoding /WinAnsiEncoding
+/Name /F4
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+11 0 obj
+<<
+/BaseFont /Courier
+/Encoding /WinAnsiEncoding
+/Name /F5
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+12 0 obj
+<<
+/Contents 13 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 14 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+13 0 obj
+<<
+/Length 5437
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 62.69291 762.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 7 Tm /F2 15 Tf 22 TL (Section A \227 Recap of Previous Chapters \(15 pts\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 754.2661 cm
+q
+.6 w
+1 J
+.843137 .862745 .898039 RG
+n 0 0 m 469.8898 0 l S
+Q
+Q
+q
+1 0 0 1 62.69291 749.2661 cm
+Q
+q
+1 0 0 1 62.69291 721.2661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Task A1: SQL Recap \(Graded Students, 85+ Average\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 523.4661 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 209.8 re f*
+Q
+q
+BT 1 0 0 1 0 186.2 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg (/* Plain SQL, no PL/SQL. We join STUDENTS to ENROLLMENTS, keep only rows that) Tj  T* (already have a score \(WHERE e.score IS NOT NULL\) so ungraded enrollments never) Tj  T* (enter the aggregate, then GROUP BY the student so COUNT/AVG/MAX work per) Tj  T* (student. HAVING filters the grouped averages \(we can't use WHERE for an) Tj  T* (aggregate condition\), and RANK\(\) OVER \(ORDER BY AVG\(e.score\) DESC\) ranks the) Tj  T* (survivors, giving tied averages the same rank and skipping the next one, as) Tj  T* (RANK\(\) always does. */) Tj  T* (SELECT) Tj  T* (s.first_name || ' ' || s.last_name AS student_name,) Tj  T* (COUNT\(e.score\) AS graded_courses,) Tj  T* (ROUND\(AVG\(e.score\), 1\) AS avg_score,) Tj  T* (MAX\(e.score\) AS highest_score,) Tj  T* (RANK\(\) OVER \(ORDER BY AVG\(e.score\) DESC\) AS score_rank) Tj  T* (FROM students s) Tj  T* (JOIN enrollments e ON e.student_id = s.student_id) Tj  T* (WHERE e.score IS NOT NULL) Tj  T* (GROUP BY s.student_id, s.first_name, s.last_name) Tj  T* (HAVING AVG\(e.score\) >) Tj (= 85) Tj  T* (ORDER BY score_rank;) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 499.4661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Approach) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 454.4661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 32.4 Tm /F1 9.6 Tf 14 TL (Pure SQL \(no PL/SQL\): join STUDENTS to ENROLLMENTS, drop ungraded rows before aggregating,) Tj T* -0.046176 Tw (GROUP BY student, filter the grouped average with HAVING \(not WHERE, since WHERE cannot reference an) Tj T* 0 Tw (aggregate\), and rank the survivors with RANK\(\) OVER \(ORDER BY AVG\(score\) DESC\).) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 434.4661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Lessons learned) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 403.4661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (RANK\(\) has to be evaluated after HAVING conceptually, but because it is a window function it is still written in) Tj T* (the SELECT list and Oracle resolves it correctly against the already-filtered, already-grouped rows.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 383.4661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Challenges faced) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 352.4661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (Remembering that HAVING, not WHERE, is required to filter on AVG\(e.score\) \227 an early draft used WHERE) Tj T* (AVG\(e.score\) >= 85 and Oracle rejected it as a group function not allowed here.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 332.4661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Output) Tj T* ET
+Q
+Q
+q
+1 0 0 1 55.1378 169.4661 cm
+q
+.043137 .101961 .070588 rg
+n 0 160 485 -160 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 160 re f*
+Q
+q
+BT 1 0 0 1 0 136.8 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (RANK STUDENT_NAME GRADED AVG MAX) Tj  T* (1 Rachel Munyaneza 1 97.5 97.5) Tj  T* (2 Agnes Twagirayezu 1 96.5 96.5) Tj  T* (3 Vanessa Nizeyimana 1 95.5 95.5) Tj  T* (4 Josiane Nkurunziza 1 95.0 95) Tj  T* (5 Fabrice Mugisha 1 93.0 93) Tj  T* (6 Olivier Twagirayezu 1 92.5 92.5) Tj  T* (7 Nadia Nkurunziza 1 91.0 91) Tj  T* (8 Marie Mukeshimana 1 90.0 90) Tj  T* (9 Carine Kayitesi 1 88.5 88.5) Tj  T* (10 Jules Bizimana 1 88.0 88) Tj  T* (11 Celestin Habyarimana 1 87.0 87) Tj  T* (12 Jean Paul Uwamahoro 2 85.9 96.9) Tj  T*  T* (12 row\(s\) selected.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 160 m 485 160 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 160 l S
+n 485 0 m 485 160 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 147.4661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated result grid from representative sample data \(not a live run\) \227 replace with a real screenshot of Task A1's output against) Tj T* (the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 119.4661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Task A2: PL/SQL Fundamentals \(No Cursors\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 64.46614 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 67 re f*
+Q
+q
+BT 1 0 0 1 0 43.4 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg (/* This is the Chapter 2 approach: a numeric FOR loop \(FOR v_course_id IN) Tj  T* (101..115\) just counts from 101 to 115, it is not a cursor, so SELECT INTO is) Tj  T* (still allowed here. Inside the loop we run two separate SELECT INTO queries) Tj  T* (per course \(one for the course details, one to COUNT its enrollments\)) Tj  T* (because that is the only row-at-a-time tool this chapter gives us. We use) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 144.8101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+14 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+15 0 obj
+<<
+/Contents 16 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 17 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+16 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 1397
+>>
+stream
+Gatm:>Ap!%'Roe[3%pOMlOnph%-dI/Z15hsA#Bh$C*b-`^a*O2`="YC,ldX&1LM'(e$uGQe%j1tq7^o[js)#/5JmH3+i''@(D?j<!UCWE5T5/1"4M#`disLBVF[/L(hf[O9!Y<+gkX(9XQmAP!(f(Z@V?krD(q2387#I3I+I!>5Z]7;2g!Ef:spM\nD%f-_nAT58j?9b+<c(;6tXa_qP1o(d[3D3>uQJ-8;:sE16NLW6ACF%_!45KPP*P@$1sK0Dn@kqJi&3u:#XVoI-2rO.6,/hGtT<&13_!0gc3r@&USp.f*Tj&,S$Y'=F]Lq(>=_M+&$Y%e:3;d!B_8]OU$I/6j%>PJY)f_JAfQC+4t>::+-91o&thfT.#?VUd@d31^n@>nN7?ALdIE>b!#?k(J(u3`1CkZNA?rQh2.obNLNZjn.^5nhl)-;;54dAoEJZA=-@%jIcOCebIp>&>S"<sed2nGrc!L,lG$6/.m`Wu_A\o=g%Edp-=0b6+?hnkJ>\Paa#!al[NV?9O7ALTq=rSrFFL=>D!UV-*3@-$j"3)[iZOm8bTH:kb[kXNeR?G^E,%*\h't)6pZpr)p3N^j*C[EKQ!If;`4Ha[IK9RQ?U:iANe'!`&'WW(bPJ+`2s)42Gr;*CQ;Ap`pL$&&Dh1Fl+Y(\OMu1Zf_46o<$\US5Tu_9s`"Z6VVK6MR[;tu7//ERq]kt&[g`;8Nc2N!(/kr9,r@7["88-uJB^n'klqYmp*r0oVC4eC9%dX,l$FA@uR/&%S0Xa'OfLHa;_!NcH0^3U"aAHTSe"GjE*(5P=6'9"+B5?mheEpDOK/'!7J,(OJqEDo)d<-gebS_I$-aqf>#G*]CO87J[#S<&`#"IEim[;_ceX(<ql;.q>"4Ej3:<k"uL3UYhq!pC]A+%*PMn(n.'g?3S.?)U2)rKF6X;6lJrM([ts4(pH2snW<]&,jop+XWRa=B1$=!&h#.Lp''(*-WuQ7^q"S?Vm)M>8SpX+"QST4!.N&5sd]5EC\m5\J'drqu:^]*A9F:=XZG';u>5Cpe>')I7Ig<c=XP&;=FN6E=:bR6k>HhmrN:''gLg6H:iS2+3j$\BZScQ)*J]$Y<@579rM8dngjE9;\K6>g4u\e[aOQP1Xd+B/%MLSN5;,6m8RBi,`;Iaq=//A"#.5.alC<gOU39D+G>t"a7]cEP0E4'AdS"r34r#:EbTOPZTR#1/@[>^D6JI^E[\\buc'/771E%I#I"b\CRuJUU@F:;Frmeek*:uqO"k!G',&rJ>(?LP0)$Pp&-j:Ud@7j1irQpY=7N1:t>qs;/q_@qj"ZB=ddA%W#O[DK:SX:JP-goL34reU(G<)qoVe.2riU$pQg3;[Z`nXW1FfIn:1,ZN2C<JJHXIoU>k18*.ZVT(JU>J~>
+endstream
+endobj
+17 0 obj
+<<
+/F1 6 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+endobj
+18 0 obj
+<<
+/Contents 19 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 20 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+19 0 obj
+<<
+/Length 5346
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 62.69291 756.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (This task exists to make the inefficiency obvious: 15 iterations times two queries is 30 round trips to the) Tj T* (database for data a single joined query could return at once.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 736.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Challenges faced) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 705.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (Resisting the urge to collapse the two SELECT INTOs into one cursor \227 the task specifically wants the) Tj T* (Chapter 2 \(non-cursor\) approach so the contrast with Section D's cursor technique is visible.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 685.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Output) Tj T* ET
+Q
+Q
+q
+1 0 0 1 55.1378 484.4661 cm
+q
+.043137 .101961 .070588 rg
+n 0 198.4 485 -198.4 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 198.4 re f*
+Q
+q
+BT 1 0 0 1 0 175.2 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (CS101 | Credits: 3 | Enrolled: 9 | Fill Rate: 45.0% | Moderate Demand) Tj  T* (CS102 | Credits: 4 | Enrolled: 4 | Fill Rate: 22.2% | Moderate Demand) Tj  T* (CS103 | Credits: 3 | Enrolled: 5 | Fill Rate: 22.7% | Moderate Demand) Tj  T* (CS104 | Credits: 3 | Enrolled: 3 | Fill Rate: 18.8% | Low Demand) Tj  T* (MATH101 | Credits: 3 | Enrolled: 4 | Fill Rate: 16.0% | Low Demand) Tj  T* (MATH102 | Credits: 3 | Enrolled: 3 | Fill Rate: 15.0% | Low Demand) Tj  T* (MATH103 | Credits: 3 | Enrolled: 2 | Fill Rate: 11.1% | Low Demand) Tj  T* (PHYS101 | Credits: 4 | Enrolled: 7 | Fill Rate: 35.0% | Moderate Demand) Tj  T* (PHYS102 | Credits: 4 | Enrolled: 7 | Fill Rate: 46.7% | Moderate Demand) Tj  T* (CHEM101 | Credits: 3 | Enrolled: 0 | Fill Rate: 0.0% | Low Demand) Tj  T* (CHEM102 | Credits: 3 | Enrolled: 7 | Fill Rate: 50.0% | High Demand) Tj  T* (BIO101 | Credits: 3 | Enrolled: 6 | Fill Rate: 33.3% | Moderate Demand) Tj  T* (BIO102 | Credits: 3 | Enrolled: 6 | Fill Rate: 50.0% | High Demand) Tj  T* (ENG101 | Credits: 2 | Enrolled: 6 | Fill Rate: 24.0% | Moderate Demand) Tj  T* (ENG102 | Credits: 2 | Enrolled: 6 | Fill Rate: 40.0% | Moderate Demand) Tj  T* (-----------------------------------) Tj  T* (Low Demand courses: 5) Tj  T* (Moderate Demand courses: 8) Tj  T* (High Demand courses: 2) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 198.4 m 485 198.4 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 198.4 l S
+n 485 0 m 485 198.4 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 462.4661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated DBMS_OUTPUT from representative sample data \(not a live run\) \227 replace with a real screenshot of Task A2's output) Tj T* (against the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 422.4661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 7 Tm /F2 15 Tf 22 TL (Section B \227 Implicit Cursors \(10 pts\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 413.8661 cm
+q
+.6 w
+1 J
+.843137 .862745 .898039 RG
+n 0 0 m 469.8898 0 l S
+Q
+Q
+q
+1 0 0 1 62.69291 408.8661 cm
+Q
+q
+1 0 0 1 62.69291 380.8661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Task B1: SQL%ROWCOUNT and SQL%FOUND) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 132.0661 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 260.8 re f*
+Q
+q
+BT 1 0 0 1 0 237.2 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg (/* A single UPDATE does the whole job: the subquery on COURSES picks up every) Tj  T* (course_id that belongs to the Mathematics department, so we never hardcode) Tj  T* (an ID. SQL%FOUND tells us whether at least one row was touched, and) Tj  T* (SQL%ROWCOUNT \(the implicit cursor's attributes for the UPDATE we just ran\)) Tj  T* (gives us how many. We ROLLBACK right after so the schema is left exactly as) Tj  T* (the lab set it up for every other task; a COMMIT would instead have made) Tj  T* (the 'Completed' status change permanent in the database. */) Tj  T* (BEGIN) Tj  T* (UPDATE enrollments) Tj  T* (SET status = 'Completed') Tj  T* (WHERE score IS NOT NULL) Tj  T* (AND course_id IN \(SELECT course_id FROM courses WHERE department = 'Mathematics'\);) Tj  T*  T* (IF SQL%FOUND THEN) Tj  T* (DBMS_OUTPUT.PUT_LINE\(SQL%ROWCOUNT || ' enrollment\(s\) marked as Completed'\);) Tj  T* (ELSE) Tj  T* (DBMS_OUTPUT.PUT_LINE\('No enrollments updated'\);) Tj  T* (END IF;) Tj  T*  T* (ROLLBACK;) Tj  T* (DBMS_OUTPUT.PUT_LINE\('Changes rolled back'\);) Tj  T* (-- COMMIT would have made the status change permanent instead of undoing it.) Tj  T* (END;) Tj  T* (/) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 108.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Approach) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 63.06614 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 32.4 Tm /F1 9.6 Tf 14 TL (One UPDATE marks every graded enrollment in Mathematics-department courses as 'Completed', with the) Tj T* (course IDs derived from a subquery on COURSES instead of being typed in. SQL%FOUND and) Tj T* (SQL%ROWCOUNT \(the implicit cursor's attributes\) report what happened, then ROLLBACK undoes the) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 459.8101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+20 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+21 0 obj
+<<
+/Contents 22 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 23 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+22 0 obj
+<<
+/Length 4141
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 62.69291 770.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 4.4 Tm /F1 9.6 Tf 14 TL (change.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 750.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Lessons learned) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 705.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 32.4 Tm /F1 9.6 Tf 14 TL (SQL%FOUND and SQL%ROWCOUNT both describe the most recent implicit DML statement, not a cursor the) Tj T* (programmer declared \227 Oracle maintains one implicit cursor behind every INSERT/UPDATE/DELETE) Tj T* (automatically.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 685.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Challenges faced) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 654.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (Keeping the department filter dynamic \(subquery\) instead of hardcoding course IDs, as the ground rules) Tj T* (require.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 634.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Output) Tj T* ET
+Q
+Q
+q
+1 0 0 1 55.1378 596.6661 cm
+q
+.043137 .101961 .070588 rg
+n 0 35.2 485 -35.2 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 35.2 re f*
+Q
+q
+BT 1 0 0 1 0 12 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (8 enrollment\(s\) marked as Completed) Tj  T* (Changes rolled back) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 35.2 m 485 35.2 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 35.2 l S
+n 485 0 m 485 35.2 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 574.6661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated DBMS_OUTPUT from representative sample data \(not a live run\) \227 replace with a real screenshot of Task B1's output) Tj T* (against the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 546.6661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Task B2: SQL%NOTFOUND) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 63.26614 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 495.4 re f*
+Q
+q
+BT 1 0 0 1 0 471.8 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg (/* Two separate runs of the same block, only the course_id literal changes) Tj  T* (between them, so the first run proves the "not found" branch and the second) Tj  T* (proves the "found and removed" branch. SQL%NOTFOUND reports on the implicit) Tj  T* (cursor behind the DELETE we just issued. Each run ends in its own ROLLBACK) Tj  T* (so neither run permanently removes a real enrollment row. */) Tj  T*  T* (-- Run 1: student 1050, course 999 \(no such enrollment exists\)) Tj  T* (DECLARE) Tj  T* (v_student_id enrollments.student_id%TYPE := 1050;) Tj  T* (v_course_id enrollments.course_id%TYPE := 999;) Tj  T* (BEGIN) Tj  T* (DELETE FROM enrollments) Tj  T* (WHERE student_id = v_student_id) Tj  T* (AND course_id = v_course_id;) Tj  T*  T* (IF SQL%NOTFOUND THEN) Tj  T* (DBMS_OUTPUT.PUT_LINE\('No enrollment found for student ' || v_student_id || ' in course ' ||) Tj T* (v_course_id\);) Tj  T* (ELSE) Tj  T* (DBMS_OUTPUT.PUT_LINE\('Enrollment removed'\);) Tj  T* (END IF;) Tj  T*  T* (ROLLBACK;) Tj  T* (END;) Tj  T* (/) Tj  T*  T* (-- Run 2: student 1050, course 105 \(enrollment should exist\)) Tj  T* (DECLARE) Tj  T* (v_student_id enrollments.student_id%TYPE := 1050;) Tj  T* (v_course_id enrollments.course_id%TYPE := 105;) Tj  T* (BEGIN) Tj  T* (DELETE FROM enrollments) Tj  T* (WHERE student_id = v_student_id) Tj  T* (AND course_id = v_course_id;) Tj  T*  T* (IF SQL%NOTFOUND THEN) Tj  T* (DBMS_OUTPUT.PUT_LINE\('No enrollment found for student ' || v_student_id || ' in course ' ||) Tj T* (v_course_id\);) Tj  T* (ELSE) Tj  T* (DBMS_OUTPUT.PUT_LINE\('Enrollment removed'\);) Tj  T* (END IF;) Tj  T*  T* (ROLLBACK;) Tj  T* (END;) Tj  T* (/) Tj  T* (-- SQL%ISOPEN always returns FALSE for implicit cursors because Oracle opens,) Tj  T* (-- executes and closes the implicit cursor automatically within the single) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 572.0101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+23 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+24 0 obj
+<<
+/Contents 25 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 26 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+25 0 obj
+<<
+/Length 4752
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 62.69291 744.0661 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 56.8 re f*
+Q
+q
+BT 1 0 0 1 0 33.2 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg  T* (-- DELETE statement itself; by the time our PL/SQL code reaches the next line) Tj  T* (-- to check %ISOPEN, that cursor has already been closed again, so it can) Tj  T* (-- never be observed in an open state from inside the block.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 720.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Approach) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 675.0661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 32.4 Tm /F1 9.6 Tf 14 TL (Two separate anonymous-block runs share one DELETE shape; only the two literal parameter values change) Tj T* (between them, so the first run demonstrates SQL%NOTFOUND = TRUE and the second demonstrates) Tj T* (SQL%NOTFOUND = FALSE. Each run ends in its own ROLLBACK.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 655.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Lessons learned) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 610.0661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 32.4 Tm /F1 9.6 Tf 14 TL (SQL%ISOPEN always reports FALSE for implicit cursors because Oracle opens, executes and closes that) Tj T* (cursor automatically within the single DML statement \227 by the time the next line of PL/SQL runs, it is already) Tj T* (closed again.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 590.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Challenges faced) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 573.0661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 4.4 Tm /F1 9.6 Tf 14 TL (None beyond picking IDs that reliably produce one 'not found' and one 'found' case on the lab schema.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 553.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Output) Tj T* ET
+Q
+Q
+q
+1 0 0 1 55.1378 486.0661 cm
+q
+.043137 .101961 .070588 rg
+n 0 64 485 -64 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 64 re f*
+Q
+q
+BT 1 0 0 1 0 40.8 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (-- Run 1: student 1050, course 999) Tj  T* (No enrollment found for student 1050 in course 999) Tj  T*  T* (-- Run 2: student 1050, course 105) Tj  T* (Enrollment removed) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 64 m 485 64 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 64 l S
+n 485 0 m 485 64 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 464.0661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated DBMS_OUTPUT from representative sample data \(not a live run\) \227 replace with a real screenshot of Task B2's output) Tj T* (against the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 424.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 7 Tm /F2 15 Tf 22 TL (Section C \227 Explicit Cursors and Cursor Attributes \(20 pts\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 415.4661 cm
+q
+.6 w
+1 J
+.843137 .862745 .898039 RG
+n 0 0 m 469.8898 0 l S
+Q
+Q
+q
+1 0 0 1 62.69291 410.4661 cm
+Q
+q
+1 0 0 1 62.69291 382.4661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Task C1: Explicit Cursor with OPEN-FETCH-CLOSE) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 62.26614 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 332.2 re f*
+Q
+q
+BT 1 0 0 1 0 308.6 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg (/* We declare the cursor once, declare a record variable of c_cohort%ROWTYPE so) Tj  T* (it always matches the cursor's SELECT list, then OPEN it, use a basic LOOP) Tj  T* (with FETCH and EXIT WHEN c_cohort%NOTFOUND, and CLOSE it when done. The) Tj  T* (running total and running count let us compute the cohort's average GPA) Tj  T* (ourselves inside the loop instead of calling AVG\(\), as the task asks. */) Tj  T* (DECLARE) Tj  T* (CURSOR c_cohort IS) Tj  T* (SELECT student_id,) Tj  T* (first_name || ' ' || last_name AS full_name,) Tj  T* (email,) Tj  T* (gpa) Tj  T* (FROM students) Tj  T* (WHERE enrollment_date = DATE '2024-09-01') Tj  T* (ORDER BY gpa DESC;) Tj  T*  T* (v_student c_cohort%ROWTYPE;) Tj  T* (v_count NUMBER := 0;) Tj  T* (v_gpa_total NUMBER := 0;) Tj  T* (BEGIN) Tj  T* (OPEN c_cohort;) Tj  T* (LOOP) Tj  T* (FETCH c_cohort INTO v_student;) Tj  T* (EXIT WHEN c_cohort%NOTFOUND;) Tj  T*  T* (v_count := v_count + 1;) Tj  T* (v_gpa_total := v_gpa_total + v_student.gpa;) Tj  T*  T* (DBMS_OUTPUT.PUT_LINE\(v_count || '. ' || v_student.full_name || ' \(' || v_student.student_id ||) Tj  T* ('\) | ' || v_student.email || ' | GPA ' || ROUND\(v_student.gpa, 1\)\);) Tj  T* (END LOOP;) Tj  T* (CLOSE c_cohort;) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 461.4101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+26 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+27 0 obj
+<<
+/Contents 28 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 29 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+28 0 obj
+<<
+/Length 5107
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 62.69291 693.0661 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 107.8 re f*
+Q
+q
+BT 1 0 0 1 0 84.2 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg  T*  T* (DBMS_OUTPUT.PUT_LINE\('-----------------------------------'\);) Tj  T* (DBMS_OUTPUT.PUT_LINE\('Total students: ' || v_count\);) Tj  T* (IF v_count > 0 THEN) Tj  T* (DBMS_OUTPUT.PUT_LINE\('Cohort average GPA: ' || ROUND\(v_gpa_total / v_count, 2\)\);) Tj  T* (END IF;) Tj  T* (END;) Tj  T* (/) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 669.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Approach) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 624.0661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 32.4 Tm /F1 9.6 Tf 14 TL (An explicit cursor with a %ROWTYPE record variable is driven with the classic OPEN / basic LOOP+FETCH /) Tj T* (EXIT WHEN %NOTFOUND / CLOSE pattern. A running total and running count are kept inside the loop so the) Tj T* (cohort's average GPA is computed by hand rather than with AVG\(\).) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 604.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Lessons learned) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 573.0661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (%ROWTYPE ties the record's structure directly to the cursor's SELECT list, so adding or reordering a selected) Tj T* (column never desynchronizes the FETCH target \227 it would with a hand-declared record.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 553.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Challenges faced) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 522.0661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (Making sure the cursor was CLOSEd on every path \(it only has one path here, but the habit matters for tasks) Tj T* (later in the assignment that do have exception risk\).) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 502.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Output) Tj T* ET
+Q
+Q
+q
+1 0 0 1 55.1378 377.4661 cm
+q
+.043137 .101961 .070588 rg
+n 0 121.6 485 -121.6 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 121.6 re f*
+Q
+q
+BT 1 0 0 1 0 98.4 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (1. Anicet Munyaneza \(1017\) | anicet.munyaneza@auca.ac.rw | GPA 3.9) Tj  T* (2. Patrick Niyonsenga \(1010\) | patrick.niyonsenga@auca.ac.rw | GPA 3.6) Tj  T* (3. Josiane Nkurunziza \(1026\) | josiane.nkurunziza@auca.ac.rw | GPA 3.4) Tj  T* (4. Alain Uwimana \(1049\) | alain.uwimana@auca.ac.rw | GPA 3.4) Tj  T* (5. Emmanuel Bizimana \(1045\) | emmanuel.bizimana@auca.ac.rw | GPA 2.9) Tj  T* (6. Theogene Uwamahoro \(1018\) | theogene.uwamahoro@auca.ac.rw | GPA 2.8) Tj  T* (7. Eric Rutagengwa \(1016\) | eric.rutagengwa@auca.ac.rw | GPA 2.8) Tj  T* (8. Aimee Byukusenge \(1037\) | aimee.byukusenge@auca.ac.rw | GPA 2.5) Tj  T* (-----------------------------------) Tj  T* (Total students: 8) Tj  T* (Cohort average GPA: 3.17) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 121.6 m 485 121.6 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 121.6 l S
+n 485 0 m 485 121.6 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 355.4661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated DBMS_OUTPUT from representative sample data \(not a live run\) \227 replace with a real screenshot of Task C1's output) Tj T* (against the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 327.4661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Task C2: Cursor Attributes) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 58.26614 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 281.2 re f*
+Q
+q
+BT 1 0 0 1 0 257.6 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg (/* %ISOPEN is checked three times: before OPEN \(must be FALSE\), right after) Tj  T* (OPEN \(must be TRUE\), and after CLOSE \(FALSE again\). The loop never keeps its) Tj  T* (own counter: it numbers each printed line with c_top_earners%ROWCOUNT \(which) Tj  T* (increases by one on every successful FETCH\) and also uses that same) Tj  T* (attribute to stop once five rows have been printed. */) Tj  T* (DECLARE) Tj  T* (CURSOR c_top_earners IS) Tj  T* (SELECT first_name, last_name, salary) Tj  T* (FROM employees) Tj  T* (ORDER BY salary DESC;) Tj  T*  T* (v_employee c_top_earners%ROWTYPE;) Tj  T* (BEGIN) Tj  T* (DBMS_OUTPUT.PUT_LINE\('Before OPEN, %ISOPEN = ' || CASE WHEN c_top_earners%ISOPEN THEN 'TRUE' ELSE) Tj T* ('FALSE' END\);) Tj  T*  T* (OPEN c_top_earners;) Tj  T* (DBMS_OUTPUT.PUT_LINE\('After OPEN, %ISOPEN = ' || CASE WHEN c_top_earners%ISOPEN THEN 'TRUE' ELSE) Tj T* ('FALSE' END\);) Tj  T*  T* (LOOP) Tj  T* (FETCH c_top_earners INTO v_employee;) Tj  T* (EXIT WHEN c_top_earners%NOTFOUND OR c_top_earners%ROWCOUNT > 5;) Tj  T*  T* (DBMS_OUTPUT.PUT_LINE\(c_top_earners%ROWCOUNT || '. ' || v_employee.first_name || ' ' ||) Tj  T* (v_employee.last_name || ' - RWF ' || v_employee.salary\);) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 352.8101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+29 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+30 0 obj
+<<
+/Contents 31 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 32 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+31 0 obj
+<<
+/Length 5028
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 62.69291 631.8661 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 169 re f*
+Q
+q
+BT 1 0 0 1 0 145.4 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg  T* (END LOOP;) Tj  T*  T* (DBMS_OUTPUT.PUT_LINE\('%ROWCOUNT after the loop = ' || c_top_earners%ROWCOUNT\);) Tj  T* (-- %ROWCOUNT after the loop is not the number of employees in the table) Tj  T* (-- because we deliberately stopped fetching as soon as the sixth FETCH) Tj  T* (-- pushed %ROWCOUNT past 5; the cursor never ran through the remaining) Tj  T* (-- rows, so this attribute only reflects how many rows we actually) Tj  T* (-- fetched, not how many exist in EMPLOYEES.) Tj  T*  T* (CLOSE c_top_earners;) Tj  T* (DBMS_OUTPUT.PUT_LINE\('After CLOSE, %ISOPEN = ' || CASE WHEN c_top_earners%ISOPEN THEN 'TRUE' ELSE) Tj T* ('FALSE' END\);) Tj  T* (END;) Tj  T* (/) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 607.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Approach) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 562.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 32.4 Tm /F1 9.6 Tf 14 TL (%ISOPEN is checked three times \(before OPEN, right after OPEN, right after CLOSE\) to show the cursor's) Tj T* (lifecycle. The fetch loop numbers and limits itself using %ROWCOUNT alone, with no separate counter) Tj T* (variable, stopping once five rows have been printed.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 542.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Lessons learned) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 511.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (%ROWCOUNT after the loop is not the size of EMPLOYEES; it only reflects how many rows were actually) Tj T* (fetched before the loop exited, which here is 6 \(the fetch that pushed the count past 5\), not 40.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 491.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Challenges faced) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 460.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (Getting the EXIT condition order right: %NOTFOUND OR %ROWCOUNT > 5, with 5 printed lines, since) Tj T* (checking %ROWCOUNT > 5 before incrementing would have cut the result one row short.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 440.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Output) Tj T* ET
+Q
+Q
+q
+1 0 0 1 55.1378 335.4661 cm
+q
+.043137 .101961 .070588 rg
+n 0 102.4 485 -102.4 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 102.4 re f*
+Q
+q
+BT 1 0 0 1 0 79.2 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (Before OPEN, %ISOPEN = FALSE) Tj  T* (After OPEN, %ISOPEN = TRUE) Tj  T* (1. James Twizeyimana - RWF 1064000) Tj  T* (2. David Karera - RWF 1022000) Tj  T* (3. Susan Nkurunziza - RWF 1006000) Tj  T* (4. Alice Karera - RWF 1002000) Tj  T* (5. Donna Nkurunziza - RWF 979000) Tj  T* (%ROWCOUNT after the loop = 6) Tj  T* (After CLOSE, %ISOPEN = FALSE) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 102.4 m 485 102.4 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 102.4 l S
+n 485 0 m 485 102.4 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 313.4661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated DBMS_OUTPUT from representative sample data \(not a live run\) \227 replace with a real screenshot of Task C2's output) Tj T* (against the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 251.4661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 29 Tm /F2 15 Tf 22 TL (Section D \227 Cursor FOR Loops and Cursors with Parameters \(20) Tj T* (pts\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 242.8661 cm
+q
+.6 w
+1 J
+.843137 .862745 .898039 RG
+n 0 0 m 469.8898 0 l S
+Q
+Q
+q
+1 0 0 1 62.69291 237.8661 cm
+Q
+q
+1 0 0 1 62.69291 209.8661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Task D1: Course Roster) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 63.06614 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 158.8 re f*
+Q
+q
+BT 1 0 0 1 0 135.2 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg (/* c_roster takes p_course_id as a parameter so the same cursor definition can) Tj  T* (be reused for each of the three courses; we drive it with a cursor FOR loop) Tj  T* (\(no OPEN/FETCH/CLOSE needed, Oracle does that for us\). The outer FOR loop) Tj  T* (walks a plain query over the three course IDs and looks up each course's) Tj  T* (name with SELECT INTO \(a single row by course_id, so that is safe\). Inside) Tj  T* (the roster loop we tell graded rows from ungraded ones with IS NULL and) Tj  T* (accumulate the running total/graded count/score sum ourselves. */) Tj  T* (DECLARE) Tj  T* (CURSOR c_roster \(p_course_id NUMBER\) IS) Tj  T* (SELECT s.first_name || ' ' || s.last_name AS full_name,) Tj  T* (e.score,) Tj  T* (e.grade) Tj  T* (FROM enrollments e) Tj  T* (JOIN students s ON s.student_id = e.student_id) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 310.8101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+32 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+33 0 obj
+<<
+/Contents 34 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 17 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+34 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 1536
+>>
+stream
+Gatm:gMZ"A&:Ml+eB81S(ZT\KGt+l'^eBiGSH26]OcWD[1uO@3j0linb/\FCg\:il/A$d+^iid\SN:o)aok]A,P'UZ!Np9Q9aD:>lj]&bdKY%&L4/U`K&i5':$Lr3:>i/.<O?Y1i'(CHe5!c^[6[Z4Q0;LM8@RDR]+Am6!r1OeT6@uEo_U[UFP7))0\Cc_pl9\U-n0,BY6`cE&67+Gm+.s74g[[<\@J[53hY]:hH)FrhBo$G63,X[T_[3!0fOV3:70%kXkYcB+BfM(QXKia)-ZX:0o,':BZlqXEK#mr#gE2!C]Um$_Z!`+9(Ss5O+@'8Z>6UBT)E*t\229%\02.llCl8QCL^[TfZ&$Xeuu2H,V,J_Vi00H\#ENe:96Gq0Yu7lATM;(N0+Q\ifgoqHU%oU0BJq`6<*L^8\W%pU+S*mi2!S]?HS?Riln^rlC??K8n+ZpD*a_nhng3E`b!,LQlf\m/lpQ:I<TT[pqN7l9k2jm$jHfI^rsnu1jmZcbXNI)21pc5KGEX-54Ia2dTPPC$p]6CCa[QPU=GS[Fc+)M@,/R+T!3Im4N2tmC(+0`*%jGW3H@?TADVA::DZpF@,De9Xh;qe[Vq@U?A5p+0Z+%!9P`-7NS20nSW2X?#4IqHlKuVAkcb""BO9FKq:"L>=$6q4%+E>G"2XkM]OmsL:!_h*@>;R]FNoDj!t4,8o7#$E)f?G%O"Z8^1)P:[h^$ak>0d&h9BfJZ%A-`r[gXN:R;lpp)D2G<&C#7qT6ZH)>H?/rE5$/6Xa>-%X;/!?fOMZu?D:gr50tuf_Zh6E^F/l;CnYjSX^2M-W,gKNoHTkrhrWcUSOo8NSOl3ZV.(2h=uMjh-IkT2Q-p6hV_u!tA#GNM4u%GR_^LC0lKnL5ZI\?l,A/6YBVa,-n[GX$g1aqh$s6ks>Wj$HLVOJK(_r)P_rXuH#?sV6=1Uq6Y[KCoNoMr2L)[KlFtmL2FuL?UUR^6r.`VB"XCM!]"i)f@86e8T&'mM!7\>GJS]_DY#^?VU9HB21NWs80]=;urR&u3RO)A-rR=uPurQ'%#2t<IS(^:PK#d8=]U)FUSb;!R!MK"ABQp#I\UC:$1<?CkIS*YY,GD!$<5)VUn:E;H0&._UX8c@/6#m-;\KgUO`o)<r)d5nsbQ-5,+*X7uFUN+*#B)j(.ql8egJ2-Z#"<=B'UN#_CK5`%CnpnA;1);%FGY]"KOT!=ZH!9?d-<Son-saX@)We?`\QC_RhgY;N4]'G[D;YfT\H-n72FQdm$p7sKQ3lZ6fI`^m<'G^7<%VLnV5EqT>+i^Dr=5)s`&cG=OSdARND]3B0_O#4+5J?'T-U]=O@ht.6M)kH@K&53Hq"]J&jh87:0cs%Kb432)p2iL-"+P)iGGN7N^QF)r-+!Zr`^#G&a*9#/700'LZbsWUd70UMErTS[q=`kiNcV#,%Jq2#;A(K`(.'O,e+kcQ^*c0Z1:d9cSW'9G_d5cbbU"Ob=@jc4\)#S2[g2=nl),q`sj"!J`XTGgAsO:IVnYYos<'l8s?$[E:FIV/\HQ~>
+endstream
+endobj
+35 0 obj
+<<
+/Contents 36 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 37 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+36 0 obj
+<<
+/Length 4105
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 55.1378 557.6661 cm
+q
+.043137 .101961 .070588 rg
+n 0 227.2 485 -227.2 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 227.2 re f*
+Q
+q
+BT 1 0 0 1 0 204 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (=== Introduction to Programming \(Course 101\) ===) Tj  T* (Vanessa Nizeyimana | 95.5 | A) Tj  T* (Nadia Nkurunziza | 91 | A) Tj  T* (Carine Kayitesi | 88.5 | B) Tj  T* (Divine Ndayisenga | 83 | B) Tj  T* (Thierry Mukamana | 78.5 | B) Tj  T* (Eugene Mukandayisenga | 72.5 | C) Tj  T* (Belise Kayirangwa | 65 | D) Tj  T* (Pacifique Habimana | 58.5 | F) Tj  T* (Vincent Gatera | Not graded) Tj  T* (Students: 9 | Graded: 8 | Average score: 79.1) Tj  T*  T* (=== Database Systems \(Course 103\) ===) Tj  T* (Fabrice Mugisha | 93 | A) Tj  T* (Celestin Habyarimana | 87 | B) Tj  T* (Patrick Niyonsenga | 76.5 | C) Tj  T* (Chantal Nshimiyimana | 69 | D) Tj  T* (Sandrine Byukusenge | Not graded) Tj  T* (Students: 5 | Graded: 4 | Average score: 81.4) Tj  T*  T* (=== General Chemistry \(Course 110\) ===) Tj  T* (No students enrolled) Tj  T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 227.2 m 485 227.2 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 227.2 l S
+n 485 0 m 485 227.2 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 535.6661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated DBMS_OUTPUT from representative sample data \(not a live run\) \227 replace with a real screenshot of Task D1's output) Tj T* (against the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 507.6661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Task D2: Staff Above Their Department Average) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 65.06614 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 454.6 re f*
+Q
+q
+BT 1 0 0 1 0 431 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg (/* The outer cursor FOR loop walks DEPARTMENTS. For each department we first) Tj  T* (get its average salary with SELECT INTO \(one aggregate row per department,) Tj  T* (so that is safe even though many employees feed it\). If that average comes) Tj  T* (back NULL it means the department has no employees at all, so we print the) Tj  T* (required message and skip opening the inner cursor. Otherwise we open) Tj  T* (c_above_avg with two parameters \(the department name and that average\) and) Tj  T* (drive it with a cursor FOR loop, printing how far above average each) Tj  T* (listed employee is. */) Tj  T* (DECLARE) Tj  T* (CURSOR c_above_avg \(p_department VARCHAR2, p_min_salary NUMBER\) IS) Tj  T* (SELECT first_name || ' ' || last_name AS full_name, salary) Tj  T* (FROM employees) Tj  T* (WHERE department = p_department) Tj  T* (AND salary > p_min_salary) Tj  T* (ORDER BY salary DESC;) Tj  T*  T* (v_dept_avg NUMBER;) Tj  T* (v_staff_count NUMBER;) Tj  T* (v_total_listed NUMBER := 0;) Tj  T* (BEGIN) Tj  T* (FOR v_dept IN \(SELECT department_name FROM departments ORDER BY department_name\) LOOP) Tj  T*  T* (SELECT AVG\(salary\) INTO v_dept_avg) Tj  T* (FROM employees) Tj  T* (WHERE department = v_dept.department_name;) Tj  T*  T* (IF v_dept_avg IS NULL THEN) Tj  T* (DBMS_OUTPUT.PUT_LINE\('=== ' || v_dept.department_name || ' ==='\);) Tj  T* (DBMS_OUTPUT.PUT_LINE\('No staff in this department'\);) Tj  T* (ELSE) Tj  T* (DBMS_OUTPUT.PUT_LINE\('=== ' || v_dept.department_name || ' \(avg salary: RWF ' ||) Tj  T* (ROUND\(v_dept_avg, 2\) || '\) ==='\);) Tj  T*  T* (v_staff_count := 0;) Tj  T* (FOR v_emp IN c_above_avg\(v_dept.department_name, v_dept_avg\) LOOP) Tj  T* (v_staff_count := v_staff_count + 1;) Tj  T* (v_total_listed := v_total_listed + 1;) Tj  T* (DBMS_OUTPUT.PUT_LINE\(v_emp.full_name || ' | RWF ' || v_emp.salary ||) Tj  T* (' | +RWF ' || ROUND\(v_emp.salary - v_dept_avg, 2\) || ' above average'\);) Tj  T* (END LOOP;) Tj  T*  T* (IF v_staff_count = 0 THEN) Tj  T* (DBMS_OUTPUT.PUT_LINE\('No staff above the department average'\);) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 533.0101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+37 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+38 0 obj
+<<
+/Contents 39 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 40 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+39 0 obj
+<<
+/Length 4993
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 62.69291 682.8661 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 118 re f*
+Q
+q
+BT 1 0 0 1 0 94.4 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg  T* (END IF;) Tj  T* (END IF;) Tj  T* (DBMS_OUTPUT.PUT_LINE\(' '\);) Tj  T* (END LOOP;) Tj  T*  T* (DBMS_OUTPUT.PUT_LINE\('-----------------------------------'\);) Tj  T* (DBMS_OUTPUT.PUT_LINE\('Total employees listed: ' || v_total_listed\);) Tj  T* (END;) Tj  T* (/) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 658.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Approach) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 613.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 32.4 Tm /F1 9.6 Tf 14 TL (An outer cursor FOR loop walks DEPARTMENTS; for each one, a single-row SELECT INTO computes that) Tj T* (department's average salary. A second, two-parameter cursor \(department, that average\) is then driven by its) Tj T* (own cursor FOR loop to list staff earning above it, with the gap above average computed per employee.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 593.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Lessons learned) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 548.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 32.4 Tm /F1 9.6 Tf 14 TL (Passing a value computed in the outer loop as a bind parameter to the inner cursor \(instead of repeating the) Tj T* -0.07329 Tw (AVG subquery inside the inner cursor's WHERE clause\) keeps the average stable and makes the inner query's) Tj T* 0 Tw (intent explicit.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 528.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Challenges faced) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 497.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (Telling apart 'department has nobody at all' \(AVG returns NULL\) from 'department has staff but nobody above) Tj T* (the average' \227 the two needed different messages.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 477.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Output) Tj T* ET
+Q
+Q
+q
+1 0 0 1 55.1378 132.4661 cm
+q
+.043137 .101961 .070588 rg
+n 0 342.4 485 -342.4 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 342.4 re f*
+Q
+q
+BT 1 0 0 1 0 319.2 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (=== Biology \(avg salary: RWF 714333.33\) ===) Tj  T* (Deborah Mukankusi | RWF 824000 | +RWF 109666.67 above average) Tj  T* (Steven Twizeyimana | RWF 803000 | +RWF 88666.67 above average) Tj  T* (George Uwimana | RWF 782000 | +RWF 67666.67 above average) Tj  T* (Angela Uwimana | RWF 736000 | +RWF 21666.67 above average) Tj  T*  T* (=== Chemistry \(avg salary: RWF 754285.71\) ===) Tj  T* (Sharon Karera | RWF 940000 | +RWF 185714.29 above average) Tj  T* (Kimberly Twizeyimana | RWF 865000 | +RWF 110714.29 above average) Tj  T*  T* (=== Computer Science \(avg salary: RWF 934142.86\) ===) Tj  T* (James Twizeyimana | RWF 1064000 | +RWF 129857.14 above average) Tj  T* (David Karera | RWF 1022000 | +RWF 87857.14 above average) Tj  T* (Susan Nkurunziza | RWF 1006000 | +RWF 71857.14 above average) Tj  T* (Alice Karera | RWF 1002000 | +RWF 67857.14 above average) Tj  T*  T* (=== English \(avg salary: RWF 671166.67\) ===) Tj  T* (Brenda Nkurunziza | RWF 818000 | +RWF 146833.33 above average) Tj  T* (Brian Karera | RWF 779000 | +RWF 107833.33 above average) Tj  T* (Edward Mukankusi | RWF 691000 | +RWF 19833.33 above average) Tj  T* (Olivia Mukankusi | RWF 686000 | +RWF 14833.33 above average) Tj  T*  T* (=== Mathematics \(avg salary: RWF 764142.86\) ===) Tj  T* (Charles Twizeyimana | RWF 944000 | +RWF 179857.14 above average) Tj  T* (Nancy Twizeyimana | RWF 928000 | +RWF 163857.14 above average) Tj  T* (Richard Nkurunziza | RWF 803000 | +RWF 38857.14 above average) Tj  T*  T* (=== Physics \(avg salary: RWF 735571.43\) ===) Tj  T* (Donna Nkurunziza | RWF 979000 | +RWF 243428.57 above average) Tj  T* (Daniel Nkurunziza | RWF 827000 | +RWF 91428.57 above average) Tj  T* (Ruth Mukankusi | RWF 799000 | +RWF 63428.57 above average) Tj  T*  T* (-----------------------------------) Tj  T* (Total employees listed: 20) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 342.4 m 485 342.4 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 342.4 l S
+n 485 0 m 485 342.4 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 110.4661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated DBMS_OUTPUT from representative sample data \(not a live run\) \227 replace with a real screenshot of Task D2's output) Tj T* (against the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 70.46614 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 7 Tm /F2 15 Tf 22 TL (Section E \227 Cursor Variables \(10 pts\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 61.86614 cm
+q
+.6 w
+1 J
+.843137 .862745 .898039 RG
+n 0 0 m 469.8898 0 l S
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 107.8101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+40 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+41 0 obj
+<<
+/Contents 42 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 17 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+42 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 1466
+>>
+stream
+Gb!#ZgMWcW&:O:Se4X=JKF&3KEO&`hQhJ?9#<WiA2NfAEi-*<IK@;Z6,3@jo)ABoQfm+KMI"h"RWcLp8=/1A!D`.Fb2ZPuW/qtjS)Rq:oF]ern%)f9]eC<:%ct&oHF]<%DMJO2cMX,$7:E$UI_Vh7;X/:?Fl6,DZ/Zj[*BVT&Wp/Jr&C4W-+\%pfB$4TjgCW'Wg'FiYeSq3hA?q1q-.8++sJ\,NYJj["%j2i*VIt2ku!.R4ma_8dW6IKpK9$9%K`1h>f[:=`g)L>UB"JuHnVYK@e9/b%T#tChFC+p!qo??kKBVUPf!k,,MRK.[hCdD8`"F=<jB^HQJ<][*%M!M(p(."U5E=T/[5GJ9G!Zk#WV@/.fq_Ml"3t`%aPHQ#8]Z6*8oD"b0i+k!_fuVppASr`(lim>W&jsIN8!?FMp4QO]1pe9.YRFP_b%S`P-)KrKQ?5cpAIq!j*$H#^kpSnX$o%l7>P]'-!C_qq_&EbAV\/D8"lUoJX#5S6_8%Nq)>J3=DP@8cb!aI>Pa1\!NJ+3&"L8<!'!+t>.*+sK[.P];&W=PG,GpeKVt2QlP[[=u+)a&nF@b3d/VJ,V'eE"]N-\.dU3DDp,4\4CqOip>cVaUp@PBJ+f+?>2<%pf$8Hpi7f]1nDTd5m"OX@__\n+1GGGZ=J,i03"Ml`I0p3khi=Y=qLT&k[o@-s1P?ld"u7Nc11>>k=9r,LA8N!FeMH43mo_2<8_9i2@A'#>O<pt21$.`BX_OPudC9DCQH3.23Fs*9q3*["DgHn:JZ?$=-[,/9:3gm5q&e>IoiD@*'kBu&r<oG=EQS+8t%o8@'3RqO^r_<@n\=hfPmgTn(lbCp&H+*S`'%MV@G=5VV0K,lfDVsEtn]8edfBF:X8l3?OaqtftLLt>'u6',G#E]J=*5"s%(#Z5.@;.Z"@We+[QXKV[tGBe2qkFak/l[t&SPun.s5>H4q=gP^]W@H7>?Un.B3uSn!Jr0cjhNEb]f\9sB_(Atg:!&dp?.dnC!DE2_J<(5>iuA"b0-<9hoh(!,a1a(&QG`I+`$&S=r1+9TDW"E1=!0O+i]urU1Du9g^VZCtV[#=3Nns$4,MW'iRJqmSQ(Ln>rdph4mM@+km=$:0/B,O'/eU80\ch;eU?PCKdo=in#n7@\+/cd"(C%Rbl,'%&PF3r]G;1.AADX92nqN^9`o"84^:-al21X*DTHR9g*a+#B5'Muc/M(Th#M<P[Zg\W!2`EZWM2Mq5l4067NXIhY%rc@>PD\)IEE/eM6ebFS?P6>,PIS_tGLU<+!rP-#!OGcAbaE%S6Tg20#HF<VZe%;q-6JlPatB*CJ":\f\MC`@ili?%:),Y19h>O+T/JH3Y.YBPG(/4%0aE=so?Oe5&,8KUNj:/<4DOY&qo!R7kQn>9fU\P)(>$=FY(MLNr[:.#=%/iJ_u4N@M1Nh*l(_/"O341*J(J+3f(nbu0$EEoW;Qtq\=3?~>
+endstream
+endobj
+43 0 obj
+<<
+/Contents 44 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 17 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+44 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 937
+>>
+stream
+Gb"/%D/Z.6&H;+$QnOH-;9Dd)Yid<g9-pL;?.S>0Qk33$l(*ML@[g$ej)=Dj&DQO&-<F&aB4cAMH(JGG!]"(mo6pK9ckUM;'-IX<"V=[35n&:$b3o\j7;@^U)2`u0A4b6,U>e:W96*t_'br"IOGTZ^6o;:tCCoB'6>5TI>Lf4+XrBF/<*<*A%Ua9W\]21IP[npDLaHgY*e:%PR/PfX67XoF!2jU)WsOq4)nM!M%$coTRKPmG61)e/H^qo%=jM^S=\1S4&X*g?49b7r*ta0GZs5e&J3TYP5os<P*7'S=BE'knLC(KN@@-P:ZV.JA2]k(=@!M/X`<gXZg1N#WF0>qF:CC$96sYb`?,ruo#+P/<jj=+:`4e/0IU7fKICr2ME:sjYb6q;>_V9+>Zdf)metIa??dRqOQpK!A2grh_3YfAHN3s.#8?G48]LOu(-_$2=orJ4,3q,a$8"=]ri@t!n,Q33*jYn<NmiZ`:NUOBor'in%`,^??_Y-YhTrQ1kg5q;K9WG:8:nE%c3R((-ma1RY=H(6d_N-p#>WSuea5O3UH4FB(>4Ui2W(p-HX11<3m+cRPa>bg13r>hP?>Q_>JHjTPOpZ,leEM(`'PAjQXE-F3>QB'\$QLiY.^2X$e^()2e-ni924sfcHF_g&\(QD^>D^NI!C%P)W)hb/-S?&j)nWcr/$It^B&=eXfu(u?g"W]"k/Na#k@pN%D-&)N%X4Ug;fFGJXsKHRoh@V5hD.r\?EZ(oDI\8OV!^e0Pe[opiqD'njM3dfZ*5?J=MYn0O(Jujn#FR+k7r/EZAuh1hTgf2Vu(,qV1ukNr35BS"8Fp1$]#Rk[NY+P6;>rJR(QhJ)TA1j5,YiC4j<][6*fmomj:gJ<i.`C7MXX4qo]S$"jOA0/%6N@=*Z=WM23])d.)BhINFmVjai7hr)\6)(KCA8Jrh\O~>
+endstream
+endobj
+45 0 obj
+<<
+/Contents 46 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 17 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+46 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 954
+>>
+stream
+Gb"/%h/A`Y'S#k\3%kZJWKbR;Tq+hQ/o%7gHb$:8BgPMDVOKo-\7S>4p`6<M't\ULIAlqW3VRq#c3G!/n07]&m2DWBi7oPBF:_(fL2)5U!Yr,826rE&Fk*jA)fIR`1ehGP*Zh@ce$=&t<6a!MD1YARUSXB?gsmT^=P;H5R]9rP(:4KEeKJ)2o!ERo]',@mEO:P$RNU0H1*Q:=mPU]'Z'Kq*VVZ'>C2:8STekFGUm3q@&>r@>mSckh&LHs^[9c7831m#Tpj</&44N$C3eDsXCV%p?m"Ruor#jU%gnbuOdj&Fj#2RI#NXc.p;Jp+]KPVjP';=D5*"I@B;cb<nO!oI90Z/Z*8Kn'2YY]44A1PA%"0Z7rb^g#6_O\ib#IMrm5+D%,3<Nj:=iV*Vk%B?CYJYoES1bT$K'6/5eWAMP2CS(e<4]kl"ZRMY/c\ZX!us'S/h)j=DBC`S\&fsl0K?n1g8*JK#1NPK%&r?3[0i\^HBAe`&$tW#Ju&mk[t+O\Q=!bmi%s>sM=4JAGrZu"qf=)[qt,b2pAEe"aj3TJ4S+aSal=Y&iD,X"!AET][KHuMI>;HePt\CdY1jdJ^G3\D6?cDb%)>I^Lj]+;hT":uKo:,B3+piK$qNo)\jI7[6K7RdlLO^iKADi2P@u\c-jmY3pWq^>(_Ut?(j)MRHlIV;nIgcgfH,7F'HHKM*A3=Ad4rHo#W_RhfZ]:]aoXXl?QG_(Xl%WN%Ej=l-p@".'5Vs/V]5^d'n:G>;+oaN0ce^F04dqDNejPQi0&:OBb#u044WFh866:]29XGFP>R+X+EV:8+:YQf"qZOf%]G=H)b[L>*ol?Z5_l]s5T\85IBlG@Tu\0`2;@ZH+J49Y%at,n2C_TVg!@i""0G\0+4\pM.l@u#?DEcJb6@X+1];tUC4Ah&GpPglCVSC6hk-G-:X8\^kPmY)OiDmi=*R$u%g(cTK)~>
+endstream
+endobj
+47 0 obj
+<<
+/Contents 48 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 17 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+48 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 942
+>>
+stream
+Gatm8d;I\u&:F4Rb[Xg%Zm\SQKR:;-2B"E.YDM]+J,f`tX^eaoWK:*7r;A4DfM/Otc347e1*nP-1HVq+M"m.N^"NPV8kbQa1.Jg/9LOL'&rUf$0Tj\H=Y-j&/gTRn,2t/;I#b[)Pid7]5X\$dM[VpaaZR^RmjB#dH2&\2.e:7174*83Y^S\0`((\D*b`JJPZu4"_uY.p9JP^>-Gr?[Gb.59;3=?W<$YAe!ru03`Q@-)r?#rSIMncT_ie*FrR6;f1]LVMP.qt>*-dBdeA;'4i&;<`+?3ZP!m,P#;kSI-B@g:]Wm1PgB63knngI&K1<g1*:PpS"$(.3JN5uXNfTJBO>bgal_Tb;(T<B'So=qJI<nDRq[S_8H\oCjN[CDqL97C_7_5uTSQ3_W>?BZ]&gSZj:;'"9DT%s!fYMh#FO\GO:\\h!;F(J:LQE)Obp018am2J1[A/fQfW?Y\)'un&LB1nf#rY3o&37?G:IY3R?FE)SIYnU:p%7[^UeY52+JC^(tQ.!m8oH$48E%S%-]1l4@k`P4^pOo)X0FUL[5e/&n[ANd=[+\hrD0cTICrlj.V=-oTmF)GLhLH'9qhi1HL*M%I7XXEh^s2Mclb*s%R$u0!NRK16B=($!b-K)5#XmA7VeR"I.TPr9;S=#r1PTK0ZR+M`_'_4MV6S]`*ZUUb)ogH>:PZlJ*Xa-1EE00g2U4\S3p[lUhUtAF33PG]3G:bs*8/B!*(KPXT/n<>)oqONXm3#Ep3Yd(V_q?=K$.N/fqIpG6c)WmN??Vk5TUU3S;*JJO756UZWHhsI)@F*hm9JnWfAer:".uY>irdVr$,&T`[!B_Y`oBLqe(9Dj^I^Gh^[nR(YGF#5>LRD-`bs"3&=`I[N4,=&]Pje*Uss(H'Z=+Y#Y(AfKp("-Z$8t^1$[uI%aMYfc9%j/:CMG<Wg\Ji*u71NT',m~>
+endstream
+endobj
+49 0 obj
+<<
+/Contents 50 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 51 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+50 0 obj
+<<
+/Length 5042
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 55.1378 260.0661 cm
+q
+.043137 .101961 .070588 rg
+n 0 524.8 485 -524.8 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 524.8 re f*
+Q
+q
+BT 1 0 0 1 0 501.6 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (-- Run 1 of 4 \(HONOURS\)) Tj  T* (=== HONOURS REPORT ===) Tj  T* (1003 | Belise Kayirangwa | GPA 4.0 | Enrolled 2023-09-04) Tj  T* (1017 | Anicet Munyaneza | GPA 3.9 | Enrolled 2024-09-01) Tj  T* (1023 | Innocent Uwizeye | GPA 3.9 | Enrolled 2024-02-05) Tj  T* (1022 | Gerard Hakizimana | GPA 3.9 | Enrolled 2024-02-05) Tj  T* (1044 | Samuel Uwase | GPA 3.9 | Enrolled 2023-09-11) Tj  T* (1028 | Solange Kayirangwa | GPA 3.8 | Enrolled 2024-02-05) Tj  T* (1006 | Vanessa Nizeyimana | GPA 3.8 | Enrolled 2024-11-03) Tj  T* (1046 | Agnes Twagirayezu | GPA 3.8 | Enrolled 2024-02-05) Tj  T* (1012 | Sandrine Byukusenge | GPA 3.7 | Enrolled 2024-01-15) Tj  T* (Rows returned: 9) Tj  T*  T* (-- Run 2 of 4 \(PROBATION\)) Tj  T* (=== PROBATION REPORT ===) Tj  T* (1050 | Divine Ndayisenga | GPA 2.1 | Enrolled 2024-02-05) Tj  T* (1024 | Liliane Uwimana | GPA 2.1 | Enrolled 2024-02-05) Tj  T* (1040 | Eugene Mukandayisenga | GPA 2.2 | Enrolled 2024-02-05) Tj  T* (1019 | Esther Uwase | GPA 2.2 | Enrolled 2023-09-11) Tj  T* (1009 | Celestin Habyarimana | GPA 2.4 | Enrolled 2024-02-05) Tj  T* (1014 | Kevin Ingabire | GPA 2.4 | Enrolled 2024-10-14) Tj  T* (1008 | Thierry Mukamana | GPA 2.4 | Enrolled 2023-09-04) Tj  T* (1034 | Jean Habyarimana | GPA 2.4 | Enrolled 2024-01-15) Tj  T* (1032 | Beatrice Mugisha | GPA 2.4 | Enrolled 2024-02-05) Tj  T* (1042 | Rachel Munyaneza | GPA 2.4 | Enrolled 2024-01-15) Tj  T* (1037 | Aimee Byukusenge | GPA 2.5 | Enrolled 2024-09-01) Tj  T* (1021 | Olivier Twagirayezu | GPA 2.6 | Enrolled 2023-09-04) Tj  T* (1016 | Eric Rutagengwa | GPA 2.8 | Enrolled 2024-09-01) Tj  T* (1013 | Marie Mukeshimana | GPA 2.8 | Enrolled 2024-01-15) Tj  T* (1018 | Theogene Uwamahoro | GPA 2.8 | Enrolled 2024-09-01) Tj  T* (1045 | Emmanuel Bizimana | GPA 2.9 | Enrolled 2024-09-01) Tj  T* (1007 | Fabrice Mugisha | GPA 2.9 | Enrolled 2024-02-05) Tj  T* (1027 | Francine Kayitesi | GPA 3.0 | Enrolled 2024-01-15) Tj  T* (1036 | Bruce Nshimiyimana | GPA 3.0 | Enrolled 2023-09-11) Tj  T* (1030 | Immaculee Gatera | GPA 3.0 | Enrolled 2023-09-04) Tj  T* (Rows returned: 20) Tj  T*  T* (-- Run 3 of 4 \(NEW_INTAKE\)) Tj  T* (=== NEW_INTAKE REPORT ===) Tj  T* (1006 | Vanessa Nizeyimana | GPA 3.8 | Enrolled 2024-11-03) Tj  T* (1014 | Kevin Ingabire | GPA 2.4 | Enrolled 2024-10-14) Tj  T* (1010 | Patrick Niyonsenga | GPA 3.6 | Enrolled 2024-09-01) Tj  T* (1016 | Eric Rutagengwa | GPA 2.8 | Enrolled 2024-09-01) Tj  T* (1017 | Anicet Munyaneza | GPA 3.9 | Enrolled 2024-09-01) Tj  T* (1018 | Theogene Uwamahoro | GPA 2.8 | Enrolled 2024-09-01) Tj  T* (1026 | Josiane Nkurunziza | GPA 3.4 | Enrolled 2024-09-01) Tj  T* (1037 | Aimee Byukusenge | GPA 2.5 | Enrolled 2024-09-01) Tj  T* (1045 | Emmanuel Bizimana | GPA 2.9 | Enrolled 2024-09-01) Tj  T* (1049 | Alain Uwimana | GPA 3.4 | Enrolled 2024-09-01) Tj  T* (Rows returned: 10) Tj  T*  T* (-- Run 4 of 4 \(GRADUATING\)) Tj  T* (Unknown report type) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 524.8 m 485 524.8 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 524.8 l S
+n 485 0 m 485 524.8 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 238.0661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated DBMS_OUTPUT from representative sample data \(not a live run\) \227 replace with a real screenshot of Task E1's output) Tj T* (against the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 198.0661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 7 Tm /F2 15 Tf 22 TL (Section F \227 FOR UPDATE and WHERE CURRENT OF \(10 pts\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 189.4661 cm
+q
+.6 w
+1 J
+.843137 .862745 .898039 RG
+n 0 0 m 469.8898 0 l S
+Q
+Q
+q
+1 0 0 1 62.69291 184.4661 cm
+Q
+q
+1 0 0 1 62.69291 156.4661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Task F1: Score Curve for Introduction to Programming) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 60.66614 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 107.8 re f*
+Q
+q
+BT 1 0 0 1 0 84.2 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg (/* c_low_scores is declared FOR UPDATE OF score, grade, which locks exactly the) Tj  T* (rows it selects the moment the cursor opens. We drive it with a cursor FOR) Tj  T* (loop and, for every row, add 3 points \(capped at 100 with LEAST\) and) Tj  T* (recompute the letter grade with the same scale from Assignment 2. The) Tj  T* (UPDATE then targets WHERE CURRENT OF c_low_scores, which updates precisely) Tj  T* (the row the loop is currently positioned on, no WHERE condition needed. We) Tj  T* (ROLLBACK at the end so course 101's real data is unaffected. */) Tj  T* (DECLARE) Tj  T* (CURSOR c_low_scores IS) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 235.4101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+51 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+52 0 obj
+<<
+/Contents 53 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 17 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+53 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 1690
+>>
+stream
+Gatm:D0+\r%0#*jTl7^^dNjO.FK[bnBmSMo$=-3k^+dI7M1OG/0q4PNS`u2"fm/?.jlY8588LqF,X%<eJVq42r,b;V)[A"`1sg>`QCrAc/iY)[S[2[9>'A?@'uSHO%J5*N0b$K;3S[ZbSn[Iq:fL*</-?U2kk8!Yimh07*E2lYc(8C5Q3f\pf-r8cSGb]E1oV3<HE&T6L7kN'/o4nMoq8K*!Y,PVHG9]BV-9aRVQ?qton<\Pk6j+Zp;e:95bj\M5tE67n@^_*I-VNn/rOE_<\a,X$_4t1\\%+eTd#bd4+D[fV`)&$)^c=7^bs!Wb3d%?2H:(X1Din-(dF!Lmqr(/VHU5`RDRG5mD,u8E`^0N[5]EB^+<CE/Q*>DVhZ4<=rtK(M!g:A$;%31rZ"UehZm).hUL_j!sKd;60BJa)1\c':b0.:p@%b9\mI+KR-ig\%.5<I)8$)APKDiK\.gr<PTl!44lSbIkkuWhEPR2OHSBO'c&,CYLW_S&:9Agh7>HM`>tal.WnP2/^#h1S.QHO%JZ1A;Hp'pR4<f5qRX"jgq!^+[j,!JI<SSY?m"5sq[1c)C&[/kZAitOOH=jULnc-0-/`V/^\6"Z(bmg;B;g[ke!i[qhchd%R_e_&QEZUhm"ofC6qlr;&2J-[F6Nc3%EdAI+5cciGo"C3C@Mr"P>YeeB]p74go+lGr^jaHaPTd5G-t=^WkH2`)rUSs2oM-LS6/.=..%Si"mX4q2_f/;1?02dTD>Z`6,$GW?JKN@_BQQ$Ir_ZPKks2)gD.:MaMsAB@peenZmhd<,8UM;INAZPnI^Hu=Yo#SA:l]H2BtgI+OHA&C@PUdk0/eCY+h[r?5f-VK^;UTA:/Dh_cmWVG,URCo+^j`a"R$5Q?h[QPcOj!(+K;jt(dncL.Z/;7i0"AS)inqF3D(bpKn(?:"5).4''+\c+sd&'mCR0'dI9B=jhWH"+T)>-a#*:j;kbS`i*#i`Ue4@XZXsN/?rKRK$'_/0TcV?Jbr!T!O$s*=Qp_6a'b8U39A27Wkal_odJ+o#plT2%;aFeNH$HiC@)o^,QQ&O[k)@Ph8r]a6ggA,mI)</ILV2RV7u*[>*??ss3trolU8K4=NXiJMi)8fral)1H;G7>/F@$Qq6?B@sM@k(2Z";2.lB]mj6IW?6@GuF^;Y:.0>pGn3`+3DTZUeuD?lH=#)\g5Lcq)S3LLb_.fY0Ck#?6#F#e3C\!)r*tnSoZr:[V4=bra6sOA\5P6DYg/A@hmH-D<D,CkK77c'HhQ1pEd^`]S0OpSE7#cgSu$X0>/>:Q!-@-%WZ;YQ-dNnoOF^"3C`61(P'f3TN*OCa?P',Eb-l"0!$gN8G?\&M=9#_\-=\<\dl>+g$1[;[G=uWY`>T8KT15'**.)s3<.>4N=FS&4Vn1M<IS-8/cb/5er[&<pUd;#ash</Q)\g9S+:1`I*ko7<u9e2Nk^5'JUCan9iH`8BP2hqj?]2]nh\BU0!0LjJT4+FC[riY3V##PQWBH'(2pa@FVSf;V?;JcCN;5AXetg4!g*ekI--()H"prL%JR^pQSXGQ3>S5Uf:*'8Af'YM\+E34l#$s(s+j5jG*on&1R?I`CY>(MY<1`?ZtDMg;U++;\gu$>e<O<<kPXPf:]cGdaIaVEQR4i:cahKO]>&cNSHkS/?u9P8<U5"UApXWad-Fhg9V0"rrT=C)(>~>
+endstream
+endobj
+54 0 obj
+<<
+/Contents 55 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 56 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+55 0 obj
+<<
+/Length 3915
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 55.1378 711.2661 cm
+q
+.043137 .101961 .070588 rg
+n 0 73.6 485 -73.6 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 73.6 re f*
+Q
+q
+BT 1 0 0 1 0 50.4 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (Student 1040: 72.5 \(C\) -) Tj (> 75.5 \(C\)) Tj  T* (Student 1008: 78.5 \(B\) -) Tj (> 81.5 \(B\)) Tj  T* (Student 1003: 65 \(D\) -) Tj (> 68 \(D\)) Tj  T* (Student 1004: 58.5 \(F\) -) Tj (> 61.5 \(D\)) Tj  T* (-----------------------------------) Tj  T* (Enrollments curved: 4) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 73.6 m 485 73.6 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 73.6 l S
+n 485 0 m 485 73.6 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 689.2661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated DBMS_OUTPUT from representative sample data \(not a live run\) \227 replace with a real screenshot of Task F1's output) Tj T* (against the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 649.2661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 7 Tm /F2 15 Tf 22 TL (Section G \227 Combined Challenge \(15 pts\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 640.6661 cm
+q
+.6 w
+1 J
+.843137 .862745 .898039 RG
+n 0 0 m 469.8898 0 l S
+Q
+Q
+q
+1 0 0 1 62.69291 635.6661 cm
+Q
+q
+1 0 0 1 62.69291 607.6661 cm
+q
+.184314 .435294 .929412 rg
+BT 1 0 0 1 0 5.5 Tm /F2 12.5 Tf 18 TL (Task G1: Computer Science Course Performance Report) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 63.06614 cm
+q
+.058824 .090196 .164706 rg
+n -8 -8 485.8898 556.6 re f*
+Q
+q
+BT 1 0 0 1 0 533 Tm 10.2 TL /F5 7.6 Tf .886275 .909804 .941176 rg (/* c_cs_courses is the explicit outer cursor: we OPEN it, FETCH in a basic) Tj  T* (LOOP with EXIT WHEN %NOTFOUND, and CLOSE it, exactly as C1 required. For) Tj  T* (each course we run the parameterized c_enrollments cursor with a cursor FOR) Tj  T* (loop \(first pass\) to build the enrolled/graded/min/max/avg figures entirely) Tj  T* (by accumulating in variables, no separate aggregate SELECT. Once we know) Tj  T* (that course's average, we run c_enrollments a second time \(cursors can be) Tj  T* (reopened by a fresh FOR loop\) to list the students who scored below it,) Tj  T* (since we could not know who was "below average" until the first pass) Tj  T* (finished. The CASE labels each course, and running variables across courses) Tj  T* (track the summary figures printed after the outer loop closes. */) Tj  T* (DECLARE) Tj  T* (CURSOR c_cs_courses IS) Tj  T* (SELECT course_id, course_code, course_name, instructor, max_students) Tj  T* (FROM courses) Tj  T* (WHERE department = 'Computer Science') Tj  T* (ORDER BY course_code;) Tj  T*  T* (CURSOR c_enrollments \(p_course_id NUMBER\) IS) Tj  T* (SELECT s.first_name || ' ' || s.last_name AS full_name, e.score) Tj  T* (FROM enrollments e) Tj  T* (JOIN students s ON s.student_id = e.student_id) Tj  T* (WHERE e.course_id = p_course_id;) Tj  T*  T* (v_course c_cs_courses%ROWTYPE;) Tj  T*  T* (v_enrolled NUMBER;) Tj  T* (v_graded NUMBER;) Tj  T* (v_min_score NUMBER;) Tj  T* (v_max_score NUMBER;) Tj  T* (v_score_sum NUMBER;) Tj  T* (v_avg_score NUMBER;) Tj  T* (v_label VARCHAR2\(20\);) Tj  T*  T* (v_course_count NUMBER := 0;) Tj  T* (v_best_course_name VARCHAR2\(100\);) Tj  T* (v_best_avg NUMBER := -1;) Tj  T* (v_total_below_avg NUMBER := 0;) Tj  T* (BEGIN) Tj  T* (OPEN c_cs_courses;) Tj  T* (LOOP) Tj  T* (FETCH c_cs_courses INTO v_course;) Tj  T* (EXIT WHEN c_cs_courses%NOTFOUND;) Tj  T*  T* (v_enrolled := 0;) Tj  T* (v_graded := 0;) Tj  T* (v_min_score := NULL;) Tj  T* (v_max_score := NULL;) Tj  T* (v_score_sum := 0;) Tj  T*  T* (FOR v_row IN c_enrollments\(v_course.course_id\) LOOP) Tj  T* (v_enrolled := v_enrolled + 1;) Tj  T*  T* (IF v_row.score IS NOT NULL THEN) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 686.6101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+56 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+57 0 obj
+<<
+/Contents 58 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 17 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+58 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 1331
+>>
+stream
+Gat%"D/\Dn&H:Nn1#JY9D'1A98UIR-.9qu`FA(9:8Ot6=L<X"[3QKKIlAr]boB$2>A_!-cSsecHk:NGr'7Y-"hqJ.d3RAW,TXV^>J_nu3i/F>tSGdf3-^nX?1[UJ[FEGb_9c`UtX>LI1C:-?Cg.gB]6.=)%VeH3:T7q5uM;PaQBU346@!6?o"BJmT^7uuPlIdU[_[r=Wd$n33E&Rt*F>Qo9#E?u/`rOA%g/\ldm'a'@"9j>I"mZ!(R^l(sKW?'5hS4YkI1FQ[WCl5K7MaBh'5Q^QYIJ'6<KfMTM)6.]:q6&5=<3,p(sbYrQoqE-n4,ddH0C;hi`m[aO&4C(j*MUQP`;'^IJ]Q/[\.`XRn9XO*o.Z--;V\[OuW:RUK?T$pZn@HGqp>rcO1n0AEF]$cd,V.dBnB98N>[me&opA<sAAU#6P\eFeo`Z!r%BO!kL:eR$uDTi"<U8?G$1>j&X=f2ddMY3)e+9\?9H$3G.`#5?bT=VsM)tE_Q#=KIeA3E_\she$)knN:93V2>;<Ue&>k[4O"iTrt_Bg\3I1KDJg!p5!BP6UH95'/UlVm8]6&e/rqN9mNtdrN*7Bb-b+n>`7[mjm]$ESB9F`(rK,DL+Nk1I,TH8n)C9?*$[fEO=%--Is-1'^JL?lbnW=cb"<RLq;&TBNc0NYcd<k(@cdeJVT3l!%)I7I1Tt1&Dauh93ccj#uoa14@dhMC'[iUC]at>8%9f8tJq'U^]83gOuh%SqRa]1&m#&."gi>B3QNZ/k7H9'm\-2Kp7UJe#6>G<P7M%c5#(TX4aVXl"5FRVE_"jC]t"A6rIGp\G8`W#eJGes?1;sjjJ(Z>L:J@H\f2iHRo$B=h*q`Aq_g-Hu_kDDdNj$OQ)MC4RI0)!\eUQth5WtuCgH*?e:+VRD`binmg8*r%RiRH`URh"bD-J1]!Kbl%;;<8"=/TNn!I-a&s"`dVBg%AeefJ;`S-rLt@lK853o^]ik<G,CUgBW6,$UN4(K,?/759MB:Eu(K[l!4-Os!E4d6NTjR&7=*7E]Je#^`?94+=lV1,tOLeXO*fST1_URVGgM)q20)Mo7!%dl+u.jGN@E2:?Gkg%_gW/X0ps_(['Yl@/EYS`)tb2HkW9W&WbOQ^o_giQl*"#li3AIZc!iE_)R5iVN&p1h/")ClW-,EMm;-!#O.I4"S/u1I*^t@GFUAV0KbS.##(Wbj2Rb\oH"pV>-Qnu]"pTCo]Tm;<MuEa68&d^"F^XA\3S`10F\5NV:V^\]OR[W!A81oL+.mS5#qfTLH3*k_34V@'#MgRC*pRP$P?4H"ode6Qpap#Esf)5m5DSljeUs'3;X5FdCV:~>
+endstream
+endobj
+59 0 obj
+<<
+/Contents 60 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 61 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+60 0 obj
+<<
+/Length 3665
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 62.69291 756.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL (enrolled/graded/min/max/avg, and again \(now that the average is known\) to list students scoring below it. A) Tj T* (CASE labels each course from its computed average.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 736.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Lessons learned) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 691.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 32.4 Tm /F1 9.6 Tf 14 TL (A cursor FOR loop can be re-entered on the same parameterised cursor definition any number of times in the) Tj T* (same block \227 each FOR loop opens, fetches and closes its own instance, so running it twice for two different) Tj T* (purposes needs no extra OPEN/CLOSE bookkeeping.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 671.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Challenges faced) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 640.8661 cm
+q
+.109804 .121569 .14902 rg
+BT 1 0 0 1 0 18.4 Tm /F1 9.6 Tf 14 TL -0.091528 Tw (The two-pass design: the first pass has to finish before the average is known, so the 'below average' list cannot) Tj T* 0 Tw (be built in the same pass as the aggregates \227 this was the most involved task to get right end-to-end.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 62.69291 620.8661 cm
+q
+.105882 .164706 .290196 rg
+BT 1 0 0 1 0 3.5 Tm /F3 10.5 Tf 14 TL (Output) Tj T* ET
+Q
+Q
+q
+1 0 0 1 55.1378 217.8661 cm
+q
+.043137 .101961 .070588 rg
+n 0 400 485 -400 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 8 cm
+q
+.043137 .101961 .070588 rg
+n -8 -8 481 400 re f*
+Q
+q
+BT 1 0 0 1 0 376.8 Tm 9.6 TL /F5 7.2 Tf .560784 .890196 .658824 rg (=== CS101 - Introduction to Programming ===) Tj  T* (Instructor: Dr. Alan Kiptoo) Tj  T* (Enrolled: 9 / 20) Tj  T* (Graded: 8 | Min: 58.5 | Max: 95.5 | Avg: 79.1) Tj  T* (Label: Satisfactory) Tj  T* (Below average:) Tj  T* (- Eugene Mukandayisenga \(72.5\)) Tj  T* (- Thierry Mukamana \(78.5\)) Tj  T* (- Belise Kayirangwa \(65\)) Tj  T* (- Pacifique Habimana \(58.5\)) Tj  T*  T* (=== CS102 - Data Structures and Algorithms ===) Tj  T* (Instructor: Dr. Grace Mukandayisenga) Tj  T* (Enrolled: 4 / 18) Tj  T* (Graded: 3 | Min: 71 | Max: 90 | Avg: 81.8) Tj  T* (Label: Satisfactory) Tj  T* (Below average:) Tj  T* (- Yvonne Mukandayisenga \(71\)) Tj  T*  T* (=== CS103 - Database Systems ===) Tj  T* (Instructor: Dr. Peter Nshuti) Tj  T* (Enrolled: 5 / 22) Tj  T* (Graded: 4 | Min: 69 | Max: 93 | Avg: 81.4) Tj  T* (Label: Satisfactory) Tj  T* (Below average:) Tj  T* (- Patrick Niyonsenga \(76.5\)) Tj  T* (- Chantal Nshimiyimana \(69\)) Tj  T*  T* (=== CS104 - Web Application Development ===) Tj  T* (Instructor: Mr. Daniel Byukusenge) Tj  T* (Enrolled: 3 / 16) Tj  T* (Graded: 2 | Min: 68 | Max: 73.5 | Avg: 70.8) Tj  T* (Label: Needs Attention) Tj  T* (Below average:) Tj  T* (- Anicet Munyaneza \(68\)) Tj  T*  T* (===== SUMMARY =====) Tj  T* (Courses processed: 4) Tj  T* (Highest average course: Data Structures and Algorithms \(81.8\)) Tj  T* (Total below-average students found: 8) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.184314 .419608 .262745 RG
+.8 w
+n 0 400 m 485 400 l S
+n 0 0 m 485 0 l S
+n 0 0 m 0 400 l S
+n 485 0 m 485 400 l S
+Q
+Q
+Q
+q
+1 0 0 1 62.69291 195.8661 cm
+q
+.478431 .352941 0 rg
+BT 1 0 0 1 0 14 Tm /F4 8 Tf 11 TL (Estimated DBMS_OUTPUT from representative sample data \(not a live run\) \227 replace with a real screenshot of Task G1's output) Tj T* (against the XEPDB1 lecturer schema before submission.) Tj T* ET
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 595.2756 841.8898 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+1 1 1 RG
+n
+50 193.2101 498 27 re
+f*
+Q
+
+
+endstream
+endobj
+61 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+62 0 obj
+<<
+/Contents 63 0 R
+/MediaBox [ 0 0 595.2756 841.8898 ]
+/Resources <<
+/Font 17 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Parent 2 0 R
+>>
+endobj
+63 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ]
+/Length 1612
+>>
+stream
+Gatm:9lo&I'YO<E]N^Y]6OPaDQ(D5bG11Hk<*#n5>p'cC&<hVGJ5Z%.]+:]N`D%[n-fZ(;-3<JI`U8'geAmW+^[m?Hf/[-l$5+f4=!Y'sU\R&Ik@Ym_7([K,-GrD9&N%A6nSfn\&$HYo+,n5h-"<7$qEmm'8RG/GjORs';fj]<RTG#18IQF[9c9VuYZ";_--ar><-cjA]V>3,RfCUaJ)]Wapk(+hTCI]Da-to3P&YXo/k6%^kpRM/F#*/j:2"fpB&XC;A]%(p`aepDdc4ETcUQad?X=j%VZ[,)B9ZqnK62]@XN@-q9*#7=TT^KmU'P3J7JM3S"76hg8ii^SP.@pU;qNL]hWqSKPR66uALL$?dH[KUck35o$n(ho-N/G#)NX]oX*FFRBGk_QZF]=o.Aa/Q\agg&XAS'FSj6FVd$:?=%NB_ahG:?<o_.,=i>43"re1,DSt*r=kHnBe8FNZ(c1UTEa1?S!i2sood$3rEc<cepJ"jV-T1Bl`DQ/8PmQdYPQHG=q0c,nY.odW'RUb6terJJ%HoM+e(-Pr?9:bBf:?kdLXi#R35CI`q4.TaYG&_s1n2NQqDSCOd;/,Fk*7+l6VRL[GfBi$9[Whs"MMr"?9i*J"8@)?;=XqRrfdW\]aVcs18#0\0l(D-?n1X;%8Ad\&:j03fC8\t#$GBUl#M$sa"8o\=W)0<[kq\o>hT/4r6:(Gq$C5G1iZ<Vm^d7'$UHd>0&UgLL0oN<oB^Dh9-uM%So9h!QG:G#jk_#$%CFtkoo^e0kHg,K4-sj5-)SoP=)f\V3l$3M]-WmM!>Oi`Fa&;hq(2>]Ze4L\)\YgD`]S*anbssZN)O7:t3KXJm[PcN`VR:V-_5o^pK,hQWC).XA&^#9#q;g9:)N9/^Ycg"LD$oFps#8C/1&14**qm@7C!K3p[5l?=IcQ<LH-#>n%H27ndb24>hd,hr<[1:Va=&l^g.5<+[brAUm::M7<c76/^dWFU;*b(#DKO:D.gL.0^%(9qpoSW]3a2(_J4A__F6beR[0_<P$MH.Inc12+eh[fr*feO&?qf6k'q/aY8r));FLE`Gj&2V.a;+'a4Y,ZJG?:HPJhs?e5nZ9ugC=PmgJTXiB;6ruXf>@$5[\/=4=['UH*'r969O]Br48L+Oc;,0^'BQs^:;CB\j3[e;2fuPckOCS^>?^9,hHh0ehY6Q&\CGYN%i;7&.`KoCW/WNj:sFR*1%]qoHQ1O!?I7b<[a7;*RLH/lT%6m>On%q[E943W3g?2j7s(4IRdqSn`Y`tAi@?6q.%Rl<UnRPgJQ@;e,3lph0/uL':1p=3*5*6e4+jQq`C30mB&8b4)(;=DVT1@?lEcm4?Hi:!^:JN/J3`WE37o2*XDou_es&9rNhK']iC%2MgZ2r-lOBMOcl_X:$l\*(mpA"^u\a?K5>3M=ghX3kUM#0#^L1>hIf1ZVtnu?:M)Yqc+rQqD1U?NERDDb+8[QN(h<rr/QFFVJ!+rkX1XptBH#49)%1L,f]8(iGfA'#/5>j\#34p_XC<f,R`^u'RHuP\]!_8;Mp>=-XMK&fW>[?(4fIk(;&JI)e@ZB5cGi_hO56kI\mrL3V'<&m]rmpca[9?%gF;bM.!5.nCm/]$~>
+endstream
+endobj
+xref
+0 64
+0000000000 65535 f 
+0000000015 00000 n 
+0000000054 00000 n 
+0000000254 00000 n 
+0000000303 00000 n 
+0000000578 00000 n 
+0000005703 00000 n 
+0000005810 00000 n 
+0000005917 00000 n 
+0000006029 00000 n 
+0000006148 00000 n 
+0000006264 00000 n 
+0000006370 00000 n 
+0000006648 00000 n 
+0000012138 00000 n 
+0000012246 00000 n 
+0000012448 00000 n 
+0000013938 00000 n 
+0000014012 00000 n 
+0000014290 00000 n 
+0000019689 00000 n 
+0000019797 00000 n 
+0000020075 00000 n 
+0000024269 00000 n 
+0000024377 00000 n 
+0000024655 00000 n 
+0000029460 00000 n 
+0000029568 00000 n 
+0000029846 00000 n 
+0000035006 00000 n 
+0000035114 00000 n 
+0000035392 00000 n 
+0000040473 00000 n 
+0000040581 00000 n 
+0000040783 00000 n 
+0000042412 00000 n 
+0000042690 00000 n 
+0000046848 00000 n 
+0000046956 00000 n 
+0000047234 00000 n 
+0000052280 00000 n 
+0000052388 00000 n 
+0000052590 00000 n 
+0000054149 00000 n 
+0000054351 00000 n 
+0000055380 00000 n 
+0000055582 00000 n 
+0000056628 00000 n 
+0000056830 00000 n 
+0000057864 00000 n 
+0000058142 00000 n 
+0000063237 00000 n 
+0000063345 00000 n 
+0000063547 00000 n 
+0000065330 00000 n 
+0000065608 00000 n 
+0000069576 00000 n 
+0000069684 00000 n 
+0000069886 00000 n 
+0000071310 00000 n 
+0000071588 00000 n 
+0000075306 00000 n 
+0000075414 00000 n 
+0000075616 00000 n 
+trailer
+<<
+/Size 64
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+77321
+%%EOF
