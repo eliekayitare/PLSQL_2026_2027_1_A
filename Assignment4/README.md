@@ -14,7 +14,7 @@
 
 This phase prepares the database for the Registrar Module. It also uses SQL queries to check the existing courses, student GPAs, and enrollments.
 
-## 2. The Geistra Log Table Setup (P0.1)
+## 2. The registra Log Table Setup (P0.1)
 
 Two database objects were created:
 
