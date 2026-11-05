@@ -8,7 +8,7 @@
 - DATE: 2rd November 2026
 
 
-# Registrar Module Assignment
+# REGISTRAR MODULE ASSIGNMENT
 
 ## Purpose
 
