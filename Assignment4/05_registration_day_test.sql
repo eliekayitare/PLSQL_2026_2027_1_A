@@ -2,12 +2,15 @@
 -- Assignment 4 - Phase 4: Registration Day integration test
 -- Author : Shema Remy   ID: 29059
 -- One transaction, no COMMIT, ends with ROLLBACK: safe to re-run.
+-- Run after scripts 01-04 (REGISTRAR_LOG is empty at this point because
+-- the Phase 3 tests rolled back their changes).
 -- =====================================================================
 set serveroutput on
 
 declare
   v_msg    varchar2(200);
   v_enr_id enrollments.enrollment_id%type;
+  v_score  enrollments.score%type;
   v_old    students.gpa%type;
   v_new    students.gpa%type;
 begin
@@ -42,17 +45,23 @@ begin
   dbms_output.put_line('T8  (1010 in 103, 87.3)  : ' || v_msg);
   pr_record_score(3, 91.2, v_msg);
   dbms_output.put_line('T9  (enrollment 3, 91.2) : ' || v_msg);
+
+  select score into v_score from enrollments where enrollment_id = 5;
+  dbms_output.put_line('    enrollment 5 score before T10: ' || nvl(to_char(v_score), 'NULL'));
   pr_record_score(5, 105, v_msg);
   dbms_output.put_line('T10 (enrollment 5, 105)  : ' || v_msg);
+  select score into v_score from enrollments where enrollment_id = 5;
+  dbms_output.put_line('    enrollment 5 score after  T10: ' || nvl(to_char(v_score), 'NULL'));
+
   pr_record_score(9999, 80, v_msg);
   dbms_output.put_line('T11 (enrollment 9999, 80): ' || v_msg);
 
   dbms_output.put_line(' ');
   dbms_output.put_line('===== STEP 4: GPA recalculation =====');
   pr_recalculate_gpa(1001, v_old, v_new);
-  dbms_output.put_line('T12 (1001): ' || v_old || ' -> ' || v_new);
+  dbms_output.put_line('T12 (1001): ' || to_char(v_old, 'FM0.00') || ' -> ' || to_char(v_new, 'FM0.00'));
   pr_recalculate_gpa(1010, v_old, v_new);
-  dbms_output.put_line('T13 (1010): ' || v_old || ' -> ' || v_new);
+  dbms_output.put_line('T13 (1010): ' || to_char(v_old, 'FM0.00') || ' -> ' || to_char(v_new, 'FM0.00'));
 
   dbms_output.put_line(' ');
   dbms_output.put_line('===== STEP 5: Course report =====');
@@ -60,30 +69,31 @@ begin
 end;
 /
 
--- ---------- Verification Queries ----------
+-- ---------- Step 6: Verification (SQL recap) ----------
 
--- Check summary of logged actions
+-- Rows logged per action in this run (T14)
 select action, count(*) as rows_logged
 from   registrar_log
 group by action
 order by action;
 
--- View details of current log entries
-select log_id, action, student_id, course_id, details, logged_by, logged_at
+-- Details of the log entries
+select log_id, action, student_id, course_id, details, logged_by,
+       to_char(logged_at, 'YYYY-MM-DD HH24:MI:SS') as logged_at
 from   registrar_log
 order by log_id;
 
--- Check status of all compiled stored routines
+-- All functions and procedures of the module must be VALID
 select object_name, object_type, status
 from   user_objects
 where  object_type in ('FUNCTION', 'PROCEDURE')
 order by object_type, object_name;
 
--- Roll back all test modifications (R9 compliance)
+-- ---------- Step 7: Clean up ----------
 rollback;
 
--- Confirm rollback successful
+-- T15: back to the original data
 select count(*) as enrollments_after_rollback from enrollments;
-select count(*) as total_log_rows from registrar_log;
+select count(*) as test_rows_in_log from registrar_log;
 select student_id, status, gpa from students where student_id in (1001, 1010, 1049);
 select course_id, max_students from courses where course_id = 115;
