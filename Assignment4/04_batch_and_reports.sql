@@ -47,6 +47,8 @@ begin
 end pr_recalculate_all_gpas;
 /
 
+
+
 /* ===============================================
 PROCEDURE: pr_course_report
 Purpose: prints, per course of a department, instructor, seats left,

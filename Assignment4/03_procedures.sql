@@ -57,6 +57,8 @@ begin
 end;
 /
 
+
+
 /* ===============================================
 PROCEDURE: pr_enroll_student
 Purpose: enrolls a student in a course if fn_can_enroll says OK,

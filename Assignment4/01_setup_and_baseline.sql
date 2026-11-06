@@ -39,6 +39,8 @@ order by fill_rate_pct desc nulls last, c.course_code;
 
 
 
+
+
 -- ---------- 0.2 (b) GPA check ----------
 select s.student_id,
        s.first_name || ' ' || s.last_name as student_name,
@@ -50,6 +52,8 @@ where  e.score is not null
 group by s.student_id, s.first_name, s.last_name, s.gpa
 having abs(nvl(s.gpa, 0) - least(round(avg(e.score) / 25, 2), 4)) > 0.5
 order by s.student_id;
+
+
 
 
 
@@ -66,3 +70,4 @@ where  exists (select 1
                where  e.student_id = s.student_id
                and    e.score is null)
 order by ungraded_courses desc, s.student_id;
+

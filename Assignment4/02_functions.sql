@@ -30,7 +30,8 @@ begin
          end;
 end fn_letter_grade;
 /
-show errors
+
+
 
 /* ===============================================
 FUNCTION: fn_student_name
@@ -58,7 +59,6 @@ exception
     return 'Unknown student';
 end fn_student_name;
 /
-show errors
 
 
 
@@ -96,7 +96,6 @@ exception
     return null;
 end fn_seats_left;
 /
-show errors
 
 
 
@@ -125,7 +124,6 @@ begin
   return v_avg;
 end fn_student_average;
 /
-show errors
 
 
 
@@ -200,7 +198,7 @@ begin
   return 'OK';
 end fn_can_enroll;
 /
-show errors
+
 
 -- ---------- Proof: every function called from SQL on real rows ----------
 select enrollment_id, score, fn_letter_grade(score) as letter
