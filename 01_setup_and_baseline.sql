@@ -70,12 +70,3 @@ WHERE EXISTS (
     WHERE E.STUDENT_ID = S.STUDENT_ID
       AND E.SCORE IS NULL
 );
-
--- ===========================================
--- FUNCTION: fn_letter_grade
--- Purpose : converts a score to a letter grade
--- Params : p_score IN NUMBER
--- Returns : VARCHAR2 (A-F), or NULL when p_score is NULL
--- Rules : R6
--- Author : [Your Name] | ID: [Your ID]
--- ===========================================
