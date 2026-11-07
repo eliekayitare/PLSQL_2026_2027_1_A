@@ -117,7 +117,7 @@ RETURN NUMBER
 IS
     v_average NUMBER;
 BEGIN
-    SELECT ROUND(AVG(SCORE), 0.5)
+    SELECT ROUND(AVG(SCORE)*2)/ 2
     INTO v_average
     FROM ENROLLMENTS
     WHERE STUDENT_ID = p_student_id

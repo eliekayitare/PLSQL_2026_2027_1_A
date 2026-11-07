@@ -42,3 +42,106 @@ BEGIN
     END IF;
 END;
 /
+
+Procedures
+
+1. testing the registrar log procedure
+
+inserting in one entry
+===
+BEGIN
+    pr_log_action(
+        p_action     => 'ENROLL',
+        p_student_id => 1,
+        p_course_id  => 101,
+        p_details    => 'Student successfully enrolled'
+    );
+END;
+/
+
+testing to see if it works
+===
+Select * from registrar_log;
+
+testing defualt values
+===
+BEGIN
+    pr_log_action(
+        p_action     => 'GPA_UPDATE',
+        p_student_id => 1
+    );
+END;
+/
+
+2. testing the rounding procedure
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_score NUMBER := 87.3;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Before rounding: ' || v_score);
+
+    pr_round_score(v_score);
+
+    DBMS_OUTPUT.PUT_LINE('After rounding: ' || v_score);
+END;
+/
+
+3. testing the enrollment procedure
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_message VARCHAR2(400);
+BEGIN
+    pr_enroll_student(
+        p_student_id => 1,
+        p_course_id  => 101,
+        p_message    => v_message
+    );
+
+    DBMS_OUTPUT.PUT_LINE(v_message);
+END;
+/
+
+checking the loging table for enrollment
+SELECT *
+FROM REGISTRAR_LOG
+ORDER BY LOG_ID DESC;
+
+4. testing the recored score procedure
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_message VARCHAR2(400);
+BEGIN
+    pr_record_score(
+        p_enrollment_id => 1,
+        p_score         => 87.3,
+        p_message       => v_message
+    );
+
+    DBMS_OUTPUT.PUT_LINE(v_message);
+END;
+/
+
+5. testing the recalculate gpa procedure
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_old_gpa NUMBER;
+    v_new_gpa NUMBER;
+BEGIN
+    pr_recalculate_gpa(
+        p_student_id => 1001,
+        p_old_gpa    => v_old_gpa,
+        p_new_gpa    => v_new_gpa
+    );
+
+    DBMS_OUTPUT.PUT_LINE('Old GPA: ' || NVL(TO_CHAR(v_old_gpa), 'NULL'));
+    DBMS_OUTPUT.PUT_LINE('New GPA: ' || NVL(TO_CHAR(v_new_gpa), 'NULL'));
+END;
+/
