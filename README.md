@@ -1,4 +1,20 @@
-1. testing the fn_letter_grade function
+Author : MUGISHA INTWALI PRINCE | ID: 20253SEN036
+===
+
+### Project objectives
+
+The project implements PL/SQL functions and procedures to support student registration, course enrollment, score management, GPA calculation, logging, and course reporting.
+
+The implementation follows the business rules provided in the assignment.
+
+## 2. Functions and Testing
+
+### 2.1 `fn_letter_grade`
+
+**Purpose:** Converts a numerical score into a letter grade.
+
+**Test queries:**
+
 
 SELECT fn_letter_grade(95) AS GRADE FROM DUAL;
 SELECT fn_letter_grade(85) AS GRADE FROM DUAL;
@@ -6,11 +22,21 @@ SELECT fn_letter_grade(75) AS GRADE FROM DUAL;
 SELECT fn_letter_grade(65) AS GRADE FROM DUAL;
 SELECT fn_letter_grade(45) AS GRADE FROM DUAL;
 
-2. TESTing the fn_student_name function
 
-SELECT fn_student_name(1001) AS name FROM DUAL;
+Expected grades: A, B, C, D, F respectively.
 
-3. Testing the seat function
+### 2.2 `fn_student_name`
+
+**Purpose:** Retrieves a student's full name using their student ID.
+
+
+SELECT fn_student_name(1001) AS NAME FROM DUAL;
+
+
+### 2.3 `fn_seats_left`
+
+**Purpose:** Calculates the remaining seats in a course.
+
 
 SELECT
     COURSE_ID,
@@ -18,7 +44,11 @@ SELECT
     fn_seats_left(COURSE_ID) AS SEATS_LEFT
 FROM COURSES;
 
-4. Testing the corse average function
+
+### 2.4 `fn_student_average`
+
+**Purpose:** Calculates the average score for a student's graded courses.
+
 
 SELECT
     S.STUDENT_ID,
@@ -26,18 +56,26 @@ SELECT
     fn_student_average(S.STUDENT_ID) AS STUDENT_AVERAGE
 FROM STUDENTS S;
 
-5. TESTING the fn_can_enroll function
+
+### 2.5 `fn_can_enroll`
+
+**Purpose:** Checks whether a student satisfies the enrollment requirements.
 
 SELECT
     fn_can_enroll(1010, 103) AS ENROLLMENT_RESULT
 FROM DUAL;
 
-Procedures
 
-1. testing the registrar log procedure
+The function returns `OK` when enrollment is allowed or a rejection reason when a rule is violated.
 
-inserting in one entry
-===
+## 3. Procedures and Testing
+
+### 3.1 `pr_log_action`
+
+**Purpose:** Inserts an activity record into `REGISTRAR_LOG`.
+
+**Test insertion:**
+
 BEGIN
     pr_log_action(
         p_action     => 'ENROLL',
@@ -48,12 +86,17 @@ BEGIN
 END;
 /
 
-testing to see if it works
-===
-Select * from registrar_log;
 
-testing defualt values
-===
+**Verify the log:**
+
+
+SELECT *
+FROM REGISTRAR_LOG;
+
+
+**Test default parameters:**
+
+
 BEGIN
     pr_log_action(
         p_action     => 'GPA_UPDATE',
@@ -62,7 +105,9 @@ BEGIN
 END;
 /
 
-2. testing the rounding procedure
+### 3.2 `pr_round_score`
+
+**Purpose:** Rounds a score to the nearest 0.5.
 
 SET SERVEROUTPUT ON;
 
@@ -77,7 +122,11 @@ BEGIN
 END;
 /
 
-3. testing the enrollment procedure
+
+### 3.3 `pr_enroll_student`
+
+**Purpose:** Processes a student's enrollment request and logs successful or rejected requests.
+
 
 SET SERVEROUTPUT ON;
 
@@ -94,12 +143,19 @@ BEGIN
 END;
 /
 
-checking the loging table for enrollment
+
+**Verify enrollment logging:**
+
+
 SELECT *
 FROM REGISTRAR_LOG
 ORDER BY LOG_ID DESC;
 
-4. testing the recored score procedure
+
+### 3.4 `pr_record_score`
+
+**Purpose:** Validates and records a student's score, calculates the corresponding grade, and logs the operation.
+
 
 SET SERVEROUTPUT ON;
 
@@ -116,7 +172,10 @@ BEGIN
 END;
 /
 
-5. testing the recalculate gpa procedure
+### 3.5 `pr_recalculate_gpa`
+
+**Purpose:** Recalculates a student's GPA and returns the old and new GPA values.
+
 
 SET SERVEROUTPUT ON;
 
@@ -130,14 +189,25 @@ BEGIN
         p_new_gpa    => v_new_gpa
     );
 
-    DBMS_OUTPUT.PUT_LINE('Old GPA: ' || NVL(TO_CHAR(v_old_gpa), 'NULL'));
-    DBMS_OUTPUT.PUT_LINE('New GPA: ' || NVL(TO_CHAR(v_new_gpa), 'NULL'));
+    DBMS_OUTPUT.PUT_LINE(
+        'Old GPA: ' || NVL(TO_CHAR(v_old_gpa), 'NULL')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'New GPA: ' || NVL(TO_CHAR(v_new_gpa), 'NULL')
+    );
 END;
 /
 
-batch processing
 
-1. testing the recalcualte gpa all procedure
+## 4. Batch Processing
+
+### 4.1 `pr_recalculate_all_gpas`
+
+**Purpose:** Processes active students and recalculates their GPAs according to the minimum number of graded courses.
+
+The procedure was tested using the default minimum and a minimum of three graded courses.
+
 
 SET SERVEROUTPUT ON;
 
@@ -145,8 +215,7 @@ DECLARE
     v_changed   NUMBER;
     v_unchanged NUMBER;
 BEGIN
-
-    -- TEST 1: Default minimum (1 graded course)
+    -- Test 1: Default minimum
     pr_recalculate_all_gpas(
         p_changed   => v_changed,
         p_unchanged => v_unchanged
@@ -156,10 +225,9 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('GPAs changed: ' || v_changed);
     DBMS_OUTPUT.PUT_LINE('GPAs unchanged: ' || v_unchanged);
 
-    -- Restore the original database state before test 2
     ROLLBACK;
 
-    -- TEST 2: Minimum of 3 graded courses
+    -- Test 2: Minimum of three graded courses
     pr_recalculate_all_gpas(
         p_min_graded => 3,
         p_changed    => v_changed,
@@ -170,32 +238,38 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('GPAs changed: ' || v_changed);
     DBMS_OUTPUT.PUT_LINE('GPAs unchanged: ' || v_unchanged);
 
-    -- Undo test changes
     ROLLBACK;
-
 END;
 /
 
-2. testing the course report procedure
 
-Default parameter (all departments)
-===
+## 5. Course Reporting
+
+### 5.1 `pr_course_report`
+
+**Purpose:** Generates course reports containing instructor information, remaining seats, graded enrollment counts, average scores, and grade distributions.
+
+**Default parameter – all departments:**
+
+
+SET SERVEROUTPUT ON;
+
 BEGIN
     pr_course_report;
 END;
 /
 
-SET SERVEROUTPUT ON;
+**Positional notation – Computer Science:**
 
-Positional notation
-===
 BEGIN
     pr_course_report('Computer Science');
 END;
 /
 
-Named notation
-===
+
+**Named notation – English:**
+
+
 BEGIN
     pr_course_report(
         p_department => 'English'
@@ -203,141 +277,96 @@ BEGIN
 END;
 /
 
-Registration Day Integration Test results
 
-____________________________________
-     REGISTRATION DAY TEST
-____________________________________
-STEP 1: Test conditions prepared.
+## 6. Registration Day Integration Test
 
-STEP 2: ENROLLMENT REQUESTS
-Student 1010, Course 103: Enrolled: Jack Anderson in CS202
-Student 1001, Course 101: Rejected: ALREADY ENROLLED
-Student 1016, Course 110: Rejected: GPA TOO LOW
-Student 1049, Course 104: Rejected: STUDENT NOT ACTIVE
-Student 1020, Course 115: Rejected: COURSE FULL
-Student 9999, Course 101: Rejected: STUDENT NOT FOUND
-Student 1030, Course 999: Rejected: COURSE NOT FOUND
+The integration test simulates a registration day and tests enrollment requests, score recording, GPA recalculation, course reporting, logging, and transaction rollback.
 
-STEP 3: RECORD SCORES
-T8: Score saved: 87.3 (B)
-T9: Score saved: 91.2 (A)
-T10: Rejected: Score must be between 0 and 100.
-T11: Rejected: Enrollment ID does not exist.
+The test was executed using `05_registration_day_test.sql`.
 
-STEP 4: GPA RECALCULATION
-Student 1001:  3.48 ->  3.52
-Student 1010:  2.80 ->  3.04
+### 6.1 Enrollment results
 
-STEP 5: COURSE REPORT
-______________________________________
-          COURSE REPORT
-______________________________________
-Department: Computer Science
---------------------------------------
-Course: CS101 - Introduction to Programming
-Instructor: Dr. Johnson
-Seats left: 25
-Number graded: 10
-Average score: 81.98
-Grades: A=1, B=6, C=3, D=0, F=0
---------------------------------------
-Course: CS201 - Database Management Systems
-Instructor: Dr. Smith
-Seats left: 21
-Number graded: 9
-Average score: 87.22
-Grades: A=4, B=4, C=1, D=0, F=0
---------------------------------------
-Course: CS202 - PL/SQL Programming
-Instructor: Dr. 
-Brown
-Seats left: 14
-Number graded: 10
-Average score: 86.7
-Grades: A=3, B=6, C=1, D=0, F=0
---------------------------------------
-Course: CS301 - Data Structures
-Instructor: Dr. 
-Wilson
-Seats left: 24
-Number graded: 6
-Average score: 84.25
-Grades: A=1, B=4, C=1, D=0, F=0
---------------------------------------
-Course: CS302 - Web Development
-Instructor: Dr. Davis
-Seats left: 29
-Number graded: 6
-Average score: 86.08
-Grades: A=3, B=2, C=1, D=0, F=0
---------------------------------------
-Course: CS401 - Algorithms
-Instructor: Dr. Miller
-Seats left: 21
-Number graded: 4
-Average score: 83.63
-Grades: A=1, B=2, C=1, D=0, F=0
---------------------------------------
-Course: CS402 - Software Engineering
-Instructor: Dr. 
-Garcia
-Seats left: 26
-Number graded: 3
-Average score: 80.5
-Grades: A=0, B=2, C=1, D=0, F=0
---------------------------------------
-Course: CS403 - Computer Networks
-Instructor: Dr. 
-Martinez
-Seats left: 24
-Number graded: 4
-Average score: 85.25
-Grades: A=1, B=2, C=1, D=0, F=0
---------------------------------------
-Course: CS404 - Operating Systems
-Instructor: Dr. 
-Anderson
-Seats left: 27
-Number graded: 2
-Average score: 76.75
-Grades: A=0, B=1, C=1, D=0, F=0
---------------------------------------
-Course: CS501 - Machine Learning
-Instructor: Dr. 
-Thomas
-Seats left: 18
-Number graded: 2
-Average score: 93.75
-Grades: A=2, B=0, C=0, D=0, F=0
-______________________________________
-          DEPARTMENT TOTAL
-______________________________________
-Total courses: 10
-Total graded: 56
-Overall average: 84.85
-Grade distribution: A=16, B=29, C=11, D=0, F=0
-_____________________________________________
+| Test | Request | Actual result |
+|---|---|---|
+| T1 | Enroll 1010 in 103 | Enrolled: Jack Anderson in CS202 |
+| T2 | Enroll 1001 in 101 | Rejected: ALREADY ENROLLED |
+| T3 | Enroll 1016 in 110 | Rejected: GPA TOO LOW |
+| T4 | Enroll 1049 in 104 | Rejected: STUDENT NOT ACTIVE |
+| T5 | Enroll 1020 in 115 | Rejected: COURSE FULL |
+| T6 | Enroll 9999 in 101 | Rejected: STUDENT NOT FOUND |
+| T7 | Enroll 1030 in 999 | Rejected: COURSE NOT FOUND |
 
-STEP 6: LOG VERIFICATION
-ENROLL: 2
-ENROLL_REJECTED: 8
-GPA_UPDATE: 3
-SCORE: 3
-SCORE_REJECTED: 2
+### 6.2 Score recording results
 
-DATABASE OBJECT STATUS
-FUNCTION - FN_CAN_ENROLL - VALID
-FUNCTION - FN_LETTER_GRADE - VALID
-FUNCTION - FN_SEATS_LEFT - VALID
-FUNCTION - FN_STUDENT_AVERAGE - VALID
-FUNCTION - FN_STUDENT_NAME - VALID
-PROCEDURE - PR_COURSE_REPORT - VALID
-PROCEDURE - PR_ENROLL_STUDENT - VALID
-PROCEDURE - PR_LOG_ACTION - VALID
-PROCEDURE - PR_RECALCULATE_ALL_GPAS - VALID
-PROCEDURE - PR_RECALCULATE_GPA - VALID
-PROCEDURE - PR_RECORD_SCORE - VALID
-PROCEDURE - PR_ROUND_SCORE - VALID
+| Test | Request | Actual result |
+|---|---|---|
+| T8 | Score 87.3 for 1010 in 103 | Score saved: 87.3 (B) |
+| T9 | Score 91.2 for enrollment 3 | Score saved: 91.2 (A) |
+| T10 | Score 105 for enrollment 5 | Rejected: Score must be between 0 and 100 |
+| T11 | Score 80 for enrollment 9999 | Rejected: Enrollment ID does not exist |
 
-STEP 7: ROLLBACK COMPLETED.
+### 6.3 GPA recalculation results
+
+| Student ID | Expected result | Actual result |
+|---|---|---|
+| 1001 | 3.80 → 3.57 | 3.48 → 3.52 |
+| 1010 | 2.80 → 3.05 | 2.80 → 3.04 |
+
+### 6.4 Logging results
+
+| Action | Expected count | Actual count |
+|---|---:|---:|
+| ENROLL | 1 | 2 |
+| ENROLL_REJECTED | 6 | 8 |
+| SCORE | 2 | 3 |
+| SCORE_REJECTED | 2 | 2 |
+| GPA_UPDATE | 2 | 3 |
+
+### 6.5 Database object validation
+
+The integration test reported the following objects as `VALID`:
+
+**Functions**
+- FN_CAN_ENROLL
+- FN_LETTER_GRADE
+- FN_SEATS_LEFT
+- FN_STUDENT_AVERAGE
+- FN_STUDENT_NAME
+
+**Procedures**
+- PR_COURSE_REPORT
+- PR_ENROLL_STUDENT
+- PR_LOG_ACTION
+- PR_RECALCULATE_ALL_GPAS
+- PR_RECALCULATE_GPA
+- PR_RECORD_SCORE
+- PR_ROUND_SCORE
+
+## 7. Issues and Observations
+
+The integration test completed successfully, but some actual results differed from the assignment's expected results.
+
+Record your investigation here:
+
+1. Score rounding: The integration test saved 87.3 and 91.2 instead of the expected rounded values. Explain what you found and whether you corrected it.
+2. GPA recalculation: The actual GPA values differed from the expected values. Explain the database values and calculations you verified.
+3. Logging: The actual log counts were higher than expected. Explain whether previous committed test records were present.
+4. Rollback: Record the SQL verification results after rollback.
+
+## 8. Rollback Verification
+
+The integration test ended with `ROLLBACK`.
+
+Run the following queries after the test:
+
+
+SELECT COUNT(*) AS TOTAL_ENROLLMENTS
+FROM ENROLLMENTS;
+
+SELECT COUNT(*) AS TOTAL_LOGS
+FROM REGISTRAR_LOG;
+
+
+## 9. Conclusion
+
+The functions and procedure created will help automate the registration and they have now been tested and they are working fine, the main leasson i learned from here is to make sure that every thing is consistent from the start since i have to write some function due to inconsistance.

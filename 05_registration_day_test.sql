@@ -1,3 +1,8 @@
+-- ===========================================
+-- Purpose : Testing for registration day
+-- Author : MUGISHA INTWALI PRINCE | ID: 20253SEN036
+-- ===========================================
+
 SET SERVEROUTPUT ON;
 
 DECLARE
