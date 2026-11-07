@@ -141,38 +141,47 @@ CREATE OR REPLACE FUNCTION fn_can_enroll (
     p_student_id IN NUMBER,
     p_course_id  IN NUMBER
 )
-RETURN BOOLEAN
+RETURN VARCHAR2
 IS
     v_student_status STUDENTS.STATUS%TYPE;
     v_student_gpa    STUDENTS.GPA%TYPE;
     v_course_code    COURSES.COURSE_CODE%TYPE;
     v_duplicate      NUMBER;
+    v_seats_left     NUMBER;
+
 BEGIN
-    -- Check whether the student exists and retrieve their details
+    -- Check whether the student exists
     BEGIN
         SELECT STATUS, GPA
         INTO v_student_status, v_student_gpa
         FROM STUDENTS
         WHERE STUDENT_ID = p_student_id;
+
     EXCEPTION
         WHEN NO_DATA_FOUND THEN
-            RETURN FALSE;
+            RETURN 'STUDENT NOT FOUND';
     END;
 
-    IF v_student_status <> 'Active' OR v_student_status IS NULL THEN
-        RETURN FALSE;
+    -- R1: Student must be active
+    IF v_student_status IS NULL
+       OR UPPER(v_student_status) <> 'ACTIVE' THEN
+
+        RETURN 'STUDENT NOT ACTIVE';
     END IF;
 
+    -- Check whether the course exists
     BEGIN
         SELECT COURSE_CODE
         INTO v_course_code
         FROM COURSES
         WHERE COURSE_ID = p_course_id;
+
     EXCEPTION
         WHEN NO_DATA_FOUND THEN
-            RETURN FALSE;
+            RETURN 'COURSE NOT FOUND';
     END;
 
+    -- R2: Check for duplicate enrollment
     SELECT COUNT(*)
     INTO v_duplicate
     FROM ENROLLMENTS
@@ -180,20 +189,25 @@ BEGIN
       AND COURSE_ID = p_course_id;
 
     IF v_duplicate > 0 THEN
-        RETURN FALSE;
+        RETURN 'ALREADY ENROLLED';
     END IF;
 
-    IF NVL(fn_seats_left(p_course_id), 0) <= 0 THEN
-        RETURN FALSE;
+    -- R3: Check available seats
+    v_seats_left := fn_seats_left(p_course_id);
+
+    IF v_seats_left <= 0 THEN
+        RETURN 'COURSE FULL';
     END IF;
 
-    IF v_course_code LIKE '500%'
+    -- R4: 500-level courses require GPA >= 3.0
+    IF REGEXP_LIKE(v_course_code, '(^|[^0-9])5[0-9]{2}([^0-9]|$)')
        AND (v_student_gpa IS NULL OR v_student_gpa < 3.0) THEN
-        RETURN FALSE;
+
+        RETURN 'GPA TOO LOW';
     END IF;
 
-    -- All conditions passed
-    RETURN TRUE;
+    -- All enrollment conditions passed
+    RETURN 'OK';
 
 END;
 /

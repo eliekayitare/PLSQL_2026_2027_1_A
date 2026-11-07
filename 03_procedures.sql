@@ -76,7 +76,7 @@ BEGIN
     -- Check enrollment eligibility
     v_can_enroll := fn_can_enroll(p_student_id, p_course_id);
 
-    IF v_can_enroll THEN
+    IF v_can_enroll = 'OK' THEN
 
         -- Retrieve student name and course code
         SELECT FIRST_NAME || ' ' || LAST_NAME
@@ -124,7 +124,7 @@ BEGIN
     ELSE
 
         -- Set rejection reason
-        v_reason := 'Student does not meet the enrollment requirements.';
+        v_reason := fn_can_enroll(p_student_id, p_course_id);
 
         -- Log rejected enrollment
         pr_log_action(
