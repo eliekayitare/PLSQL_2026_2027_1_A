@@ -145,3 +145,71 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('New GPA: ' || NVL(TO_CHAR(v_new_gpa), 'NULL'));
 END;
 /
+
+batch processing
+
+1. testing the recalcualte gpa all procedure
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_changed   NUMBER;
+    v_unchanged NUMBER;
+BEGIN
+
+    -- TEST 1: Default minimum (1 graded course)
+    pr_recalculate_all_gpas(
+        p_changed   => v_changed,
+        p_unchanged => v_unchanged
+    );
+
+    DBMS_OUTPUT.PUT_LINE('--- TEST 1: DEFAULT ---');
+    DBMS_OUTPUT.PUT_LINE('GPAs changed: ' || v_changed);
+    DBMS_OUTPUT.PUT_LINE('GPAs unchanged: ' || v_unchanged);
+
+    -- Restore the original database state before test 2
+    ROLLBACK;
+
+    -- TEST 2: Minimum of 3 graded courses
+    pr_recalculate_all_gpas(
+        p_min_graded => 3,
+        p_changed    => v_changed,
+        p_unchanged  => v_unchanged
+    );
+
+    DBMS_OUTPUT.PUT_LINE('--- TEST 2: MINIMUM 3 ---');
+    DBMS_OUTPUT.PUT_LINE('GPAs changed: ' || v_changed);
+    DBMS_OUTPUT.PUT_LINE('GPAs unchanged: ' || v_unchanged);
+
+    -- Undo test changes
+    ROLLBACK;
+
+END;
+/
+
+2. testing the course report procedure
+
+Default parameter (all departments)
+===
+BEGIN
+    pr_course_report;
+END;
+/
+
+SET SERVEROUTPUT ON;
+
+Positional notation
+===
+BEGIN
+    pr_course_report('Computer Science');
+END;
+/
+
+Named notation
+===
+BEGIN
+    pr_course_report(
+        p_department => 'English'
+    );
+END;
+/
