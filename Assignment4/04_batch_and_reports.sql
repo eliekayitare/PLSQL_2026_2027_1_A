@@ -110,6 +110,18 @@ BEGIN
 END;
 /
 
+---calling part
+----calling_of_pr_course_report
+SET SERVEROUTPUT ON
+
+BEGIN
+
+    pr_course_report('Computer Science');
+    pr_course_report(p_department => 'English');
+    pr_course_report;
+END;
+/
+
 
 
 
