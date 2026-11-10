@@ -72,16 +72,16 @@ end;
 ----author; Gashemeza james || 20252SEN062
 --============================================
 
-create or replace function fn_seats_left(p_course_id  number) return varchar2 is
+create or replace function fn_seats_left(p_course_id  number) return number is
 v_course courses%rowtype;
 v_enroll number;
 begin
 select * into v_course from courses where course_id=p_course_id;
 select count(*) into v_enroll from enrollments where course_id=p_course_id and status='active';
-return v_course.max_students-v_enroll||' '||v_course.course_name;
+return v_course.max_students-v_enroll;
 exception
 when no_data_found then
-return ('null');
+return null;
 end;
 /
 
@@ -102,7 +102,7 @@ end;
 --Gashemeza james | 20252sen062
 --==============================
 
-create or replace function fn_student_average(p_student_id number) return varchar2 is
+create or replace function fn_student_average(p_student_id number) return number is
 v_stud students%rowtype;
 v_graded_average number;
 begin
