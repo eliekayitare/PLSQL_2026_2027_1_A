@@ -76,13 +76,6 @@ ORDER BY s.student_id;
 -- Students with at least one enrollment without a score.
 -- Uses EXISTS and a correlated subquery, NOT a JOIN.
 
-
--- =======================================================
--- QUERY 3: STUDENTS WAITING FOR GRADES
--- Find students with at least one enrollment without SCORE
--- Use EXISTS instead of JOIN
--- =======================================================
-
 SELECT
     S.STUDENT_ID,
     S.FIRST_NAME,
