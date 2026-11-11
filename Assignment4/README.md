@@ -154,3 +154,71 @@ I also learned the importance of:
 ## 5. Conclusion
 
 Phase 2 builds on the functions created in Phase 1 by introducing procedures that perform the main operations of the Registrar Module. These procedures handle enrollment, score recording, GPA recalculation, and activity logging.
+
+# PHASE 3: BATCH PROCESSING AND REPORTS
+
+## 1. Introduction
+
+This phase focuses on recalculating GPAs for multiple students and displaying course reports by department.
+
+## 2. Procedures Created
+
+The following procedures were created in this phase:
+
+- **pr_recalculate_all_gpas:** Recalculates GPAs for Active students who have at least the required number of graded courses. It also counts how many GPAs changed and how many remained the same (R7, R8, R9).
+- **pr_course_report:** Displays course reports by department. It shows course information, instructor, seats left, number graded, average score, and grade distribution.
+
+## 3. Design Decisions
+
+The `pr_recalculate_all_gpas` procedure uses a cursor FOR loop to go through Active students who meet the minimum number of graded courses.
+
+`COUNT(grade)` is used because it counts only grades that are not NULL.
+
+The procedure calls `pr_recalculate_gpa` to calculate and update each student's GPA instead of repeating the same logic.
+
+For `pr_course_report`, an explicit outer cursor is used to get courses from a selected department. An inner cursor is used to get enrollments for each course.
+
+A CASE statement is used inside the inner cursor to count the number of A, B, C, D, and F grades.
+
+Separate variables are used to calculate statistics for each course and the department total.
+
+The department parameter has a default value of NULL. This allows the procedure to display reports for all departments when no argument is provided.
+
+## 4. Testing and Comparison with Phase 0
+
+The `pr_recalculate_all_gpas` procedure was called twice.
+
+The first call used the default minimum of one graded course. The second call used named notation with a minimum of three graded courses.
+
+The results were:
+
+| Test | Minimum graded courses | GPAs changed | GPAs unchanged |
+|---|---:|---:|---:|
+| First call (default) | 1 | 50 | 0 |
+| Second call (named notation) | 3 | 0 | 6 |
+
+These results were compared with the GPA check from Phase 0.
+
+In Phase 0, the query found one student, Xander Morris (Student ID: 1050), whose stored GPA was 3.00 while the recalculated GPA was 3.62. The difference was 0.62.
+
+The first call in Phase 3 changed 50 GPAs. This is because the batch procedure updates all eligible students whose GPAs need to change, while the Phase 0 query only displayed students whose GPA difference was greater than 0.5.
+
+During the second call, six students met the minimum requirement of three graded courses, but their GPAs did not need to change again.
+
+## 5. Challenges and Lessons Learned
+
+During this phase, I learned how to use cursors to process multiple records and how to call one procedure inside another.
+
+I also learned the importance of:
+
+- Using cursor FOR loops to process records.
+- Using parameterized cursors to get enrollments for each course.
+- Using `COUNT(grade)` to count only graded courses.
+- Using CASE statements to count letter grades.
+- Keeping course statistics separate from department totals.
+- Using named notation when calling procedures.
+- Comparing new results with the queries created in Phase 0.
+
+## 6. Conclusion
+
+In this phase, I created procedures to recalculate GPAs for multiple students and display course reports by department. The GPA results also helped me compare the batch processing with the GPA check from Phase 0.
