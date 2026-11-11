@@ -1,25 +1,23 @@
 --Phase 2: Core procedures
 
-
 --================================================
 --PROCEDURE: pr_log_action
---Purpose  : Autonomously records auditing actions into REGISTRAR_LOG
+--Purpose  : Inserts an audit row into REGISTRAR_LOG
 --Params   : p_action     IN VARCHAR2
 --           p_student_id IN NUMBER
---           p_course_id  IN NUMBER
---           p_details    IN VARCHAR2
---Rules    : Autonomous logging (Rule R9 compliant)
+--           p_course_id  IN NUMBER DEFAULT NULL
+--           p_details    IN VARCHAR2 DEFAULT NULL
+--Rules    : R8, R9
 --Author   : Eric Kayihura  ID: 29719
 --================================================
 
 CREATE OR REPLACE PROCEDURE pr_log_action (
     p_action     IN VARCHAR2,
     p_student_id IN NUMBER,
-    p_course_id  IN NUMBER,
-    p_details    IN VARCHAR2
+    p_course_id  IN NUMBER   DEFAULT NULL,
+    p_details    IN VARCHAR2 DEFAULT NULL
 )
 IS
-    PRAGMA AUTONOMOUS_TRANSACTION;
 BEGIN
     INSERT INTO registrar_log (
         log_id,
