@@ -2,7 +2,7 @@
 -- SCRIPT : 01_setup_and_baseline.sql
 -- Phase 0: Setup and SQL baseline
 -- Rules  : R8 (log table)
--- Author : [IRAKOZE Nicole Promesse] | ID: [29185]
+-- Author : IRAKOZE Nicole Promesse | ID: 29185
 -- ===========================================
 
 -- ---------- 0.1 The log table ----------
