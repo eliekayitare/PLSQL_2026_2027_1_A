@@ -56,3 +56,27 @@ EXCEPTION
     RETURN NULL;
 END fn_seats_left;
 /
+
+-- ===========================================
+-- FUNCTION: fn_student_average
+-- Purpose : average of a student's graded scores
+-- Params  : p_student_id IN students.student_id%TYPE
+-- Returns : NUMBER (average rounded to 2 decimals),
+--           or NULL if the student has no graded course
+-- Rules   : R7 (used by the GPA calculation)
+-- Author  : IRAKOZE Nicole Promesse | ID: 29185
+-- ===========================================
+CREATE OR REPLACE FUNCTION fn_student_average (
+  p_student_id IN students.student_id%TYPE
+) RETURN NUMBER IS
+  v_avg NUMBER;
+BEGIN
+  SELECT ROUND(AVG(score), 2)
+  INTO   v_avg
+  FROM   enrollments
+  WHERE  student_id = p_student_id
+  AND    score IS NOT NULL;
+
+  RETURN v_avg;
+END fn_student_average;
+/
