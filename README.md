@@ -1,3 +1,5 @@
+Registrar Module: PL/SQL Project Report
+===
 Author : MUGISHA INTWALI PRINCE | ID: 20253SEN036
 ===
 
@@ -7,14 +9,20 @@ The project implements PL/SQL functions and procedures to support student regist
 
 The implementation follows the business rules provided in the assignment.
 
+## 1. Setup and Baseline
+
+In this phase we were supposed to create a snapsot of the database at the current time. 
+I prepared the capacity overview of the database where we have to make a report containing the maxstudents, number of enrollments seats left, and fill rate of every course.
+We also checked the gpa.
+and finally thewe waited the grades.
+
 ## 2. Functions and Testing
 
 ### 2.1 `fn_letter_grade`
 
-**Purpose:** Converts a numerical score into a letter grade.
+**Purpose:** Converts a numerical score into a letter grade and for ungraded values we puted NULL.
 
 **Test queries:**
-
 
 SELECT fn_letter_grade(95) AS GRADE FROM DUAL;
 SELECT fn_letter_grade(85) AS GRADE FROM DUAL;
@@ -22,14 +30,13 @@ SELECT fn_letter_grade(75) AS GRADE FROM DUAL;
 SELECT fn_letter_grade(65) AS GRADE FROM DUAL;
 SELECT fn_letter_grade(45) AS GRADE FROM DUAL;
 
-
 Expected grades: A, B, C, D, F respectively.
 
 ### 2.2 `fn_student_name`
 
-**Purpose:** Retrieves a student's full name using their student ID.
+**Purpose:** Retrieves a student's full name using their student ID and Unknown student for IDs that don't exist.
 
-
+for testing i used
 SELECT fn_student_name(1001) AS NAME FROM DUAL;
 
 
@@ -85,7 +92,6 @@ BEGIN
     );
 END;
 /
-
 
 **Verify the log:**
 
