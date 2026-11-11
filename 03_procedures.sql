@@ -261,17 +261,17 @@ BEGIN
     -- 2. Calculate average of graded scores using helper function
     v_avg := fn_student_average(p_student_id);
 
-    -- 3. If no graded courses exist, make no changes
+    -- If no graded courses exist, make no changes
     IF v_avg IS NULL THEN
         p_new_gpa := p_old_gpa;
         RETURN;
     END IF;
 
-    -- 4. Apply Rule R7 formula: GPA = AVG / 25, capped at 4.00, rounded to 2 decimals
+    -- Apply Rule R7 formula: GPA = AVG / 25, capped at 4.00, rounded to 2 decimals
     v_calculated_gpa := LEAST(ROUND(v_avg / 25, 2), 4.00);
     p_new_gpa := v_calculated_gpa;
 
-    -- 5. Update table and log if GPA changed
+    -- Update table and log if GPA changed
     IF p_old_gpa != p_new_gpa THEN
         UPDATE students
         SET gpa = p_new_gpa
