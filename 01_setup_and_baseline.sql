@@ -54,7 +54,7 @@ SELECT
     s.first_name || ' ' || s.last_name AS student_name,
     s.gpa AS stored_gpa,
     LEAST(4.00, ROUND(AVG(e.score) / 25, 2)) AS calculated_gpa,
-    ROUND(ABS(s.gpa - LEAST(4.00, ROUND(AVG(e.score) / 25, 2))), 2) AS gpa_difference
+    ROUND(ABS(s.gpa - LEAST(4.00, ROUND(AVG(e.score) / 25, 2))), 2) AS Gpa_Difference
 FROM 
     students s
     JOIN enrollments e 
