@@ -201,3 +201,12 @@ FROM   students;
 
 SELECT student_id, fn_can_enroll(student_id, 103) AS can_enroll_103
 FROM   students;
+
+-- one query calls all five functions on real rows.
+SELECT  s.student_id,
+        fn_student_name(s.student_id)         AS full_name,
+        fn_student_average(s.student_id)      AS avg_score,
+        fn_can_enroll(s.student_id, 103)      AS can_enroll_103,
+        fn_seats_left(103)                    AS seats_left_103,
+        fn_letter_grade(fn_student_average(s.student_id)) AS avg_grade
+FROM   students s;
