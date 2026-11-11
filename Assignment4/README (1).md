@@ -148,25 +148,9 @@ During this phase, I learned how to use cursors to process multiple records and 
 --another thing is that--
 
 - Using cursor FOR loops to process records.
-- Using parameterized cursors to get enrollments for each course.
-- Using `COUNT(grade)` to count only graded courses.
-- Using CASE statements to count letter grades.
-- Comparing new results with the queries created in Phase 0.
+- Using parameterized cursors to get enrollments for each course
+- Using `COUNT(grade)` to count only graded courses;
+this also challege me to create function with used in procedure to perform task 
+when we do some mistake like on function will affect procedure to call the output will give the error.
 
 
----===========================================
-
-# PHASE 4: REGISTRATION DAY INTEGRATION TEST;
-
-<!-- TODO (write in your own words, then delete this comment):
-1. Short description of what the test does (7 steps, one transaction, ends with ROLLBACK).
-2. Your T1 to T15 table with the Actual column from your own output.
-3. For every row that differs from Expected: why, and how you fixed it.
-4. Challenges: the bugs you found while testing and how you solved them. -->
-
----
-
-# OVERALL LESSONS LEARNED AND CHALLENGES
-
-<!-- TODO (your own words): 3 to 5 lessons from the whole project and the hardest
-problems you met. -->
