@@ -1,7 +1,7 @@
 # Assignment 4 
 
 **Student:** Semigabo Irakoze Klevis | **ID:** 27974
-**Branch:** `27974_klevis_semigabo_assignment4`
+**Branch:** `27974_semigabo_klevis_assignment4`
 
 
 
