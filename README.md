@@ -1,66 +1,102 @@
-# AUCA Registrar Module — PL/SQL Implementation (Assignment 4)
+# Adventist University of Central Africa
 
-| Field | Details |
-| :--- | :--- |
-| **Student Name** | Eric Kayihura |
-| **Student ID** | 29719 |
-| **Institution** | Adventist University of Central Africa (AUCA) |
-| **Lecturer** | René Ruganji |
-| **Database** | Oracle Database (PL/SQL) |
+**Course Code and Name:** INSY 8311 – Database Development with PL/SQL  
+**Name:** Eric Kayihura  
+**ID:** 29719  
 
 ---
 
-## 1. Project Overview
+## Script Execution Order
 
-This repository contains the complete Oracle PL/SQL backend implementation for the **AUCA Registrar Module**. The system automates student course enrollments, score validation and half-point rounding, GPA recalculations, department course reporting, and audit trail logging while enforcing business rules **R1–R9**.
+Run the scripts in Oracle SQL Developer in this exact order using **Run Script (`F5`)**:
 
----
-
-## 2. Script Execution Order
-
-Run each script sequentially in Oracle SQL Developer using **Run Script (`F5`)**:
-
-| Step | Script File | Phase | Stored Objects & Components |
-| :---: | :--- | :--- | :--- |
-| **1** | `01_baseline_queries.sql` | Phase 0 | Baseline queries, `REGISTRAR_LOG` table, `REGISTRAR_LOG_SEQ` sequence |
-| **2** | `02_functions.sql` | Phase 1 | `fn_letter_grade`, `fn_student_name`, `fn_seats_left`, `fn_student_average`, `fn_can_enroll` |
-| **3** | `03_procedures.sql` | Phase 2 | `pr_log_action`, `pr_round_score`, `pr_enroll_student`, `pr_record_score`, `pr_recalculate_gpa` |
-| **4** | `04_batch_and_reports.sql` | Phase 3 | `pr_recalculate_all_gpas`, `pr_course_report` |
-| **5** | `05_registration_day_test.sql` | Phase 4 | Anonymous integration test block (`T1`–`T15`) with `ROLLBACK` |
+1. **`01_baseline_queries.sql`** — Phase 0: Baseline checks, `REGISTRAR_LOG` table, and `REGISTRAR_LOG_SEQ` sequence.
+2. **`02_functions.sql`** — Phase 1: Helper functions (`fn_letter_grade`, `fn_student_name`, `fn_seats_left`, `fn_student_average`, `fn_can_enroll`).
+3. **`03_procedures.sql`** — Phase 2: Core procedures (`pr_log_action`, `pr_round_score`, `pr_enroll_student`, `pr_record_score`, `pr_recalculate_gpa`).
+4. **`04_batch_and_reports.sql`** — Phase 3: Batch and report procedures (`pr_recalculate_all_gpas`, `pr_course_report`).
+5. **`05_registration_day_test.sql`** — Phase 4: Registration Day integration test (`T1`–`T15`) with `ROLLBACK`.
 
 ---
 
-## 3. Phase-by-Phase Technical Summary
+## Phase 0: Baseline Setup and Audit Schema (`01_baseline_queries.sql`)
 
-### Phase 0: Baseline Setup & Audit Schema (`01_baseline_queries.sql`)
-* **What I Learned:** How to inspect baseline dataset metrics (`STUDENTS`, `COURSES`, `ENROLLMENTS`) before building automation, and how to design an audit logging table (`REGISTRAR_LOG`) driven by `REGISTRAR_LOG_SEQ`, `USER`, and `SYSDATE`.
-* **Challenges Faced:** Aligning column data types and nullability in `REGISTRAR_LOG` so all five audit actions (`ENROLL`, `ENROLL_REJECTED`, `SCORE`, `SCORE_REJECTED`, `GPA_UPDATE`) insert cleanly even when `course_id` is `NULL`.
-* **Conclusion:** Establishing a verified baseline and dedicated audit table created a reliable foundation for tracking every transaction and rejection in subsequent phases.
+### What I Learned
+1. How to verify initial record counts across `STUDENTS`, `COURSES`, and `ENROLLMENTS` before writing PL/SQL code.
+2. How to create the `REGISTRAR_LOG` audit table and `REGISTRAR_LOG_SEQ` sequence.
+3. How to capture Oracle session metadata automatically using `USER` and `SYSDATE`.
 
----
+### Challenges
+1. Matching column data types in `REGISTRAR_LOG` to support all five audit action types (`ENROLL`, `ENROLL_REJECTED`, `SCORE`, `SCORE_REJECTED`, `GPA_UPDATE`).
+2. Allowing optional columns such as `course_id` to accept `NULL` values during GPA updates without constraint errors.
 
-### Phase 1: Helper Functions (`02_functions.sql`)
-* **What I Learned:** How to encapsulate reusable business logic inside deterministic, read-only PL/SQL functions using `CASE` expressions, `%TYPE` anchored variables, and `NO_DATA_FOUND` exception handlers that return safe fallback values (`NULL` or `0`) instead of raising unhandled errors in SQL queries.
-* **Challenges Faced:** Ordering validation checks inside `fn_can_enroll` so missing records (`STUDENT NOT FOUND`, `COURSE NOT FOUND`) and business constraints (`STUDENT NOT ACTIVE`, `ALREADY ENROLLED`, `COURSE FULL`, `GPA TOO LOW`) evaluate in the exact priority required by rules **R1–R5**.
-* **Conclusion:** Isolating validation and grading rules into 5 modular functions eliminated duplicate SQL logic and simplified both standalone queries and Phase 2 procedures.
-
----
-
-### Phase 2: Core Transactional Procedures (`03_procedures.sql`)
-* **What I Learned:** How to structure transactional PL/SQL procedures with `IN`, `OUT`, and `IN OUT` parameters, reuse Phase 1 functions inside DML workflows, apply half-point score rounding (`pr_round_score`), and enforce **Rule R9** (omitting `COMMIT` and `ROLLBACK` inside stored routines so callers control transaction boundaries).
-* **Challenges Faced:** Resolving `ORA-06519: active autonomous transaction detected and rolled back` caused by an earlier draft of `pr_log_action` containing `PRAGMA AUTONOMOUS_TRANSACTION` without an internal `COMMIT`. Dropping and recompiling `pr_log_action` without the pragma resolved the error and restored full **Rule R9** compliance.
-* **Conclusion:** All 5 core procedures work cohesively—validating inputs, updating records, recalculating GPAs, and logging audit actions within a single caller-managed transaction.
+### Conclusion
+1. Created a verified database baseline before introducing automated procedures.
+2. Established a reliable audit table structure used across all subsequent phases.
 
 ---
 
-### Phase 3: Batch Processing & Reports with Cursors (`04_batch_and_reports.sql`)
-* **What I Learned:** When to use an implicit cursor `FOR` loop (`pr_recalculate_all_gpas`) versus an explicit cursor (`OPEN`, `FETCH`, `CLOSE`) paired with a parameterized inner cursor (`pr_course_report`), as well as invoking procedures via both positional and named (`=>`) notation.
-* **Challenges Faced:** Fixing an `ORA-00904: "DEPARTMENT_NAME": invalid identifier` compilation error in `pr_course_report` by joining `COURSES` to `DEPARTMENTS` on `department_id` and referencing `d.name`.
-* **Conclusion:** Cursor-driven processing enabled efficient batch GPA recalculations across active students and generated structured per-course grade distributions (`A`–`F`) filtered dynamically by department.
+## Phase 1: Helper Functions (`02_functions.sql`)
+
+### What I Learned
+1. How to encapsulate grading, seat availability, and eligibility rules inside read-only PL/SQL functions.
+2. How to use `%TYPE` anchored variables and `CASE` expressions for clean conditional logic.
+3. How to handle `NO_DATA_FOUND` exceptions by returning safe values (`NULL` or `0`) so functions never break SQL `SELECT` queries.
+
+### Challenges
+1. Ordering validation checks inside `fn_can_enroll` to follow the exact priority of rules **R1–R5**.
+2. Ensuring missing student/course IDs (`STUDENT NOT FOUND`, `COURSE NOT FOUND`) are caught before checking status, duplicate enrollment, seat capacity, or GPA thresholds.
+
+### Conclusion
+1. Built and verified all 5 helper functions (`fn_letter_grade`, `fn_student_name`, `fn_seats_left`, `fn_student_average`, `fn_can_enroll`).
+2. Eliminated duplicate SQL queries by reusing these functions inside Phase 2 and Phase 3 procedures.
 
 ---
 
-### Phase 4: Registration Day Integration Test (`05_registration_day_test.sql`)
-* **What I Learned:** How to construct an end-to-end integration test block covering normal enrollments, edge-case rejections (`T1`–`T13`), audit log verification (`T14`), `USER_OBJECTS` validity checks, and full database restoration using `ROLLBACK` (`T15`).
-* **Challenges Faced:** Accounting for prior session state changes (from running the Task 3.1 batch GPA update earlier in the same session) when interpreting starting GPA and log row counts in `T12`, `T14`, and `T15`, and verifying that `ROLLBACK` cleanly reverted all Phase 4 modifications.
-* **Conclusion:** All 12 stored PL/SQL objects compiled with `STATUS = VALID`, and test cases `T1`–`T15` confirmed that the AUCA Registrar Module enforces all business rules accurately and safely.
+## Phase 2: Core Transactional Procedures (`03_procedures.sql`)
+
+### What I Learned
+1. How to build transactional procedures using `IN`, `OUT`, and `IN OUT` parameters.
+2. How to implement half-point score rounding inside `pr_round_score`.
+3. How to enforce **Rule R9** by keeping `COMMIT` and `ROLLBACK` out of all stored functions and procedures so callers control transactions.
+
+### Challenges
+1. Encountered `ORA-06519: active autonomous transaction detected and rolled back` when testing an early version of `pr_log_action` that used `PRAGMA AUTONOMOUS_TRANSACTION`.
+2. Resolved the error by removing `PRAGMA AUTONOMOUS_TRANSACTION` and recompiling `pr_log_action` so all audit inserts share the caller's transaction.
+
+### Conclusion
+1. Compiled and tested all 5 core procedures (`pr_log_action`, `pr_round_score`, `pr_enroll_student`, `pr_record_score`, `pr_recalculate_gpa`).
+2. Verified that enrollments, score updates, GPA recalculations, and audit logs execute atomically under caller control.
+
+---
+
+## Phase 3: Batch Processing and Reports with Cursors (`04_batch_and_reports.sql`)
+
+### What I Learned
+1. How to use an implicit cursor `FOR` loop (`pr_recalculate_all_gpas`) for clean batch updates across active students.
+2. How to use an explicit cursor (`OPEN`, `FETCH`, `CLOSE`) paired with a parameterized inner cursor (`pr_course_report`) to calculate course statistics and `A–F` grade counts.
+3. How to invoke procedures using both positional and named (`=>`) parameter notation.
+
+### Challenges
+1. Encountered `ORA-00904: "DEPARTMENT_NAME": invalid identifier` when compiling `pr_course_report`.
+2. Fixed the query by joining `COURSES` to `DEPARTMENTS` on `department_id` and filtering on `d.name`.
+
+### Conclusion
+1. Verified bulk GPA recalculations across all active students with customizable minimum graded course thresholds.
+2. Generated accurate course enrollment and grade distribution reports filtered by department or across all departments.
+
+---
+
+## Phase 4: Registration Day Integration Test (`05_registration_day_test.sql`)
+
+### What I Learned
+1. How to write an end-to-end anonymous PL/SQL test block that simulates a full registration day (`T1`–`T15`).
+2. How to validate both successful operations and business-rule rejections in a single run.
+3. How to verify object compilation status via `USER_OBJECTS` and restore the database cleanly using `ROLLBACK`.
+
+### Challenges
+1. Accounting for prior session state changes (from running the Task 3.1 batch GPA update earlier in the same session) when reviewing starting GPAs and log counts in `T12`, `T14`, and `T15`.
+2. Confirming that `ROLLBACK` completely undid every Phase 4 enrollment, score change, GPA update, and audit log entry.
+
+### Conclusion
+1. Confirmed all 12 stored PL/SQL objects (5 functions and 7 procedures) have `STATUS = VALID` in `USER_OBJECTS`.
+2. Verified that all test cases (`T1`–`T15`) passed and the database returned cleanly to its pre-test state.
