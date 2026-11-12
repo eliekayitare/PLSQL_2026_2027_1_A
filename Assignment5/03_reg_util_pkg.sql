@@ -218,6 +218,8 @@ SELECT e.enrollment_id,
 -- Edge cases
 COLUMN unknown FORMAT A16
 COLUMN r873    FORMAT 990.0
+COLUMN null_grade FORMAT A10
+COLUMN rwf        FORMAT A16
 SELECT reg_util_pkg.student_name(9999)        AS unknown,
        reg_util_pkg.seats_left(999)           AS seats_999,
        reg_util_pkg.seats_left('XX999')       AS seats_xx999,
