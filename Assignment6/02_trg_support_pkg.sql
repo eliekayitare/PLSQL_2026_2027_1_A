@@ -5,6 +5,8 @@
    ============================================================================ */
 
 SET SERVEROUTPUT ON SIZE UNLIMITED FORMAT WRAPPED
+SET LINESIZE 200
+SET PAGESIZE 100
 
 -- ===========================================
 -- PACKAGE : trg_support_pkg
