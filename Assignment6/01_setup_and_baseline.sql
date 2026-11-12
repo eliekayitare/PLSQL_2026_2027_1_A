@@ -15,6 +15,9 @@ COLUMN first_name    FORMAT A12
 COLUMN last_name     FORMAT A12
 COLUMN stored_grade  FORMAT A12
 COLUMN correct_grade FORMAT A13
+COLUMN column_name   FORMAT A14
+COLUMN data_type     FORMAT A10
+COLUMN enrollments_type FORMAT A16
 
 -- ============================================================================
 -- 0.1  ENROLLMENT_AUDIT and ENROLLMENT_AUDIT_SEQ
