@@ -1,74 +1,101 @@
-# INSY 28841_ Assignment 3: Cursors and Advanced Data Processing
 
-Institution: Adventist University of Central Africa (AUCA)  
-Department: Information Technology  
-Course: INSY 8311 Database Development with PL/SQL  
-Student name: Benjamin B. Shumbusho  
-Student ID: 28841  
 
-## 1. Assignment overview
+### AUCA Registrar Module -- Assignment 4
+### Course: INSY 8311 -- Database Development with PL/SQL
+### Student: IRAKOZE Nicole Promesse
+### Student ID: 29185
 
-This assignment practices SQL and PL/SQL fundamentals, implicit and explicit cursors, cursor attributes, cursor `FOR` loops, parameterized cursors, `SYS_REFCURSOR`, `FOR UPDATE`, and `WHERE CURRENT OF`.
 
-## 4. How to run the SQL file in Oracle SQL Developer
+### 1. Project Overview
 
-1. Open Oracle SQL Developer.
-2. Connect to the correct database service/PDB (`XEPDB1`) using the credentials provided for the assignment.
-3. Open the assignment `.sql` file, or paste its contents into a SQL Worksheet.
-4. Enable the DBMS Output panel: **View → DBMS Output**, click the *+* icon, and select your active connection.
-5. Run the script using **Run Script (F5) so that `SET SERVEROUTPUT ON` and output from `DBMS_OUTPUT.PUT_LINE` are displayed.
-6. Execute the tasks in order and inspect both the Script Output and any result grids.
-7. For each task, save a screenshot showing the task label and the real output. Make sure the text is readable and the connection/output panel is visible where useful.
-8. If an error occurs, correct the code and rerun it. Capture the successful output only after you have verified it.
-9. Check that B1, B2, and F1 finish with `ROLLBACK`, so changes made by those tests do not remain in the database.
-10. Record the actual A1 row count below and in the report.
+This project is about developing a Registrar Module for AUCA using
+Oracle PL/SQL. The module is designed to support some of the main
+activities of the Registrar's Office, including student enrollment,
+score recording, GPA calculation, and activity logging.
 
-## 5. Task checklist
+The module uses stored functions and procedures to apply the
+university's business rules. These rules help prevent invalid
+operations, such as enrolling a student more than once in the same
+course or registering more students than a course can accommodate.
 
-- [ ] A1 — SQL query: graded-enrollment performance and ranking.
-- [ ] A2 — PL/SQL fundamentals: course fill rates and demand labels.
-- [ ] B1 — implicit cursor: update graded Mathematics enrollments; rollback.
-- [ ] B2 — implicit cursor: delete matching enrollment test cases; rollback each run.
-- [ ] C1 — explicit cursor using `OPEN`, `FETCH`, `CLOSE`, and `%ROWTYPE`.
-- [ ] C2 — explicit cursor attributes and top five earners.
-- [ ] D1 — parameterized course-roster cursor for courses 101, 103, and 110.
-- [ ] D2 — employees earning above their department average.
-- [ ] E1 — `SYS_REFCURSOR` reports: `HONOURS`, `PROBATION`, `NEW_INTAKE`, and unknown type.
-- [ ] F1 — score curve for course 101 using `FOR UPDATE` and `WHERE CURRENT OF`; rollback.
-- [ ] G1 — Computer Science course performance report.
+### 2. Project Objectives
 
-## 6. Verification notes
+The main objectives of this project are:
 
-**A1: number of students returned:** ``
+- Create a log table to record important registrar activities.
+- Develop helper functions for student information, course capacity,
+  grades, and enrollment validation.
+- Create procedures for student enrollment, score recording, and GPA
+  recalculation.
+- Use cursors to process records and generate course reports.
+- Test the module using the Registration Day scenario provided in the
+  assignment.
 
-**Tasks successfully tested:** `all tasks are successfully tested`
+### 3. Technologies and Tools
 
-**Issues fixed during testing:** `[none`
+- Database: Oracle Database
+- Database service: XEPDB1
+- Language: SQL and PL/SQL
+- Database tool:  Oracle SQL
+- Version control: Git and GitHub
 
-**Screenshots captured:** `they are `
+### 4. Project Structure
 
-## 7. Git workflow
+The assignment is organized into separate SQL scripts. Each script
+represents a phase of the project and should be executed in numerical
+order.
 
-`28841_assignment3`
+Assignment4/
+├── 01_setup_and_baseline.sql
+├── 02_functions.sql
+├── 03_procedures.sql
+├── 04_batch_and_reports.sql
+├── 05_registration_day_test.sql
+├── README.md
+└── 29185_Irakoze_Nicole_promesse_assignment4.pdf
 
-git switch -c 28841_assignment3
-mkdir Assignment3
-# Put the SQL file, README.md, and PDF report inside Assignment3/
-git add Assignment3
-git commit -m "Complete INSY 8311 Assignment 3"
-git push -u origin 28841_assignment3
-```
+### 5. Implementation Overview
 
-If your branch already exists, switch to it instead of creating it again. Confirm the branch name with `git branch --show-current` before committing. Do not push this assignment to `main`, and do not open a pull request that merges it into `main` yourself.
+Phase 0 -- Setup and SQL Baseline
+This phase prepares the database for the Registrar Module. It includes
+the creation of the REGISTRAR_LOG table and its sequence. The log
+table is used to record actions such as enrollment requests, score
+changes, and GPA updates.
+It also includes three SQL queries:
 
-## 8. Final submission check
+- Capacity overview: shows course capacity, active enrollments,
+  available seats, and the course fill rate.
+- GPA check: compares students' stored GPAs with GPAs calculated
+  from their graded scores.
+- Students waiting for grades: identifies students who have at
+  least one enrollment without a score. This query uses EXISTS.
 
-- [ ] Correct branch name and assignment folder.
-- [ ] SQL filename and PDF filename match the required student-ID naming convention.
-- [ ] Every task block has a comment header and explanatory comments.
-- [ ] Every query/block is included in the PDF with its real output screenshot.
-- [ ] Approach, lessons learned, and challenges are described in your own words.
-- [ ] A1 result count is filled in from the actual run.
-- [ ] No unverified or fabricated output is presented as real.
-- [ ] Changes for B1, B2, and F1 are rolled back.
-- [ ] Branch pushed to the class repository; nothing pushed to `main`.
+`Phase 1 -- Helper Functions`
+
+This phase contains reusable functions that support the Registrar
+Module:
+
+- fn_letter_grade -- converts a score into a letter grade.
+- fn_student_name -- returns a student's first and last name, or
+  Unknown student when the student ID does not exist.
+- fn_seats_left -- calculates the number of seats remaining in a
+  course based on its maximum capacity and Active enrollments.
+- fn_student_average -- calculates the average of a student's graded
+  scores, rounded to two decimal places.
+- fn_can_enroll -- checks whether a student can enroll in a course
+  and returns OK or the first rule that prevents enrollment.
+  
+`Phase 2 -- Core Procedures`
+
+This phase contains procedures that perform the main Registrar Module
+operations:
+
+- pr_log_action -- records an action in REGISTRAR_LOG.
+- pr_round_score -- rounds a score to the nearest 0.5.
+- pr_enroll_student -- checks an enrollment request, inserts an
+  accepted enrollment, and records the result.
+- pr_record_score -- validates and rounds a score, updates the score
+  and letter grade, and records the result.
+- pr_recalculate_gpa -- recalculates a student's GPA when the
+  student has at least one graded course.
+
