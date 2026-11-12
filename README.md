@@ -6,19 +6,8 @@
 
 ---
 
-## Script Execution Order
 
-Run the scripts in Oracle SQL Developer in this exact order using **Run Script (`F5`)**:
-
-1. **`01_baseline_queries.sql`** — Phase 0: Baseline checks, `REGISTRAR_LOG` table, and `REGISTRAR_LOG_SEQ` sequence.
-2. **`02_functions.sql`** — Phase 1: Helper functions (`fn_letter_grade`, `fn_student_name`, `fn_seats_left`, `fn_student_average`, `fn_can_enroll`).
-3. **`03_procedures.sql`** — Phase 2: Core procedures (`pr_log_action`, `pr_round_score`, `pr_enroll_student`, `pr_record_score`, `pr_recalculate_gpa`).
-4. **`04_batch_and_reports.sql`** — Phase 3: Batch and report procedures (`pr_recalculate_all_gpas`, `pr_course_report`).
-5. **`05_registration_day_test.sql`** — Phase 4: Registration Day integration test (`T1`–`T15`) with `ROLLBACK`.
-
----
-
-## Phase 0: Baseline Setup and Audit Schema (`01_baseline_queries.sql`)
+## Phase 0: Setup and SQL Baseline
 
 ### What I Learned
 1. How to verify initial record counts across `STUDENTS`, `COURSES`, and `ENROLLMENTS` before writing PL/SQL code.
@@ -35,7 +24,7 @@ Run the scripts in Oracle SQL Developer in this exact order using **Run Script (
 
 ---
 
-## Phase 1: Helper Functions (`02_functions.sql`)
+## Phase 1: Helper Functions
 
 ### What I Learned
 1. How to encapsulate grading, seat availability, and eligibility rules inside read-only PL/SQL functions.
@@ -52,7 +41,7 @@ Run the scripts in Oracle SQL Developer in this exact order using **Run Script (
 
 ---
 
-## Phase 2: Core Transactional Procedures (`03_procedures.sql`)
+## Phase 2: Core Procedures
 
 ### What I Learned
 1. How to build transactional procedures using `IN`, `OUT`, and `IN OUT` parameters.
@@ -69,7 +58,7 @@ Run the scripts in Oracle SQL Developer in this exact order using **Run Script (
 
 ---
 
-## Phase 3: Batch Processing and Reports with Cursors (`04_batch_and_reports.sql`)
+## Phase 3: Batch Processing and Reports with Cursors
 
 ### What I Learned
 1. How to use an implicit cursor `FOR` loop (`pr_recalculate_all_gpas`) for clean batch updates across active students.
@@ -86,7 +75,7 @@ Run the scripts in Oracle SQL Developer in this exact order using **Run Script (
 
 ---
 
-## Phase 4: Registration Day Integration Test (`05_registration_day_test.sql`)
+## Phase 4: Registration Day Integration Test
 
 ### What I Learned
 1. How to write an end-to-end anonymous PL/SQL test block that simulates a full registration day (`T1`–`T15`).
