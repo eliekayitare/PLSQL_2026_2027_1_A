@@ -1,0 +1,759 @@
+1. Directory & File Structure
+
+
+
+Assignment4/
+├── 01_setup_and_baseline.sql
+├── 02_functions.sql
+├── 03_procedures.sql
+├── 04_batch_and_reports.sql
+├── 05_registration_day_test.sql
+├── README.md
+└── 20252SEN400_denyse_umwali_assignment4.pdf
+
+2. SQL & PL/SQL Implementation Scripts
+File 1: 01_setup_and_baseline.sql (Phase 0)
+
+
+-- ============================================================================
+-- SCRIPT  : 01_setup_and_baseline.sql
+-- PURPOSE : Phase 0 - Creates REGISTRAR_LOG table, sequence, and SQL baselines
+-- AUTHOR  : Umwali Denyse | ID: 20252SEN400
+-- RULES   : R8
+-- ============================================================================
+
+-- 0.1 Create Log Sequence and Table
+CREATE SEQUENCE REGISTRAR_LOG_SEQ START WITH 1 INCREMENT BY 1;
+
+CREATE TABLE REGISTRAR_LOG (
+    log_id     NUMBER PRIMARY KEY,
+    action     VARCHAR2(30) NOT NULL,
+    student_id NUMBER,
+    course_id  NUMBER,
+    details    VARCHAR2(400),
+    logged_by  VARCHAR2(30) DEFAULT USER,
+    logged_at  DATE DEFAULT SYSDATE,
+    CONSTRAINT chk_log_action CHECK (
+        action IN ('ENROLL', 'ENROLL_REJECTED', 'SCORE', 'SCORE_REJECTED', 'GPA_UPDATE')
+    )
+);
+
+-- 0.2 SQL Baseline Queries
+
+-- Query 1: Capacity Overview
+SELECT 
+    c.course_code,
+    c.course_name,
+    c.max_students,
+    COUNT(CASE WHEN e.status = 'Active' THEN 1 END) AS active_enrollments,
+    (c.max_students - COUNT(CASE WHEN e.status = 'Active' THEN 1 END)) AS seats_left,
+    ROUND(
+        (COUNT(CASE WHEN e.status = 'Active' THEN 1 END) / c.max_students) * 100, 
+        1
+    ) AS fill_rate_pct
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_code, c.course_name, c.max_students
+ORDER BY fill_rate_pct DESC;
+
+-- Query 2: GPA Check
+SELECT 
+    s.student_id,
+    s.first_name || ' ' || s.last_name AS student_name,
+    s.gpa AS stored_gpa,
+    LEAST(
+        4.00, 
+        ROUND(AVG(e.score) / 25, 2)
+    ) AS calculated_gpa
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.score IS NOT NULL
+GROUP BY s.student_id, s.first_name, s.last_name, s.gpa
+HAVING ABS(s.gpa - LEAST(4.00, ROUND(AVG(e.score) / 25, 2))) > 0.5;
+
+-- Query 3: Waiting for Grades
+SELECT 
+    s.student_id,
+    s.first_name || ' ' || s.last_name AS student_name,
+    (
+        SELECT COUNT(*) 
+        FROM enrollments e2 
+        WHERE e2.student_id = s.student_id AND e2.score IS NULL
+    ) AS ungraded_courses_count
+FROM students s
+WHERE EXISTS (
+    SELECT 1 
+    FROM enrollments e 
+    WHERE e.student_id = s.student_id AND e.score IS NULL
+);
+
+
+
+File 2: 02_functions.sql (Phase 1)
+
+
+
+-- ============================================================================
+-- SCRIPT  : 02_functions.sql
+-- PURPOSE : Phase 1 - Creates helper functions
+-- AUTHOR  : Umwali Denyse | ID: 20252SEN400
+-- ============================================================================
+
+-- ============================================================================
+-- FUNCTION: fn_letter_grade
+-- Purpose : Converts a numeric score to a letter grade
+-- Params  : p_score IN NUMBER
+-- Returns : VARCHAR2 (A-F), or NULL when p_score is NULL
+-- Rules   : R6
+-- Author  : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE FUNCTION fn_letter_grade (
+    p_score IN NUMBER
+) RETURN VARCHAR2 IS
+BEGIN
+    IF p_score IS NULL THEN
+        RETURN NULL;
+    ELSIF p_score >= 90 THEN
+        RETURN 'A';
+    ELSIF p_score >= 80 THEN
+        RETURN 'B';
+    ELSIF p_score >= 70 THEN
+        RETURN 'C';
+    ELSIF p_score >= 60 THEN
+        RETURN 'D';
+    ELSE
+        RETURN 'F';
+    END IF;
+END fn_letter_grade;
+/
+
+-- ============================================================================
+-- FUNCTION: fn_student_name
+-- Purpose : Returns first and last name of a student
+-- Params  : p_student_id IN students.student_id%TYPE
+-- Returns : VARCHAR2 ('Unknown student' if ID does not exist)
+-- Rules   : None
+-- Author  : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE FUNCTION fn_student_name (
+    p_student_id IN students.student_id%TYPE
+) RETURN VARCHAR2 IS
+    v_name VARCHAR2(150);
+BEGIN
+    SELECT first_name || ' ' || last_name
+    INTO v_name
+    FROM students
+    WHERE student_id = p_student_id;
+    
+    RETURN v_name;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN 'Unknown student';
+END fn_student_name;
+/
+
+-- ============================================================================
+-- FUNCTION: fn_seats_left
+-- Purpose : Calculates max_students minus Active enrollments for a course
+-- Params  : p_course_id IN courses.course_id%TYPE
+-- Returns : NUMBER (NULL if course does not exist)
+-- Rules   : R3
+-- Author  : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE FUNCTION fn_seats_left (
+    p_course_id IN courses.course_id%TYPE
+) RETURN NUMBER IS
+    v_max_students   courses.max_students%TYPE;
+    v_active_count   NUMBER;
+BEGIN
+    SELECT max_students
+    INTO v_max_students
+    FROM courses
+    WHERE course_id = p_course_id;
+
+    SELECT COUNT(*)
+    INTO v_active_count
+    FROM enrollments
+    WHERE course_id = p_course_id AND status = 'Active';
+
+    RETURN (v_max_students - v_active_count);
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN NULL;
+END fn_seats_left;
+/
+
+-- ============================================================================
+-- FUNCTION: fn_student_average
+-- Purpose : Calculates the average of a student's graded scores
+-- Params  : p_student_id IN students.student_id%TYPE
+-- Returns : NUMBER (rounded to 2 decimal places; NULL if nothing is graded)
+-- Rules   : R7
+-- Author  : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE FUNCTION fn_student_average (
+    p_student_id IN students.student_id%TYPE
+) RETURN NUMBER IS
+    v_avg NUMBER;
+BEGIN
+    SELECT ROUND(AVG(score), 2)
+    INTO v_avg
+    FROM enrollments
+    WHERE student_id = p_student_id AND score IS NOT NULL;
+
+    RETURN v_avg;
+END fn_student_average;
+/
+
+-- ============================================================================
+-- FUNCTION: fn_can_enroll
+-- Purpose : Validates if a student can enroll in a specified course
+-- Params  : p_student_id IN students.student_id%TYPE, p_course_id IN courses.course_id%TYPE
+-- Returns : VARCHAR2 ('OK' or the first failing rule message)
+-- Rules   : R1, R2, R3, R4
+-- Author  : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE FUNCTION fn_can_enroll (
+    p_student_id IN students.student_id%TYPE,
+    p_course_id  IN courses.course_id%TYPE
+) RETURN VARCHAR2 IS
+    v_status       students.status%TYPE;
+    v_gpa          students.gpa%TYPE;
+    v_course_code  courses.course_code%TYPE;
+    v_count        NUMBER;
+    v_seats        NUMBER;
+    v_level        NUMBER;
+BEGIN
+    -- Check Student Existence & Status
+    BEGIN
+        SELECT status, gpa
+        INTO v_status, v_gpa
+        FROM students
+        WHERE student_id = p_student_id;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RETURN 'STUDENT NOT FOUND';
+    END;
+
+    IF v_status != 'Active' THEN
+        RETURN 'STUDENT NOT ACTIVE';
+    END IF;
+
+    -- Check Course Existence & Code Level
+    BEGIN
+        SELECT course_code
+        INTO v_course_code
+        FROM courses
+        WHERE course_id = p_course_id;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RETURN 'COURSE NOT FOUND';
+    END;
+
+    -- Check Duplicate Enrollment
+    SELECT COUNT(*)
+    INTO v_count
+    FROM enrollments
+    WHERE student_id = p_student_id AND course_id = p_course_id;
+
+    IF v_count > 0 THEN
+        RETURN 'ALREADY ENROLLED';
+    END IF;
+
+    -- Check Capacity
+    v_seats := fn_seats_left(p_course_id);
+    IF v_seats <= 0 THEN
+        RETURN 'COURSE FULL';
+    END IF;
+
+    -- Check 500-level GPA Requirement
+    -- Extracts first digit from numeric portion of course code (e.g. CS501 -> 5)
+    v_level := TO_NUMBER(REGEXP_SUBSTR(v_course_code, '[0-9]'));
+    IF v_level = 5 AND NVL(v_gpa, 0) < 3.0 THEN
+        RETURN 'GPA TOO LOW';
+    END IF;
+
+    RETURN 'OK';
+END fn_can_enroll;
+/
+
+-- Test verification query for functions in SQL
+SELECT 
+    c.course_code,
+    c.course_id,
+    fn_seats_left(c.course_id) AS seats_left,
+    fn_student_name(1001) AS sample_student,
+    fn_student_average(1001) AS sample_avg,
+    fn_letter_grade(87.3) AS sample_letter,
+    fn_can_enroll(1001, c.course_id) AS enrollment_status
+FROM courses c
+WHERE ROWNUM <= 5;
+
+
+
+File 3: 03_procedures.sql (Phase 2)
+----------------------------------
+
+-- ============================================================================
+-- SCRIPT  : 03_procedures.sql
+-- PURPOSE : Phase 2 - Creates core stored procedures
+-- AUTHOR  : Umwali Denyse | ID: 20252SEN400
+-- ============================================================================
+
+-- ============================================================================
+-- PROCEDURE: pr_log_action
+-- Purpose  : Inserts an audit record into REGISTRAR_LOG
+-- Params   : p_action IN, p_student_id IN, p_course_id IN DEFAULT NULL, p_details IN DEFAULT NULL
+-- Rules    : R8
+-- Author   : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE PROCEDURE pr_log_action (
+    p_action     IN registrar_log.action%TYPE,
+    p_student_id IN registrar_log.student_id%TYPE,
+    p_course_id  IN registrar_log.course_id%TYPE DEFAULT NULL,
+    p_details    IN registrar_log.details%TYPE DEFAULT NULL
+) IS
+BEGIN
+    INSERT INTO registrar_log (
+        log_id, action, student_id, course_id, details, logged_by, logged_at
+    ) VALUES (
+        REGISTRAR_LOG_SEQ.NEXTVAL, p_action, p_student_id, p_course_id, p_details, USER, SYSDATE
+    );
+END pr_log_action;
+/
+
+-- ============================================================================
+-- PROCEDURE: pr_round_score
+-- Purpose  : Rounds a score parameter to the nearest 0.5
+-- Params   : p_score IN OUT NUMBER
+-- Rules    : R5
+-- Author   : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE PROCEDURE pr_round_score (
+    p_score IN OUT NUMBER
+) IS
+BEGIN
+    IF p_score IS NOT NULL THEN
+        p_score := ROUND(p_score * 2) / 2;
+    END IF;
+END pr_round_score;
+/
+
+-- Test block for pr_round_score
+SET SERVEROUTPUT ON;
+DECLARE
+    v_test_score NUMBER := 87.3;
+BEGIN
+    pr_round_score(v_test_score);
+    DBMS_OUTPUT.PUT_LINE('Rounded score (Expected 87.5): ' || v_test_score);
+END;
+/
+
+-- ============================================================================
+-- PROCEDURE: pr_enroll_student
+-- Purpose  : Attempts to enroll a student in a course following business rules
+-- Params   : p_student_id IN, p_course_id IN, p_message OUT VARCHAR2
+-- Rules    : R1, R2, R3, R4, R8, R9
+-- Author   : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE PROCEDURE pr_enroll_student (
+    p_student_id IN students.student_id%TYPE,
+    p_course_id  IN courses.course_id%TYPE,
+    p_message   OUT VARCHAR2
+) IS
+    v_can        VARCHAR2(100);
+    v_sname      VARCHAR2(150);
+    v_ccode      courses.course_code%TYPE;
+BEGIN
+    v_can := fn_can_enroll(p_student_id, p_course_id);
+
+    IF v_can = 'OK' THEN
+        INSERT INTO enrollments (
+            enrollment_id, student_id, course_id, enrollment_date, status, score, grade
+        ) VALUES (
+            enrollment_seq.NEXTVAL, p_student_id, p_course_id, SYSDATE, 'Active', NULL, NULL
+        );
+
+        v_sname := fn_student_name(p_student_id);
+        SELECT course_code INTO v_ccode FROM courses WHERE course_id = p_course_id;
+
+        pr_log_action('ENROLL', p_student_id, p_course_id, NULL);
+        p_message := 'Enrolled: ' || v_sname || ' in ' || v_ccode;
+    ELSE
+        pr_log_action('ENROLL_REJECTED', p_student_id, p_course_id, v_can);
+        p_message := 'Rejected: ' || v_can;
+    END IF;
+END pr_enroll_student;
+/
+
+-- ============================================================================
+-- PROCEDURE: pr_record_score
+-- Purpose  : Validates, rounds, and records a student score and grade
+-- Params   : p_enrollment_id IN, p_score IN, p_message OUT VARCHAR2
+-- Rules    : R5, R6, R8, R9
+-- Author   : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE PROCEDURE pr_record_score (
+    p_enrollment_id IN enrollments.enrollment_id%TYPE,
+    p_score         IN NUMBER,
+    p_message      OUT VARCHAR2
+) IS
+    v_score     NUMBER := p_score;
+    v_grade     VARCHAR2(2);
+    v_old_score NUMBER;
+    v_sid       students.student_id%TYPE;
+    v_cid       courses.course_id%TYPE;
+BEGIN
+    -- Check value range (0-100)
+    IF p_score < 0 OR p_score > 100 THEN
+        -- Locate student/course for logging if possible
+        BEGIN
+            SELECT student_id, course_id INTO v_sid, v_cid 
+            FROM enrollments WHERE enrollment_id = p_enrollment_id;
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                v_sid := NULL; v_cid := NULL;
+        END;
+
+        pr_log_action('SCORE_REJECTED', v_sid, v_cid, 'Score out of range: ' || p_score);
+        p_message := 'Rejected, score unchanged';
+        RETURN;
+    END IF;
+
+    -- Fetch current score details
+    SELECT student_id, course_id, score
+    INTO v_sid, v_cid, v_old_score
+    FROM enrollments
+    WHERE enrollment_id = p_enrollment_id;
+
+    -- Round score and calculate grade
+    pr_round_score(v_score);
+    v_grade := fn_letter_grade(v_score);
+
+    UPDATE enrollments
+    SET score = v_score,
+        grade = v_grade
+    WHERE enrollment_id = p_enrollment_id;
+
+    pr_log_action('SCORE', v_sid, v_cid, 'Old: ' || v_old_score || ', New: ' || v_score);
+    p_message := 'Score saved: ' || v_score || ' (' || v_grade || ')';
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        pr_log_action('SCORE_REJECTED', NULL, NULL, 'Invalid enrollment ID: ' || p_enrollment_id);
+        p_message := 'Rejected, enrollment not found';
+END pr_record_score;
+/
+
+-- ============================================================================
+-- PROCEDURE: pr_recalculate_gpa
+-- Purpose  : Recalculates and updates a single student's GPA
+-- Params   : p_student_id IN, p_old_gpa OUT NUMBER, p_new_gpa OUT NUMBER
+-- Rules    : R7, R8, R9
+-- Author   : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE PROCEDURE pr_recalculate_gpa (
+    p_student_id IN  students.student_id%TYPE,
+    p_old_gpa    OUT NUMBER,
+    p_new_gpa    OUT NUMBER
+) IS
+    v_avg NUMBER;
+BEGIN
+    SELECT gpa INTO p_old_gpa
+    FROM students
+    WHERE student_id = p_student_id;
+
+    v_avg := fn_student_average(p_student_id);
+
+    IF v_avg IS NULL THEN
+        p_new_gpa := p_old_gpa;
+    ELSE
+        p_new_gpa := LEAST(4.00, ROUND(v_avg / 25, 2));
+
+        IF p_new_gpa != p_old_gpa THEN
+            UPDATE students
+            SET gpa = p_new_gpa
+            WHERE student_id = p_student_id;
+
+            pr_log_action('GPA_UPDATE', p_student_id, NULL, 'Old: ' || p_old_gpa || ', New: ' || p_new_gpa);
+        END IF;
+    END IF;
+END pr_recalculate_gpa;
+/
+
+
+File 4: 04_batch_and_reports.sql (Phase 3)
+------------------------------------------
+
+-- ============================================================================
+-- SCRIPT  : 04_batch_and_reports.sql
+-- PURPOSE : Phase 3 - Batch processes and cursor reporting
+-- AUTHOR  : Umwali Denyse | ID: 20252SEN400
+-- ============================================================================
+
+-- ============================================================================
+-- PROCEDURE: pr_recalculate_all_gpas
+-- Purpose  : Recalculates GPAs for active students meeting minimum graded course threshold
+-- Params   : p_min_graded IN NUMBER DEFAULT 1, p_changed OUT NUMBER, p_unchanged OUT NUMBER
+-- Rules    : R7, R8, R9
+-- Author   : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE PROCEDURE pr_recalculate_all_gpas (
+    p_min_graded IN  NUMBER DEFAULT 1,
+    p_changed    OUT NUMBER,
+    p_unchanged  OUT NUMBER
+) IS
+    v_old_gpa      NUMBER;
+    v_new_gpa      NUMBER;
+    v_graded_count NUMBER;
+BEGIN
+    p_changed   := 0;
+    p_unchanged := 0;
+
+    FOR r_stu IN (SELECT student_id FROM students WHERE status = 'Active') LOOP
+        SELECT COUNT(*)
+        INTO v_graded_count
+        FROM enrollments
+        WHERE student_id = r_stu.student_id AND score IS NOT NULL;
+
+        IF v_graded_count >= p_min_graded THEN
+            pr_recalculate_gpa(r_stu.student_id, v_old_gpa, v_new_gpa);
+            IF v_old_gpa != v_new_gpa THEN
+                p_changed := p_changed + 1;
+            ELSE
+                p_unchanged := p_unchanged + 1;
+            END IF;
+        END IF;
+    END LOOP;
+END pr_recalculate_all_gpas;
+/
+
+-- ============================================================================
+-- PROCEDURE: pr_course_report
+-- Purpose  : Generates formatted department course and grade distribution report
+-- Params   : p_department IN VARCHAR2 DEFAULT NULL
+-- Rules    : None
+-- Author   : Umwali Denyse  ID: 20252SEN400
+-- ============================================================================
+CREATE OR REPLACE PROCEDURE pr_course_report (
+    p_department IN VARCHAR2 DEFAULT NULL
+) IS
+    -- Explicit Outer Cursor
+    CURSOR c_courses IS
+        SELECT c.course_id, c.course_code, c.course_name, c.department,
+               e.first_name || ' ' || e.last_name AS instructor_name
+        FROM courses c
+        LEFT JOIN employees e ON c.instructor_id = e.employee_id
+        WHERE p_department IS NULL OR c.department = p_department
+        ORDER BY c.course_code;
+
+    -- Inner Cursor with Parameter
+    CURSOR c_enrollments (p_cid NUMBER) IS
+        SELECT score, grade
+        FROM enrollments
+        WHERE course_id = p_cid AND status = 'Active';
+
+    r_course c_courses%ROWTYPE;
+
+    -- Accumulators
+    v_seats_left   NUMBER;
+    v_graded       NUMBER;
+    v_sum_score    NUMBER;
+    v_avg_score    NUMBER;
+
+    v_a NUMBER; v_b NUMBER; v_c NUMBER; v_d NUMBER; v_f NUMBER;
+
+    -- Department Totals
+    v_dept_courses NUMBER := 0;
+    v_dept_graded  NUMBER := 0;
+    v_dept_sum     NUMBER := 0;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('======================================================================');
+    DBMS_OUTPUT.PUT_LINE('COURSE REPORT - DEPARTMENT: ' || NVL(p_department, 'ALL DEPARTMENTS'));
+    DBMS_OUTPUT.PUT_LINE('======================================================================');
+
+    OPEN c_courses;
+    LOOP
+        FETCH c_courses INTO r_course;
+        EXIT WHEN c_courses%NOTFOUND;
+
+        v_dept_courses := v_dept_courses + 1;
+        v_seats_left   := fn_seats_left(r_course.course_id);
+        v_graded       := 0;
+        v_sum_score    := 0;
+        v_a := 0; v_b := 0; v_c := 0; v_d := 0; v_f := 0;
+
+        FOR r_enr IN c_enrollments(r_course.course_id) LOOP
+            IF r_enr.score IS NOT NULL THEN
+                v_graded    := v_graded + 1;
+                v_sum_score := v_sum_score + r_enr.score;
+
+                CASE r_enr.grade
+                    WHEN 'A' THEN v_a := v_a + 1;
+                    WHEN 'B' THEN v_b := v_b + 1;
+                    WHEN 'C' THEN v_c := v_c + 1;
+                    WHEN 'D' THEN v_d := v_d + 1;
+                    WHEN 'F' THEN v_f := v_f + 1;
+                    ELSE NULL;
+                END CASE;
+            END IF;
+        END LOOP;
+
+        IF v_graded > 0 THEN
+            v_avg_score := ROUND(v_sum_score / v_graded, 1);
+        ELSE
+            v_avg_score := 0;
+        END IF;
+
+        v_dept_graded := v_dept_graded + v_graded;
+        v_dept_sum    := v_dept_sum + v_sum_score;
+
+        DBMS_OUTPUT.PUT_LINE('Course: ' || r_course.course_code || ' - ' || r_course.course_name);
+        DBMS_OUTPUT.PUT_LINE('  Instructor: ' || NVL(r_course.instructor_name, 'Unassigned'));
+        DBMS_OUTPUT.PUT_LINE('  Seats Left: ' || NVL(TO_CHAR(v_seats_left), 'N/A') || 
+                             ' | Graded: ' || v_graded || 
+                             ' | Avg Score: ' || v_avg_score);
+        DBMS_OUTPUT.PUT_LINE('  Grades: A=' || v_a || ' B=' || v_b || ' C=' || v_c || ' D=' || v_d || ' F=' || v_f);
+        DBMS_OUTPUT.PUT_LINE('----------------------------------------------------------------------');
+    END LOOP;
+    CLOSE c_courses;
+
+    DBMS_OUTPUT.PUT_LINE('DEPARTMENT SUMMARY:');
+    DBMS_OUTPUT.PUT_LINE('  Total Courses: ' || v_dept_courses);
+    DBMS_OUTPUT.PUT_LINE('  Total Graded Enrollments: ' || v_dept_graded);
+    IF v_dept_graded > 0 THEN
+        DBMS_OUTPUT.PUT_LINE('  Overall Average Score: ' || ROUND(v_dept_sum / v_dept_graded, 1));
+    END IF;
+    DBMS_OUTPUT.PUT_LINE('======================================================================');
+END pr_course_report;
+/
+
+-- Test executing batch procedures
+SET SERVEROUTPUT ON;
+DECLARE
+    v_c1 NUMBER; v_u1 NUMBER;
+    v_c2 NUMBER; v_u2 NUMBER;
+BEGIN
+    -- Positional call
+    pr_recalculate_all_gpas(1, v_c1, v_u1);
+    DBMS_OUTPUT.PUT_LINE('Batch 1 (min 1): Changed=' || v_c1 || ', Unchanged=' || v_u1);
+
+    -- Named notation call
+    pr_recalculate_all_gpas(p_min_graded => 3, p_changed => v_c2, p_unchanged => v_u2);
+    DBMS_OUTPUT.PUT_LINE('Batch 2 (min 3): Changed=' || v_c2 || ', Unchanged=' || v_u2);
+
+    -- Report calls
+    pr_course_report('Computer Science');
+    pr_course_report(p_department => 'English');
+    pr_course_report();
+END;
+/
+
+
+File 5: 05_registration_day_test.sql (Phase 4)
+---------------------------------------------
+
+-- ============================================================================
+-- SCRIPT  : 05_registration_day_test.sql
+-- PURPOSE : Phase 4 - Registration Day Integration Test
+-- AUTHOR  : Umwali Denyse | ID: 20252SEN400
+-- ============================================================================
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_msg        VARCHAR2(200);
+    v_enr_id     enrollments.enrollment_id%TYPE;
+    v_old_gpa    NUMBER;
+    v_new_gpa    NUMBER;
+    v_enr_count  NUMBER;
+    v_log_count  NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== STEP 1: SETTING UP TEST CONDITIONS ===');
+    UPDATE students SET status = 'Suspended' WHERE student_id = 1049;
+    UPDATE courses SET max_students = 3 WHERE course_id = 115;
+    DBMS_OUTPUT.PUT_LINE('Student 1049 set to Suspended. Course 115 max_students set to 3.');
+
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== STEP 2: ENROLLMENT REQUESTS ===');
+    FOR r IN (
+        SELECT 1010 AS sid, 103 AS cid FROM dual UNION ALL
+        SELECT 1001, 101 FROM dual UNION ALL
+        SELECT 1016, 110 FROM dual UNION ALL
+        SELECT 1049, 104 FROM dual UNION ALL
+        SELECT 1020, 115 FROM dual UNION ALL
+        SELECT 9999, 101 FROM dual UNION ALL
+        SELECT 1030, 999 FROM dual
+    ) LOOP
+        pr_enroll_student(r.sid, r.cid, v_msg);
+        DBMS_OUTPUT.PUT_LINE('Req (' || r.sid || ', ' || r.cid || ') -> ' || v_msg);
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== STEP 3: RECORD SCORES ===');
+    -- Find enrollment ID dynamically for 1010 in 103
+    SELECT enrollment_id INTO v_enr_id 
+    FROM enrollments 
+    WHERE student_id = 1010 AND course_id = 103;
+
+    pr_record_score(v_enr_id, 87.3, v_msg);
+    DBMS_OUTPUT.PUT_LINE('Score 87.3 for 1010 in 103 -> ' || v_msg);
+
+    pr_record_score(3, 91.2, v_msg);
+    DBMS_OUTPUT.PUT_LINE('Score 91.2 for enrollment 3 -> ' || v_msg);
+
+    pr_record_score(5, 105, v_msg);
+    DBMS_OUTPUT.PUT_LINE('Score 105 for enrollment 5 -> ' || v_msg);
+
+    pr_record_score(9999, 80, v_msg);
+    DBMS_OUTPUT.PUT_LINE('Score 80 for enrollment 9999 -> ' || v_msg);
+
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== STEP 4: RECALCULATE GPA ===');
+    pr_recalculate_gpa(1001, v_old_gpa, v_new_gpa);
+    DBMS_OUTPUT.PUT_LINE('GPA 1001: ' || v_old_gpa || ' -> ' || v_new_gpa);
+
+    pr_recalculate_gpa(1010, v_old_gpa, v_new_gpa);
+    DBMS_OUTPUT.PUT_LINE('GPA 1010: ' || v_old_gpa || ' -> ' || v_new_gpa);
+
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== STEP 5: COURSE REPORT ===');
+    pr_course_report('Computer Science');
+
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== STEP 6: VERIFICATION ===');
+    DBMS_OUTPUT.PUT_LINE('--- REGISTRAR_LOG Summary ---');
+    FOR r IN (
+        SELECT action, COUNT(*) AS cnt 
+        FROM registrar_log 
+        GROUP BY action 
+        ORDER BY action
+    ) LOOP
+        DBMS_OUTPUT.PUT_LINE(r.action || ': ' || r.cnt);
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('--- Objects Validity Check ---');
+    FOR r IN (
+        SELECT object_name, object_type, status 
+        FROM user_objects 
+        WHERE object_name IN (
+            'FN_LETTER_GRADE','FN_STUDENT_NAME','FN_SEATS_LEFT','FN_STUDENT_AVERAGE',
+            'FN_CAN_ENROLL','PR_LOG_ACTION','PR_ROUND_SCORE','PR_ENROLL_STUDENT',
+            'PR_RECORD_SCORE','PR_RECALCULATE_GPA','PR_RECALCULATE_ALL_GPAS','PR_COURSE_REPORT'
+        )
+    ) LOOP
+        DBMS_OUTPUT.PUT_LINE(r.object_type || ' ' || r.object_name || ': ' || r.status);
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== STEP 7: CLEANUP & ROLLBACK ===');
+    ROLLBACK;
+
+    SELECT COUNT(*) INTO v_enr_count FROM enrollments;
+    SELECT COUNT(*) INTO v_log_count FROM registrar_log;
+
+    DBMS_OUTPUT.PUT_LINE('After ROLLBACK:');
+    DBMS_OUTPUT.PUT_LINE('  Enrollments count: ' || v_enr_count || ' (Expected: 75)');
+    DBMS_OUTPUT.PUT_LINE('  Log records count: ' || v_log_count || ' (Expected: 0)');
+
+END;
+/
+
+
+
+
+
