@@ -84,3 +84,63 @@ Connect as the schema owner (SQL Developer F5, or SQL*Plus) with autocommit OFF.
   - Script 04 creates a temporary row-level trigger, `trg_capacity_rowlevel_demo`, to show the ORA-04091 error, then drops it.
   - Script 06 uses only plain INSERT, UPDATE and DELETE statements, and ends with ROLLBACK, so it can be run again and again.
 - **Script 07** contains `ALTER TRIGGER`, which is DDL. Run it after the Go-Live test, never in the middle of it.
+
+---
+
+## 4. Baseline row counts (script 01)
+
+- **Grade mismatches:** 13 rows. All of them have scores just under a grade boundary, like 88 stored as A or 78.5 stored as B.
+- **Capacity check:** 0 rows. No course is over capacity, so an empty result is correct.
+- **Formatting check:** 0 rows. All names and e-mails were already clean.
+
+## 5. Trigger firing order for an INSERT on ENROLLMENTS
+
+1. `trg_enrollments_maintenance`: BEFORE statement, once.
+2. `trg_enrollments_before_insert`: BEFORE row. Sets defaults, checks the student is Active, checks the GPA.
+3. `trg_enrollments_score`: BEFORE row. Rounds the score and sets the grade. It runs second because of `FOLLOWS`.
+4. The row is written and constraints (foreign keys, unique keys) are checked.
+5. `trg_enrollments_audit`: AFTER row. Writes the audit row.
+6. `trg_enrollments_capacity`: AFTER statement, once, after all rows.
+
+Without `FOLLOWS`, Oracle does not guarantee the order of two triggers with the same timing and level.
+
+## 6. README questions
+
+### Question 1 – ORA-04091
+
+When I ran INSERT ... SELECT with the row-level capacity trigger, I got ORA-04091, which means "table is mutating". The row trigger fires for each row while the INSERT is still changing ENROLLMENTS. If the trigger counts rows in that same table, the answer is unreliable, because some rows are already in and some are not yet, so Oracle refuses. A single-row INSERT ... VALUES does not raise it, which is why I tested with INSERT ... SELECT.
+
+A statement-level AFTER trigger runs once, after the statement has finished changing the table, so it can safely count the rows. If it finds a problem it raises an error, and Oracle undoes the whole statement. Test G10 showed this: the insert was undone.
+
+### Question 2 – ALTER TRIGGER is DDL
+
+ALTER TRIGGER is a DDL statement, and Oracle commits the current transaction before and after any DDL. If I ran ALTER TRIGGER ... DISABLE in the middle of the Go-Live test, everything done up to that point would be saved permanently. The final ROLLBACK could not undo it, so G18 would fail and the test could not be repeated. That is why trigger management is in script 07, which runs separately after the test.
+
+### Question 3 – Checks now done twice (package and triggers)
+
+In `registrar_pkg.can_enroll`, three checks are now also done by triggers: STUDENT NOT ACTIVE (R3), COURSE FULL (R4) and GPA TOO LOW (R11).
+
+I would keep them in the package:
+
+- The package checks run first and return a friendly message through the OUT parameter. They also log the rejection.
+- The triggers are a safety net for anyone who inserts directly and bypasses the package.
+- If I removed the package checks, `enroll_student` would have to catch the trigger errors instead.
+
+The downside is that each rule now lives in two places, so changing a rule means changing both.
+
+## 7. Design decisions, lessons and challenges
+
+**Design decisions**
+
+- I moved the capacity check to statement level, because a row-level trigger counting its own table raises ORA-04091.
+- The audit trigger is AFTER, so it records the final rounded score and derived grade, not the raw input.
+- The WHEN clause cannot use package constants, so 'Active' is written as a literal there.
+
+**Lessons**
+
+- ROLLBACK does not reset package state, so the maintenance flag must always be switched off again.
+- Triggers only act on rows that are touched. The 13 grade mismatches came back after the ROLLBACK, because nobody updated those rows.
+
+**Challenge**
+
+- The SYSDATE column default delivered the date with a time part before the trigger ran, so I had to account for that in the trigger.
