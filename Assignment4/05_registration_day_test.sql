@@ -99,6 +99,6 @@ ORDER BY object_type, object_name;
 -- ===========================================
 ROLLBACK;
 
-SELECT COUNT(*) AS enrollments_after_rollback FROM enrollments;      -- expect 75
+SELECT COUNT(*) AS enrollments_after_rollback FROM enrollments;     
 SELECT COUNT(*) AS test_log_rows_after_rollback
 FROM   registrar_log WHERE log_id > :v_base;  
