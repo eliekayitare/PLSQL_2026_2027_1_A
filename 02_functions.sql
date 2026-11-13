@@ -129,7 +129,6 @@ CREATE OR REPLACE FUNCTION fn_can_enroll (
   v_code   courses.course_code%TYPE;
   v_count  NUMBER;
 BEGIN
-  -- 1. student must exist
   BEGIN
     SELECT status, gpa
     INTO   v_status, v_gpa
@@ -140,12 +139,9 @@ BEGIN
       RETURN 'STUDENT NOT FOUND';
   END;
 
-  -- 2. R1: student must be Active
   IF v_status <> 'Active' THEN
     RETURN 'STUDENT NOT ACTIVE';
   END IF;
-
-  -- 3. course must exist
   BEGIN
     SELECT course_code
     INTO   v_code
@@ -156,7 +152,6 @@ BEGIN
       RETURN 'COURSE NOT FOUND';
   END;
 
-  -- 4. R2: no double enrollment
   SELECT COUNT(*)
   INTO   v_count
   FROM   enrollments
@@ -166,13 +161,10 @@ BEGIN
   IF v_count > 0 THEN
     RETURN 'ALREADY ENROLLED';
   END IF;
-
-  -- 5. R3: seats left (reuses fn_seats_left)
   IF fn_seats_left(p_course_id) <= 0 THEN
     RETURN 'COURSE FULL';
   END IF;
 
-  -- 6. R4: 500-level courses need GPA >= 3.0
   IF REGEXP_SUBSTR(v_code, '[0-9]') = '5' AND NVL(v_gpa, 0) < 3.0 THEN
     RETURN 'GPA TOO LOW';
   END IF;

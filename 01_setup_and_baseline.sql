@@ -5,7 +5,6 @@
 -- Author : IRAKOZE Nicole Promesse | ID: 29185
 -- ===========================================
 
--- ---------- 0.1 The log table ----------
 CREATE TABLE registrar_log (
   log_id      NUMBER PRIMARY KEY,
   action      VARCHAR2(30) NOT NULL,
@@ -20,7 +19,6 @@ CREATE TABLE registrar_log (
 
 CREATE SEQUENCE registrar_log_seq START WITH 1;
 
--- ---------- 0.2a Capacity overview ----------
 SELECT c.course_code,
        c.course_name,
        c.max_students,
@@ -34,7 +32,6 @@ LEFT JOIN enrollments e
 GROUP BY c.course_code, c.course_name, c.max_students
 ORDER BY fill_rate_pct DESC;
 
--- ---------- 0.2b GPA check ----------
 SELECT s.student_id,
        s.first_name,
        s.last_name,
@@ -46,7 +43,6 @@ WHERE  e.score IS NOT NULL
 GROUP BY s.student_id, s.first_name, s.last_name, s.gpa
 HAVING ABS(s.gpa - LEAST(ROUND(AVG(e.score) / 25, 2), 4)) > 0.5;
 
--- ---------- 0.2c Waiting for grades (EXISTS, no join) ----------
 SELECT s.student_id,
        s.first_name,
        s.last_name,
