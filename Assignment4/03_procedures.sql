@@ -115,7 +115,6 @@ END pr_enroll_student;
 -- Rules   : R5, R8, R9
 -- Author  : MUTANGANA Joseph | ID: 29061
 -- ===========================================
-
 CREATE OR REPLACE PROCEDURE pr_record_score(
 p_enrollment_id IN NUMBER,
 p_score IN NUMBER,
@@ -126,42 +125,65 @@ v_grade VARCHAR2(2);
 v_student_id ENROLLMENTS.STUDENT_ID%TYPE;
 v_course_id ENROLLMENTS.COURSE_ID%TYPE;
 v_old_score ENROLLMENTS.SCORE%TYPE;
+v_count NUMBER;
 
 BEGIN
 
-IF p_score < 0 OR p_score > 100 THEN
-p_message := 'Rejected: Score must be between 0 and 100';
-
-SELECT student_id, course_id
-INTO v_student_id, v_course_id
+SELECT COUNT(*)
+INTO v_count
 FROM enrollments
 WHERE enrollment_id = p_enrollment_id;
 
-pr_log_action('SCORE_REJECTED', v_student_id, v_course_id, 'Invalid score: ' || p_score);
-
-ELSE
-
+IF v_count > 0 THEN
 SELECT student_id, course_id, score
 INTO v_student_id, v_course_id, v_old_score
 FROM enrollments
 WHERE enrollment_id = p_enrollment_id;
+END IF;
+
+IF p_score IS NULL OR p_score < 0 OR p_score > 100 THEN
+
+p_message := 'Rejected: Score must be between 0 and 100';
+
+pr_log_action(
+'SCORE_REJECTED',
+v_student_id,
+v_course_id,
+'Invalid score: ' || p_score
+);
+
+ELSE
+
 v_score := p_score;
 pr_round_score(v_score);
 v_grade := fn_letter_grade(v_score);
+
 UPDATE enrollments
 SET score = v_score,
 grade = v_grade
 WHERE enrollment_id = p_enrollment_id;
+
 IF SQL%ROWCOUNT = 0 THEN
+
 p_message := 'Rejected: Enrollment not found';
+
+pr_log_action(
+'SCORE_REJECTED',
+NULL,
+NULL,
+'Enrollment not found: ' || p_enrollment_id
+);
+
 ELSE
+
 p_message := 'Score saved: ' || v_score || ' (' || v_grade || ')';
 
 pr_log_action(
 'SCORE',
 v_student_id,
 v_course_id,
-'Old Score: ' || NVL(TO_CHAR(v_old_score), 'NULL') || ', New Score: ' || v_score
+'Old Score: ' || NVL(TO_CHAR(v_old_score), 'NULL') ||
+', New Score: ' || v_score
 );
 
 END IF;
