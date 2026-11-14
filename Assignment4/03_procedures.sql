@@ -25,3 +25,32 @@ BEGIN
             SUBSTR(p_details, 1, 400), USER, SYSDATE);
 END pr_log_action;
 /
+
+-- ===========================================
+-- PROCEDURE: pr_round_score
+-- Purpose : rounds a score to the nearest 0.5 and hands it back in the same variable
+-- Params  : p_score IN OUT NUMBER
+-- Returns : nothing (the rounded value comes back in p_score)
+-- Rules   : R5, R9
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Doubling the score, rounding to a whole number and halving gives the nearest 0.5
+-- (87.3 -> 174.6 -> 175 -> 87.5). A NULL stays NULL.
+CREATE OR REPLACE PROCEDURE pr_round_score (
+    p_score IN OUT NUMBER
+) IS
+BEGIN
+    p_score := ROUND(p_score * 2) / 2;
+END pr_round_score;
+/
+ 
+-- Test block for pr_round_score: the variable holds 87.3 before and 87.5 after the call
+DECLARE
+    v_score NUMBER := 87.3;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Before: ' || v_score);
+    pr_round_score(v_score);
+    DBMS_OUTPUT.PUT_LINE('After : ' || v_score);
+END;
+/
+ 
