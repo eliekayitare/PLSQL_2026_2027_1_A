@@ -100,3 +100,120 @@ EXCEPTION
         p_message := 'Error: ' || SQLERRM;
 END pr_enroll_student;
 /
+
+ 
+-- ===========================================
+-- PROCEDURE: pr_record_score
+-- Purpose : validates, rounds and stores a score and its letter grade
+-- Params  : p_enrollment_id IN  enrollments.enrollment_id%TYPE
+--           p_score         IN  enrollments.score%TYPE
+--           p_message       OUT VARCHAR2
+-- Returns : nothing; p_message = 'Score saved: 87.5 (B)' or a rejection text
+-- Rules   : R5, R6, R8, R9
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- A lookup first collects the student, course and old score for the log (it may find
+-- nothing, which is fine). Scores outside 0-100 are rejected. Otherwise the score is
+-- rounded with pr_round_score, the grade comes from fn_letter_grade, and SQL%ROWCOUNT
+-- (read right after the UPDATE) tells whether the enrollment ID existed.
+CREATE OR REPLACE PROCEDURE pr_record_score (
+    p_enrollment_id IN  enrollments.enrollment_id%TYPE,
+    p_score         IN  enrollments.score%TYPE,
+    p_message       OUT VARCHAR2
+) IS
+    v_score   enrollments.score%TYPE := p_score;
+    v_student enrollments.student_id%TYPE;
+    v_course  enrollments.course_id%TYPE;
+    v_old     enrollments.score%TYPE;
+    v_grade   enrollments.grade%TYPE;
+BEGIN
+    BEGIN
+        SELECT student_id, course_id, score
+        INTO   v_student, v_course, v_old
+        FROM   enrollments
+        WHERE  enrollment_id = p_enrollment_id;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            NULL;
+    END;
+ 
+    IF p_score IS NULL OR p_score < 0 OR p_score > 100 THEN
+        pr_log_action('SCORE_REJECTED', v_student, v_course,
+                      'Enrollment ' || p_enrollment_id || ': score ' || NVL(TO_CHAR(p_score), 'NULL')
+                      || ' is outside 0-100');
+        p_message := 'Rejected: score must be between 0 and 100 (score unchanged)';
+    ELSE
+        pr_round_score(v_score);
+        v_grade := fn_letter_grade(v_score);
+ 
+        UPDATE enrollments
+        SET    score = v_score,
+               grade = v_grade
+        WHERE  enrollment_id = p_enrollment_id;
+ 
+        IF SQL%ROWCOUNT = 0 THEN
+            pr_log_action('SCORE_REJECTED', NULL, NULL,
+                          'Enrollment ' || p_enrollment_id || ' not found');
+            p_message := 'Rejected: enrollment ' || p_enrollment_id || ' not found';
+        ELSE
+            pr_log_action('SCORE', v_student, v_course,
+                          'Enrollment ' || p_enrollment_id || ': ' || NVL(TO_CHAR(v_old), 'none')
+                          || ' -> ' || v_score);
+            p_message := 'Score saved: ' || v_score || ' (' || v_grade || ')';
+        END IF;
+    END IF;
+END pr_record_score;
+/
+
+
+-- ===========================================
+-- PROCEDURE: pr_recalculate_gpa
+-- Purpose : recalculates one student's GPA from the graded scores
+-- Params  : p_student_id IN  students.student_id%TYPE
+--           p_old_gpa    OUT students.gpa%TYPE
+--           p_new_gpa    OUT students.gpa%TYPE
+-- Returns : nothing; both OUT parameters carry the GPA before and after
+-- Rules   : R7, R8, R9
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- GPA = fn_student_average / 25, rounded to 2 decimals and capped at 4.00. When the
+-- student has nothing graded the average is NULL, so nothing changes and both OUT
+-- parameters return the current GPA. The update and the log row only happen on a change.
+CREATE OR REPLACE PROCEDURE pr_recalculate_gpa (
+    p_student_id IN  students.student_id%TYPE,
+    p_old_gpa    OUT students.gpa%TYPE,
+    p_new_gpa    OUT students.gpa%TYPE
+) IS
+    v_old students.gpa%TYPE;
+    v_new students.gpa%TYPE;
+    v_avg NUMBER;
+BEGIN
+    SELECT gpa
+    INTO   v_old
+    FROM   students
+    WHERE  student_id = p_student_id;
+ 
+    v_new := v_old;
+    v_avg := fn_student_average(p_student_id);
+ 
+    IF v_avg IS NOT NULL THEN
+        v_new := LEAST(ROUND(v_avg / 25, 2), 4);
+ 
+        IF v_old IS NULL OR v_new <> v_old THEN
+            UPDATE students
+            SET    gpa = v_new
+            WHERE  student_id = p_student_id;
+ 
+            pr_log_action('GPA_UPDATE', p_student_id, NULL,
+                          'GPA ' || TO_CHAR(v_old, 'FM0.00') || ' -> ' || TO_CHAR(v_new, 'FM0.00'));
+        END IF;
+    END IF;
+ 
+    p_old_gpa := v_old;
+    p_new_gpa := v_new;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        p_old_gpa := NULL;
+        p_new_gpa := NULL;
+END pr_recalculate_gpa;
+/
