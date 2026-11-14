@@ -135,3 +135,47 @@ The Phase 3 procedures were tested in the following way:
   hand against direct queries and matched.
 - The row counts before and after the tests were the same
   (70 enrollments, 0 log rows and 50 Active students).
+
+`Phase 4 -- Registration Day Integration Test`
+
+This phase tests the whole Registrar Module together in the script
+05_registration_day_test.sql. The script runs as one transaction with
+no COMMIT and ends with a ROLLBACK, so all the changes are undone and
+the database is left as it was.
+
+The script works in the following steps:
+
+- Step 0: records the baseline (row counts, the status and GPA of
+  students 1001, 1010 and 1049, and max_students and active
+  enrollments of course 115).
+- Step 1: creates the test conditions by setting student 1049 to
+  Suspended and max_students of course 115 to 3.
+- Step 2: sends seven enrollment requests (T1 to T7) to
+  pr_enroll_student through a cursor FOR loop.
+- Step 3: records scores with pr_record_score (T8 to T11). The
+  enrollment_id of student 1010 in course 103 is found with a query
+  instead of being typed.
+- Step 4: recalculates the GPAs of students 1001 and 1010 with
+  pr_recalculate_gpa (T12 and T13).
+- Step 5: prints the Computer Science report with pr_course_report.
+- Step 6: checks the REGISTRAR_LOG rows per action and the status of
+  all functions and procedures before the ROLLBACK.
+- Step 7: runs ROLLBACK and checks that everything was undone.
+
+Results of the test:
+
+- T1 to T12 matched the expected results. T1 enrolled student 1010 in
+  CS202 (course 103). T2 to T7 were rejected with ALREADY ENROLLED,
+  GPA TOO LOW, STUDENT NOT ACTIVE, COURSE FULL, STUDENT NOT FOUND and
+  COURSE NOT FOUND. T8 and T9 were saved as 87.5 (B) and 91 (A), and
+  T10 and T11 were rejected.
+- T13 gave 2.8 -> 3.5 instead of the expected 3.05, because student
+  1010 had no graded course before the test and the only score is
+  87.5. The expected value comes from the assignment's own data.
+- T14: the log contained ENROLL 1, ENROLL_REJECTED 6, GPA_UPDATE 2,
+  SCORE 2 and SCORE_REJECTED 2, which matches the expected values.
+  All 16 functions and procedures were VALID.
+- T15: after the ROLLBACK there were 70 enrollments and 0 log rows.
+  The expected 75 enrollments in the assignment differs because my
+  ENROLLMENTS table started with 70 rows. The students, GPAs and
+  max_students of course 115 returned to their original values.
