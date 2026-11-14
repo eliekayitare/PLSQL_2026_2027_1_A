@@ -99,3 +99,39 @@ operations:
 - pr_recalculate_gpa -- recalculates a student's GPA when the
   student has at least one graded course.
 
+`Phase 3 -- Batch Processing and Reports with Cursors`
+
+This phase contains two procedures that process many rows in one call
+using cursors, instead of working on one student or one enrollment at
+a time:
+
+- pr_recalculate_all_gpas -- uses a cursor FOR loop over all Active
+  students and calls pr_recalculate_gpa for each student who has at
+  least p_min_graded graded courses (default 1). It returns, through
+  two OUT parameters, how many GPAs changed and how many stayed the
+  same. Students with fewer graded courses than p_min_graded are
+  skipped and are not counted. This procedure changes data, but it
+  does not COMMIT or ROLLBACK.
+- pr_course_report -- prints a report for the courses of one
+  department, or for all departments when p_department is NULL. It
+  uses an explicit outer cursor (OPEN, FETCH, CLOSE) over the courses
+  and an inner cursor with a parameter over each course's
+  enrollments. For each course it prints the course code and name,
+  the instructor, the seats left (using fn_seats_left), the number of
+  graded scores, the average score, and the A to F grade distribution
+  (using fn_letter_grade). It ends with a total line for the
+  department. This procedure only reads data and prints output.
+
+The Phase 3 procedures were tested in the following way:
+
+- pr_recalculate_all_gpas was called once with the default value and
+  once with named notation (p_min_graded => 3). The default call
+  changed 47 GPAs and the named call changed 5 GPAs, and each result
+  matched the number of GPA_UPDATE rows written to REGISTRAR_LOG.
+  A ROLLBACK was run after each call, so the data was left unchanged.
+- pr_course_report was called with positional notation for
+  'Computer Science', with named notation for 'English', and with no
+  argument for all departments. The report for CS101 was checked by
+  hand against direct queries and matched.
+- The row counts before and after the tests were the same
+  (70 enrollments, 0 log rows and 50 Active students).
