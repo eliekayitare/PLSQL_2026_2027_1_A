@@ -53,4 +53,50 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('After : ' || v_score);
 END;
 /
+
+
+-- ===========================================
+-- PROCEDURE: pr_enroll_student
+-- Purpose : enrolls a student in a course when every rule passes, and logs the outcome
+-- Params  : p_student_id IN  students.student_id%TYPE
+--           p_course_id  IN  courses.course_id%TYPE
+--           p_message    OUT VARCHAR2
+-- Returns : nothing; p_message = 'Enrolled: [name] in [code]' or 'Rejected: [reason]'
+-- Rules   : R1, R2, R3, R4 (through fn_can_enroll), R8, R9
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- All rule checking is delegated to fn_can_enroll, all logging to pr_log_action.
+-- DUP_VAL_ON_INDEX is a safety net for the UNIQUE(student_id, course_id) constraint.
+CREATE OR REPLACE PROCEDURE pr_enroll_student (
+    p_student_id IN  students.student_id%TYPE,
+    p_course_id  IN  courses.course_id%TYPE,
+    p_message    OUT VARCHAR2
+) IS
+    v_result VARCHAR2(50);
+    v_code   courses.course_code%TYPE;
+BEGIN
+    v_result := fn_can_enroll(p_student_id, p_course_id);
  
+    IF v_result = 'OK' THEN
+        INSERT INTO enrollments (enrollment_id, student_id, course_id, enrollment_date, grade, score, status)
+        VALUES (enrollment_seq.NEXTVAL, p_student_id, p_course_id, TRUNC(SYSDATE), NULL, NULL, 'Active');
+ 
+        SELECT course_code
+        INTO   v_code
+        FROM   courses
+        WHERE  course_id = p_course_id;
+ 
+        pr_log_action('ENROLL', p_student_id, p_course_id, 'Enrolled in ' || v_code);
+        p_message := 'Enrolled: ' || fn_student_name(p_student_id) || ' in ' || v_code;
+    ELSE
+        pr_log_action('ENROLL_REJECTED', p_student_id, p_course_id, v_result);
+        p_message := 'Rejected: ' || v_result;
+    END IF;
+EXCEPTION
+    WHEN DUP_VAL_ON_INDEX THEN
+        pr_log_action('ENROLL_REJECTED', p_student_id, p_course_id, 'ALREADY ENROLLED');
+        p_message := 'Rejected: ALREADY ENROLLED';
+    WHEN OTHERS THEN
+        p_message := 'Error: ' || SQLERRM;
+END pr_enroll_student;
+/
