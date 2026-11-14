@@ -222,3 +222,89 @@ I also learned the importance of:
 ## 6. Conclusion
 
 In this phase, I created procedures to recalculate GPAs for multiple students and display course reports by department. The GPA results also helped me compare the batch processing with the GPA check from Phase 0.
+
+# PHASE 4: REGISTRATION DAY INTEGRATION TEST
+
+## 1. Introduction
+
+This phase focuses on testing the Registrar Module by running different operations together in one test.
+
+The test checks student enrollment, score recording, GPA recalculation, course reports, and activity logging.
+
+## 2. Tests Performed
+
+The following operations were tested:
+
+- Enrolling students in different courses, including cases where enrollment should be rejected.
+- Recording scores and checking score validation and rounding.
+- Recalculating GPAs for students 1001 and 1010.
+- Displaying the Computer Science department report.
+- Checking the activity records in `REGISTRAR_LOG`.
+- Checking that the created functions and procedures have VALID status.
+
+## 3. Testing Results
+
+The enrollment test successfully handled all seven requests. One student was enrolled, while the other six requests were rejected for different reasons.
+
+The score recording test also worked as expected:
+
+- Score 87.3 was rounded to 87.5 and received grade B.
+- Score 91.2 was rounded to 91 and received grade A.
+- Score 105 was rejected because it was outside the allowed range.
+- Enrollment ID 9999 was rejected because it did not exist.
+
+The GPA recalculation produced the following results:
+
+| Student ID | Old GPA | New GPA |
+|---|---:|---:|
+| 1001 | 3.54 | 3.57 |
+| 1010 | 2.82 | 3.05 |
+
+The Computer Science report displayed 10 courses, with 229 seats left and 56 graded enrollments. The department average score was 84.95.
+
+The grade distribution was:
+
+- A: 24
+- B: 23
+- C: 9
+- D: 0
+- F: 0
+
+The activity log also showed the expected number of records for each action:
+
+| Action | Total |
+|---|---:|
+| ENROLL | 1 |
+| ENROLL_REJECTED | 6 |
+| SCORE | 2 |
+| SCORE_REJECTED | 2 |
+| GPA_UPDATE | 2 |
+
+All 12 functions and procedures created for the Registrar Module had VALID status.
+
+## 4. Transaction Rollback
+
+At the end of the test, `ROLLBACK` was executed to undo the changes made during the integration test.
+
+After the rollback, the enrollment count returned to 75.
+
+The log table still contained 51 older records from previous testing. No new records from the integration test remained.
+
+This confirmed that the test changes were rolled back successfully.
+
+## 5. Challenges and Lessons Learned
+
+During this phase, I learned how to test different procedures together in one transaction.
+
+I also learned the importance of:
+
+- Testing both successful and rejected operations.
+- Checking the actual results against the expected results.
+- Using `ROLLBACK` to undo test changes.
+- Checking activity records after performing operations.
+- Checking the status of database objects.
+- Understanding how previous transactions affect later tests.
+
+## 6. Conclusion
+
+In this phase, I tested the main operations of the Registrar Module together. The tests showed that the functions and procedures were working, and the rollback restored the database to its previous state.
