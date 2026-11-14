@@ -23,3 +23,31 @@ BEGIN
            END;
 END fn_letter_grade;
 /
+
+
+-- ===========================================
+-- FUNCTION: fn_student_name
+-- Purpose : returns a student's first and last name
+-- Params  : p_student_id IN students.student_id%TYPE
+-- Returns : VARCHAR2 ('First Last'), or 'Unknown student' when the ID does not exist
+-- Rules   : none (supports R8 messages)
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- SELECT INTO raises NO_DATA_FOUND for a missing ID; the handler turns that into
+-- the required text instead of letting the error escape.
+CREATE OR REPLACE FUNCTION fn_student_name (
+    p_student_id IN students.student_id%TYPE
+) RETURN VARCHAR2 IS
+    v_name VARCHAR2(101);
+BEGIN
+    SELECT first_name || ' ' || last_name
+    INTO   v_name
+    FROM   students
+    WHERE  student_id = p_student_id;
+ 
+    RETURN v_name;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN 'Unknown student';
+END fn_student_name;
+/
