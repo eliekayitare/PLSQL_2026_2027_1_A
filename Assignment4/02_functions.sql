@@ -51,3 +51,38 @@ EXCEPTION
         RETURN 'Unknown student';
 END fn_student_name;
 /
+
+
+-- ===========================================
+-- FUNCTION: fn_seats_left
+-- Purpose : seats still free in a course (max_students minus Active enrollments)
+-- Params  : p_course_id IN courses.course_id%TYPE
+-- Returns : NUMBER, or NULL when the course does not exist
+-- Rules   : R3
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- The first query doubles as the existence check: a missing course raises
+-- NO_DATA_FOUND, which returns NULL. Only reads data, so it can be used in SQL.
+CREATE OR REPLACE FUNCTION fn_seats_left (
+    p_course_id IN courses.course_id%TYPE
+) RETURN NUMBER IS
+    v_max    courses.max_students%TYPE;
+    v_active NUMBER;
+BEGIN
+    SELECT max_students
+    INTO   v_max
+    FROM   courses
+    WHERE  course_id = p_course_id;
+ 
+    SELECT COUNT(*)
+    INTO   v_active
+    FROM   enrollments
+    WHERE  course_id = p_course_id
+    AND    status = 'Active';
+ 
+    RETURN v_max - v_active;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN NULL;
+END fn_seats_left;
+/
