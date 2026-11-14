@@ -86,3 +86,29 @@ EXCEPTION
         RETURN NULL;
 END fn_seats_left;
 /
+
+
+-- ===========================================
+-- FUNCTION: fn_student_average
+-- Purpose : average of a student's graded scores
+-- Params  : p_student_id IN students.student_id%TYPE
+-- Returns : NUMBER rounded to 2 decimals, or NULL when nothing is graded
+-- Rules   : R7 (input of the GPA formula)
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- AVG ignores NULL scores and returns NULL (no exception) when no row qualifies.
+CREATE OR REPLACE FUNCTION fn_student_average (
+    p_student_id IN students.student_id%TYPE
+) RETURN NUMBER IS
+    v_avg NUMBER;
+BEGIN
+    SELECT ROUND(AVG(score), 2)
+    INTO   v_avg
+    FROM   enrollments
+    WHERE  student_id = p_student_id
+    AND    score IS NOT NULL;
+ 
+    RETURN v_avg;
+END fn_student_average;
+/
+ 
