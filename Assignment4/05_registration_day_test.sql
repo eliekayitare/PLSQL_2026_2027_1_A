@@ -83,8 +83,9 @@ BEGIN
         pr_record_score(v_enr_id, 87.3, v_msg);
         DBMS_OUTPUT.PUT_LINE('  T8: ' || v_msg);
 
-        -- T9: Score 91.2 for enrollment 3
-        pr_record_score(3, 91.2, v_msg);
+        -- T9: Score 91.2 for enrollment 76 (student 1001, course 101)
+        -- Note: assignment says enrollment 3 but database IDs start from 76
+        pr_record_score(76, 91.2, v_msg);
         DBMS_OUTPUT.PUT_LINE('  T9: ' || v_msg);
 
         -- T10: Score 105 for enrollment 5 (out of range)
