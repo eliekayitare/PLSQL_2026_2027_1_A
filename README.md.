@@ -1,0 +1,116 @@
+# AUCA Registrar Module – Assignment 4
+
+## Student Information
+
+- **Name:** Umutoni Hussina
+- **Student ID:** 28222
+- **Course:** INSY 8311 – Database Development with PL/SQL
+- **Database:** Oracle Database (XEPDB1)
+- **University:** Adventist University of Central Africa (AUCA)
+
+## 1. Project Description
+
+This project focuses on developing a Registrar Module using PL/SQL in Oracle Database. The main purpose is to make student registration, score recording and GPA updates easier to manage while ensuring that the university's rules are followed.
+
+The system uses stored functions and procedures to perform different operations. It also includes a logging table that keeps records of actions performed during registration and other database operations.
+
+## 2. Project Structure
+
+The project is divided into five main phases:
+
+| File | Description |
+|---|---|
+| 01_setup_and_baseline.sql | Creates the registrar log table and performs baseline queries. |
+| 02_functions.sql | Contains the five helper functions used by the system. |
+| 03_procedures.sql | Contains procedures for logging, enrollment, score recording and GPA updates. |
+| 04_batch_and_reports.sql | Handles batch GPA recalculation and course reports. |
+| 05_registration_day_test.sql | Tests the complete Registrar Module using a registration-day scenario. |
+
+## 3. Design Decisions
+
+One important design decision was using VARCHAR2 as the return type for `fn_can_enroll`.
+
+The function returns messages such as 'OK', 'STUDENT NOT FOUND', 'COURSE FULL' and 'GPA TOO LOW'. This makes it easier for the procedures to understand the result and display an appropriate message.
+
+VARCHAR2 was used instead of BOOLEAN because Oracle SQL SELECT statements cannot directly return PL/SQL BOOLEAN values in the traditional SQL interface used for this assignment.
+
+The procedures also use the logging procedure to record important actions in REGISTRAR_LOG.
+
+## 4. How to Run the Project
+
+The project was developed using Oracle SQL Developer and the XEPDB1 database.
+
+To run the project:
+
+1. Connect to the correct Oracle database.
+2. Open the SQL scripts in Oracle SQL Developer.
+3. Execute the scripts in numerical order, starting with Phase 0.
+4. Check that the functions and procedures compile successfully.
+5. Execute the registration-day test script.
+6. Review the displayed results and verification queries.
+
+The scripts should be executed in the order shown in the project structure.
+
+## 5. Testing
+
+The final phase tests the Registrar Module using different enrollment and score-recording situations.
+
+The tests cover:
+- Successful student enrollment.
+- Duplicate enrollment attempts.
+- Students with insufficient GPA.
+- Inactive students.
+- Courses that have reached capacity.
+- Missing student and course records.
+- Score validation and rounding.
+- GPA recalculation.
+- Registrar log verification.
+- Rollback and database verification.
+
+The integration test uses ROLLBACK at the end so that temporary test changes are undone.
+
+**My testing observations:**
+
+[Write what you observed when you executed your registration-day test. Mention whether the expected messages appeared and whether the final database verification was successful.]
+
+## 6. Challenges Encountered
+
+During the development of this project, I worked with different PL/SQL functions, procedures and database operations.
+
+**Challenges I encountered:**
+
+[Describe the actual errors or difficulties you experienced.]
+
+**How I addressed them:**
+
+[Explain the changes you made and how you confirmed that the corrected code worked.]
+
+## 7. Lessons Learned
+
+This project helped me understand how PL/SQL can be used to manage database operations through stored functions and procedures.
+
+I learned how to:
+- Create and use stored functions.
+- Create procedures with IN, OUT and IN OUT parameters.
+- Apply conditions and validation rules.
+- Use cursors to process multiple records.
+- Handle exceptions in PL/SQL.
+- Record database activities using a logging table.
+- Recalculate student GPAs.
+- Use COMMIT and ROLLBACK to control database transactions.
+- Test database objects using Oracle SQL Developer.
+
+## 8. Conclusion
+
+The project provided practical experience in developing a database-based Registrar Module. It brought together functions, procedures, cursors, validation rules, logging and transaction management.
+
+The completed project demonstrates how PL/SQL can help make database operations more organized and reliable.
+
+The final results and screenshots are included in the project report.
+
+---
+
+**Prepared by:** Umutoni Hussina  
+**Student ID:** 28222  
+**Course:** INSY 8311 – Database Development with PL/SQL  
+**Institution:** Adventist University of Central Africa
