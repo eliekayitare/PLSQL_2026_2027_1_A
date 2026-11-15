@@ -24,7 +24,7 @@ Assignment4/
 ├── 04_batch_and_reports.sql
 ├── 05_registration_day_test.sql
 ├── README.md
-└── 28953_firstname_lastname_assignment4.pdf
+└── 28953_Keza Ntirivamunda Belyse_assignment4.pdf
 ```
 
 ## 3. Module Organization
