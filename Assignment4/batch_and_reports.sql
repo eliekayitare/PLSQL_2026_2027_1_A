@@ -4,7 +4,6 @@
 -- p_changed: out, number of students whose gpa changed
 -- p_unchanged: out, number of eligible students whose gpa did not change
 -- rules: uses a cursor for loop and the existing pr_recalculate_gpa procedure
-
 SET SERVEROUTPUT ON;
 
 create or replace procedure pr_recalculate_all_gpas (
@@ -12,6 +11,7 @@ create or replace procedure pr_recalculate_all_gpas (
     p_changed out number,
     p_unchanged out number
 )
+
 AS
     v_old_gpa number;
     v_new_gpa number;
@@ -40,9 +40,11 @@ BEGIN
     end loop;
 END;
 /
+
 create or replace procedure pr_course_report (
     p_department in varchar2 default null
 )
+
 AS
     cursor course_cursor is
         select c.course_id, c.course_code, c.course_name, c.department,
@@ -92,11 +94,12 @@ BEGIN
     dbms_output.put_line('***********************');
     dbms_output.put_line('Courses: ' || v_course_count);
     dbms_output.put_line('Graded records: ' || v_graded_total);
-end;
+END;
 /
 
 select object_name, status
 from user_objects
 where object_type = 'PROCEDURE'
   and object_name in ('PR_RECALCULATE_ALL_GPAS', 'PR_COURSE_REPORT')
+
 order by object_name;
