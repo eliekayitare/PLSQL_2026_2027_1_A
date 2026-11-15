@@ -1,6 +1,6 @@
 # Assignment 4 - The AUCA Registrar Module
 
-**Student 1:** Cyomoro Ruzigana Kenny | ID: 29323
+**Names: ** Cyomoro Ruzigana Kenny | ID: 29323
 **Branch:** 29323_cyomoro_ruzigana_kenny_assignment4
 
 ## 1. Project Organisation
