@@ -3,9 +3,7 @@
 
 **Course:** INSY 8311 – Database Development with PL/SQL  
 **Student Name:** KEZA NTIRIVAMUNDA Belyse  
-**Student ID:** 28953  
-**Database:** Oracle Database (XEPDB1)  
-**Development Tool:** Oracle SQL Developer  
+**Student ID:** 28953   
 
 ## 1. Project Overview
 
