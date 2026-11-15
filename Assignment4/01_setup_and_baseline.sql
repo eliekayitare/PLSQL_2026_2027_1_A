@@ -1,6 +1,6 @@
 
 -- Phase 0: Setup and SQL Baseline (10 pts)
-CREATE TABLE REGISTRAR_LOG (
+CREATE TABLE REGISTRAR__LOG (
     log_id      NUMBER PRIMARY KEY,
     action      VARCHAR2(30) NOT NULL,
     student_id  NUMBER,

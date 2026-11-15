@@ -162,3 +162,30 @@ EXCEPTION
         p_new_gpa := NULL;
 END pr_recalculate_gpa;
 /
+
+CREATE OR REPLACE PROCEDURE pr_enroll_student (
+    p_student_id IN NUMBER,
+    p_course_id IN NUMBER,
+    p_message OUT VARCHAR2
+) IS
+    v_can_enroll VARCHAR2(50);
+    v_student_name VARCHAR2(100);
+    v_course_code VARCHAR2(20);
+BEGIN
+    v_can_enroll := fn_can_enroll(p_student_id, p_course_id);
+    
+    IF v_can_enroll = 'OK' THEN
+        INSERT INTO enrollments (enrollment_id, student_id, course_id, enrollment_date, status)
+        VALUES (enrollment_seq.NEXTVAL, p_student_id, p_course_id, SYSDATE, 'Active');
+        
+        SELECT fn_student_name(p_student_id) INTO v_student_name FROM dual;
+        SELECT course_code INTO v_course_code FROM courses WHERE course_id = p_course_id;
+        
+        pr_log_action('ENROLL', p_student_id, p_course_id, 'Enrolled in ' || v_course_code);
+        p_message := 'Enrolled: ' || v_student_name || ' in ' || v_course_code;
+    ELSE
+        pr_log_action('ENROLL_REJECTED', p_student_id, p_course_id, v_can_enroll);
+        p_message := 'Rejected: ' || v_can_enroll;
+    END IF;
+END pr_enroll_student;
+/
