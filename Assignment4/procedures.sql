@@ -11,15 +11,16 @@ create or replace procedure pr_log_action (
     p_course_id in number default null,
     p_details in varchar2 default null
 )
-as
-begin
+
+AS
+BEGIN
     insert into registrar_log (
         log_id, action, student_id, course_id, details, logged_by, logged_at
     ) values (
         registrar_log_seq.nextval, p_action, p_student_id, p_course_id,
         p_details, user, sysdate
     );
-end;
+END;
 /
 
 
@@ -27,9 +28,9 @@ create or replace procedure pr_round_score (
     p_score in out number
 )
 as
-begin
+BEGIN
     p_score := round(p_score * 2) / 2;
-end;
+END;
 /
 create or replace procedure pr_enroll_student (
     p_student_id in number,
@@ -39,7 +40,7 @@ create or replace procedure pr_enroll_student (
 as
     v_result varchar2(100);
     v_course_code courses.course_code%type;
-begin
+BEGIN
     v_result := fn_can_enroll(p_student_id, p_course_id);
 
     if v_result = 'OK' then
@@ -64,7 +65,7 @@ begin
         pr_log_action('ENROLL_REJECTED', p_student_id, p_course_id, v_result);
         p_message := 'Rejected: ' || v_result;
     end if;
-end;
+END;
 /
 
 
@@ -79,8 +80,8 @@ as
     v_old_score enrollments.score%type;
     v_score number;
     v_grade varchar2(2);
-begin
-    begin
+BEGIN
+    BEGIN
         select student_id, course_id, score
         into v_student_id, v_course_id, v_old_score
         from enrollments
@@ -91,7 +92,7 @@ begin
                           'Enrollment ' || p_enrollment_id || ' not found');
             p_message := 'Rejected: enrollment not found';
             return;
-    end;
+    END;
 
     if p_score is null or p_score < 0 or p_score > 100 then
         pr_log_action('SCORE_REJECTED', v_student_id, v_course_id,

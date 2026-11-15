@@ -18,7 +18,10 @@ create table registrar_log (
             'SCORE_REJECTED',
             'GPA_UPDATE'
         )
+  
     )
+
+    
 );
 
 

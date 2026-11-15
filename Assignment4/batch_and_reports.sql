@@ -12,10 +12,10 @@ create or replace procedure pr_recalculate_all_gpas (
     p_changed out number,
     p_unchanged out number
 )
-as
+AS
     v_old_gpa number;
     v_new_gpa number;
-begin
+BEGIN
     p_changed := 0;
     p_unchanged := 0;
 
@@ -38,12 +38,12 @@ begin
             p_unchanged := p_unchanged + 1;
         end if;
     end loop;
-end;
+END;
 /
 create or replace procedure pr_course_report (
     p_department in varchar2 default null
 )
-as
+AS
     cursor course_cursor is
         select c.course_id, c.course_code, c.course_name, c.department,
                c.max_students
@@ -64,7 +64,7 @@ as
     v_graded number;
     v_course_count number := 0;
     v_graded_total number := 0;
-begin
+BEGIN
     dbms_output.put_line('COURSE REPORT: ' || nvl(p_department, 'All departments'));
 
     for course_record in course_cursor loop
@@ -78,7 +78,7 @@ begin
 
         v_graded_total := v_graded_total + v_graded;
 
-        dbms_output.put_line('----------------------------------------');
+        dbms_output.put_line('***********************');
         dbms_output.put_line(course_record.course_code || ' - ' || course_record.course_name);
         dbms_output.put_line('Department: ' || course_record.department);
         dbms_output.put_line('Enrolled: ' || v_enrolled || ' / ' || course_record.max_students);
@@ -89,7 +89,7 @@ begin
         end loop;
     end loop;
 
-    dbms_output.put_line('----------------------------------------');
+    dbms_output.put_line('***********************');
     dbms_output.put_line('Courses: ' || v_course_count);
     dbms_output.put_line('Graded records: ' || v_graded_total);
 end;
