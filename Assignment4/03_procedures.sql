@@ -9,7 +9,7 @@
 -- Rules   : R8
 -- Author  : Keza NTIRIVAMUNDA Belyse | ID: 28953
 -- ===========================================
-SET SERVEROUTPUT ON
+
 CREATE OR REPLACE PROCEDURE pr_log_action (
     p_action IN VARCHAR2,
     p_student_id IN students.student_id%TYPE,
