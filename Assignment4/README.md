@@ -1,5 +1,5 @@
 
-# AUCA Registrar Module
+# Assignment 4
 
 **Course:** INSY 8311 – Database Development with PL/SQL  
 **Student Name:** KEZA NTIRIVAMUNDA Belyse  
