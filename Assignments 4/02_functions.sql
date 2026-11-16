@@ -1,4 +1,5 @@
-ID 20252SEN235 NAME:MURISA Francine
+NAMES:MURISA FRANCINE
+ID:20252SEN235
 CREATE OR REPLACE FUNCTION fn_letter_grade (
   p_score IN enrollments.score%TYPE
 ) RETURN VARCHAR2
@@ -21,14 +22,7 @@ END fn_letter_grade;
 /
 SHOW ERRORS FUNCTION fn_letter_grade
 
--- =====================================================================
--- FUNCTION: fn_student_name
--- Purpose : returns the first and last name of a student
--- Params  : p_student_id IN students.student_id%TYPE
--- Returns : VARCHAR2 'First Last', or 'Unknown student' if the ID
---           does not exist
--- Rules   : none (helper used in messages; read-only, R9)
--- =====================================================================
+
 CREATE OR REPLACE FUNCTION fn_student_name (
   p_student_id IN students.student_id%TYPE
 ) RETURN VARCHAR2
@@ -49,15 +43,6 @@ END fn_student_name;
 /
 SHOW ERRORS FUNCTION fn_student_name
 
--- =====================================================================
--- FUNCTION: fn_seats_left
--- Purpose : number of free seats in a course
--- Params  : p_course_id IN courses.course_id%TYPE
--- Returns : NUMBER = max_students - number of Active enrollments,
---           or NULL if the course does not exist
--- Rules   : R3
--
--- =====================================================================
 CREATE OR REPLACE FUNCTION fn_seats_left (
   p_course_id IN courses.course_id%TYPE
 ) RETURN NUMBER
@@ -84,15 +69,6 @@ END fn_seats_left;
 /
 SHOW ERRORS FUNCTION fn_seats_left
 
--- =====================================================================
--- FUNCTION: fn_student_average
--- Purpose : average of the student's graded scores
--- Params  : p_student_id IN students.student_id%TYPE
--- Returns : NUMBER rounded to 2 decimal places, or NULL if the student
---           has no graded course (AVG ignores NULL scores)
--- Rules   : R7 (input for the GPA calculation)
-
--- =====================================================================
 CREATE OR REPLACE FUNCTION fn_student_average (
   p_student_id IN students.student_id%TYPE
 ) RETURN NUMBER
@@ -110,15 +86,7 @@ END fn_student_average;
 /
 SHOW ERRORS FUNCTION fn_student_average
 
--- =====================================================================
--- FUNCTION: fn_can_enroll
--- Purpose : checks whether a student may enroll in a course
--- Params  : p_student_id IN students.student_id%TYPE
---           p_course_id  IN courses.course_id%TYPE
--- Returns : VARCHAR2 'OK', or the first rule that fails, in this order:
---           'STUDENT NOT FOUND', 'STUDENT NOT ACTIVE', 'COURSE NOT FOUND',
---           'ALREADY ENROLLED', 'COURSE FULL', 'GPA TOO LO
--- =====================================================================
+
 CREATE OR REPLACE FUNCTION fn_can_enroll (
   p_student_id IN students.student_id%TYPE,
   p_course_id  IN courses.course_id%TYPE
@@ -129,7 +97,7 @@ IS
   v_course_code courses.course_code%TYPE;
   v_count       NUMBER;
 BEGIN
-  -- student exists? (and read status + GPA)
+ 
   BEGIN
     SELECT status, gpa
     INTO   v_status, v_gpa
@@ -145,7 +113,7 @@ BEGIN
     RETURN 'STUDENT NOT ACTIVE';
   END IF;
 
-  -- course exists?
+
   BEGIN
     SELECT course_code
     INTO   v_course_code
@@ -167,12 +135,12 @@ BEGIN
     RETURN 'ALREADY ENROLLED';
   END IF;
 
-  -- R3 (reuse fn_seats_left)
+  -- R3 
   IF fn_seats_left(p_course_id) <= 0 THEN
     RETURN 'COURSE FULL';
   END IF;
 
-  -- R4: first digit of the number in the course code is 5
+  -- R4: 
   IF REGEXP_SUBSTR(v_course_code, '[0-9]') = '5'
      AND NVL(v_gpa, 0) < 3.0 THEN
     RETURN 'GPA TOO LOW';
@@ -183,13 +151,7 @@ END fn_can_enroll;
 /
 SHOW ERRORS FUNCTION fn_can_enroll
 
--- ---------------------------------------------------------------------
--
--- ---------------------------------------------------------------------
-COLUMN course_code   FORMAT A8
-COLUMN student_name  FORMAT A28
-COLUMN can_enroll    FORMAT A20
-COLUMN letter        FORMAT A6
+
 SELECT e.enrollment_id,
        fn_student_name(e.student_id)               AS student_name,
        c.course_code,
@@ -203,7 +165,7 @@ FROM   enrollments e
 WHERE  e.enrollment_id <= 10
 ORDER  BY e.enrollment_id;
 
--- edge cases: unknown student / unknown course / NULL score
+
 COLUMN unknown_student FORMAT A16
 COLUMN grade_of_null   FORMAT A13
 COLUMN chk1            FORMAT A18
