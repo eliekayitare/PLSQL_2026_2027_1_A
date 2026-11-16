@@ -1,21 +1,4 @@
-NAME:Murisa Francine  ID:20252SEN235
--- FILE    : 02_functions.sql   (Phase 1 - Helper functions)
--- Purpose : five read-only helper functions used by the procedures of
---           the Registrar Module. None of them changes data (R9), so all
---           of them can be called from SQL statements.
--- =====================================================================
-SET SERVEROUTPUT ON SIZE UNLIMITED FORMAT WRAPPED
-SET LINESIZE 200
-SET PAGESIZE 100
-
--- =====================================================================
--- FUNCTION: fn_letter_grade
--- Purpose : converts a score to a letter grade
--- Params  : p_score IN NUMBER (enrollments.score%TYPE)
--- Returns : VARCHAR2 (A-F), or NULL when p_score is NULL
--- Rules   : R6
--- Author  : [Your Name]  ID: [Your ID]
--- =====================================================================
+ID 20252SEN235 NAME:MURISA Francine
 CREATE OR REPLACE FUNCTION fn_letter_grade (
   p_score IN enrollments.score%TYPE
 ) RETURN VARCHAR2
@@ -45,7 +28,6 @@ SHOW ERRORS FUNCTION fn_letter_grade
 -- Returns : VARCHAR2 'First Last', or 'Unknown student' if the ID
 --           does not exist
 -- Rules   : none (helper used in messages; read-only, R9)
--- Author  : [Your Name]  ID: [Your ID]
 -- =====================================================================
 CREATE OR REPLACE FUNCTION fn_student_name (
   p_student_id IN students.student_id%TYPE
@@ -74,7 +56,7 @@ SHOW ERRORS FUNCTION fn_student_name
 -- Returns : NUMBER = max_students - number of Active enrollments,
 --           or NULL if the course does not exist
 -- Rules   : R3
--- Author  : [Your Name]  ID: [Your ID]
+-
 -- =====================================================================
 CREATE OR REPLACE FUNCTION fn_seats_left (
   p_course_id IN courses.course_id%TYPE
@@ -109,7 +91,7 @@ SHOW ERRORS FUNCTION fn_seats_left
 -- Returns : NUMBER rounded to 2 decimal places, or NULL if the student
 --           has no graded course (AVG ignores NULL scores)
 -- Rules   : R7 (input for the GPA calculation)
--- Author  : [Your Name]  ID: [Your ID]
+
 -- =====================================================================
 CREATE OR REPLACE FUNCTION fn_student_average (
   p_student_id IN students.student_id%TYPE
@@ -135,9 +117,7 @@ SHOW ERRORS FUNCTION fn_student_average
 --           p_course_id  IN courses.course_id%TYPE
 -- Returns : VARCHAR2 'OK', or the first rule that fails, in this order:
 --           'STUDENT NOT FOUND', 'STUDENT NOT ACTIVE', 'COURSE NOT FOUND',
---           'ALREADY ENROLLED', 'COURSE FULL', 'GPA TOO LOW'
--- Rules   : R1, R2, R3 (via fn_seats_left), R4
--- Author  : [Your Name]  ID: [Your ID]
+--           'ALREADY ENROLLED', 'COURSE FULL', 'GPA TOO LO
 -- =====================================================================
 CREATE OR REPLACE FUNCTION fn_can_enroll (
   p_student_id IN students.student_id%TYPE,
@@ -204,8 +184,7 @@ END fn_can_enroll;
 SHOW ERRORS FUNCTION fn_can_enroll
 
 -- ---------------------------------------------------------------------
--- Proof that the functions work inside SQL: one SELECT calling each
--- function at least once on real rows.
+-
 -- ---------------------------------------------------------------------
 COLUMN course_code   FORMAT A8
 COLUMN student_name  FORMAT A28
