@@ -10,3 +10,9 @@ NVL turns their NULL credits into 0.
 
 Grade distribution for every Computer Science course (R6). The letter is calculated from the score with CASE, not
 read from the stored grade column. COUNT(e.score) skips NULLs, so enrollments minus graded = ungraded. 
+
+
+**Script2**
+A body is only needed for code (procedure and function bodies) or private elements. This package only declares values, so there’s nothing to put in a body. Changing c_tuition_per_credit means changing the specification. Every object that references reg_constants_pkg becomes INVALID: reg_util_pkg, registrar_pkg and report_pkg. Oracle recompiles them automatically on their next call, or you can recompile them yourself. No line of code in those packages has to be edited, which is the whole point of the constants package.
+
+
