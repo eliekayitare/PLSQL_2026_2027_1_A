@@ -8,11 +8,9 @@ SET PAGESIZE 100
 
 -- ---------------------------------------------------------------------
 -- 0.1 REGISTRAR_LOG and REGISTRAR_LOG_SEQ
--- Assignment 4 already created them, so they are kept. On a fresh
--- database they are missing and are created here. EXECUTE IMMEDIATE
--- is needed because DDL cannot be written directly inside PL/SQL, and
--- because a static reference to a table that does not exist yet would
--- stop the block from compiling.
+/** Assignment 4 already created them, so they are kept. On a fresh database they are missing and are created here. 
+    EXECUTE IMMEDIATE is needed because DDL cannot be written directly inside PL/SQL, and because a static reference
+    to a table that does not exist yet would stop the block from compiling. **/
 -- ---------------------------------------------------------------------
 DECLARE
     v_count  NUMBER;
@@ -76,3 +74,46 @@ WHERE  table_name = 'REGISTRAR_LOG';
 SELECT sequence_name, last_number
 FROM   user_sequences
 WHERE  sequence_name = 'REGISTRAR_LOG_SEQ';
+
+
+-- =====================================================================
+-- 0.2 SQL baseline. Plain SQL, kept for comparison with the packages:
+-- =====================================================================
+/** Tuition baseline, students 1001-1010 (R10: 150,000 per credit, Active enrollments only). LEFT JOIN keeps students
+with no enrollments; the 'Active' filter sits in the ON clause so it does not turn the outer join into an inner join.
+NVL turns their NULL credits into 0. **/
+SELECT s.student_id,
+       s.first_name || ' ' || s.last_name       AS full_name,
+       COUNT(e.enrollment_id)                   AS active_enrollments,
+       NVL(SUM(c.credits), 0)                   AS total_credits,
+       NVL(SUM(c.credits), 0) * 150000          AS tuition
+FROM   students s
+       LEFT JOIN enrollments e
+              ON  e.student_id = s.student_id
+              AND e.status     = 'Active'
+       LEFT JOIN courses c
+              ON  c.course_id  = e.course_id
+WHERE  s.student_id BETWEEN 1001 AND 1010
+GROUP  BY s.student_id, s.first_name, s.last_name
+ORDER  BY s.student_id;
+
+/** Grade distribution for every Computer Science course (R6). The letter is calculated from the score with CASE, not
+read from the stored grade column. COUNT(e.score) skips NULLs, so enrollments minus graded = ungraded. **/
+SELECT c.course_code,
+       SUM(CASE WHEN e.score >= 90                    THEN 1 ELSE 0 END) AS a_count,
+       SUM(CASE WHEN e.score >= 80 AND e.score < 90   THEN 1 ELSE 0 END) AS b_count,
+       SUM(CASE WHEN e.score >= 70 AND e.score < 80   THEN 1 ELSE 0 END) AS c_count,
+       SUM(CASE WHEN e.score >= 60 AND e.score < 70   THEN 1 ELSE 0 END) AS d_count,
+       SUM(CASE WHEN e.score <  60                    THEN 1 ELSE 0 END) AS f_count,
+       COUNT(e.enrollment_id) - COUNT(e.score)                           AS ungraded
+FROM   courses c
+       LEFT JOIN enrollments e ON e.course_id = c.course_id
+WHERE  c.department = 'Computer Science'
+GROUP  BY c.course_code
+ORDER  BY c.course_code;
+
+-- Current standalone functions and procedures: the objects the packages will replace 
+SELECT object_name, object_type, status
+FROM   user_objects
+WHERE  object_type IN ('FUNCTION', 'PROCEDURE')
+ORDER  BY object_type, object_name;
