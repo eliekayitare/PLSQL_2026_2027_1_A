@@ -24,3 +24,37 @@ In this phase, I prepared three SQL queries to get the baseline information befo
 3. **Current Standalone Objects:** This query lists the existing standalone functions and procedures in the database. I will use this information later when checking the package implementation and removing the old standalone objects.
 
 These queries provide the baseline information that will help me compare the results with the new package implementation in the following phases.
+
+
+## Phase 1: Constants Package (`reg_constants_pkg`)
+
+In this phase, I created the `reg_constants_pkg` package specification. Its purpose is to keep fixed values used across the Registrar Module in one place.
+
+The package contains constants for:
+
+- Grade boundaries.
+- Score limits and rounding step.
+- GPA rules.
+- Tuition rate.
+- Student and enrollment statuses.
+- Log action names.
+
+### Why does this package need no body?
+
+The package does not need a body because it only contains constants. Each constant is declared and assigned a value directly in the package specification. There are no functions or procedures that need implementation.
+
+### What happens if the tuition rate changes?
+
+If the tuition rate changes, I only need to update `c_tuition_per_credit` in `reg_constants_pkg`.
+
+Packages that depend on this constant, such as `report_pkg`, may need recompilation because they use the package specification. This keeps the tuition rate in one place instead of changing it in different parts of the system.
+
+### Test Result
+
+The package compiled successfully without errors.
+
+The status query returned:
+
+| Object Name | Object Type | Status |
+|---|---|---|
+| REG_CONSTANTS_PKG | PACKAGE | VALID |
