@@ -1,0 +1,10 @@
+02_reg_constants_pkg.sql
+03_reg_util_pkg.sql
+04_registrar_pkg.sql
+05_report_pkg.sql
+06_integration_test.sql
+07_package_management.sql
+
+*.docx
+
+shoots/
