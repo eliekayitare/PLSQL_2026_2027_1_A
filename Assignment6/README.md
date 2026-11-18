@@ -38,3 +38,12 @@ Executed three SQL queries to check the existing data before implementing trigge
 - **Formatting check:** No rows were returned, meaning all checked student names and email addresses were correctly formatted.
 
 ---
+### Phase 3 – Question 1: Course Capacity Validation
+
+When we put the capacity check in a row-level trigger, Oracle can return the error `ORA-04091` when we run an `INSERT ... SELECT`.
+
+This happens because the trigger tries to read the `ENROLLMENTS` table while Oracle is still changing that same table.
+
+A statement-level trigger solves this problem because it runs after the whole SQL statement has finished.
+
+That is why I used an AFTER STATEMENT trigger for `trg_enrollments_capacity`.
