@@ -176,14 +176,14 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
             RETURN 'COURSE FULL';
         END IF;
 
-        -- Check GPA for 500-level courses
-        IF REGEXP_SUBSTR(v_course_code, '[0-9]+') BETWEEN '500' AND '599'
-        AND (v_gpa IS NULL
-                OR v_gpa < reg_constants_pkg.c_level_500_min_gpa) THEN
+        IF TO_NUMBER(REGEXP_SUBSTR(v_course_code, '[0-9]+'))
+        BETWEEN 500 AND 599
+            AND (v_gpa IS NULL OR
+                    v_gpa < reg_constants_pkg.c_level_500_min_gpa) THEN
 
-            RETURN 'GPA TOO LOW';
+                RETURN 'GPA TOO LOW';
+
         END IF;
-
         RETURN 'OK';
 
     END can_enroll;
