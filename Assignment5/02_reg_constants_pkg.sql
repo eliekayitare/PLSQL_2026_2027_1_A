@@ -45,8 +45,6 @@ CREATE OR REPLACE PACKAGE reg_constants_pkg AS
 END reg_constants_pkg;
 /
 
--- Check compilation errors
-SHOW ERRORS PACKAGE reg_constants_pkg;
 
 -- Check package status
 SELECT
