@@ -91,3 +91,43 @@ END;
 
 The initialization section runs every time the package is laded in the database,
 call the same package in the same session willnot trigger the initialization again,it will run again only if a new session is loaded.
+
+
+Phase 4
+===
+
+testing  the credits calculator
+
+SELECT report_pkg.tuition_for_credits(5) AS TUITION
+FROM DUAL;
+
+SELECT report_pkg.tuition_for_student(1001) AS TUITION
+FROM DUAL;
+
+testing student transcript
+
+set SERVEROUTPUT ON
+BEGIN
+    report_pkg.student_transcript(1001);
+END;
+/
+
+Testing the procedures
+
+set SERVEROUTPUT ON
+BEGIN
+    report_pkg.student_transcript(1001);
+END;
+/
+
+set SERVEROUTPUT ON
+BEGIN
+    report_pkg.course_report('Computer Science');
+END;
+/
+
+set SERVEROUTPUT ON
+BEGIN
+    report_pkg.course_report;
+END;
+/
