@@ -43,3 +43,51 @@ FROM DUAL;
 Test currency formatting
 SELECT reg_util_pkg.format_rwf(1500000)
 FROM DUAL;
+
+
+Phase 3
+===
+Testing the registrar package
+===
+
+testing the print session procedure
+SET SERVEROUTPUT ON
+BEGIN
+    registrar_pkg.print_session_summary;
+END;
+/
+
+Testing the reset session
+SET SERVEROUTPUT ON
+BEGIN
+    registrar_pkg.reset_session;
+END;
+/
+
+Testing the enrolling of a student
+SET SERVEROUTPUT ON
+DECLARE
+    message varchar2(100);
+BEGIN
+    registrar_pkg.enroll_student(1001, 101, message);
+    dbms_output.put_line(message);
+END;
+/
+
+testing the recoredscore procedure
+set SERVEROUTPUT ON
+DECLARE
+    v_message VARCHAR2(200);
+BEGIN
+    registrar_pkg.record_score(
+        1001,
+        87.8,
+        v_message
+    );
+
+    DBMS_OUTPUT.PUT_LINE(v_message);
+END;
+/
+
+The initialization section runs every time the package is laded in the database,
+call the same package in the same session willnot trigger the initialization again,it will run again only if a new session is loaded.

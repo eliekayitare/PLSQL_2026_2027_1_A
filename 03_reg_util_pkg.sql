@@ -170,3 +170,7 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg IS
 END reg_util_pkg;
 /
 
+-- When you have the same function names (overloading) first Oracle examines the arguments supplied when you call the function.
+-- based on there order, number, or arrangement the function choose which one to excute.
+-- By giving the two functions the same parameters the Oracle has no way to determine which function you intended.
+-- Therefore, same parameters alone cannot distinguish overloaded functions. 
