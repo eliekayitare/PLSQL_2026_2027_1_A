@@ -131,3 +131,25 @@ BEGIN
     report_pkg.course_report;
 END;
 /
+
+Phase 5
+===
+rolling back the changes
+ROLLBACK;
+
+Checking the enrollment count
+SELECT COUNT(*) AS ENROLLMENT_COUNT
+FROM ENROLLMENTS;
+
+Checking the log for the changes
+SELECT * FROM REGISTRAR_LOG
+ORDER BY LOG_ID DESC
+FETCH FIRST 10 ROWS ONLY;
+
+checking the final summary session
+SET SERVEROUTPUT ON
+BEGIN
+    registrar_pkg.print_session_summary;
+END;
+/
+The counters didn't go to there initial states because the "ROLLBACK;" only affect the database table's content never the application valiables.

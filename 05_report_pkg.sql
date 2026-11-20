@@ -1,3 +1,10 @@
+-- ===========================================
+-- PACKAGE : report_pkg
+-- Purpose : Storing the functions and procedures for report generation
+-- Public : tuition_for_credits, tuition_for_students, student_transcript, course_report
+-- Author : MUGISHA INTWALI Prince | ID: 20253sen036
+-- ===========================================
+
 CREATE OR REPLACE PACKAGE report_pkg IS
 
     -- Tuition functions

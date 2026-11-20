@@ -504,8 +504,6 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg IS
           AND GRADE IS NOT NULL;
 
 
-        -- Do not change GPA if no courses have been graded.
-
         IF v_graded_count = 0 THEN
 
             p_new_gpa := p_old_gpa;
