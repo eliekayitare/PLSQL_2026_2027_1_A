@@ -1,5 +1,5 @@
 -- ===========================================
--- Purpose : Packaga managment
+-- Purpose : Package managment
 -- Author : MUGISHA INTWALI Prince | ID: 20253sen036
 -- ===========================================
 
