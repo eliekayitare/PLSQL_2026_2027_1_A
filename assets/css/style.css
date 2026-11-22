@@ -1,0 +1,176 @@
+
+/* GENERAL SETTINGS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+}
+
+/* ADMIN SIDEBAR */
+.sidebar {
+    width: 260px;
+    min-height: 100vh;
+    background: #12345a;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 25px 15px;
+    color: white;
+}
+
+.sidebar-brand {
+    text-align: center;
+    padding: 10px 5px 30px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.sidebar-brand h4 {
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.sidebar-brand small {
+    font-size: 11px;
+    color: #b9cce2;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 20px 0;
+}
+
+.sidebar-menu li {
+    margin-bottom: 8px;
+}
+
+.sidebar-menu a {
+    display: block;
+    color: #dce6f2;
+    text-decoration: none;
+    padding: 13px 15px;
+    border-radius: 7px;
+    transition: 0.3s;
+}
+
+.sidebar-menu a span {
+    display: inline-block;
+    width: 28px;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+    background: #24558a;
+    color: white;
+}
+
+/* MAIN CONTENT */
+.main-content {
+    margin-left: 260px;
+    padding: 30px;
+}
+
+/* PAGE HEADER */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.page-header h2 {
+    color: #12345a;
+    font-weight: bold;
+}
+
+/* DASHBOARD CARDS */
+.dashboard-card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.dashboard-card h6 {
+    color: #718096;
+    font-size: 14px;
+}
+
+.dashboard-card h3 {
+    color: #12345a;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+/* TABLES */
+.table-container {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        position: relative;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+
+/* SIDEBAR VERTICAL SCROLLING */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 250px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #64748b #1e293b;
+    z-index: 1000;
+}
+
+/* Sidebar scrollbar for Chrome and Edge */
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #64748b;
+    border-radius: 10px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Sidebar menu */
+.sidebar-menu {
+    padding-bottom: 25px;
+}

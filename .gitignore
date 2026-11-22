@@ -1,0 +1,26 @@
+﻿# Database credentials
+config/database.php
+.env
+.env.*
+
+# Database exports and backups
+database/*.sql
+database/*.sql.gz
+database/*.bak
+
+# Patient uploads and private documents
+uploads/*
+!uploads/.gitkeep
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
