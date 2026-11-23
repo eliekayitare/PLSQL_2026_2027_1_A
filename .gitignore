@@ -1,0 +1,12 @@
+# Secrets: never push
+.env
+app/.env
+
+# Python and Jupyter leftovers
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Not part of the submission
+*.zip
+INSY8311 PLSQL FINAL PROJECT.pdf
