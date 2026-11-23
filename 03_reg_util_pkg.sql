@@ -1,389 +1,164 @@
 -- ===========================================
--- package : registrar_pkg
--- purpose : enrollment, scores and gpa (r1-r9)
--- public  : enroll_student (2 versions), record_score,
---           recalculate_gpa, print_session_summary,
---           reset_session
--- private : can_enroll, log_action, session counters,
---           g_start_time, g_semester, c_advanced_level
+-- package : reg_util_pkg
+-- purpose : shared read-only helper functions (r5, r6)
+-- public  : letter_grade, round_score,
+--           student_name (2 versions), seats_left (2 versions),
+--           format_rwf, course_fee
 -- author  : [Alliance] | id: [28756]
 -- ===========================================
--- assumed: enrollments(enrollment_id, student_id, course_id, score, grade, status)
--- if enrollments has other not null columns (e.g. an enrollment date),
--- add them to the insert in enroll_student (check with: desc enrollments)
 
-create or replace package registrar_pkg as
-
-  procedure enroll_student(p_student_id in number,
-                           p_course_id  in number,
-                           p_message    out varchar2);
-
-  procedure enroll_student(p_student_id  in number,
-                           p_course_code in varchar2,
-                           p_message     out varchar2);
-
-  procedure record_score(p_enrollment_id in number,
-                         p_score         in number,
-                         p_message       out varchar2);
-
-  procedure recalculate_gpa(p_student_id in number,
-                            p_old_gpa    out number,
-                            p_new_gpa    out number);
-
-  procedure print_session_summary;
-
-  procedure reset_session;
-
-end registrar_pkg;
+create or replace package reg_util_pkg as
+    function letter_grade(p_score in number) return varchar2;
+    function round_score(p_score in number) return number;
+    function student_name(p_student_id in number) return varchar2;
+    function student_name(p_first_name in varchar2, p_last_name in varchar2) return varchar2;
+    function seats_left(p_course_id in number) return number;
+    function seats_left(p_course_code in varchar2) return number;
+    function format_rwf(p_amount in number) return varchar2;
+    function course_fee(p_credits in number) return varchar2;
+end reg_util_pkg;
 /
-
 show errors
 
-create or replace package body registrar_pkg as
+create or replace package body reg_util_pkg as
 
-  -- ---------------------------------------------------------
-  -- private state (lives for the length of one session)
-  -- ---------------------------------------------------------
-  g_start_time      timestamp;
-  g_semester        varchar2(30);
-  g_enrolled        pls_integer := 0;
-  g_rejected        pls_integer := 0;
-  g_scores_saved    pls_integer := 0;
-  g_scores_rejected pls_integer := 0;
-  g_gpa_updates     pls_integer := 0;
-
-  -- first digit of the course number that marks the advanced level (r4)
-  c_advanced_level  constant varchar2(1) := '5';
-
-  -- ---------------------------------------------------------
-  -- log_action (private)
-  -- purpose : write one row to registrar_log
-  -- params  : p_action, p_student_id, p_course_id, p_details (all in)
-  -- rules   : r8; no commit (r9)
-  -- ---------------------------------------------------------
-  procedure log_action(p_action     in varchar2,
-                       p_student_id in number,
-                       p_course_id  in number,
-                       p_details    in varchar2) is
-  begin
-    insert into registrar_log (log_id, action, student_id, course_id, details)
-    values (registrar_log_seq.nextval, p_action, p_student_id, p_course_id,
-            substr(p_details, 1, 400));
-  end log_action;
-
-  -- ---------------------------------------------------------
-  -- can_enroll (private)
-  -- purpose : first failing rule, or 'OK'
-  -- params  : p_student_id, p_course_id (in)
-  -- rules   : r1, r2, r3, r4 checked in this order:
-  --           student not found, student not active, course not found,
-  --           already enrolled, course full, gpa too low
-  -- ---------------------------------------------------------
-  function can_enroll(p_student_id in number,
-                      p_course_id  in number) return varchar2 is
-    v_status  students.status%type;
-    v_gpa     students.gpa%type;
-    v_code    courses.course_code%type;
-    v_already number;
-  begin
+    -- ---------------------------------------------------------
+    -- letter_grade
+    -- ---------------------------------------------------------
+    function letter_grade(p_score in number) return varchar2 is
     begin
-      select status, gpa
-        into v_status, v_gpa
-        from students
-       where student_id = p_student_id;
-    exception
-      when no_data_found then
-        return 'STUDENT NOT FOUND';
-    end;
+        return case
+            when p_score is null then null
+            when p_score >= reg_constants_pkg.c_grade_a_min then 'A'
+            when p_score >= reg_constants_pkg.c_grade_b_min then 'B'
+            when p_score >= reg_constants_pkg.c_grade_c_min then 'C'
+            when p_score >= reg_constants_pkg.c_grade_d_min then 'D'
+            else 'F'
+        end;
+    end letter_grade;
 
-    if v_status is null or v_status <> reg_constants_pkg.c_student_active then
-      return 'STUDENT NOT ACTIVE';
-    end if;
-
+    -- ---------------------------------------------------------
+    -- round_score
+    -- ---------------------------------------------------------
+    function round_score(p_score in number) return number is
     begin
-      select course_code
-        into v_code
-        from courses
-       where course_id = p_course_id;
-    exception
-      when no_data_found then
-        return 'COURSE NOT FOUND';
-    end;
+        return round(p_score / reg_constants_pkg.c_round_step) * reg_constants_pkg.c_round_step;
+    end round_score;
 
-    select count(*)
-      into v_already
-      from enrollments
-     where student_id = p_student_id
-       and course_id  = p_course_id;
-
-    if v_already > 0 then
-      return 'ALREADY ENROLLED';
-    end if;
-
-    if reg_util_pkg.seats_left(p_course_id) <= 0 then
-      return 'COURSE FULL';
-    end if;
-
-    -- 500-level course: first digit of the course number is the level
-    if substr(regexp_substr(v_code, '[0-9]+'), 1, 1) = c_advanced_level
-       and nvl(v_gpa, 0) < reg_constants_pkg.c_min_gpa_500 then
-      return 'GPA TOO LOW';
-    end if;
-
-    return 'OK';
-  end can_enroll;
-
-  -- ---------------------------------------------------------
-  -- enroll_student (version 1: by course id)
-  -- purpose : enroll a student after can_enroll says ok
-  -- params  : p_student_id, p_course_id (in), p_message (out)
-  -- rules   : r1-r4, r8; no commit (r9)
-  -- ---------------------------------------------------------
-  procedure enroll_student(p_student_id in number,
-                           p_course_id  in number,
-                           p_message    out varchar2) is
-    v_reason varchar2(50);
-    v_code   courses.course_code%type;
-  begin
-    v_reason := can_enroll(p_student_id, p_course_id);
-
-    if v_reason = 'OK' then
-      insert into enrollments (enrollment_id, student_id, course_id, status)
-      values (enrollment_seq.nextval, p_student_id, p_course_id,
-              reg_constants_pkg.c_enroll_active);
-
-      select course_code
-        into v_code
-        from courses
-       where course_id = p_course_id;
-
-      p_message := 'Enrolled: ' || reg_util_pkg.student_name(p_student_id)
-                   || ' in ' || v_code || ' (' || g_semester || ')';
-      log_action(reg_constants_pkg.c_act_enroll, p_student_id, p_course_id,
-                 p_message);
-      g_enrolled := g_enrolled + 1;
-    else
-      p_message := 'Rejected: ' || v_reason;
-      log_action(reg_constants_pkg.c_act_enroll_rejected, p_student_id,
-                 p_course_id, p_message);
-      g_rejected := g_rejected + 1;
-    end if;
-  exception
-    when others then
-      p_message := 'Error: ' || substr(sqlerrm, 1, 200);
-  end enroll_student;
-
-  -- ---------------------------------------------------------
-  -- enroll_student (version 2: by course code)
-  -- purpose : find the course id, then call version 1
-  -- params  : p_student_id, p_course_code (in), p_message (out)
-  -- rules   : 'COURSE NOT FOUND' when the code does not exist
-  -- ---------------------------------------------------------
-  procedure enroll_student(p_student_id  in number,
-                           p_course_code in varchar2,
-                           p_message     out varchar2) is
-    v_course_id courses.course_id%type;
-  begin
+    -- ---------------------------------------------------------
+    -- student_name (version 1)
+    -- ---------------------------------------------------------
+    function student_name(p_student_id in number) return varchar2 is
+        v_name varchar2(200);
     begin
-      select course_id
-        into v_course_id
-        from courses
-       where upper(course_code) = upper(trim(p_course_code));
+        select first_name || ' ' || last_name
+          into v_name
+          from students
+         where student_id = p_student_id;
+
+        return v_name;
     exception
-      when no_data_found then
-        p_message := 'Rejected: COURSE NOT FOUND';
-        log_action(reg_constants_pkg.c_act_enroll_rejected, p_student_id, null,
-                   p_message || ' (' || p_course_code || ')');
-        g_rejected := g_rejected + 1;
-        return;
-    end;
+        when no_data_found then
+            return 'Unknown student';
+    end student_name;
 
-    enroll_student(p_student_id, v_course_id, p_message);
-  end enroll_student;
-
-  -- ---------------------------------------------------------
-  -- record_score
-  -- purpose : validate, round and store a score and its grade
-  -- params  : p_enrollment_id, p_score (in), p_message (out)
-  -- rules   : r5, r6, r8; no commit (r9)
-  -- ---------------------------------------------------------
-  procedure record_score(p_enrollment_id in number,
-                         p_score         in number,
-                         p_message       out varchar2) is
-    v_student_id enrollments.student_id%type;
-    v_course_id  enrollments.course_id%type;
-    v_old_score  enrollments.score%type;
-    v_rounded    number;
-    v_grade      varchar2(2);
-  begin
+    -- ---------------------------------------------------------
+    -- student_name (version 2)
+    -- ---------------------------------------------------------
+    function student_name(p_first_name in varchar2, p_last_name in varchar2) return varchar2 is
     begin
-      select student_id, course_id, score
-        into v_student_id, v_course_id, v_old_score
-        from enrollments
-       where enrollment_id = p_enrollment_id;
-    exception
-      when no_data_found then
-        p_message := 'Rejected: ENROLLMENT NOT FOUND';
-        log_action(reg_constants_pkg.c_act_score_rejected, null, null,
-                   p_message || ' (' || p_enrollment_id || ')');
-        g_scores_rejected := g_scores_rejected + 1;
-        return;
-    end;
+        return initcap(trim(p_first_name)) || ' ' || initcap(trim(p_last_name));
+    end student_name;
 
-    if p_score is null
-       or p_score < reg_constants_pkg.c_score_min
-       or p_score > reg_constants_pkg.c_score_max then
-      p_message := 'Rejected: SCORE MUST BE BETWEEN '
-                   || reg_constants_pkg.c_score_min || ' AND '
-                   || reg_constants_pkg.c_score_max;
-      log_action(reg_constants_pkg.c_act_score_rejected, v_student_id,
-                 v_course_id,
-                 'enrollment ' || p_enrollment_id || ': ' || p_message);
-      g_scores_rejected := g_scores_rejected + 1;
-      return;
-    end if;
-
-    v_rounded := reg_util_pkg.round_score(p_score);
-    v_grade   := reg_util_pkg.letter_grade(v_rounded);
-
-    update enrollments
-       set score = v_rounded,
-           grade = v_grade
-     where enrollment_id = p_enrollment_id;
-
-    p_message := 'Score saved: ' || to_char(v_rounded, 'fm990.0')
-                 || ' (' || v_grade || ')';
-    log_action(reg_constants_pkg.c_act_score, v_student_id, v_course_id,
-               'enrollment ' || p_enrollment_id || ': '
-               || nvl(to_char(v_old_score), 'none') || ' -> ' || v_rounded);
-    g_scores_saved := g_scores_saved + 1;
-  exception
-    when others then
-      p_message := 'Error: ' || substr(sqlerrm, 1, 200);
-  end record_score;
-
-  -- ---------------------------------------------------------
-  -- recalculate_gpa
-  -- purpose : gpa = average graded score / divisor, 2 decimals, capped
-  -- params  : p_student_id (in), p_old_gpa, p_new_gpa (out)
-  -- rules   : r7 (only when at least one graded course), r8, r9
-  -- ---------------------------------------------------------
-  procedure recalculate_gpa(p_student_id in number,
-                            p_old_gpa    out number,
-                            p_new_gpa    out number) is
-    v_avg   number;
-    v_count number;
-  begin
+    -- ---------------------------------------------------------
+    -- seats_left (version 1)
+    -- ---------------------------------------------------------
+    function seats_left(p_course_id in number) return number is
+        v_max    number;
+        v_active number;
     begin
-      select gpa
-        into p_old_gpa
-        from students
-       where student_id = p_student_id;
+        select max_students
+          into v_max
+          from courses
+         where course_id = p_course_id;
+
+        select count(*)
+          into v_active
+          from enrollments
+         where course_id = p_course_id
+           and status = reg_constants_pkg.c_enroll_active;
+
+        return v_max - v_active;
     exception
-      when no_data_found then
-        p_old_gpa := null;
-        p_new_gpa := null;
-        return;
-    end;
+        when no_data_found then
+            return null;
+    end seats_left;
 
-    select avg(score), count(score)
-      into v_avg, v_count
-      from enrollments
-     where student_id = p_student_id
-       and score is not null;
+    -- ---------------------------------------------------------
+    -- seats_left (version 2)
+    -- ---------------------------------------------------------
+    function seats_left(p_course_code in varchar2) return number is
+        v_course_id number;
+    begin
+        select course_id
+          into v_course_id
+          from courses
+         where upper(course_code) = upper(trim(p_course_code));
 
-    if v_count = 0 then
-      p_new_gpa := p_old_gpa;
-    else
-      p_new_gpa := least(round(v_avg / reg_constants_pkg.c_gpa_divisor, 2),
-                         reg_constants_pkg.c_gpa_max);
+        return seats_left(v_course_id);
+    exception
+        when no_data_found then
+            return null;
+    end seats_left;
 
-      update students
-         set gpa = p_new_gpa
-       where student_id = p_student_id;
+    -- ---------------------------------------------------------
+    -- format_rwf
+    -- ---------------------------------------------------------
+    function format_rwf(p_amount in number) return varchar2 is
+    begin
+        return 'RWF ' || trim(to_char(nvl(p_amount, 0), 'fm999,999,999,990'));
+    end format_rwf;
 
-      log_action(reg_constants_pkg.c_act_gpa_update, p_student_id, null,
-                 'gpa ' || to_char(p_old_gpa, 'fm0.00') || ' -> '
-                 || to_char(p_new_gpa, 'fm0.00'));
-      g_gpa_updates := g_gpa_updates + 1;
-    end if;
-  end recalculate_gpa;
+    -- ---------------------------------------------------------
+    -- course_fee (reads constant inside PL/SQL so SQL can use it)
+    -- ---------------------------------------------------------
+    function course_fee(p_credits in number) return varchar2 is
+    begin
+        return format_rwf(p_credits * reg_constants_pkg.c_tuition_per_credit);
+    end course_fee;
 
-  -- ---------------------------------------------------------
-  -- print_session_summary
-  -- purpose : print the session counters and the start time
-  -- rules   : writes nothing to the database
-  -- ---------------------------------------------------------
-  procedure print_session_summary is
-  begin
-    dbms_output.put_line('--- registrar session summary ---');
-    dbms_output.put_line('session started  : '
-                         || to_char(g_start_time, 'yyyy-mm-dd hh24:mi:ss'));
-    dbms_output.put_line('enrolled         : ' || g_enrolled);
-    dbms_output.put_line('rejected         : ' || g_rejected);
-    dbms_output.put_line('scores saved     : ' || g_scores_saved);
-    dbms_output.put_line('scores rejected  : ' || g_scores_rejected);
-    dbms_output.put_line('gpa updates      : ' || g_gpa_updates);
-  end print_session_summary;
-
-  -- ---------------------------------------------------------
-  -- reset_session
-  -- purpose : set every session counter back to zero
-  -- ---------------------------------------------------------
-  procedure reset_session is
-  begin
-    g_enrolled        := 0;
-    g_rejected        := 0;
-    g_scores_saved    := 0;
-    g_scores_rejected := 0;
-    g_gpa_updates     := 0;
-  end reset_session;
-
--- ---------------------------------------------------------
--- initialization section: runs once per session, the first
--- time the package is referenced in that session
--- ---------------------------------------------------------
-begin
-  g_start_time := systimestamp;
-
-  -- the current semester: the latest semester value found in courses
-  select max(semester)
-    into g_semester
-    from courses;
-
-  dbms_output.put_line('registrar_pkg loaded for ' || g_semester);
-exception
-  when others then
-    g_semester := 'UNKNOWN';
-end registrar_pkg;
+end reg_util_pkg;
 /
-
 show errors
 
 -- ===========================================
--- quick smoke test (rolled back, leaves no data)
+-- proof: every function used inside one select, on real rows
 -- ===========================================
-set serveroutput on size unlimited
-declare
-  v_msg varchar2(200);
-  v_old number;
-  v_new number;
-  v_enr number;
-begin
-  registrar_pkg.enroll_student(1010, 103, v_msg);
-  dbms_output.put_line(v_msg);
+select s.student_id,
+       reg_util_pkg.student_name(s.student_id) as name_v1,
+       reg_util_pkg.student_name(s.first_name, s.last_name) as name_v2,
+       c.course_code,
+       reg_util_pkg.seats_left(c.course_id) as seats_by_id,
+       reg_util_pkg.seats_left(c.course_code) as seats_by_code,
+       e.score,
+       reg_util_pkg.round_score(e.score) as rounded_score,
+       reg_util_pkg.letter_grade(e.score) as letter,
+       reg_util_pkg.course_fee(c.credits) as course_fee
+  from enrollments e
+  join students s on s.student_id = e.student_id
+  join courses c  on c.course_id  = e.course_id
+ where s.student_id between 1001 and 1010
+ order by s.student_id, c.course_code;
 
-  select enrollment_id into v_enr
-    from enrollments
-   where student_id = 1010 and course_id = 103;
-
-  registrar_pkg.record_score(v_enr, 87.3, v_msg);
-  dbms_output.put_line(v_msg);
-
-  registrar_pkg.recalculate_gpa(1010, v_old, v_new);
-  dbms_output.put_line('gpa ' || v_old || ' -> ' || v_new);
-
-  registrar_pkg.print_session_summary;
-  rollback;
-end;
-/
+-- ===========================================
+-- extra checks
+-- ===========================================
+select reg_util_pkg.student_name(999999) as unknown_student,
+       reg_util_pkg.student_name('  aLICE ', ' mUGISHA  ') as proper_case,
+       reg_util_pkg.round_score(87.3) as round_87_3,
+       reg_util_pkg.letter_grade(null) as null_grade,
+       reg_util_pkg.seats_left(103) as seats_103,
+       reg_util_pkg.seats_left('CS202') as seats_cs202,
+       reg_util_pkg.seats_left('XX999') as seats_missing,
+       reg_util_pkg.format_rwf(1500000) as rwf
+  from dual;
