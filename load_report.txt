@@ -1,0 +1,52 @@
+================ LOAD REPORT, batch 1 ================
+Loaded by     : dbmanager
+Started       : 22-NOV-2026 18:22:37
+Finished      : 22-NOV-2026 18:24:04
+Status        : COMPLETED
+Rows read     : 242014
+Rows loaded   : 242014
+Rows rejected : 0
+--- Rejected rows by reason ---
+None.
+--- Rule 2: partner rows vs World total (tolerance 1 US$) ---
+Mismatches    : 0
+2014  M  difference 0.00 US$  ok
+2014  RX difference 0.00 US$  ok
+2014  X  difference 0.02 US$  ok
+2015  M  difference -0.02 US$  ok
+2015  RX difference 0.00 US$  ok
+2015  X  difference 0.01 US$  ok
+2016  M  difference -0.05 US$  ok
+2016  RX difference 0.00 US$  ok
+2016  X  difference 0.00 US$  ok
+2017  M  difference 0.06 US$  ok
+2017  RX difference -0.01 US$  ok
+2017  X  difference 0.02 US$  ok
+2018  M  difference 0.02 US$  ok
+2018  RX difference -0.01 US$  ok
+2018  X  difference -0.03 US$  ok
+2019  M  difference 0.00 US$  ok
+2019  RX difference 0.00 US$  ok
+2019  X  difference 0.00 US$  ok
+2020  M  difference 0.00 US$  ok
+2020  RX difference 0.00 US$  ok
+2020  X  difference 0.00 US$  ok
+2021  M  difference 0.00 US$  ok
+2021  RX difference 0.00 US$  ok
+2021  X  difference 0.00 US$  ok
+2022  M  difference 0.00 US$  ok
+2022  RX difference 0.00 US$  ok
+2022  X  difference 0.00 US$  ok
+2023  M  difference 0.07 US$  ok
+2023  RX difference 0.00 US$  ok
+2023  X  difference 0.00 US$  ok
+2024  M  difference 0.06 US$  ok
+2024  RX difference 0.01 US$  ok
+2024  X  difference 0.03 US$  ok
+2025  M  difference -0.06 US$  ok
+2025  RX difference -0.01 US$  ok
+2025  X  difference 0.01 US$  ok
+
+
+PL/SQL procedure successfully completed.
+
