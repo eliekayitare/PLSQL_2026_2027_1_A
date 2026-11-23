@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Rwanda Trade Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="signin-page">
+  <main class="signin">
+    {% include '_brand.html' %}
+    <section class="signin-form">
+      <h2>Sign in</h2>
+      <p class="muted">Choose who you are. Your role decides what Oracle lets you do.</p>
+      <form method="post">
+        <label for="username">User</label>
+        <select id="username" name="username" required>
+          {% for u in users %}
+          <option value="{{ u.username }}">{{ u.full_name }} · {{ u.role_name.replace('_', ' ').title() }}{% if u.is_active == 'N' %} (inactive){% endif %}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-block">Continue</button>
+      </form>
+      <p class="switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+      <p class="small muted">Demo sign-in without passwords. Roles and inactive accounts are enforced by Oracle.</p>
+    </section>
+  </main>
+</body>
+</html>

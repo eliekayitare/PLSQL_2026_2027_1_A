@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create an account · Rwanda Trade Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="signin-page">
+  <main class="signin">
+    {% include '_brand.html' %}
+    <section class="signin-form">
+      <h2>Create an account</h2>
+      <p class="muted">Your account works right away. Oracle checks every detail.</p>
+      {% if error %}<div class="form-error" role="alert"><strong>Oracle refused:</strong> {{ error }}</div>{% endif %}
+      <form method="post">
+        <label for="full_name">Full name</label>
+        <input id="full_name" name="full_name" value="{{ form.full_name }}" placeholder="e.g. Claudine Uwimana" autocomplete="name">
+        <label for="username">Username</label>
+        <input id="username" name="username" value="{{ form.username }}" placeholder="e.g. cuwimana" autocomplete="username">
+        <p class="hint">3–20 characters: a letter first, then letters, digits or _.</p>
+        <label>I am a</label>
+        <div class="role-choice">
+          <label class="role-option">
+            <input type="radio" name="role_name" value="POLICYMAKER" {% if form.role_name == 'POLICYMAKER' %}checked{% endif %}>
+            <span><strong>Policymaker</strong><small>Set import-growth alerts and mark priority products</small></span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role_name" value="LOCAL_MANUFACTURER" {% if form.role_name == 'LOCAL_MANUFACTURER' %}checked{% endif %}>
+            <span><strong>Local manufacturer</strong><small>Follow products on a watchlist and see 2026 warnings</small></span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+      <p class="switch">Already have an account? <a href="{{ url_for('signin') }}">Sign in</a></p>
+      <p class="small muted">Database manager accounts can only be created by an existing database manager.</p>
+    </section>
+  </main>
+</body>
+</html>

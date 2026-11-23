@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rwanda Trade Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/marked.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/purify.min.js') }}"></script>
+</head>
+<body class="app-page">
+  <header class="topbar">
+    <button id="toggle-side" class="icon-btn only-narrow" type="button" aria-label="Show panel">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Rwanda Trade Assistant</div>
+        <div class="brand-sub">Export diversification · 2014–2025</div>
+      </div>
+    </div>
+    <div class="who">
+      <div class="who-text">
+        <div class="who-name">{{ user.full_name }}</div>
+        <div class="who-role">{{ user.role_name.replace('_', ' ').title() }}{% if user.is_active == 'N' %} · <span class="text-bad">inactive</span>{% endif %}</div>
+      </div>
+      <div class="avatar">{{ user.full_name.split()[0][0] }}{{ user.full_name.split()[-1][0] }}</div>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('signout') }}">Sign out</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side" id="side">
+      {% if user.is_active == 'N' %}
+      <div class="notice">This account is inactive. You can ask questions, but Oracle refuses every change (rule 6).</div>
+      {% endif %}
+      <section class="side-card">
+        <h2 id="panel-title">Loading…</h2>
+        <div id="panel"></div>
+        <details class="side-sql"><summary>SQL used</summary><pre class="code code-sm" id="panel-sql"></pre></details>
+      </section>
+      <section class="side-card">
+        <h2>Suggestions</h2>
+        <div class="side-suggestions">
+          {% for s in suggestions %}<button type="button" class="suggestion">{{ s }}</button>{% endfor %}
+        </div>
+      </section>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <main class="chat">
+      <div id="messages">
+        <div class="welcome" id="welcome">
+          <div class="logo logo-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg>
+          </div>
+          <h1>Hello {{ user.full_name.split()[0] }}, what would you like to know?</h1>
+          <p class="muted">Ask about Rwanda's exports, imports, partners and 2026 predictions, or ask for a change.
+            Answers show the SQL they used; changes show the PL/SQL call and wait for you.</p>
+          <div class="chips">
+            {% for s in suggestions[:4] %}<button type="button" class="chip suggestion">{{ s }}</button>{% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <form id="ask" class="composer">
+          <input id="question" autocomplete="off" placeholder="Ask about Rwanda's trade…" required>
+          <button type="submit" class="send" aria-label="Send">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <div class="composer-note">Data: UN Comtrade · Read through Oracle views as CHATBOT_APP · AI: Google Gemini</div>
+      </div>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
