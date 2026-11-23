@@ -125,12 +125,10 @@ create or replace package body reg_util_pkg as
         end if;
 
         return 'RWF ' || trim(
-            to_char(
-                p_amount,
-                'FM999,999,999,999,990'
-            )
-
+            to_char(p_amount, 'FM999,999,999,999,990')
             
+
+
         );
     end format_rwf;
 
