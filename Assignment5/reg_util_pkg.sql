@@ -10,10 +10,8 @@ create or replace package reg_util_pkg as
     function student_name(p_student_id number)
         return varchar2;
 
-    function student_name(
-        p_first_name varchar2,
-        p_last_name varchar2
-    ) return varchar2 deterministic;
+    function student_name(p_first_name varchar2, p_last_name varchar2)
+    return varchar2 deterministic;
 
     function seats_left(p_course_id number)
         return number;

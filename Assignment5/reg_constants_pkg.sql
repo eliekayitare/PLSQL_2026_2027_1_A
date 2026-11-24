@@ -1,11 +1,4 @@
 
-/*
-Uwingeli Romeo
-ID: 28418
-Assignment 5 - Phase 1
-Constants Package
-*/
-
 create or replace package reg_constants_pkg as
 
     -- grade boundaries
