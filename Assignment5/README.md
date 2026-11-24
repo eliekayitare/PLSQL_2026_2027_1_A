@@ -1,5 +1,3 @@
-# Assignment 5: Registrar Module 2.0
-
 **Student Name:** Uwingeli Romeo  
 **Student ID:** 28418  
 **Database:** Oracle Database XE 21c
