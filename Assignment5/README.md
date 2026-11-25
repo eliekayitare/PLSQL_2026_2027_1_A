@@ -4,7 +4,7 @@
 **Branch:** 29185_Irakoze_Nicole_Promesse_Assignment5
 **Database:** Oracle XEPDB1, user `lecturer`
 
-> Status: Phase 0 done. Phases 1-5 will be added as the project progresses.
+> Status: Phases 0 and 1 done. Phases 2-5 will be added as the project progresses.
 
 ---
 
@@ -65,10 +65,59 @@ and will **not** be dropped.
 
 ---
 
+## Phase 1 - reg_constants_pkg
+
+**Script:** `02_reg_constants_pkg.sql`
+
+`reg_constants_pkg` is a package specification only. It defines every fixed
+value of the module once, as a `CONSTANT` whose name starts with `c_`.
+
+| Constant | Value | Used for |
+|---|---|---|
+| `c_grade_a_min`, `c_grade_b_min`, `c_grade_c_min`, `c_grade_d_min` | 90, 80, 70, 60 | Letter grade lower bounds (R6) |
+| `c_pass_mark` | 60 | Pass mark |
+| `c_score_min`, `c_score_max` | 0, 100 | Allowed score range (R5) |
+| `c_score_step` | 0.5 | Score rounding step (R5) |
+| `c_gpa_divisor`, `c_gpa_max` | 25, 4 | GPA formula and ceiling (R7) |
+| `c_min_gpa_500_level` | 3.0 | Minimum GPA for 500-level courses (R4) |
+| `c_tuition_per_credit` | 150000 | Tuition rate in RWF per credit (R10) |
+| `c_student_active`, `c_enroll_active` | 'Active' | Student and enrollment status (R1, R3, R10) |
+| `c_act_enroll`, `c_act_enroll_rejected`, `c_act_score`, `c_act_score_rejected`, `c_act_gpa_update` | 'ENROLL', 'ENROLL_REJECTED', 'SCORE', 'SCORE_REJECTED', 'GPA_UPDATE' | Log action names (R8) |
+
+**Test results**
+- The package compiled with `No errors.`
+- `USER_OBJECTS` shows one row: `REG_CONSTANTS_PKG`, type `PACKAGE`, status `VALID`. There is no `PACKAGE BODY` row.
+- An anonymous block read every constant from outside the package and printed the expected values.
+- Oracle prints `0.5` as `.5` and `3.0` as `3`. This is only the display format, the stored values are unchanged.
+
+**Public and private elements:** every constant is public, because `reg_util_pkg`,
+`registrar_pkg` and `report_pkg` must read them. The package has no private elements
+because it has no body.
+
+---
+
+## README questions
+
+**1. Why does `reg_constants_pkg` have no body, and what would have to be recompiled if the tuition rate changed next year?**
+
+A package body is only needed to implement subprograms (and cursors) declared in the
+specification. `reg_constants_pkg` declares only constants, and each constant gets its
+value in the specification itself (`c_tuition_per_credit CONSTANT NUMBER := 150000;`).
+There is nothing left to implement, so a body would be empty and Oracle does not require one.
+
+If the tuition rate changed, only one line of the specification would be edited and the
+specification recompiled. The packages that reference `reg_constants_pkg` (`reg_util_pkg`,
+`registrar_pkg` and `report_pkg`) depend on that specification, so Oracle marks them INVALID
+and they must be recompiled. `report_pkg` is the one that actually uses the tuition rate. No
+source code of those packages changes, because they read the constant by name and never
+contain the number 150,000.
+
+
 ## Lessons learned
 - A setup script must work on a fresh and on an existing database. Checking the data dictionary first and using `EXECUTE IMMEDIATE` for DDL inside PL/SQL makes this possible. Quotes inside the dynamic SQL must be doubled.
 - Filtering Computer Science by the `department` column is more reliable than guessing from the `CS` course-code prefix.
+- A constants package with no body is a clean way to keep one single place for every rule value, so a change is made once.
 
 ## Challenges faced
-- The Script Output was too long for one screenshot, so each query was run separately and captured from its own result.
+- The Script Output was too long for one screenshot, so in Phase 0 each query was run separately and captured from its own result.
 - The schema also contains unrelated functions and procedures, so the objects to retire in Phase 5 must be listed by name, not by object type alone.
