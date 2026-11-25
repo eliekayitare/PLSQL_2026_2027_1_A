@@ -4,7 +4,7 @@
 **Branch:** 29185_Irakoze_Nicole_Promesse_Assignment5
 **Database:** Oracle XEPDB1, user `lecturer`
 
-> Status: Phases 0, 1 and 2 done. Phases 3-5 will be added as the project progresses.
+> Status: Phases 0, 1, 2 and 3 done. Phases 4-5 will be added as the project progresses.
 
 ---
 
@@ -79,6 +79,7 @@ value of the module once, as a `CONSTANT` whose name starts with `c_`.
 | `c_score_min`, `c_score_max` | 0, 100 | Allowed score range (R5) |
 | `c_score_step` | 0.5 | Score rounding step (R5) |
 | `c_gpa_divisor`, `c_gpa_max` | 25, 4 | GPA formula and ceiling (R7) |
+| `c_advanced_level` | 500 | First course number counted as advanced (500-level) in `can_enroll` (R4) |
 | `c_min_gpa_500_level` | 3.0 | Minimum GPA for 500-level courses (R4) |
 | `c_tuition_per_credit` | 150000 | Tuition rate in RWF per credit (R10) |
 | `c_student_active`, `c_enroll_active` | 'Active' | Student and enrollment status (R1, R3, R10) |
@@ -139,6 +140,77 @@ and `ENROLLMENTS`. It contains no private elements and does not use any fixed ru
 
 ---
 
+## Phase 3 - registrar_pkg
+
+**Script:** `04_registrar_pkg.sql`
+
+`registrar_pkg` contains the enrollment, score and GPA logic (R1-R9). It reuses
+`reg_util_pkg` and `reg_constants_pkg`, so it contains no fixed rule value. It never
+issues `COMMIT` or `ROLLBACK` (R9): the caller decides.
+
+### 3.1 Public interface (exactly six routines)
+
+| Routine | Parameters | Purpose |
+|---|---|---|
+| `enroll_student` (v1) | `p_student_id IN`, `p_course_id IN`, `p_message OUT` | Enroll by course ID (R1-R4), log (R8) |
+| `enroll_student` (v2) | `p_student_id IN`, `p_course_code IN`, `p_message OUT` | Find the course ID, then call v1 |
+| `record_score` | `p_enrollment_id IN`, `p_score IN`, `p_message OUT` | Validate and round the score, store score and grade (R5, R6) |
+| `recalculate_gpa` | `p_student_id IN`, `p_old_gpa OUT`, `p_new_gpa OUT` | GPA = average score / divisor, capped (R7) |
+| `print_session_summary` | none | Print the session counters and the start time |
+| `reset_session` | none | Set all counters back to zero |
+
+Messages follow the required forms: `Enrolled: [name] in [course code] ([semester])`,
+`Rejected: [reason]`, `Score saved: 87.5 (B)`.
+
+### 3.2 Private elements and why they are private
+
+| Element | Kind | Why it is private |
+|---|---|---|
+| `can_enroll(p_student_id, p_course_id)` | Function | Internal eligibility check (R1-R4). It returns `'OK'` or the first failing rule in the required order. Nobody outside should bypass `enroll_student` and its logging and counters. |
+| `log_action(p_action, p_student_id, p_course_id, p_details)` | Procedure | Writes one row to `REGISTRAR_LOG` (R8). Public access would allow fake log rows that do not match real actions. |
+| `reject_enrollment(p_student_id, p_course_id, p_reason, p_message)` | Procedure | Extra helper: builds the `Rejected: ...` message, counts the rejection and logs it. Both `enroll_student` versions reject in the same way, so the code exists once. It is an internal detail, so it is not part of the required public interface. |
+| `v_enrolled`, `v_enroll_rejected`, `v_scores_saved`, `v_scores_rejected`, `v_gpa_updates` | Variables | Session counters. Only the public procedures may change them, so the summary cannot be falsified from outside. |
+| `v_session_start` | Variable | Session start time, set once by the initialization section. |
+| `v_semester` | Variable | Current semester read once from `COURSES`, used in the enrollment message. |
+
+The course-code version of `enroll_student` finds the `course_id` (`COURSE NOT FOUND` if there
+is none) and calls the ID version, so the enrollment logic exists only once.
+
+### 3.3 Session state and initialization
+Every public procedure updates its counter: enrolled, enrollment rejected, score saved, score
+rejected, GPA updated. `print_session_summary` prints the counters and the session start time
+without writing to the database. `reset_session` sets the five counters to zero (the start time and
+semester are kept).
+
+The initialization section (the last `BEGIN ... END registrar_pkg;` block of the body) records
+`SYSTIMESTAMP`, reads `MAX(semester)` from `COURSES` and prints
+`registrar_pkg loaded for [semester]`.
+
+### 3.4 Dependencies
+`registrar_pkg` uses `reg_constants_pkg` and `reg_util_pkg`, reads and writes the tables
+`STUDENTS`, `COURSES`, `ENROLLMENTS` and `REGISTRAR_LOG`, and uses the sequence `REGISTRAR_LOG_SEQ`.
+`report_pkg` (Phase 4) will use `reg_constants_pkg` and `reg_util_pkg` but not `registrar_pkg`.
+
+### 3.5 Test results
+The test block runs in one transaction and ends with `ROLLBACK`. Results on my database (see the PDF for the screenshots):
+
+| Test | Result |
+|---|---|
+| P1 `enroll_student(1010, 103, ...)` | `Enrolled: Jack Anderson in CS202 (Fall 2024)` |
+| P2 | `Rejected: ALREADY ENROLLED` |
+| P3 | `Rejected: GPA TOO LOW` |
+| P4 | `Rejected: STUDENT NOT ACTIVE` |
+| P5 | `Rejected: COURSE FULL` |
+| P6 | `Rejected: COURSE NOT FOUND` |
+| P8 | `Score saved: 87.5 (B)` |
+| P9 | `Rejected: score must be between 0 and 100 (score unchanged)` |
+| P10 | `2.80 -> 3.50` (assignment expects 3.05, see note) |
+| Summary | Enrolled 1, Rejected 5, Scores saved 1, Scores rejected 1, GPA updates 1; all 0 after `reset_session` |
+| After ROLLBACK | 70 enrollments (assignment expects 75, see note) |
+
+**Note.** `recalculate_gpa` follows R7 (average of all graded scores / 25). Student 1010 has only the score 87.5 saved in P8 in my database, so the GPA is 87.5 / 25 = 3.50. My `ENROLLMENTS` table holds 70 rows, not 75, so the values that depend on the lab data differ from the assignment's expected values; the ROLLBACK restores the table to its state before the test.
+
+---
 
 ## README questions
 
@@ -156,7 +228,21 @@ and they must be recompiled. `report_pkg` is the one that actually uses the tuit
 source code of those packages changes, because they read the constant by name and never
 contain the number 150,000.
 
+**2. When does the initialization section run, and what did you observe when you called the package a second time in the same session and then in a new session?**
 
+The initialization section runs once per session, the first time anything in the package is used
+in that session (the package is instantiated at that moment). It does not run when the package is
+compiled, and it does not run again on later calls in the same session.
+
+- **First call in the session:** the message `registrar_pkg loaded for [semester]` was printed
+  before the first result, and the start time and semester were stored in the private variables.
+- **Second call in the same session:** no `loaded` message appeared. The counters kept growing and
+  the session start time stayed the same, because the package state stays in memory for the whole session.
+- **New session** (disconnect and reconnect): the `loaded` message appeared again, the counters
+  started at zero and a new start time was recorded, because every session has its own copy of the
+  package state.
+
+---
 
 ## Lessons learned
 - A setup script must work on a fresh and on an existing database. Checking the data dictionary first and using `EXECUTE IMMEDIATE` for DDL inside PL/SQL makes this possible. Quotes inside the dynamic SQL must be doubled.
@@ -165,9 +251,14 @@ contain the number 150,000.
 - Overloading depends on the signature (number and type of parameters), not on the parameter names.
 - Functions that are called from SQL must not change data, so each helper only reads and returns a value.
 - Making `seats_left` by code call `seats_left` by id keeps the calculation in one place.
+- A private routine is simply a routine declared in the body only; Oracle then rejects any outside call at compile time (PLS-00302), which protects the business rules.
+- Private variables give per-session state without any table. The counters are plain memory, so they are not undone by a `ROLLBACK` and are lost when the session ends.
+- Having the code-version of `enroll_student` call the id-version, and having one private `reject_enrollment`, keeps each rule and each message in one place.
 
 ## Challenges faced
 - The Script Output was too long for one screenshot, so in Phase 0 each query was run separately and captured from its own result.
 - The schema also contains unrelated functions and procedures, so the objects to retire in Phase 5 must be listed by name, not by object type alone.
 - Plain SQL cannot read a package constant directly, so the test query in Phase 2 uses a literal value, while the packages themselves always use the constants.
 - The wide test output wrapped in the Script Output window, so the figures show the result in several lines.
+- The `loaded` message of the initialization section only appears on the first call of a session, so the test had to be arranged (first call, second call, then a new session) to show it.
+- R9 forbids `COMMIT` inside the package, so every test had to end with a `ROLLBACK` by the caller to leave the data unchanged.

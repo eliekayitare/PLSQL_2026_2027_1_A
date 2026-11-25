@@ -5,7 +5,7 @@
 --            status names, log action names)
 -- Public  : c_grade_a_min, c_grade_b_min, c_grade_c_min, c_grade_d_min,
 --           c_pass_mark, c_score_min, c_score_max, c_score_step,
---           c_gpa_divisor, c_gpa_max, c_min_gpa_500_level,
+--           c_gpa_divisor, c_gpa_max, c_min_gpa_500_level, c_advanced_level,
 --           c_tuition_per_credit, c_student_active, c_enroll_active,
 --           c_act_enroll, c_act_enroll_rejected, c_act_score,
 --           c_act_score_rejected, c_act_gpa_update
@@ -30,6 +30,7 @@ CREATE OR REPLACE PACKAGE reg_constants_pkg AS
   c_gpa_max      CONSTANT NUMBER := 4;
 
   c_min_gpa_500_level  CONSTANT NUMBER := 3.0;
+  c_advanced_level     CONSTANT NUMBER := 500;
 
   c_tuition_per_credit CONSTANT NUMBER := 150000;
 
@@ -61,7 +62,8 @@ BEGIN
     reg_constants_pkg.c_score_max || ' step ' || reg_constants_pkg.c_score_step);
   DBMS_OUTPUT.PUT_LINE('GPA divisor / maximum : ' || reg_constants_pkg.c_gpa_divisor || ' / ' ||
     reg_constants_pkg.c_gpa_max);
-  DBMS_OUTPUT.PUT_LINE('Min GPA 500-level     : ' || reg_constants_pkg.c_min_gpa_500_level);
+  DBMS_OUTPUT.PUT_LINE('Min GPA 500-level     : ' || reg_constants_pkg.c_min_gpa_500_level ||
+    ' (course level from ' || reg_constants_pkg.c_advanced_level || ')');
   DBMS_OUTPUT.PUT_LINE('Tuition per credit    : ' || reg_constants_pkg.c_tuition_per_credit);
   DBMS_OUTPUT.PUT_LINE('Student / enrollment status : ' || reg_constants_pkg.c_student_active ||
     ' / ' || reg_constants_pkg.c_enroll_active);
