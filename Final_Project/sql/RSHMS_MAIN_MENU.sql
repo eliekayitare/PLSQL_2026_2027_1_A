@@ -20,19 +20,20 @@ PROMPT 3. Collisions by month
 PROMPT 4. Collisions by day of the week
 PROMPT 5. Collisions by time of day
 PROMPT 6. Casualties by severity
+PROMPT 101. General report
 PROMPT
 PROMPT ACCIDENT HOTSPOTS AND LOCATIONS
 PROMPT --------------------------------------------
 PROMPT 7. Locations with the most collisions
 PROMPT 8. Areas with the most fatal and serious collisions
 PROMPT 9. Collisions in urban and rural areas
-PROMPT 10. Collisions by road type
-PROMPT 11. Collisions by speed limit
+PROMPT 102. General report
+
 PROMPT
 PROMPT ROAD AND ENVIRONMENTAL CONDITIONS
 PROMPT --------------------------------------------
-PROMPT 12. Collisions by weather condition
-PROMPT 13. Collisions by lighting condition
+PROMPT 10. Collisions by weather condition
+PROMPT 11. Collisions by lighting condition
 PROMPT 14. Collisions by road surface condition
 PROMPT 15. Collisions by junction type
 PROMPT
@@ -92,13 +93,14 @@ BEGIN
         DATE '2025-06-02',
         DATE '2025-09-01'
     );  WHEN 7 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 8 is not connected yet.');
+            RSHMS_HOTSPOT_PKG.pr_geographical_hotspots;
         WHEN 8 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 8 is not connected yet.');
+            RSHMS_HOTSPOT_PKG.pr_severe_collision_hotspots;
 
         WHEN 9 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 9 is not connected yet.');
-
+            RSHMS_HOTSPOT_PKG.pr_urban_rural_hotspots;
+        WHEN 102 THEN
+            RSHMS_HOTSPOT_PKG.pr_hotspot_report;
         WHEN 10 THEN
             DBMS_OUTPUT.PUT_LINE('Question 10 is not connected yet.');
 
