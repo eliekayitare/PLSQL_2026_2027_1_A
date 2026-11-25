@@ -3,7 +3,7 @@
 -- Purpose : every fixed value of the Registrar Module, defined once
 -- Public  : c_grade_a_min, c_grade_b_min, c_grade_c_min, c_grade_d_min,
 --           c_pass_mark, c_score_min, c_score_max, c_score_step,
---           c_gpa_divisor, c_gpa_max, c_min_gpa_500_level,
+--           c_gpa_divisor, c_gpa_max, c_min_gpa_500_level, c_level_500_min,
 --           c_tuition_per_credit, c_student_status_active,
 --           c_enroll_status_active, c_act_enroll, c_act_enroll_rejected,
 --           c_act_score, c_act_score_rejected, c_act_gpa_update
@@ -31,6 +31,9 @@ is
 
     -- minimum gpa for 500-level courses (R4)
     c_min_gpa_500_level     constant number := 3.0;
+
+    -- first course number counted as 500-level (R4)
+    c_level_500_min         constant number := 500;
 
     -- tuition per credit in RWF (R10)
     c_tuition_per_credit    constant number := 150000;
