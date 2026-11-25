@@ -4,7 +4,7 @@
 **Branch:** 29185_Irakoze_Nicole_Promesse_Assignment5
 **Database:** Oracle XEPDB1, user `lecturer`
 
-> Status: Phases 0, 1, 2 and 3 done. Phases 4-5 will be added as the project progresses.
+> Status: Phases 0, 1, 2, 3 and 4 done. Phase 5 will be added as the project progresses.
 
 ---
 
@@ -212,6 +212,40 @@ The test block runs in one transaction and ends with `ROLLBACK`. Results on my d
 
 ---
 
+## Phase 4 - report_pkg
+
+**Script:** `05_report_pkg.sql`
+
+`report_pkg` holds the tuition functions and the two reports. It only reads data, so it never
+commits or rolls back (R9), and it contains no fixed rule value: the rate and the status come from
+`reg_constants_pkg`.
+
+| Routine | Parameters | Purpose |
+|---|---|---|
+| `tuition_for_credits` | `p_credits IN NUMBER` | `p_credits` times the tuition rate constant (R10) |
+| `tuition_for_student` | `p_student_id IN NUMBER` | Credits of the student's Active enrollments, then calls `tuition_for_credits`; 0 if there are none |
+| `student_transcript` | `p_student_id IN NUMBER` | Cursor FOR loop: one line per enrollment (code, name, credits, score or `Not graded`, grade), then GPA, total credits and tuition with `format_rwf` |
+| `course_report` | `p_department IN VARCHAR2 DEFAULT NULL` | Explicit outer cursor over the courses (all departments when NULL) and an inner cursor with a parameter over each course's enrollments; prints seats left and the grade distribution |
+
+**Design choices**
+- `tuition_for_student` calls `tuition_for_credits`, so the tuition rule exists once.
+- The transcript lists every enrollment of the student, but total credits and tuition count only Active enrollments (R10).
+- `course_report` counts all enrollments of a course, as the Phase 0.2b query does, so the two results can be compared. The grades come from `reg_util_pkg.letter_grade`, not from a second copy of the grade rule.
+- **No private elements.** The cursors and counters are local to their procedures, and nothing else in the package needs to be hidden or shared, so the specification contains only the four routines that other programs call.
+
+**Dependencies:** `report_pkg` uses `reg_constants_pkg` (`c_tuition_per_credit`, `c_enroll_active`) and
+`reg_util_pkg` (`student_name`, `letter_grade`, `seats_left`, `format_rwf`), and reads `STUDENTS`,
+`COURSES` and `ENROLLMENTS`. It does not use `registrar_pkg`.
+
+**Test results**
+- Specification and body compiled with `No errors.` and both are `VALID`, together with the other three packages.
+- The tuition `SELECT` for students 1001-1010 returned 10 rows. The rows shown in the screenshot (1009: RWF 1,500,000 and 1010: RWF 0) agree with the Phase 0 baseline.
+- `student_transcript(1001)` printed four courses, 14 credits and `RWF 2,100,000` (the baseline value); `student_transcript(1010)` printed no courses, 0 credits and `RWF 0`; `student_transcript(9999)` printed `Student 9999 not found.`
+- `course_report('Computer Science')` printed the seats left and a grade distribution that is identical to the Phase 0.2b query for all ten courses (for example CS101 2/5/2/0/0/0, CS202 2/5/0/0/0 with 2 ungraded and 16 seats left).
+- `ENROLLMENTS` still has 70 rows after the reports, because they only read data.
+
+---
+
 ## README questions
 
 **1. Why does `reg_constants_pkg` have no body, and what would have to be recompiled if the tuition rate changed next year?**
@@ -254,6 +288,8 @@ compiled, and it does not run again on later calls in the same session.
 - A private routine is simply a routine declared in the body only; Oracle then rejects any outside call at compile time (PLS-00302), which protects the business rules.
 - Private variables give per-session state without any table. The counters are plain memory, so they are not undone by a `ROLLBACK` and are lost when the session ends.
 - Having the code-version of `enroll_student` call the id-version, and having one private `reject_enrollment`, keeps each rule and each message in one place.
+- A cursor FOR loop is the shortest way to read all rows; an explicit cursor (OPEN, FETCH, CLOSE) gives more control, and a cursor with a parameter lets one inner cursor be reused for each outer row.
+- Reports built on `reg_util_pkg.letter_grade` and `seats_left` give the same numbers as the plain SQL baseline, which proves the packaged rules are the same as the SQL rules.
 
 ## Challenges faced
 - The Script Output was too long for one screenshot, so in Phase 0 each query was run separately and captured from its own result.
@@ -262,3 +298,4 @@ compiled, and it does not run again on later calls in the same session.
 - The wide test output wrapped in the Script Output window, so the figures show the result in several lines.
 - The `loaded` message of the initialization section only appears on the first call of a session, so the test had to be arranged (first call, second call, then a new session) to show it.
 - R9 forbids `COMMIT` inside the package, so every test had to end with a `ROLLBACK` by the caller to leave the data unchanged.
+- In Phase 4 the tuition query returned a very wide name column, so every row wrapped in the Script Output window; `COLUMN ... FORMAT` fixes the width of the columns.
