@@ -6,20 +6,6 @@
 --           format_rwf
 -- Author  : Justine Umutoniwase | ID: 28782
 -- ===========================================
--- Overloading: student_name and seats_left each have two versions with
--- the same name. When a call is compiled, Oracle compares the actual
--- parameters with each version: how many there are, their order and
--- their datatype family. student_name(1001) has one NUMBER, so version 1
--- runs; student_name('Alice', 'Johnson') has two VARCHAR2, so version 2
--- runs. seats_left(103) passes a NUMBER and seats_left('CS202') passes a
--- VARCHAR2, so each call matches only one version.
--- Two versions that both take a single NUMBER parameter would not work:
--- a call such as seats_left(103) would match both, Oracle could not
--- choose, and the call would fail with PLS-00307 (too many declarations
--- match this call). Versions must differ in the number, order or
--- datatype family of their parameters; a different return type alone
--- is not enough.
--- ===========================================
 create or replace package reg_util_pkg
 is
     function letter_grade(p_score in number) return varchar2;
