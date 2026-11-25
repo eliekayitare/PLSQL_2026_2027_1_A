@@ -40,11 +40,11 @@ SET SERVEROUTPUT ON;
 --
 -- VEHICLES AND DRIVERS
 -- --------------------------------------------
--- 16. Collisions by vehicle type
--- 17. Vehicles by propulsion type
--- 18. Driver age distribution
--- 19. Collisions by driver journey purpose
--- 20. Collisions involving electric scooters
+-- 14. Collisions by vehicle type
+-- 15. Vehicles by propulsion type
+-- 16. Collisions by driver journey purpose
+-- 17. Collisions involving electric scooters
+-- 104. Genral report
 --
 -- CASUALTIES AND PEDESTRIANS
 -- --------------------------------------------
@@ -117,16 +117,19 @@ BEGIN
             RSHMS_ROAD_PKG.pr_road_report;
 
         WHEN 14 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 14 is not connected yet.');
+            RSHMS_VEHICLE_PKG.pr_collisions_by_vehicle_type;
 
         WHEN 15 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 15 is not connected yet.');
+            RSHMS_VEHICLE_PKG.pr_vehicles_by_propulsion_type;
 
         WHEN 16 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 16 is not connected yet.');
+            RSHMS_VEHICLE_PKG.pr_collisions_by_journey_purpose;
 
         WHEN 17 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 17 is not connected yet.');
+            RSHMS_VEHICLE_PKG.pr_electric_scooter_collisions;
+         WHEN 104 THEN
+            RSHMS_VEHICLE_PKG.pr_vehicle_report;
+
 
         WHEN 18 THEN
             DBMS_OUTPUT.PUT_LINE('Question 18 is not connected yet.');
