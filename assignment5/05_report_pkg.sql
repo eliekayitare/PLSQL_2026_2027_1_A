@@ -19,24 +19,14 @@ end report_pkg;
 
 create or replace package body report_pkg
 is
-    -- -------------------------------------------
-    -- FUNCTION : tuition_for_credits
-    -- Purpose  : tuition for a number of credits
-    -- Params   : p_credits (IN) number of credits
-    -- Rules    : R10
-    -- -------------------------------------------
+   
     function tuition_for_credits(p_credits in number) return number
     is
     begin
         return p_credits * reg_constants_pkg.c_tuition_per_credit;
     end tuition_for_credits;
 
-    -- -------------------------------------------
-    -- FUNCTION : tuition_for_student
-    -- Purpose  : tuition over the student's Active enrollments
-    -- Params   : p_student_id (IN) the student
-    -- Rules    : R10 (rate applied by tuition_for_credits)
-    -- -------------------------------------------
+    
     function tuition_for_student(p_student_id in number) return number
     is
         v_credits number;
@@ -52,12 +42,7 @@ is
         return tuition_for_credits(v_credits);
     end tuition_for_student;
 
-    -- -------------------------------------------
-    -- PROCEDURE : student_transcript
-    -- Purpose   : prints one line per course, then GPA, credits, tuition
-    -- Params    : p_student_id (IN) the student
-    -- Rules     : R6, R10
-    -- -------------------------------------------
+   
     procedure student_transcript(p_student_id in number)
     is
         cursor c_enrollments is
@@ -113,12 +98,7 @@ is
         dbms_output.put_line('Tuition       : ' || reg_util_pkg.format_rwf(tuition_for_student(p_student_id)));
     end student_transcript;
 
-    -- -------------------------------------------
-    -- PROCEDURE : course_report
-    -- Purpose   : seats left and grade distribution per course
-    -- Params    : p_department (IN) department name, NULL for all
-    -- Rules     : R3, R6
-    -- -------------------------------------------
+  
     procedure course_report(p_department in varchar2 default null)
     is
         cursor c_courses is
