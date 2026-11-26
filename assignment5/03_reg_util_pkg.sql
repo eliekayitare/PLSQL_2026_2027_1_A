@@ -27,12 +27,7 @@ end reg_util_pkg;
 
 create or replace package body reg_util_pkg
 is
-    -- -------------------------------------------
-    -- FUNCTION : letter_grade
-    -- Purpose  : letter grade for a score, NULL for a NULL score
-    -- Params   : p_score (IN) the score
-    -- Rules    : R6
-    -- -------------------------------------------
+  
     function letter_grade(p_score in number) return varchar2
     is
     begin
@@ -46,24 +41,13 @@ is
                end;
     end letter_grade;
 
-    -- -------------------------------------------
-    -- FUNCTION : round_score
-    -- Purpose  : score rounded to the nearest step (0.5)
-    -- Params   : p_score (IN) the score to round
-    -- Rules    : R5
-    -- -------------------------------------------
     function round_score(p_score in number) return number
     is
     begin
         return round(p_score / reg_constants_pkg.c_score_step) * reg_constants_pkg.c_score_step;
     end round_score;
 
-    -- -------------------------------------------
-    -- FUNCTION : student_name (version 1)
-    -- Purpose  : first and last name of a student, or 'Unknown student'
-    -- Params   : p_student_id (IN) the student
-    -- Rules    : none (uses version 2 to build the name)
-    -- -------------------------------------------
+    
     function student_name(p_student_id in number) return varchar2
     is
         v_first_name STUDENTS.first_name%type;
@@ -80,12 +64,6 @@ is
             return 'Unknown student';
     end student_name;
 
-    -- -------------------------------------------
-    -- FUNCTION : student_name (version 2)
-    -- Purpose  : full name built from two parts, trimmed, proper case
-    -- Params   : p_first_name (IN), p_last_name (IN)
-    -- Rules    : none
-    -- -------------------------------------------
     function student_name(p_first_name in varchar2,
                           p_last_name  in varchar2) return varchar2
     is
@@ -93,12 +71,6 @@ is
         return trim(initcap(trim(p_first_name)) || ' ' || initcap(trim(p_last_name)));
     end student_name;
 
-    -- -------------------------------------------
-    -- FUNCTION : seats_left (version 1)
-    -- Purpose  : max_students minus Active enrollments, NULL if no course
-    -- Params   : p_course_id (IN) the course
-    -- Rules    : R3
-    -- -------------------------------------------
     function seats_left(p_course_id in number) return number
     is
         v_max_students COURSES.max_students%type;
@@ -121,12 +93,7 @@ is
             return null;
     end seats_left;
 
-    -- -------------------------------------------
-    -- FUNCTION : seats_left (version 2)
-    -- Purpose  : same as version 1, course found by its code
-    -- Params   : p_course_code (IN) the course code, e.g. 'CS202'
-    -- Rules    : R3 (calculation done by version 1)
-    -- -------------------------------------------
+   
     function seats_left(p_course_code in varchar2) return number
     is
         v_course_id COURSES.course_id%type;
@@ -142,12 +109,7 @@ is
             return null;
     end seats_left;
 
-    -- -------------------------------------------
-    -- FUNCTION : format_rwf
-    -- Purpose  : amount as text, e.g. 'RWF 1,500,000'
-    -- Params   : p_amount (IN) the amount
-    -- Rules    : R10 (display of tuition)
-    -- -------------------------------------------
+  
     function format_rwf(p_amount in number) return varchar2
     is
     begin
