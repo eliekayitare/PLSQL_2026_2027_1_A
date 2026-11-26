@@ -40,12 +40,7 @@ is
     g_session_start   timestamp;
     g_semester        COURSES.semester%type;
 
-    -- -------------------------------------------
-    -- PROCEDURE : log_action (private)
-    -- Purpose   : writes one row to REGISTRAR_LOG
-    -- Params    : p_action, p_student_id, p_course_id, p_details (all IN)
-    -- Rules     : R8, R9
-    -- -------------------------------------------
+    
     procedure log_action(p_action     in REGISTRAR_LOG.action%type,
                          p_student_id in REGISTRAR_LOG.student_id%type,
                          p_course_id  in REGISTRAR_LOG.course_id%type,
@@ -56,12 +51,7 @@ is
         values (REGISTRAR_LOG_SEQ.nextval, p_action, p_student_id, p_course_id, p_details);
     end log_action;
 
-    -- -------------------------------------------
-    -- FUNCTION : can_enroll (private)
-    -- Purpose  : 'OK' or the first failing rule
-    -- Params   : p_student_id (IN), p_course_id (IN)
-    -- Rules    : R1, R2, R3, R4
-    -- -------------------------------------------
+   
     function can_enroll(p_student_id in number,
                         p_course_id  in number) return varchar2
     is
@@ -116,12 +106,7 @@ is
         return 'OK';
     end can_enroll;
 
-    -- -------------------------------------------
-    -- PROCEDURE : enroll_student (version 1, by course ID)
-    -- Purpose   : enrolls a student or rejects with the reason
-    -- Params    : p_student_id (IN), p_course_id (IN), p_message (OUT)
-    -- Rules     : R1-R4 (through can_enroll), R8, R9
-    -- -------------------------------------------
+   
     procedure enroll_student(p_student_id in number,
                              p_course_id  in number,
                              p_message    out varchar2)
@@ -154,12 +139,7 @@ is
         end if;
     end enroll_student;
 
-    -- -------------------------------------------
-    -- PROCEDURE : enroll_student (version 2, by course code)
-    -- Purpose   : finds the course ID and calls version 1
-    -- Params    : p_student_id (IN), p_course_code (IN), p_message (OUT)
-    -- Rules     : R1-R4 and R8 (through version 1), R9
-    -- -------------------------------------------
+   
     procedure enroll_student(p_student_id  in number,
                              p_course_code in varchar2,
                              p_message     out varchar2)
@@ -187,12 +167,7 @@ is
         end if;
     end enroll_student;
 
-    -- -------------------------------------------
-    -- PROCEDURE : record_score
-    -- Purpose   : validates, rounds and saves a score with its grade
-    -- Params    : p_enrollment_id (IN), p_score (IN), p_message (OUT)
-    -- Rules     : R5, R6, R8, R9
-    -- -------------------------------------------
+    
     procedure record_score(p_enrollment_id in number,
                            p_score         in number,
                            p_message       out varchar2)
@@ -249,12 +224,7 @@ is
         end if;
     end record_score;
 
-    -- -------------------------------------------
-    -- PROCEDURE : recalculate_gpa
-    -- Purpose   : recalculates and saves a student's GPA
-    -- Params    : p_student_id (IN), p_old_gpa (OUT), p_new_gpa (OUT)
-    -- Rules     : R7, R8, R9
-    -- -------------------------------------------
+   
     procedure recalculate_gpa(p_student_id in number,
                               p_old_gpa    out number,
                               p_new_gpa    out number)
@@ -297,12 +267,8 @@ is
             p_new_gpa := null;
     end recalculate_gpa;
 
-    -- -------------------------------------------
-    -- PROCEDURE : print_session_summary
-    -- Purpose   : prints the session counters and start time
-    -- Params    : none
-    -- Rules     : none (reads package state only)
-    -- -------------------------------------------
+   
+  
     procedure print_session_summary
     is
     begin
@@ -314,12 +280,7 @@ is
         dbms_output.put_line('GPA updates     : ' || g_gpa_updated);
     end print_session_summary;
 
-    -- -------------------------------------------
-    -- PROCEDURE : reset_session
-    -- Purpose   : sets all session counters back to zero
-    -- Params    : none
-    -- Rules     : none (changes package state only)
-    -- -------------------------------------------
+    
     procedure reset_session
     is
     begin
