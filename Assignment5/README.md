@@ -4,7 +4,7 @@
 **Branch:** 29185_Irakoze_Nicole_Promesse_Assignment5
 **Database:** Oracle XEPDB1, user `lecturer`
 
-> Status: Phases 0, 1, 2, 3 and 4 done. Phase 5 will be added as the project progresses.
+> Status: Phases 0-5 done.
 
 ---
 
@@ -246,6 +246,117 @@ commits or rolls back (R9), and it contains no fixed rule value: the rate and th
 
 ---
 
+## Phase 5 - Integration Test and Package Management
+
+### 5.1 Integration test - `06_integration_test.sql`
+
+The script prepares the test conditions (student 1049 `Suspended`, course 115 `max_students` 3), runs
+P1-P12 in one transaction, prints the session summary, then runs `ROLLBACK` and proves with SQL that
+`ENROLLMENTS` and `REGISTRAR_LOG` are back to their earlier state. The enrollment created in P1 is found
+with SQL. Order of the end of the script: P12, `ROLLBACK`, P15, the summary again (README question 3),
+and only then P13 (`reset_session`), so that question 3 can be answered from non-zero counters.
+P14 (the call of the private `can_enroll` from outside) is commented out in the file after the screenshot.
+
+| Test | Call | Expected | Actual result on my database |
+|---|---|---|---|
+| P1 | `enroll_student(1010, 103, ...)` | Enrolled | `Enrolled: Jack Anderson in CS202 (Fall 2024)` |
+| P2 | `enroll_student(1001, 'CS101', ...)` | Rejected: ALREADY ENROLLED | `Rejected: ALREADY ENROLLED` |
+| P3 | `enroll_student(1016, 'CS501', ...)` | Rejected: GPA TOO LOW | `Rejected: GPA TOO LOW` |
+| P4 | `enroll_student(1049, 104, ...)` | Rejected: STUDENT NOT ACTIVE | `Rejected: STUDENT NOT ACTIVE` |
+| P5 | `enroll_student(1020, 'ENG101', ...)` | Rejected: COURSE FULL | `Rejected: COURSE FULL` |
+| P6 | `enroll_student(1030, 'XX999', ...)` | Rejected: COURSE NOT FOUND | `Rejected: COURSE NOT FOUND` |
+| P7 | `seats_left(103)` and `seats_left('CS202')` | Both return 14 | Both return **15** (see note) |
+| P8 | `record_score(P1 enrollment, 87.3, ...)` | Score saved: 87.5 (B) | `Score saved: 87.5 (B)` |
+| P9 | `record_score(5, 105, ...)` | Rejected, score unchanged | `Rejected: score must be between 0 and 100 (score unchanged)`; the score of enrollment 5 was 80 before and after |
+| P10 | `recalculate_gpa(1010, ...)` | 2.80 -> 3.05 | 2.80 -> **3.50** (see note) |
+| P11 | `tuition_for_student(1001)` and `(1010)` | RWF 2,100,000 and RWF 1,500,000 | RWF 2,100,000 and RWF **450,000** (see note) |
+| P12 | `print_session_summary` | Enrolled 1, Rejected 5, Scores saved 1, Scores rejected 1, GPA updates 1 | Enrolled 1, Rejected 5, Scores saved 1, Scores rejected 1, GPA updates 1 |
+| P13 | `reset_session`, then summary | All counters 0 | All counters 0 |
+| P14 | `registrar_pkg.can_enroll(1010, 103)` from outside | Compilation error PLS-00302 | `PLS-00302: component 'CAN_ENROLL' must be declared` (followed by `PL/SQL: Statement ignored`): the function is private, so Oracle rejects the call at compile time |
+| P15 | After `ROLLBACK` | 75 enrollments, no test rows in `REGISTRAR_LOG` | **70** enrollments before the test and **70** after the `ROLLBACK` (expected 75, see note); no test rows in `REGISTRAR_LOG`; student 1049 `Active`; course 115 `max_students` 35 |
+
+**Note about the data.** On my database `ENROLLMENTS` contains **70 rows, not 75**, and student 1010 has no
+enrollment before P1. The tests that depend on the lab data therefore show different numbers, while the logic
+of the packages is the same:
+
+- **P7:** course CS202 has one seat less taken than in the assignment's data, so 15 seats are left instead of 14.
+- **P10:** the only graded score of student 1010 is the 87.5 saved in P8, so the GPA is 87.5 / 25 = 3.50 (R7) and not 3.05.
+- **P11:** student 1010 has only the new enrollment in CS202 (3 credits), so the tuition is 3 x 150,000 = RWF 450,000.
+- **P15:** the test proves that the `ROLLBACK` restores the table exactly: 70 enrollments before and 70 after, with no test row left in `REGISTRAR_LOG`. The absolute number is 70 on my database.
+
+### 5.2 Package management - `07_package_management.sql`
+
+Script for the database administrator. It must run after `06_integration_test.sql`.
+
+| Part | What it does |
+|---|---|
+| 5.2a | Lists the four packages (specification and body) from `USER_OBJECTS` with the status and the number of source lines from `USER_SOURCE` |
+| 5.2b | Shows from `USER_DEPENDENCIES` which packages depend on `reg_constants_pkg` and `reg_util_pkg` |
+| 5.2c | `ALTER PACKAGE registrar_pkg COMPILE BODY`, then shows that it is still `VALID` |
+| 5.2d | Shows from `USER_DEPENDENCIES` that no package uses the old standalone routines (expected: no rows) |
+| 5.2e | Drops the 12 old Assignment 4 routines, one by one, and only if no package uses them |
+| 5.2f | Lists `USER_OBJECTS` again (functions, procedures and packages) |
+| Extra | `ALTER PACKAGE reg_util_pkg COMPILE BODY`, then shows that `registrar_pkg` and `report_pkg` stay `VALID` (for README question 4) |
+
+The 12 routines that are dropped are `FN_CAN_ENROLL`, `FN_LETTER_GRADE`, `FN_SEATS_LEFT`, `FN_STUDENT_AVERAGE`,
+`FN_STUDENT_NAME`, `PR_COURSE_REPORT`, `PR_ENROLL_STUDENT`, `PR_LOG_ACTION`, `PR_RECALCULATE_ALL_GPAS`,
+`PR_RECALCULATE_GPA`, `PR_RECORD_SCORE` and `PR_ROUND_SCORE`. The four routines of earlier exercises
+(`FUNC_EMPLOYEE_DETAILS`, `FUNC_GREETINGS`, `DISPLAY_EMPLOYEES`, `PROC_SAL_CATEGORY`) are not part of the module
+and stay. The drop block checks `USER_DEPENDENCIES` for every routine, so it also works on a database where
+the old routines do not exist.
+
+**Results of 5.2**
+
+| Package | Specification (lines) | Body (lines) | Status |
+|---|---|---|---|
+| `REG_CONSTANTS_PKG` | 31 | none (no body) | VALID |
+| `REG_UTIL_PKG` | 24 | 98 | VALID, VALID |
+| `REGISTRAR_PKG` | 23 | 276 | VALID, VALID |
+| `REPORT_PKG` | 11 | 135 | VALID, VALID |
+
+- **5.2b:** `reg_constants_pkg` is used by the bodies of `REGISTRAR_PKG`, `REG_UTIL_PKG` and `REPORT_PKG`, and `reg_util_pkg` by the bodies of `REGISTRAR_PKG` and `REPORT_PKG` (5 rows).
+- **5.2c:** `ALTER PACKAGE registrar_pkg COMPILE BODY` printed `Package REGISTRAR_PKG altered.`, and the specification and the body are still `VALID`.
+- **5.2d:** `0 rows selected`: no package uses any of the 12 old routines, so they can be dropped.
+- **5.2e and 5.2f:** the drop block completed. Before it the schema had 16 standalone routines (Phase 0.2c). After it the list shows 11 objects: the 4 routines of earlier exercises (`FUNC_EMPLOYEE_DETAILS`, `FUNC_GREETINGS`, `DISPLAY_EMPLOYEES`, `PROC_SAL_CATEGORY`) and the 7 package objects (4 specifications and 3 bodies), all `VALID`. The 12 old Registrar routines are gone.
+- **Extra check:** `ALTER PACKAGE reg_util_pkg COMPILE BODY` ran without error (`Package REG_UTIL_PKG altered.`).
+
+---
+
+## Package dependencies
+
+```
+reg_constants_pkg   (specification only: constants, uses nothing)
+      ^        ^        ^
+      |        |        |
+reg_util_pkg   |        |      uses reg_constants_pkg
+      ^   ^    |        |
+      |   |    |        |
+      |   +--- registrar_pkg    uses reg_constants_pkg and reg_util_pkg
+      |            |
+      +---------- report_pkg    uses reg_constants_pkg and reg_util_pkg (not registrar_pkg)
+```
+
+| Package | Uses (packages) | Tables and sequence |
+|---|---|---|
+| `reg_constants_pkg` | none | none |
+| `reg_util_pkg` | `reg_constants_pkg` | reads `STUDENTS`, `COURSES`, `ENROLLMENTS` |
+| `registrar_pkg` | `reg_constants_pkg`, `reg_util_pkg` | reads and writes `STUDENTS`, `ENROLLMENTS`, `REGISTRAR_LOG`; reads `COURSES`; uses `REGISTRAR_LOG_SEQ` |
+| `report_pkg` | `reg_constants_pkg`, `reg_util_pkg` | reads `STUDENTS`, `COURSES`, `ENROLLMENTS` |
+
+Compile order: `reg_constants_pkg`, `reg_util_pkg`, then `registrar_pkg` and `report_pkg` (this is also the
+order of the script numbers 02-05). No package depends on `registrar_pkg`, so changing it affects nobody.
+
+## Public and private elements
+
+| Package | Public (specification) | Private (body only) and why |
+|---|---|---|
+| `reg_constants_pkg` | All constants (`c_...`) | Nothing: it has no body. Every constant must be readable by the other three packages. |
+| `reg_util_pkg` | `letter_grade`, `round_score`, `student_name` (2), `seats_left` (2), `format_rwf` | Nothing. All seven functions are needed by other packages or by SQL, and they only read data. |
+| `registrar_pkg` | `enroll_student` (2), `record_score`, `recalculate_gpa`, `print_session_summary`, `reset_session` | `can_enroll`, `log_action`, `reject_enrollment`, the five counters, `v_session_start`, `v_semester`. They protect the rules, the log and the counters from being used or changed outside the package (details in Phase 3.2). |
+| `report_pkg` | `tuition_for_credits`, `tuition_for_student`, `student_transcript`, `course_report` | Nothing. The cursors and counters are local to their procedures. |
+
+---
+
 ## README questions
 
 **1. Why does `reg_constants_pkg` have no body, and what would have to be recompiled if the tuition rate changed next year?**
@@ -276,6 +387,31 @@ compiled, and it does not run again on later calls in the same session.
   started at zero and a new start time was recorded, because every session has its own copy of the
   package state.
 
+**3. After the ROLLBACK, `print_session_summary` was run again (before `reset_session`). Why did the counters go back, or not go back, to their earlier values?**
+
+The counters did **not** go back. After the `ROLLBACK` the summary still showed `Enrolled 1, Rejected 5,
+Scores saved 1, Scores rejected 1, GPA updates 1`, although the table `ENROLLMENTS` was back to 70 rows and
+`REGISTRAR_LOG` had no test rows. A `ROLLBACK` only undoes changes made to database tables in the current
+transaction (the `INSERT`, `UPDATE` and the log rows). The counters are private variables of `registrar_pkg`. They
+live in the memory of the session, not in a table, so the database does not know about them and the
+transaction cannot undo them. They keep their values until `reset_session` is called or the session ends (and
+a new session starts with zero, see question 2). That is why the summary counts what the session *did*, not
+what was finally kept in the database. After `reset_session` (P13) all counters were 0.
+
+**4. Why does changing a package body not force the objects that call the package to be recompiled, while changing its specification can?**
+
+The callers depend on the **specification**, because it is the interface: the names of the routines, their
+parameters, modes and data types, and the constants. A caller is compiled against that interface only and
+never against the code in the body. When only the body changes (a better query, a fixed bug, a new private
+routine), the interface is the same, so Oracle does not need to invalidate the callers: they stay `VALID`
+and call the new code at once. When the specification changes (a parameter added or changed, a routine
+removed, a constant changed or added), the interface that the callers were compiled against is different. Oracle
+therefore marks the dependent objects `INVALID`, and they are recompiled automatically on their next use or
+with `ALTER ... COMPILE`. This is also why `reg_constants_pkg`, which has only a specification, invalidates
+`reg_util_pkg`, `registrar_pkg` and `report_pkg` when a constant such as the tuition rate is changed. One more
+effect: recompiling a body (or a specification) discards the package state of open sessions, so the
+counters of `registrar_pkg` start again from zero. In 07 I recompiled the body of `registrar_pkg` (5.2c: the specification and the body stayed `VALID`) and the body of `reg_util_pkg` (`Package REG_UTIL_PKG altered.`) without any error.
+
 ---
 
 ## Lessons learned
@@ -290,6 +426,10 @@ compiled, and it does not run again on later calls in the same session.
 - Having the code-version of `enroll_student` call the id-version, and having one private `reject_enrollment`, keeps each rule and each message in one place.
 - A cursor FOR loop is the shortest way to read all rows; an explicit cursor (OPEN, FETCH, CLOSE) gives more control, and a cursor with a parameter lets one inner cursor be reused for each outer row.
 - Reports built on `reg_util_pkg.letter_grade` and `seats_left` give the same numbers as the plain SQL baseline, which proves the packaged rules are the same as the SQL rules.
+- An integration test must run in one transaction and end with `ROLLBACK`, so the database is left as it was found. The test must also prove it: the row counts before and after are equal and no test row stays in the log.
+- Package variables are not part of the transaction. A `ROLLBACK` restores the tables but not the session counters.
+- A package body can be recompiled without touching its callers, but a changed specification invalidates them. Keeping the specification small and stable makes maintenance easier.
+- Before dropping old objects, `USER_DEPENDENCIES` shows whether anything still uses them, so the cleanup is safe.
 
 ## Challenges faced
 - The Script Output was too long for one screenshot, so in Phase 0 each query was run separately and captured from its own result.
@@ -299,3 +439,7 @@ compiled, and it does not run again on later calls in the same session.
 - The `loaded` message of the initialization section only appears on the first call of a session, so the test had to be arranged (first call, second call, then a new session) to show it.
 - R9 forbids `COMMIT` inside the package, so every test had to end with a `ROLLBACK` by the caller to leave the data unchanged.
 - In Phase 4 the tuition query returned a very wide name column, so every row wrapped in the Script Output window; `COLUMN ... FORMAT` fixes the width of the columns.
+- My database holds 70 enrollments instead of the 75 of the assignment, so the expected values of P7, P10, P11 and P15 depend on data I do not have. I recorded the real results, explained the cause and showed that the logic is correct (for example P15: 70 before and 70 after the `ROLLBACK`).
+- The output of the drop block in 07 (5.2e) was long, so the `Dropped ...` lines scrolled out of the screenshot. The list of objects after the cleanup (16 routines before, 4 after) shows that the 12 old routines are gone.
+- When the test was run in separate parts, the substitution variables were lost between parts and a second run of P1-P12 in the same session doubled the session counters. Running the whole script once from a clean state solved it.
+- The test table runs P13 before P15, but README question 3 needs the summary after the `ROLLBACK` and before `reset_session`. I ran P13 after the question-3 summary, which does not change any data.

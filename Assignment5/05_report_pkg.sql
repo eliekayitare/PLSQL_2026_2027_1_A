@@ -8,7 +8,6 @@
 -- ===========================================
 SET SERVEROUTPUT ON
 
--- ---------- SPECIFICATION ----------
 CREATE OR REPLACE PACKAGE report_pkg AS
 
   FUNCTION tuition_for_credits (p_credits IN NUMBER) RETURN NUMBER;
@@ -22,7 +21,6 @@ CREATE OR REPLACE PACKAGE report_pkg AS
 END report_pkg;
 /
 
--- ---------- BODY ----------
 CREATE OR REPLACE PACKAGE BODY report_pkg AS
 
   -- tuition_for_credits: credits * tuition rate (R10). Reads the rate from
@@ -168,7 +166,6 @@ FROM   user_objects
 WHERE  object_name = 'REPORT_PKG'
 ORDER BY object_type;
 
--- ---------- 4.1 TUITION vs PHASE 0 BASELINE ----------
 PROMPT === 4.1 Tuition with report_pkg (compare with Phase 0.2a) ===
 SELECT s.student_id,
        reg_util_pkg.student_name(s.student_id)           AS full_name,
@@ -178,7 +175,6 @@ FROM   students s
 WHERE  s.student_id BETWEEN 1001 AND 1010
 ORDER BY s.student_id;
 
--- ---------- 4.2 TRANSCRIPTS ----------
 PROMPT === 4.2 Transcripts ===
 BEGIN
   report_pkg.student_transcript(1001);
@@ -187,7 +183,6 @@ BEGIN
 END;
 /
 
--- ---------- 4.3 COURSE REPORT ----------
 PROMPT === 4.3 Course report, Computer Science (compare with Phase 0.2b) ===
 BEGIN
   report_pkg.course_report('Computer Science');
