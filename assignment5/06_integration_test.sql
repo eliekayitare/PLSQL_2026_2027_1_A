@@ -88,13 +88,6 @@ where log_id > :v_max_log
 group by action
 order by action;
 
--- P14: remove the "--" once, run it, take the screenshot (PLS-00302), then put the "--" back
--- declare
---     v_result varchar2(30);
--- begin
---     v_result := registrar_pkg.can_enroll(1010, 103);
--- end;
--- /
 
 rollback;
 
