@@ -1,4 +1,11 @@
-
+-- ===========================================
+-- TRIGGER : trg_students_validate
+-- Table : Students
+-- Timing : BEFORE | Level: ROW
+-- Events : INSERT OR UPDATE OF first_name, last_name, etc
+-- Rules : R1
+-- Author : MUGISHA INTWALI Prince | ID: 20253SEN036
+-- ===========================================
 
 CREATE OR REPLACE TRIGGER trg_students_validate
 BEFORE INSERT OR UPDATE ON students
@@ -47,6 +54,14 @@ END;
 /
 
 
+-- ===========================================
+-- TRIGGER : trg_enrollments_before_insert
+-- Table : Enrollments
+-- Timing : BEFORE | Level: ROW
+-- Events : INSERT OF Enrollments
+-- Rules : R2, R3, R11
+-- Author : MUGISHA INTWALI Prince | ID: 20253SEN036
+-- ===========================================
 
 CREATE OR REPLACE TRIGGER trg_enrollments_before_insert
 BEFORE INSERT ON enrollments
@@ -98,6 +113,122 @@ BEGIN
             'Student GPA is ' || v_student_gpa ||
             '; minimum GPA for ' || v_course_code || ' is 3.0'
         );
+
+    END IF;
+
+END;
+/
+
+
+-- ===========================================
+-- TRIGGER : trg_enrollments_score
+-- Table : Enrollments
+-- Timing : BEFORE | Level: ROW
+-- Events : INSERT OR UPDATE OF SCORE, gpa, ENROLLMENTS
+-- Rules : R5, R6
+-- Author : MUGISHA INTWALI Prince | ID: 20253SEN036
+-- ===========================================
+
+CREATE OR REPLACE TRIGGER trg_enrollments_score
+BEFORE INSERT OR UPDATE OF score, grade ON enrollments
+FOR EACH ROW
+BEGIN
+
+    -- Reject grade changes without score changes
+    IF UPDATING('GRADE') AND NOT UPDATING('SCORE') THEN
+
+        trg_support_pkg.raise_error(
+            trg_support_pkg.c_err_grade_change,
+            'Grade cannot be changed without changing the score'
+        );
+
+    END IF;
+
+    -- Validate score when provided
+    IF :NEW.score IS NOT NULL THEN
+
+        -- Reject scores outside the permitted range
+        IF :NEW.score < 0 OR :NEW.score > 100 THEN
+
+            trg_support_pkg.raise_error(
+                trg_support_pkg.c_err_invalid_score,
+                'Score must be between 0 and 100'
+            );
+
+        END IF;
+
+        -- R5: Round score
+        :NEW.score := reg_util_pkg.round_score(:NEW.score);
+
+        -- R6: Calculate correct grade
+        :NEW.grade := reg_util_pkg.letter_grade(:NEW.score);
+
+    ELSE
+        :NEW.grade := NULL;
+
+    END IF;
+
+END;
+/
+
+
+-- ===========================================
+-- TRIGGER : trg_courses_protect
+-- Table : Coourses
+-- Timing : BEFORE | Level: ROW
+-- Events : INSERT OR UPDATE OF max_students
+-- Rules : R5, R6
+-- Author : MUGISHA INTWALI Prince | ID: 20253SEN036
+-- ===========================================
+
+CREATE OR REPLACE TRIGGER trg_courses_protect
+BEFORE DELETE OR UPDATE OF max_students ON courses
+FOR EACH ROW
+DECLARE
+    v_enrollment_count NUMBER;
+BEGIN
+
+    -- Handle course deletion
+    IF DELETING THEN
+
+        SELECT COUNT(*)
+        INTO v_enrollment_count
+        FROM enrollments
+        WHERE course_id = :OLD.course_id;
+
+        IF v_enrollment_count > 0 THEN
+
+            trg_support_pkg.raise_error(
+                trg_support_pkg.c_err_course_in_use,
+                'Cannot delete course ' || :OLD.course_code ||
+                ' because it has ' || v_enrollment_count ||
+                ' enrollment(s)'
+            );
+
+        END IF;
+
+    END IF;
+
+    -- Handle maximum capacity updates
+    IF UPDATING('MAX_STUDENTS') THEN
+
+        SELECT COUNT(*)
+        INTO v_enrollment_count
+        FROM enrollments
+        WHERE course_id = :OLD.course_id
+          AND UPPER(status) = 'ACTIVE';
+
+        IF :NEW.max_students < v_enrollment_count THEN
+
+            trg_support_pkg.raise_error(
+                trg_support_pkg.c_err_capacity_too_low,
+                'Course ' || :OLD.course_code ||
+                ' has ' || v_enrollment_count ||
+                ' Active enrollments; new capacity is ' ||
+                :NEW.max_students
+            );
+
+        END IF;
 
     END IF;
 

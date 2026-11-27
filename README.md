@@ -99,10 +99,30 @@ END;
 
 Phase 2: Row-Level Validation Triggers, BEFORE
 
-trg_students_validate
+1. trg_students_validate
 Requirement: Clean names and email, provide a default status, and reject invalid email addresses or statuses using error -20101.
 
-trg_enrollments_before_insert
+Testing
+INSERT INTO students (
+    student_id,
+    first_name,
+    last_name,
+    email,
+    status
+)
+VALUES (
+    999,
+    '  pRINCE  ',
+    '  mUGISHA  ',
+    ' PRINCE@GMAIL.COM ',
+    NULL
+);
+
+Checking the table
+SELECT * FROM STUDENTS
+WHERE STUDENT_ID = 999;
+
+2. trg_enrollments_before_insert
 Requirement:
 
 When a new enrollment is inserted:
@@ -113,4 +133,46 @@ When a new enrollment is inserted:
 5. Reject students who are not Active (-20102).
 6. Reject students with GPA below 3.0 enrolling in a 500-level course (-20109).
 
+3. trg_enrollments_score
+This trigger is particularly important because it maintains data consistency between score and grade.
+
+Requirement:
+- Reject a grade change without a score change (-20105).
+- Reject scores outside 0–100 (-20104).
+- Round the score using reg_util_pkg.round_score.
+- Calculate the grade using reg_util_pkg.letter_grade.
+
+4. trg_courses_protect
+This trigger protects courses from two dangerous operations.
+
+Requirement 1: Prevent deleting a course that has enrollments (-20106).
+
+Requirement 2: Prevent reducing max_students below the current number of Active enrollments (-20107).
+
+Different testing
+
+--Invalid score
+UPDATE enrollments
+SET score = 105
+WHERE enrollment_id = 1001;
+
+--Grade independate upgrade
+UPDATE enrollments
+SET grade = 'A'
+WHERE enrollment_id = 1001;
+
+--Course capacity protectioon
+UPDATE courses
+SET max_students = 1
+WHERE course_id = 201;
+
+--Course deletion protection
+DELETE FROM courses
+WHERE course_id = 201;
+
+
+Phase 3: Audit, Cascade and Statement-Level Triggers
+
+1. trg_enrollments_audit
+Objective: Every time an enrollment is inserted, updated, or deleted, record the operation in ENROLLMENT_AUDIT.
 
