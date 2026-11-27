@@ -176,3 +176,45 @@ Phase 3: Audit, Cascade and Statement-Level Triggers
 1. trg_enrollments_audit
 Objective: Every time an enrollment is inserted, updated, or deleted, record the operation in ENROLLMENT_AUDIT.
 
+2. trg_students_status_cascade
+Objective: When a student's status changes from Active to another status, automatically change all their Active enrollments to Dropped.
+
+There is one special requirement, I used a WHEN clause.
+
+3. trg_enrollments_capacity
+Objective: After an INSERT or UPDATE of enrollment status has finished, check whether any course has more Active enrollments than its max_students.
+
+If a course exceeds its capacity, raise error -20103 and undo the entire SQL statement.
+
+4. trg_enrollments_maintenance
+Objective: Prevent any INSERT, UPDATE or DELETE on ENROLLMENTS while maintenance mode is enabled.
+
+You already implemented maintenance mode in trg_support_pkg.
+
+The mutating table
+
+testing code
+INSERT INTO enrollments (
+    enrollment_id,
+    student_id,
+    course_id,
+    enrollment_date,
+    status
+)
+SELECT
+    9000 + s.student_id,
+    s.student_id,
+    201,
+    SYSDATE,
+    'Active'
+FROM students s
+WHERE s.status = 'Active'
+  AND s.student_id IN (1001, 1002, 1003);
+
+
+While Oracle is processing the INSERT statement, the ENROLLMENTS table is considered mutating.
+A row-level trigger cannot safely query the same table that is currently being modified.
+In other words Oracle starts inserting an enrollment, the row-level trigger executes, the trigger attempts to SELECT from ENROLLMENTS, Oracle detects that the table is mutating Oracle raises ORA-04091.
+This restriction protects data consistency.
+
+While the row level trigger excutes at every row the statement level triggers executes after the entire SQL statement finishes at that point, Oracle allows the trigger to query ENROLLMENTS after the modification is complited.
