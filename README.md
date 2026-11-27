@@ -218,3 +218,13 @@ In other words Oracle starts inserting an enrollment, the row-level trigger exec
 This restriction protects data consistency.
 
 While the row level trigger excutes at every row the statement level triggers executes after the entire SQL statement finishes at that point, Oracle allows the trigger to query ENROLLMENTS after the modification is complited.
+
+
+
+Phase 4: Audit Report
+
+testing the audit procedure
+BEGIN
+    report_pkg.audit_report;
+END;
+/
