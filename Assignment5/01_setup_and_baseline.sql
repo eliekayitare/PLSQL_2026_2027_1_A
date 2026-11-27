@@ -19,9 +19,14 @@ SET SERVEROUTPUT ON
 -- the script is safe to run on a database that
 -- already has Assignment 4 objects.
 
+DECLARE
+    v_count NUMBER;
 BEGIN
     -- Create table if it does not exist
-    IF NOT EXISTS (SELECT 1 FROM user_tables WHERE table_name = 'REGISTRAR_LOG') THEN
+    SELECT COUNT(*) INTO v_count
+      FROM user_tables WHERE table_name = 'REGISTRAR_LOG';
+
+    IF v_count = 0 THEN
         EXECUTE IMMEDIATE '
             CREATE TABLE registrar_log (
                 log_id      NUMBER         PRIMARY KEY,
@@ -41,7 +46,10 @@ BEGIN
     END IF;
 
     -- Create sequence if it does not exist
-    IF NOT EXISTS (SELECT 1 FROM user_sequences WHERE sequence_name = 'REGISTRAR_LOG_SEQ') THEN
+    SELECT COUNT(*) INTO v_count
+      FROM user_sequences WHERE sequence_name = 'REGISTRAR_LOG_SEQ';
+
+    IF v_count = 0 THEN
         EXECUTE IMMEDIATE 'CREATE SEQUENCE registrar_log_seq START WITH 1 INCREMENT BY 1';
         DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG_SEQ created.');
     ELSE
