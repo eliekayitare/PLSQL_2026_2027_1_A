@@ -4,7 +4,7 @@
 **Branch:** 29185_Irakoze_Nicole_Promesse_assignment6
 **Database:** Oracle XEPDB1, user `lecturer`
 
-> Status: Phases 0 and 1 done. Phases 2-5 will be added as the project progresses.
+> Status: Phases 0, 1, 2 and 3 done. Phases 4-5 will be added as the project progresses.
 
 The Registrar Module of Assignments 4 and 5 only protects the data when people use it. This project moves
 the rules into the database with triggers, so they hold even when someone changes `ENROLLMENTS` or
@@ -103,6 +103,98 @@ errors through it, so all messages have the same format and no trigger types an 
 - The query that calls `reg_util_pkg.letter_grade` and `round_score` ran without an error. Its result row is wider than the screenshot, so its values are not visible
   there; both functions were tested in Assignment 5 and the triggers will use them in Phase 2.
 
+## Phase 2 - Validation triggers
+
+**Script:** `03_validation_triggers.sql`
+
+Four BEFORE row-level triggers clean and check the data before it is written. All errors go through `trg_support_pkg.raise_error` with a constant,
+and no trigger contains a `COMMIT` or a `ROLLBACK`. Each trigger starts with a comment header (purpose, table, timing, level, events, rules, author).
+
+| Trigger | Table and events | Rules | What it does |
+|---|---|---|---|
+| `trg_students_validate` | `STUDENTS`, INSERT OR UPDATE | R1 | `INITCAP` on the names (after `TRIM`), `LOWER` on the e-mail, missing status becomes Active; rejects a status outside Active, Inactive, Suspended, Graduated and an e-mail without `@` and a dot after it (-20101) |
+| `trg_enrollments_before_insert` | `ENROLLMENTS`, INSERT | R2, R3, R11 | Date defaults to `SYSDATE`, status to Active; rejects a student who is not Active (-20102) and a 500-level course for a GPA below 3.0 (-20109) |
+| `trg_enrollments_score` | `ENROLLMENTS`, INSERT OR UPDATE OF score, grade | R5, R6 | Rejects a score outside 0 to 100 (-20104), rounds it to 0.5, derives the grade; rejects a change of the grade alone (-20105) |
+| `trg_courses_protect` | `COURSES`, DELETE OR UPDATE OF max_students | R9 | Rejects the delete of a course with enrollments (-20106) and a capacity below the number of Active enrollments (-20107) |
+
+**Design decisions**
+- A row-level trigger may not read or change its own table (ORA-04091). The two `ENROLLMENTS` triggers read only `STUDENTS` and `COURSES`; `trg_courses_protect` reads `ENROLLMENTS`.
+- The student status, the GPA and the course code are read with one query. If the student or the course does not exist, the query finds nothing and the foreign keys reject the row.
+- The 500-level test takes the number from the course code with `REGEXP_SUBSTR` and compares it with `reg_constants_pkg.c_advanced_level`; 500 and 3.0 are never typed in the trigger.
+- `UPDATING('GRADE') AND NOT UPDATING('SCORE')` tells a change of the grade alone from a change of the score. The grade is always derived from the score with `reg_util_pkg.letter_grade`, and the score is rounded with `reg_util_pkg.round_score`.
+- `trg_enrollments_before_insert` and `trg_enrollments_score` both fire BEFORE INSERT on `ENROLLMENTS`. Their order is not defined and does not matter, because they use different columns.
+
+**Dependencies:** `trg_support_pkg` (Phase 1), `reg_constants_pkg` and `reg_util_pkg` (Assignment 5).
+
+**Test results** (plain SQL, uncommitted, undone by one `ROLLBACK` at the end of part C)
+
+| Test | Rule | Result |
+|---|---|---|
+| Compile | - | All four triggers compiled, `No errors.` four times, `ENABLED` in `USER_TRIGGERS` |
+| G2 | R1 | `' jane '`, `' DOE'`, `'Jane.Doe@Email.com'` stored as Jane, Doe, jane.doe@email.com, status Active |
+| G3 | R1 | PASS, ORA-20101, e-mail jane.doe-at-email is not valid |
+| G4 | R1 | PASS, ORA-20101, status Expelled is not allowed |
+| G5 | R2 | Enrollment 76 got today's date and status Active |
+| G6 | R11 | PASS, ORA-20109, CS501 needs a GPA of at least 3, the student has 2.7 |
+| G8 | R3 | PASS, ORA-20102, student 1049 has status Suspended |
+| G12 | R5 | Score 87.3 became 87.5, grade B |
+| G13 | R5 | PASS, ORA-20104, score 105 is not between 0 and 100 |
+| G14 | R6 | PASS, ORA-20105, enrollment 5: change the score instead |
+| G15 | R9 | PASS, ORA-20106, CS101 still has 9 enrollment(s) |
+| Rollback | - | 70 enrollments, 50 students, 35 seats for course 115, student 1049 Active |
+
+The result lines of G1, G9 and G11 scrolled out of the two screenshots of part C (for G11 only the error stack of `trg_courses_protect` is visible).
+They are repeated in the Go-Live test of Phase 5.
+
+---
+
+## Phase 3 - Audit, cascade and statement-level triggers
+
+**Script:** `04_audit_cascade_triggers.sql`
+
+| Trigger | Timing, level and events | Rules | What it does |
+|---|---|---|---|
+| `trg_enrollments_audit` | AFTER, ROW; INSERT OR UPDATE OR DELETE on `ENROLLMENTS` | R7 | One row in `ENROLLMENT_AUDIT` per changed enrollment: action `I`, `U` or `D`, old and new status, score and grade; user and time come from the table defaults |
+| `trg_students_status_cascade` | AFTER, ROW, WHEN; UPDATE OF status on `STUDENTS` | R8 | Runs only when a student changes from Active to another status; sets the Active enrollments to Dropped and prints the number with `SQL%ROWCOUNT` |
+| `trg_enrollments_capacity` | AFTER, STATEMENT; INSERT OR UPDATE OF status on `ENROLLMENTS` | R4 | One `GROUP BY` / `HAVING` query after the statement; a course with more Active enrollments than `max_students` raises -20103 and the whole statement is undone |
+| `trg_enrollments_maintenance` | BEFORE, STATEMENT; INSERT OR UPDATE OR DELETE on `ENROLLMENTS` | R10 | Rejects the statement with -20108 while `trg_support_pkg.is_maintenance_mode` is TRUE |
+
+**Design decisions**
+- The audit trigger is AFTER ROW, so a change is audited only after the other triggers and the constraints accepted it. `INSERTING`, `UPDATING` and `DELETING` set the action, and `COALESCE(:NEW, :OLD)` finds the keys of a deleted row.
+- A `WHEN` clause accepts only SQL, so the status literals are written there; the body of the cascade trigger uses `reg_constants_pkg.c_enroll_active`.
+- The cascade updates `ENROLLMENTS`, so it fires the audit trigger (one `U` row per dropped enrollment) and the capacity trigger.
+- The capacity check is statement level because `ENROLLMENTS` is no longer mutating there. The loop stops at the first course found, because `raise_error` ends the statement. The baseline (0.2b) found no course over capacity, so old rows are not blocked.
+- The maintenance rule is about the statement, not a row: it is checked once, before any row is touched, and also when the statement would change no row.
+
+**Dependencies:** `trg_support_pkg` (error codes, `is_maintenance_mode`), `reg_constants_pkg`, `ENROLLMENT_AUDIT` and `ENROLLMENT_AUDIT_SEQ` (Phase 0).
+
+**Test results** (plain SQL, uncommitted, undone by `ROLLBACK`)
+
+| Test | Rule | Result |
+|---|---|---|
+| Compile | - | All four triggers compiled, `No errors.` four times, `ENABLED` |
+| Audit | R7 | Enrollment 76 inserted, updated (score 87.5, grade B) and deleted gave the rows `I`, `U`, `D`, all by `LECTURER`; the `D` row keeps the old values 87.5 and B |
+| G7 | R8 | Student 1049 set to Suspended: `1 enrollment(s) set to Dropped` (enrollment 59, course 104); the audit table has the `U` row Active to Dropped |
+| G10 | R4 | PASS, ORA-20103, ENG101 has 4 Active enrollments for 3 seats |
+| G16 | R10 | PASS, ORA-20108, ENROLLMENTS cannot be changed now |
+| Question 1, row trigger | R4 | ORA-04091: table LECTURER.ENROLLMENTS is mutating |
+| Question 1, statement trigger | R4 | PASS, ORA-20103, ENG101 has 5 Active enrollments for 3 seats; 70 enrollments before and after |
+
+The last query of part C (70 enrollments, 50 students, 35 seats, student 1049 Active, 0 audit rows) and the seats of course 115 after part D were below the visible area of the screenshots. The `ROLLBACK` is proved again in the Go-Live test of Phase 5.
+
+### README question 1 - why does the capacity check need a statement-level trigger?
+
+I first put the capacity check in a row-level BEFORE INSERT trigger on `ENROLLMENTS` (a temporary experiment trigger, dropped afterwards). It counted the Active enrollments of the course with a query on `ENROLLMENTS`.
+A single-row `INSERT ... VALUES` passes, but an `INSERT ... SELECT` that inserts two students fails with
+`ORA-04091: table LECTURER.ENROLLMENTS is mutating, trigger/function may not see it`.
+
+**What it means.** While the statement runs, the table is half changed: some rows are inserted and others are not. A row-level trigger that reads the same table would see a different result
+depending on how many rows are already in, so Oracle forbids it. A row trigger may not query or change the table it fires on.
+
+**Why the statement-level trigger solves it.** A statement-level AFTER trigger runs once, after all rows of the statement are inserted. The table is then consistent and no longer mutating, so one
+`GROUP BY` / `HAVING` query can count the final situation of every course. If a course has too many Active enrollments, `raise_error` stops the trigger and Oracle undoes the whole statement:
+the same `INSERT ... SELECT` then fails with ORA-20103 and the table has 70 enrollments before and after. The count is also made once per statement and not once per row.
+
 ---
 
 ## Lessons learned
@@ -110,7 +202,15 @@ errors through it, so all messages have the same format and no trigger types an 
 - Measuring the data before writing any trigger shows what the triggers have to fix: here only the grades are wrong, while the formatting and capacity are already clean.
 - A package variable is the right place for a flag that only a procedure may change: because it is private, no other code can bypass `set_maintenance_mode`.
 - Keeping every error text and code in one package gives all triggers the same message format, and the tests can compare `SQLCODE` with a constant instead of a number.
+- Putting the rules in triggers keeps them in force for plain SQL too: the 87.3 score was rounded to 87.5 and graded B without any procedure being called.
+- A rule that needs to count rows of the table being changed belongs in a statement-level trigger: at that level the table is consistent, and one error undoes the whole statement.
+- An audit trigger placed AFTER the row is changed records only changes that were accepted, and a cascade is audited automatically because its updates fire the audit trigger too.
+- Testing every error in its own block that compares `SQLCODE` with the package constant shows at once whether the right rule fired, and one final `ROLLBACK` leaves the data as it was.
 
 ## Challenges faced
 - The grade mismatch list is longer than one screen, so the screenshot shows its end; the 13 enrollments are listed in the text.
 - The result row of the `reg_util_pkg` check in Phase 1 is very wide, so the Script Output window shows only its column headers.
+- The output of the Phase 2 tests is longer than one screen. Compile, part B and part C were each run as a script (F5) and captured in several screenshots; the lines of G1, G9 and G11 were not captured.
+- A BEFORE row trigger may not query its own table, so each trigger reads only other tables.
+- Phase 3 needed several runs: compile, audit, cascade, and the ORA-04091 experiment. The experiment trigger is created and dropped in the script, so the final set of triggers stays clean.
+- The final check query of part C and the course 115 seats of part D are below the visible area of the screenshots; the same rollback is proved in Phase 5.
