@@ -4,7 +4,7 @@
 **Branch:** 29185_Irakoze_Nicole_Promesse_assignment6
 **Database:** Oracle XEPDB1, user `lecturer`
 
-> Status: Phases 0, 1, 2 and 3 done. Phases 4-5 will be added as the project progresses.
+> Status: Phases 0 to 4 done. Phase 5 will be added as the project progresses.
 
 The Registrar Module of Assignments 4 and 5 only protects the data when people use it. This project moves
 the rules into the database with triggers, so they hold even when someone changes `ENROLLMENTS` or
@@ -197,12 +197,53 @@ the same `INSERT ... SELECT` then fails with ORA-20103 and the table has 70 enro
 
 ---
 
+## Phase 4 - Audit report
+
+**Script:** `05_report_pkg_audit.sql`
+
+`report_pkg` from Assignment 5 is re-created (specification and body) with the new public procedure `audit_report`. The four Assignment 5 routines
+(`tuition_for_credits`, `tuition_for_student`, `student_transcript`, `course_report`) are copied unchanged.
+
+| Element | Description |
+|---|---|
+| `audit_report(p_since IN TIMESTAMP DEFAULT TRUNC(SYSTIMESTAMP))` | Without a parameter it reports the changes of today |
+| Outer cursor `c_enr` | Explicit cursor (`OPEN`, `FETCH`, `CLOSE`) over the distinct enrollments that have audit rows since `p_since`, with the student name (`reg_util_pkg.student_name`) and the course code |
+| Inner cursor `c_aud(p_enrollment_id)` | Cursor with a parameter, read with a cursor `FOR` loop, over the audit rows of that enrollment since `p_since`, in the order they happened (`ORDER BY audit_id`) |
+| Output | A header `Enrollment id \| student \| course`, then one line per change: action, status, score and grade (old -> new), user and time |
+| Totals | Inserts, updates and deletes are counted with a `CASE` inside the loop and printed at the end; when there is no audit row the report says so |
+
+**Design decisions**
+- The enrollments are read from `ENROLLMENT_AUDIT` and not from `ENROLLMENTS`, because the audit row keeps `student_id` and `course_id`, so a deleted enrollment can still be reported with its student and course.
+- The course code comes from a scalar subquery with `NVL`, so a course that was removed later gives `?` instead of an error.
+- Each line also shows the status (for example `Active -> Dropped`). The example of the assignment has only score and grade, but the cascade trigger R8 changes only the status, so its line would otherwise be empty.
+- Both cursors use `p_since`, so they always cover the same period. The procedure only reads data and has no `COMMIT` or `ROLLBACK`.
+
+**Dependencies:** `reg_constants_pkg` and `reg_util_pkg` (as before) and the table `ENROLLMENT_AUDIT` (Phase 0), filled by `trg_enrollments_audit` (Phase 3).
+
+**Test results**
+
+| Check | Result |
+|---|---|
+| Compile | `No errors.` twice; `REPORT_PKG` `PACKAGE` and `PACKAGE BODY` are `VALID` |
+| Old routines | Tuition of student 1001 is RWF 2,100,000; the transcript of Alice Johnson shows GPA 3.80 and 14 credits; the course report of Computer Science prints (its last courses are below the visible area) |
+| Enrollments 2 and 16 | `U` lines: enrollment 2 (Alice Johnson, CS201) score 88.0, grade A -> B; enrollment 16 (Henry Moore, CS101) score 78.5, grade B -> C |
+| Enrollment 59 | `U` line from the cascade of student 1049: status Active -> Dropped (Willow Sanchez, CS301) |
+| Enrollment 76 | `I`, `U` (score - -> 87.5, grade - -> B) and `D` (old score 87.5, old grade B), Jack Anderson, CS202 |
+| Totals | `Reported: 1 insert(s), 4 update(s), 1 delete(s)` |
+| Period without changes | `No audit rows since this time.` |
+| After `ROLLBACK` | The report is empty; 70 enrollments, 0 audit rows, student 1049 Active |
+
+The four updates are enrollments 2, 16, 59 (the cascade) and the update of enrollment 76. The line of enrollment 16 has the same content as the example of the assignment, with the status added.
+
+---
+
 ## Lessons learned
 - Reading the column types from the data dictionary keeps the audit table in step with the table it audits.
 - Measuring the data before writing any trigger shows what the triggers have to fix: here only the grades are wrong, while the formatting and capacity are already clean.
 - A package variable is the right place for a flag that only a procedure may change: because it is private, no other code can bypass `set_maintenance_mode`.
 - Keeping every error text and code in one package gives all triggers the same message format, and the tests can compare `SQLCODE` with a constant instead of a number.
 - Putting the rules in triggers keeps them in force for plain SQL too: the 87.3 score was rounded to 87.5 and graded B without any procedure being called.
+- An audit table that keeps the keys of the student and the course lets a report describe even a deleted enrollment, and one explicit outer cursor with a parameterised inner cursor keeps the report in the order of the changes.
 - A rule that needs to count rows of the table being changed belongs in a statement-level trigger: at that level the table is consistent, and one error undoes the whole statement.
 - An audit trigger placed AFTER the row is changed records only changes that were accepted, and a cascade is audited automatically because its updates fire the audit trigger too.
 - Testing every error in its own block that compares `SQLCODE` with the package constant shows at once whether the right rule fired, and one final `ROLLBACK` leaves the data as it was.
@@ -212,5 +253,6 @@ the same `INSERT ... SELECT` then fails with ORA-20103 and the table has 70 enro
 - The result row of the `reg_util_pkg` check in Phase 1 is very wide, so the Script Output window shows only its column headers.
 - The output of the Phase 2 tests is longer than one screen. Compile, part B and part C were each run as a script (F5) and captured in several screenshots; the lines of G1, G9 and G11 were not captured.
 - A BEFORE row trigger may not query its own table, so each trigger reads only other tables.
+- Re-creating `report_pkg` means the four Assignment 5 routines had to stay exactly as they were, so Part B of the Phase 4 test runs them again.
 - Phase 3 needed several runs: compile, audit, cascade, and the ORA-04091 experiment. The experiment trigger is created and dropped in the script, so the final set of triggers stays clean.
 - The final check query of part C and the course 115 seats of part D are below the visible area of the screenshots; the same rollback is proved in Phase 5.
