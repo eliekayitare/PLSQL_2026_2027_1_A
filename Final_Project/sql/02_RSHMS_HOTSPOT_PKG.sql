@@ -59,7 +59,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_HOTSPOT_PKG AS
         v_total NUMBER;
 
     BEGIN
-        DBMS_OUTPUT.PUT_LINE('========================================');
+        
         DBMS_OUTPUT.PUT_LINE('GEOGRAPHICAL COLLISION HOTSPOTS');
         DBMS_OUTPUT.PUT_LINE('========================================');
 
@@ -119,7 +119,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_HOTSPOT_PKG AS
         v_total NUMBER;
 
     BEGIN
-        DBMS_OUTPUT.PUT_LINE('========================================');
+        
         DBMS_OUTPUT.PUT_LINE('FATAL AND SERIOUS COLLISION HOTSPOTS');
         DBMS_OUTPUT.PUT_LINE('========================================');
 
@@ -179,7 +179,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_HOTSPOT_PKG AS
         v_total_collisions NUMBER;
 
     BEGIN
-        DBMS_OUTPUT.PUT_LINE('========================================');
+       
         DBMS_OUTPUT.PUT_LINE('URBAN AND RURAL HOTSPOT DISTRIBUTION');
         DBMS_OUTPUT.PUT_LINE('========================================');
 
@@ -218,7 +218,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_HOTSPOT_PKG AS
 
     BEGIN
         DBMS_OUTPUT.PUT_LINE(CHR(10));
-        DBMS_OUTPUT.PUT_LINE('========================================');
+       
         DBMS_OUTPUT.PUT_LINE('RSHMS - COMPLETE HOTSPOT REPORT');
         DBMS_OUTPUT.PUT_LINE('========================================');
 

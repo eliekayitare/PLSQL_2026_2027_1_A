@@ -146,7 +146,7 @@ BEGIN
             DBMS_OUTPUT.PUT_LINE('       RSHMS OVERALL REPRT');
             DBMS_OUTPUT.PUT_LINE('=====================================================');
 
-            --RSHMS_STATS_PKG.pr_general_statistics_report(DATE '2025-06-02',DATE '2025-09-01'); 
+            RSHMS_STATS_PKG.pr_general_statistics_report(DATE '2025-06-02',DATE '2025-09-01'); 
             RSHMS_HOTSPOT_PKG.pr_hotspot_report;
             RSHMS_ROAD_PKG.pr_road_report;
             RSHMS_VEHICLE_PKG.pr_vehicle_report;

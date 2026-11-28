@@ -61,7 +61,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_ROAD_PKG AS
         v_total NUMBER;
 
     BEGIN
-        DBMS_OUTPUT.PUT_LINE('=============================================================');
+        
         DBMS_OUTPUT.PUT_LINE('COLLISIONS BY WEATHER CONDITION');
         DBMS_OUTPUT.PUT_LINE('==============================================================');
 
@@ -108,7 +108,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_ROAD_PKG AS
 
     BEGIN
         DBMS_OUTPUT.PUT_LINE(CHR(10));
-        DBMS_OUTPUT.PUT_LINE('========================================');
+        
         DBMS_OUTPUT.PUT_LINE('COLLISIONS BY LIGHTING CONDITION');
         DBMS_OUTPUT.PUT_LINE('========================================');
 
@@ -151,7 +151,6 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_ROAD_PKG AS
 
     BEGIN
         DBMS_OUTPUT.PUT_LINE('');
-        DBMS_OUTPUT.PUT_LINE('========================================');
         DBMS_OUTPUT.PUT_LINE('COLLISIONS BY ROAD SURFACE CONDITION');
         DBMS_OUTPUT.PUT_LINE('========================================');
 
@@ -189,8 +188,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_ROAD_PKG AS
             ORDER BY TOTAL_COLLISIONS DESC;
 
     BEGIN
-        DBMS_OUTPUT.PUT_LINE('');
-        DBMS_OUTPUT.PUT_LINE('========================================');
+    
         DBMS_OUTPUT.PUT_LINE('COLLISIONS BY JUNCTION TYPE');
         DBMS_OUTPUT.PUT_LINE('========================================');
 
@@ -220,8 +218,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_ROAD_PKG AS
     PROCEDURE pr_road_report AS
 
     BEGIN
-        DBMS_OUTPUT.PUT_LINE('');
-        DBMS_OUTPUT.PUT_LINE('========================================');
+       
         DBMS_OUTPUT.PUT_LINE('RSHMS - ROAD AND ENVIRONMENTAL REPORT');
         DBMS_OUTPUT.PUT_LINE('========================================');
 

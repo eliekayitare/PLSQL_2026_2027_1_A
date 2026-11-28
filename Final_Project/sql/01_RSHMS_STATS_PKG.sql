@@ -161,7 +161,7 @@ BEGIN
 
     -- DISPLAY RESULTS
 
-    DBMS_OUTPUT.PUT_LINE('================================');
+    
     DBMS_OUTPUT.PUT_LINE('RSHMS - PERIOD COLLISION SUMMARY');
     DBMS_OUTPUT.PUT_LINE('================================');
 
@@ -179,7 +179,6 @@ BEGIN
         DBMS_OUTPUT.PUT_LINE('Total collisions: ' || v_total);
     END IF;
 
-    DBMS_OUTPUT.PUT_LINE('================================');
 
 EXCEPTION
     WHEN OTHERS THEN
@@ -211,8 +210,9 @@ END pr_total_collisions;
     BEGIN
 
         OPEN c_collision_severities;
-
-        DBMS_OUTPUT.PUT_LINE('============= COLLISION BY SEVERITY ================');
+        DBMS_OUTPUT.PUT_LINE('');
+        DBMS_OUTPUT.PUT_LINE('COLLISION BY SEVERITY ');
+        DBMS_OUTPUT.PUT_LINE('================================================');
 
         LOOP
 
@@ -265,8 +265,7 @@ END pr_total_collisions;
         v_total NUMBER;
 
     BEGIN
-
-        DBMS_OUTPUT.PUT_LINE('========================================');
+        DBMS_OUTPUT.PUT_LINE('');
         DBMS_OUTPUT.PUT_LINE('RSHMS - MONTHLY COLLISION STATISTICS');
         DBMS_OUTPUT.PUT_LINE('========================================');
 
@@ -278,7 +277,7 @@ END pr_total_collisions;
 
             FETCH c_years INTO v_year;
             EXIT WHEN c_years%NOTFOUND;
-
+            DBMS_OUTPUT.PUT_LINE('');
             DBMS_OUTPUT.PUT_LINE(CHR(10) || 'YEAR: ' || v_year);
             DBMS_OUTPUT.PUT_LINE('----------------------------------------');
 
@@ -333,7 +332,7 @@ END pr_total_collisions;
         v_total NUMBER;
     
     BEGIN
-        DBMS_OUTPUT.PUT_LINE('========================================');
+        DBMS_OUTPUT.PUT_LINE('');
         DBMS_OUTPUT.PUT_LINE('RSHMS - COLLISIONS BY DAY OF THE WEEK');
         DBMS_OUTPUT.PUT_LINE('========================================');
     
@@ -391,7 +390,7 @@ ORDER BY
     v_total NUMBER;
 
 BEGIN
-    DBMS_OUTPUT.PUT_LINE('========================================');
+    DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('RSHMS - COLLISIONS BY TIME OF DAY');
     DBMS_OUTPUT.PUT_LINE('========================================');
 
@@ -418,18 +417,18 @@ PROCEDURE pr_casualties_by_severity AS
 
     CURSOR c_casualties IS
         SELECT
-            CS.CASUALTY_SEVERITY_NAME,
+            CS.CASUALTY_SEVERTY_NAME,
             COUNT(*) AS TOTAL
         FROM CASUALTIES CA
         JOIN CASUALTY_SEVERITIES CS
             ON CA.CASUALTY_SEVERITY = CS.CASUALTY_SEVERITY_CODE
-        GROUP BY CS.CASUALTY_SEVERITY_NAME;
+        GROUP BY CS.CASUALTY_SEVERTY_NAME;
 
     v_severity_name VARCHAR2(30);
     v_total NUMBER;
 
 BEGIN
-    DBMS_OUTPUT.PUT_LINE('========================================');
+    DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('RSHMS - CASUALTIES BY SEVERITY');
     DBMS_OUTPUT.PUT_LINE('========================================');
 
@@ -459,8 +458,7 @@ PROCEDURE pr_general_statistics_report (
 ) AS
 
 BEGIN
-    DBMS_OUTPUT.PUT_LINE(CHR(10));
-    DBMS_OUTPUT.PUT_LINE('============================================');
+    DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('RSHMS - GENERAL STATISTICS REPORT');
     DBMS_OUTPUT.PUT_LINE('============================================');
 
@@ -483,10 +481,6 @@ BEGIN
     pr_casualties_by_severity;
 
     DBMS_OUTPUT.PUT_LINE(CHR(10));
-    DBMS_OUTPUT.PUT_LINE('============================================');
-    DBMS_OUTPUT.PUT_LINE('END OF GENERAL STATISTICS REPORT');
-    DBMS_OUTPUT.PUT_LINE('============================================');
-
 END pr_general_statistics_report;
 
 END RSHMS_STATS_PKG;

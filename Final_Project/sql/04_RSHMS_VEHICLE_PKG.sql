@@ -52,9 +52,9 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_VEHICLE_PKG AS
     BEGIN
 
         DBMS_OUTPUT.PUT_LINE('');
-        DBMS_OUTPUT.PUT_LINE('==============================================');
+    
         DBMS_OUTPUT.PUT_LINE('       COLLISIONS BY VEHICLE TYPE');
-        DBMS_OUTPUT.PUT_LINE('==============================================');
+        DBMS_OUTPUT.PUT_LINE('===========================================================');
 
         DBMS_OUTPUT.PUT_LINE(
             RPAD('VEHICLE TYPE', 55) ||
@@ -88,7 +88,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_VEHICLE_PKG AS
 
         END LOOP;
 
-        DBMS_OUTPUT.PUT_LINE('==============================================');
+        DBMS_OUTPUT.PUT_LINE('===========================================================');
 
     END pr_collisions_by_vehicle_type;
 
@@ -103,9 +103,9 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_VEHICLE_PKG AS
     BEGIN
 
         DBMS_OUTPUT.PUT_LINE('');
-        DBMS_OUTPUT.PUT_LINE('==============================================');
+      
         DBMS_OUTPUT.PUT_LINE('       VEHICLES BY PROPULSION TYPE');
-        DBMS_OUTPUT.PUT_LINE('==============================================');
+        DBMS_OUTPUT.PUT_LINE('===========================================================');
 
         DBMS_OUTPUT.PUT_LINE(
             RPAD('PROPULSION TYPE', 45) ||
@@ -139,7 +139,6 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_VEHICLE_PKG AS
 
         END LOOP;
 
-        DBMS_OUTPUT.PUT_LINE('==============================================');
 
     END pr_vehicles_by_propulsion_type;
 
@@ -154,9 +153,9 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_VEHICLE_PKG AS
     BEGIN
 
         DBMS_OUTPUT.PUT_LINE('');
-        DBMS_OUTPUT.PUT_LINE('==============================================================');
+        DBMS_OUTPUT.PUT_LINE('===========================================================');
         DBMS_OUTPUT.PUT_LINE('          COLLISIONS BY DRIVER JOURNEY PURPOSE');
-        DBMS_OUTPUT.PUT_LINE('==============================================================');
+        
 
         DBMS_OUTPUT.PUT_LINE(
             RPAD('JOURNEY PURPOSE', 50) ||
@@ -190,7 +189,6 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_VEHICLE_PKG AS
 
         END LOOP;
 
-        DBMS_OUTPUT.PUT_LINE('==============================================================');
 
     END pr_collisions_by_journey_purpose;
 
@@ -213,9 +211,9 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_VEHICLE_PKG AS
         WHERE escooter_flag = 1;
 
         DBMS_OUTPUT.PUT_LINE('');
-        DBMS_OUTPUT.PUT_LINE('==============================================');
+        DBMS_OUTPUT.PUT_LINE('===========================================================');
         DBMS_OUTPUT.PUT_LINE('     COLLISIONS INVOLVING ELECTRIC SCOOTERS');
-        DBMS_OUTPUT.PUT_LINE('==============================================');
+        DBMS_OUTPUT.PUT_LINE('===========================================================');
 
         DBMS_OUTPUT.PUT_LINE(
             RPAD('DESCRIPTION', 30) ||
@@ -232,7 +230,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_VEHICLE_PKG AS
             RPAD(v_total_collisions, 20)
         );
 
-        DBMS_OUTPUT.PUT_LINE('==============================================');
+        DBMS_OUTPUT.PUT_LINE('===========================================================');
 
     END pr_electric_scooter_collisions;
 
@@ -246,10 +244,9 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_VEHICLE_PKG AS
 
     BEGIN
 
-        DBMS_OUTPUT.PUT_LINE('');
-        DBMS_OUTPUT.PUT_LINE('**************************************************');
+       
         DBMS_OUTPUT.PUT_LINE('       VEHICLES AND DRIVERS GENERAL REPORT');
-        DBMS_OUTPUT.PUT_LINE('**************************************************');
+        DBMS_OUTPUT.PUT_LINE('===========================================================');
 
         -- Procedure 14
         pr_collisions_by_vehicle_type;
@@ -270,9 +267,7 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_VEHICLE_PKG AS
         pr_electric_scooter_collisions;
 
         DBMS_OUTPUT.PUT_LINE('');
-        DBMS_OUTPUT.PUT_LINE('**************************************************');
-        DBMS_OUTPUT.PUT_LINE('       END OF VEHICLES AND DRIVERS REPORT');
-        DBMS_OUTPUT.PUT_LINE('**************************************************');
+     
 
     END pr_vehicle_report;
 

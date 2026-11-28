@@ -41,7 +41,8 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_CASUALTY_PKG AS
     PROCEDURE PR_CASUALTY_BY_CLASS IS 
     
     BEGIN
-    DBMS_OUTPUT.PUT_LINE('==========CASUALTY BY CLASS ================');
+    DBMS_OUTPUT.PUT_LINE('        CASUALTY BY CLASS ');
+    DBMS_OUTPUT.PUT_LINE('=====================================================');
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE(RPAD('CLASS', 30)||RPAD('TOTAL CASUALTIES', 18));
     DBMS_OUTPUT.PUT_LINE('---------------------------------------------');
@@ -52,14 +53,14 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_CASUALTY_PKG AS
         LOOP
         DBMS_OUTPUT.PUT_LINE(RPAD(CLASS.CASUALTY_CLASS_NAME,35) || RPAD(CLASS.TOTAL_CASUALTIES, 20));
     END LOOP;
-    DBMS_OUTPUT.PUT_LINE('============================================');
     END PR_CASUALTY_BY_CLASS;
 
 
     -- PROCEDURE 19: Casualty by AGE_DISTRIBUTION
     PROCEDURE PR_CASUALTY_BY_AGE_DISTRIBUTION IS
     BEGIN
-    DBMS_OUTPUT.PUT_LINE('==========CASUALTY BY AGE DISTRIBUTION ================');
+    DBMS_OUTPUT.PUT_LINE('          CASUALTY BY AGE DISTRIBUTION ');
+    DBMS_OUTPUT.PUT_LINE('=====================================================');
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE(RPAD('AGE CATEGORY', 30)||RPAD('TOTAL CASUALTIES', 18));
     DBMS_OUTPUT.PUT_LINE('---------------------------------------------');
@@ -86,7 +87,8 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_CASUALTY_PKG AS
     -- PROCEDURE 20: FATAL AND SERIOUS CASUALTIES
     PROCEDURE PR_CASUALTY_FATAL_SERIOUS IS
     BEGIN
-    DBMS_OUTPUT.PUT_LINE('========== FATAL AND SERIOUS CASUALTIES ================');
+    DBMS_OUTPUT.PUT_LINE('         FATAL AND SERIOUS CASUALTIES ');
+    DBMS_OUTPUT.PUT_LINE('=====================================================');
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE(RPAD('SEVERTY', 30)||RPAD('TOTAL CASUALTIES', 18));
     DBMS_OUTPUT.PUT_LINE('---------------------------------------------');
@@ -98,7 +100,6 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_CASUALTY_PKG AS
     LOOP
     DBMS_OUTPUT.PUT_LINE(RPAD(FS.casualty_severty_name,35) || RPAD(FS.TOTAL_CASUALTIES,20));
     END LOOP;
-    DBMS_OUTPUT.PUT_LINE('============================================');
     END PR_CASUALTY_FATAL_SERIOUS;
 
     -- --------------------------------------------------------
@@ -110,17 +111,12 @@ CREATE OR REPLACE PACKAGE BODY RSHMS_CASUALTY_PKG AS
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('=====================================================');
     DBMS_OUTPUT.PUT_LINE('       CASUALTIES AND PEDESTRIANS REPRT');
-    DBMS_OUTPUT.PUT_LINE('=====================================================');
+  
     
     PR_CASUALTY_BY_CLASS;
     PR_CASUALTY_BY_AGE_DISTRIBUTION;
     PR_CASUALTY_FATAL_SERIOUS;
     
     DBMS_OUTPUT.PUT_LINE('');
-    DBMS_OUTPUT.PUT_LINE('=====================================================');
-    DBMS_OUTPUT.PUT_LINE('       END OF CASUALTIES AND PEDESTRIANS REPRT');
-    DBMS_OUTPUT.PUT_LINE('=====================================================');
-    END PR_CASUALTY_GENERAL_REPORT;
-
 END RSHMS_CASUALTY_PKG;
 /
