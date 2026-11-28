@@ -44,27 +44,26 @@ SET SERVEROUTPUT ON;
 -- 15. Vehicles by propulsion type
 -- 16. Collisions by driver journey purpose
 -- 17. Collisions involving electric scooters
--- 104. Genral report
+-- 104. General report
 --
 -- CASUALTIES AND PEDESTRIANS
 -- --------------------------------------------
--- 21. Casualties by class
--- 22. Casualty age distribution
--- 23. Fatal and serious casualties
--- 24. Number of pedestrian casualties
--- 25. Pedestrian locations and movements
+-- 18. Casualties by class
+-- 19. Casualty age distribution
+-- 20. Fatal and serious casualties
+-- 105. General report
 --
--- 0. EXIT
+-- OVERALL REPORT
+-- ---------------------------------------------
+-- 106. Overall report
 -- ============================================
-
+SET SERVEROUTPUT ON;
 ACCEPT choice NUMBER prompt 'Enter your choice: '
 
 DECLARE
     v_choice NUMBER :=&choice;
 BEGIN
     CASE v_choice
-        WHEN 0 THEN
-            DBMS_OUTPUT.PUT_LINE('Exiting RSHMS menu.');
 
         WHEN 1 THEN
     
@@ -90,10 +89,8 @@ BEGIN
         WHEN 6 THEN
             RSHMS_STATS_PKG.pr_casualties_by_severity;
         WHEN 101 THEN
-              RSHMS_STATS_PKG.pr_general_statistics_report(
-        DATE '2025-06-02',
-        DATE '2025-09-01'
-    );  WHEN 7 THEN
+              RSHMS_STATS_PKG.pr_general_statistics_report(DATE '2025-06-02',DATE '2025-09-01');
+        WHEN 7 THEN
             RSHMS_HOTSPOT_PKG.pr_geographical_hotspots;
         WHEN 8 THEN
             RSHMS_HOTSPOT_PKG.pr_severe_collision_hotspots;
@@ -132,31 +129,38 @@ BEGIN
 
 
         WHEN 18 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 18 is not connected yet.');
-
+            RSHMS_CASUALTY_PKG.PR_CASUALTY_BY_CLASS;
+    
         WHEN 19 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 19 is not connected yet.');
+            RSHMS_CASUALTY_PKG.PR_CASUALTY_BY_AGE_DISTRIBUTION;
 
         WHEN 20 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 20 is not connected yet.');
+             RSHMS_CASUALTY_PKG.PR_CASUALTY_FATAL_SERIOUS;
 
-        WHEN 21 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 21 is not connected yet.');
+        WHEN 105 THEN
+            RSHMS_CASUALTY_PKG.PR_CASUALTY_GENERAL_REPORT;
+        
+        WHEN 106 THEN
+            DBMS_OUTPUT.PUT_LINE('');
+            DBMS_OUTPUT.PUT_LINE('=====================================================');
+            DBMS_OUTPUT.PUT_LINE('       RSHMS OVERALL REPRT');
+            DBMS_OUTPUT.PUT_LINE('=====================================================');
 
-        WHEN 22 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 22 is not connected yet.');
-
-        WHEN 23 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 23 is not connected yet.');
-
-        WHEN 24 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 24 is not connected yet.');
-
-        WHEN 25 THEN
-            DBMS_OUTPUT.PUT_LINE('Question 25 is not connected yet.');
+            --RSHMS_STATS_PKG.pr_general_statistics_report(DATE '2025-06-02',DATE '2025-09-01'); 
+            RSHMS_HOTSPOT_PKG.pr_hotspot_report;
+            RSHMS_ROAD_PKG.pr_road_report;
+            RSHMS_VEHICLE_PKG.pr_vehicle_report;
+            RSHMS_CASUALTY_PKG.PR_CASUALTY_GENERAL_REPORT;
+            RSHMS_CASUALTY_PKG.PR_CASUALTY_GENERAL_REPORT;
+            
+            DBMS_OUTPUT.PUT_LINE('');
+            DBMS_OUTPUT.PUT_LINE('=====================================================');
+            DBMS_OUTPUT.PUT_LINE('       END OF RSHMS OVERALL REPRT');
+            DBMS_OUTPUT.PUT_LINE('=====================================================');
+            
 
         ELSE
-            DBMS_OUTPUT.PUT_LINE('Invalid choice. Please trya again.');
+            DBMS_OUTPUT.PUT_LINE('Invalid choice. Please try again.');
     END CASE;
 END;
 /
