@@ -1,0 +1,43 @@
+export const navigation = [
+  { label: "Dashboard", path: "/", icon: "grid-1x2", group: "OVERVIEW" },
+  { label: "Products & Categories", path: "/products", icon: "box-seam", group: "INVENTORY" },
+  { label: "Inventory Management", path: "/inventory", icon: "stack", group: "INVENTORY" },
+  { label: "Stock Movements", path: "/movements", icon: "arrow-left-right", group: "INVENTORY" },
+  { label: "Suppliers", path: "/suppliers", icon: "truck", group: "INVENTORY" },
+  {
+    label: "Purchase Orders",
+    path: "/purchase-orders",
+    icon: "clipboard-check",
+    group: "INVENTORY",
+  },
+  { label: "Sales", path: "/sales", icon: "cart3", group: "INVENTORY" },
+  { label: "Stock Alerts", path: "/alerts", icon: "bell", group: "INVENTORY" },
+  { label: "Analytics & Reports", path: "/analytics", icon: "bar-chart", group: "INTELLIGENCE" },
+  {
+    label: "Demand Forecasting",
+    path: "/forecasting",
+    icon: "graph-up-arrow",
+    group: "INTELLIGENCE",
+  },
+  {
+    label: "AI Inventory Chatbot",
+    path: "/chatbot",
+    icon: "chat-square-dots",
+    group: "INTELLIGENCE",
+  },
+  {
+    label: "User Management",
+    path: "/users",
+    icon: "people",
+    group: "ADMINISTRATION",
+    admin: true,
+  },
+  {
+    label: "Audit Logs",
+    path: "/audit-logs",
+    icon: "clock-history",
+    group: "ADMINISTRATION",
+    admin: true,
+  },
+  { label: "Settings", path: "/settings", icon: "gear", group: "ADMINISTRATION", admin: true },
+];
