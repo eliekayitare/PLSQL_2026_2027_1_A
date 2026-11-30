@@ -4,7 +4,7 @@
 
 **Student Name:** Desiree Monconjay Jacobs  
 **Student ID:** 25902  
-**Branch:** `25902_desiree_jacob_assignment5`  
+**Branch:** `25902_desiree_jacobs_assignment5`  
 
 
 ---
@@ -29,7 +29,7 @@ The `Assignment5` folder contains the following files:
 | `06_integration_test.sql` | Tests the registrar module and transaction rollback. |
 | `07_package_management.sql` | Checks package status, dependencies, recompilation, and removal of old routines. |
 | `README.md` | Explains the package design, dependencies, test results, challenges, and assignment questions. |
-| `25902_desiree_jacob_assignment5.pdf` | Contains the assignment report and selected SQL Developer evidence screenshots. |
+| `25902_desiree_jacobs_assignment5.pdf` | Contains the assignment report and selected SQL Developer evidence screenshots. |
 
 The SQL scripts are arranged in numerical order and are intended to be executed in the `DESIREE` schema in `XEPDB1`.
 
@@ -250,7 +250,7 @@ The transcript for student 1001, Alice Johnson, displayed active courses, scores
 - Total active credits: 14.
 - Tuition: RWF 2,100,000.
 
-The Computer Science course report displayed 10 courses, available seats, and grade distributions. It reported 56 graded enrollments with an average score of 84.95. The all-departments report displayed 15 courses.
+The Computer Science course report displayed 10 courses, available seats, and grade distributions.
 
 ### 5.6 Phase 5 – Integration Test
 
@@ -301,7 +301,7 @@ The integration test was rolled back. Final database verification showed:
 - Course 115 capacity: 35.
 - Student 1010's original enrollments remained unchanged.
 
-The transaction rollback restored the original database records and removed the test changes. Package session variables are separate from transactional table data; the post-rollback session summary retained one rejected enrollment until the counters were reset.
+The transaction rollback restored the original database records and removed the test changes. Package session variables are separate from transactional table data, so the rollback does not reset them. In this run the counters were already zero because `reset_session` was called in P13, before the rollback.
 
 ## 6. Answers to the Assignment README Questions
 
@@ -323,15 +323,9 @@ When I called the package again in the same session, the initialization section 
 
 ### Q3. After the ROLLBACK, run print_session_summary again (before reset_session). Explain why the counters did or did not go back to their earlier values.
 
-After rollback, the session summary showed:
+In my test run, `reset_session` was called in P13 before the ROLLBACK, so every counter was already 0 (Enrolled 0, Rejected 0, Scores saved 0, Scores rejected 0, GPAs updated 0) when the rollback ran. The zeros are therefore the result of `reset_session`, not of the rollback.
 
-- Enrolled: 0
-- Rejected: 1
-- Scores saved: 0
-- Scores rejected: 0
-- GPAs updated: 0
-
-The counters did not return to their earlier values because they are package variables stored in the current database session. A SQL `ROLLBACK` reverses transactional database changes, such as inserts and updates, but it does not automatically reset package variables in memory. The rejected enrollment remained counted even though the database transaction was rolled back. The counters must be reset using `reset_session`, or the database session must end.
+The counters do not go back to their earlier values on a rollback because they are package variables stored in the current database session. A SQL `ROLLBACK` reverses transactional database changes, such as inserts and updates, but it does not reset package variables in memory. They only change when `reset_session` is called or the database session ends.
 
 ### Q4. Explain why changing a package body does not force the objects that call the package to be recompiled, while changing its specification can.
 
@@ -363,7 +357,7 @@ Routines needed by other programs belong in the package specification, while int
 
 **4. Understanding session state**
 
-Package variables keep their values during a database session. A transaction rollback does not reset those variables, which explains why the rejected counter remained at one after rollback.
+Package variables keep their values during a database session. A transaction rollback does not reset those variables, which is why the counters are not restored by a rollback and only change through `reset_session` or a new session.
 
 **5. Understanding package dependencies**
 
