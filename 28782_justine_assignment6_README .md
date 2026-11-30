@@ -1,7 +1,7 @@
 # Assignment 6: Guarding the Registrar Data (Triggers)
 
 **Author:** Justine Umutoniwase | **Student ID:** 28782  
-**Course:** INSY 8311 — Database Development with PL/SQL (AUCA)  
+**Course:** INSY 8311 — Database Development with PL/SQL   
 **Git Branch:** `28782_justine_umutoniwase_assignment6`
 
 ---
