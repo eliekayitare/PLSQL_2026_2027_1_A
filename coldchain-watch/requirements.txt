@@ -1,0 +1,8 @@
+oracledb==2.5.1
+pandas
+requests
+matplotlib
+streamlit
+jupyter
+scikit-learn
+python-dotenv
