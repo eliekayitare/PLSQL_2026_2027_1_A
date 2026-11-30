@@ -1,0 +1,124 @@
+erDiagram
+  ROLES ||--o{ APP_USERS : has
+  DISTRICTS ||--o{ APP_USERS : based_in
+  DISTRICTS ||--o{ DISTRICT_WEATHER : has
+  DISTRICTS ||--o{ TEMP_READINGS : measured_in
+  DISTRICTS ||--o{ WEATHER_PREDICTIONS : predicted_for
+  DISTRICTS ||--o{ PREDICTION_EVAL : evaluated_for
+  DISTRICTS ||--o{ BATCHES : origin
+  PRODUCE_TYPES ||--o{ BATCHES : type
+  APP_USERS ||--o{ BATCHES : farmer
+  APP_USERS ||--o{ BATCHES : custodian
+  BATCHES ||--o{ BATCH_CUSTODY : handovers
+  BATCHES ||--o{ TEMP_READINGS : readings
+  BATCHES ||--o{ ALERTS : raises
+  TEMP_READINGS ||--o{ ALERTS : triggers
+  APP_USERS ||--o{ TEMP_READINGS : recorded_by
+  APP_USERS ||--|| HANDLER_COMPLIANCE : score
+  APP_USERS ||--o{ AUDIT_LOG : changed_by
+  APP_USERS ||--o{ LOAD_RUNS : run_by
+  LOAD_RUNS ||--o{ WEATHER_STAGING : loads
+  LOAD_RUNS ||--o{ WEATHER_REJECTS : rejects
+
+  ROLES { number role_id PK
+          varchar role_name UK }
+  DISTRICTS { number district_id PK
+          varchar district_name UK
+          number latitude
+          number longitude }
+  APP_USERS { number user_id PK
+          varchar username UK
+          varchar full_name
+          number role_id FK
+          number district_id FK
+          char is_active
+          date created_at }
+  PRODUCE_TYPES { number produce_id PK
+          varchar produce_name UK
+          number max_temp_c
+          date updated_at }
+  BATCHES { number batch_id PK
+          number produce_id FK
+          number farmer_id FK
+          number origin_district_id FK
+          number quantity_kg
+          date harvested_at
+          varchar status
+          number current_custodian_id FK
+          number hours_above_limit
+          char is_spoiled }
+  BATCH_CUSTODY { number custody_id PK
+          number batch_id FK
+          number from_user_id FK
+          number to_user_id FK
+          varchar from_status
+          varchar to_status
+          date handed_over_at }
+  TEMP_READINGS { number reading_id PK
+          number batch_id FK
+          number recorded_by FK
+          number district_id FK
+          varchar stage
+          date reading_time
+          number temp_c
+          number limit_c
+          number excess_c
+          char is_breach }
+  ALERTS { number alert_id PK
+          number batch_id FK
+          number reading_id FK
+          varchar alert_type
+          varchar message
+          date created_at }
+  HANDLER_COMPLIANCE { number user_id PK
+          number total_readings
+          number ok_readings
+          number score_pct
+          char needs_review }
+  AUDIT_LOG { number audit_id PK
+          date changed_at
+          number changed_by FK
+          varchar action
+          varchar table_name
+          number record_id
+          varchar old_value
+          varchar new_value }
+  LOAD_RUNS { number load_run_id PK
+          date started_at
+          date finished_at
+          number rows_read
+          number rows_loaded
+          number rows_rejected
+          number run_by FK }
+  WEATHER_STAGING { number stg_id PK
+          number load_run_id FK
+          varchar raw_district
+          varchar raw_time
+          varchar raw_temp
+          varchar raw_humidity }
+  WEATHER_REJECTS { number reject_id PK
+          number load_run_id FK
+          number stg_id
+          varchar reason
+          varchar raw_district
+          varchar raw_time
+          varchar raw_temp
+          varchar raw_humidity }
+  DISTRICT_WEATHER { number weather_id PK
+          number district_id FK
+          date obs_time
+          number temp_c
+          number humidity_pct }
+  WEATHER_PREDICTIONS { number prediction_id PK
+          number district_id FK
+          date target_date
+          varchar method
+          number predicted_temp_c
+          varchar risk_level
+          date created_at }
+  PREDICTION_EVAL { number eval_id PK
+          number district_id FK
+          varchar method
+          number test_days
+          number mae_c
+          date evaluated_at }
