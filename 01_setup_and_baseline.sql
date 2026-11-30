@@ -7,7 +7,6 @@ Author   : Eric Kayihura  ID: 29719
 */
 SET SERVEROUTPUT ON;
 
--- 0.1 Conditional creation of REGISTRAR_LOG and REGISTRAR_LOG_SEQ
 DECLARE
     v_tbl_cnt NUMBER;
     v_seq_cnt NUMBER;
@@ -71,9 +70,11 @@ SELECT c.course_code,
        COUNT(CASE WHEN e.score < 60 THEN 1 END) AS grade_f,
        COUNT(CASE WHEN e.enrollment_id IS NOT NULL AND e.score IS NULL THEN 1 END) AS ungraded
 FROM courses c
+JOIN departments d
+  ON c.department = d.department_id
 LEFT JOIN enrollments e
        ON c.course_id = e.course_id
-WHERE UPPER(c.department) = 'COMPUTER SCIENCE'
+WHERE UPPER(d.department_name) = 'COMPUTER SCIENCE'
 GROUP BY c.course_code
 ORDER BY c.course_code;
 
