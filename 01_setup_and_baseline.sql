@@ -18,8 +18,8 @@ BEGIN
     IF v_tbl_cnt = 0 THEN
         EXECUTE IMMEDIATE '
             CREATE TABLE registrar_log (
-                log_id     NUMBER PRIMARY KEY,
-                action     VARCHAR2(30) NOT NULL
+                log_id   NUMBER PRIMARY KEY,
+                action   VARCHAR2(30) NOT NULL
                            CHECK (action IN (''ENROLL'', ''ENROLL_REJECTED'', ''SCORE'', ''SCORE_REJECTED'', ''GPA_UPDATE'')),
                 student_id NUMBER,
                 course_id  NUMBER,
