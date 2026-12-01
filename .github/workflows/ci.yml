@@ -1,0 +1,78 @@
+# Database CI: rebuilds the whole project in a fresh Oracle XE 21c on every push
+# and fails if any business-rule or trigger test fails.
+name: Database CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  rebuild-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # Throwaway database that exists only during the run (same password as the scripts use)
+      ORACLE_PASSWORD: AUCA2025
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Start Oracle XE 21c
+        run: |
+          docker run -d --name oracle -p 1521:1521 \
+            -e ORACLE_PASSWORD=$ORACLE_PASSWORD \
+            gvenzl/oracle-xe:21-slim-faststart
+          for i in $(seq 1 60); do
+            if docker logs oracle 2>&1 | grep -q "DATABASE IS READY TO USE"; then
+              echo "Oracle is ready"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Oracle did not start in time"; docker logs oracle; exit 1
+
+      - name: Copy the Comtrade CSVs into the database server
+        run: |
+          # The external table expects Windows line endings (CR+LF), so make sure every line has them
+          mkdir -p ci_data
+          sed 's/\r*$/\r/' UNComtrade-trade-statistics-official-CAHS-20261110-2032.csv > ci_data/comtrade_2014_2016.csv
+          sed 's/\r*$/\r/' UNComtrade-trade-statistics-official-CAHS-20261110-2031.csv > ci_data/comtrade_2017_2019.csv
+          sed 's/\r*$/\r/' UNComtrade-trade-statistics-official-CAHS-20261110-2029.csv > ci_data/comtrade_2020_2022.csv
+          sed 's/\r*$/\r/' UNComtrade-trade-statistics-official-CAHS-20261110-2028.csv > ci_data/comtrade_2023_2025.csv
+          docker exec -u root oracle mkdir -p /opt/oracle/comtrade /tmp/proj
+          docker cp ci_data/. oracle:/opt/oracle/comtrade/
+          docker exec -u root oracle chown -R oracle /opt/oracle/comtrade
+          for f in *.sql ci/*.sql; do docker cp "$f" oracle:/tmp/proj/; done
+
+      - name: Rebuild the database (scripts 01 to 19, with all tests)
+        run: |
+          docker exec oracle sqlplus -L -S /nolog @/tmp/proj/rebuild_ci.sql
+          docker cp oracle:/tmp/ci_log.txt ci_log.txt
+
+      - name: Check the test results
+        run: bash ci/check_results.sh ci_log.txt
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the website libraries and check the Python code
+        run: |
+          pip install --quiet oracledb python-dotenv flask google-genai ruff
+          # Only real errors (syntax errors, undefined names), not style
+          ruff check --select E9,F63,F7,F82 app ci
+
+      - name: Website smoke test (connects as CHATBOT_APP)
+        env:
+          ORACLE_DSN: localhost:1521/XEPDB1
+        run: python ci/smoke_test.py
+
+      - name: Keep the full log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rebuild-log
+          path: ci_log.txt
+          if-no-files-found: ignore
