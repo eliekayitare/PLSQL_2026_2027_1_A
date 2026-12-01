@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="961523B0-6B97-91AC-442A-B9E35E38B974" containerWithKeyObject="9B24993A-21B9-739E-B711-C4E371C3E98A" localFKIndex="73610A71-61B3-CA98-A83F-AEF7C6F1763B" name="FK_TRIP_RATE">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>FK_TRIP_RATE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<referredTableLongName>TAXI_PROJECT.RATE_CODES</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>16B1642A-700F-139E-497B-AEA575AC3E9F</referredTableID>
+<keyObject>EA446282-1886-6210-5301-D4A2453F1FD9</keyObject>
+<referredKeyID>EA446282-1886-6210-5301-D4A2453F1FD9</referredKeyID>
+<mandatory>false</mandatory>
+<refColNames>RATECODE_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

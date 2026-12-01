@@ -1,0 +1,273 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="4E68BB9E-9D30-7236-655E-BD5ACF7A3BCF" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="DEMAND_FORECASTS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>DEMAND_FORECASTS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="FORECAST_ID" id="9C0D1406-6733-2C55-8CE7-D15CA89C7FB1">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DEMAND_FORECASTS</sourceObjSchema>
+<sourceObjName>FORECAST_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="RUN_ID" id="77A9217A-AA7A-5C0C-D728-B30F49A5AEA7">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DEMAND_FORECASTS</sourceObjSchema>
+<sourceObjName>RUN_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="3840B3C0-D109-D5DC-EF66-7E8A889D970C" referredColumn="7D8C3D5D-1ECB-EBAE-ADE0-22A16F1616F6"/>
+</associations>
+</Column>
+<Column name="LOCATION_ID" id="03A5A889-3629-636B-4EAA-B4C632D011E1">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DEMAND_FORECASTS</sourceObjSchema>
+<sourceObjName>LOCATION_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>5</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,5,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="20F24AD4-0AF3-DFF6-CB6A-84BC7D9A74CA" referredColumn="87F6F35C-420F-58C2-38E3-0EB6FE3E48BB"/>
+</associations>
+</Column>
+<Column name="FORECAST_PERIOD_START" id="DD62FE45-A1A1-7CF9-7C03-45B49F11385F">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DEMAND_FORECASTS</sourceObjSchema>
+<sourceObjName>FORECAST_PERIOD_START</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="FORECAST_PERIOD_END" id="74F3FC58-4BDA-D428-17F8-117FE9E5B68B">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DEMAND_FORECASTS</sourceObjSchema>
+<sourceObjName>FORECAST_PERIOD_END</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="PREDICTED_PICKUPS" id="D56D814C-524A-1CC3-BCBD-C2203E264CCB">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DEMAND_FORECASTS</sourceObjSchema>
+<sourceObjName>PREDICTED_PICKUPS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_FORECAST_COUNT</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="PREDICTED_PICKUPS &gt;= 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="PREDICTED_PICKUPS &gt;= 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="LOWER_BOUND" id="8CE331FA-CFE5-D41F-9D72-9B26685F2176">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DEMAND_FORECASTS</sourceObjSchema>
+<sourceObjName>LOWER_BOUND</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_FORECAST_LOWER</constraintName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="LOWER_BOUND IS NULL OR LOWER_BOUND &gt;= 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="LOWER_BOUND IS NULL OR LOWER_BOUND &gt;= 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="UPPER_BOUND" id="911E81E8-74DE-14C4-14AA-4E47849D8AB5">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DEMAND_FORECASTS</sourceObjSchema>
+<sourceObjName>UPPER_BOUND</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_FORECAST_UPPER</constraintName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="UPPER_BOUND IS NULL OR UPPER_BOUND &gt;= 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="UPPER_BOUND IS NULL OR UPPER_BOUND &gt;= 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="GENERATED_AT" id="75A99901-A983-292E-4713-3D6D79E37D8E">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DEMAND_FORECASTS</sourceObjSchema>
+<sourceObjName>GENERATED_AT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="6175D222-FD5C-513E-C602-4B55229DD61F" name="PK_DEMAND_FORECASTS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_DEMAND_FORECASTS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="9C0D1406-6733-2C55-8CE7-D15CA89C7FB1"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="43F347EB-D54A-AE61-CB4D-4149EB9CAE9F" name="UQ_FORECAST_RUN_LOC">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>UQ_FORECAST_RUN_LOC</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="77A9217A-AA7A-5C0C-D728-B30F49A5AEA7"/>
+<colUsage columnID="03A5A889-3629-636B-4EAA-B4C632D011E1"/>
+<colUsage columnID="DD62FE45-A1A1-7CF9-7C03-45B49F11385F"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="BA252106-7B63-8F23-8635-123BB717CFB2" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="PK_DEMAND_FORECASTS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_DEMAND_FORECASTS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="9C0D1406-6733-2C55-8CE7-D15CA89C7FB1"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="FCA7A31A-AD4E-A0B2-40EA-9C7BFA4E6B9F" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="UQ_FORECAST_RUN_LOC">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>UQ_FORECAST_RUN_LOC</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="77A9217A-AA7A-5C0C-D728-B30F49A5AEA7"/>
+<colUsage columnID="03A5A889-3629-636B-4EAA-B4C632D011E1"/>
+<colUsage columnID="DD62FE45-A1A1-7CF9-7C03-45B49F11385F"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="941D3E6A-728E-A0D5-4727-C336A5747C87" name="FK_FORECAST_RUN">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="77A9217A-AA7A-5C0C-D728-B30F49A5AEA7"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="3A0C5EB3-FF48-6DDF-CA70-5D7BF3C22824" name="FK_FORECAST_ZONE">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="03A5A889-3629-636B-4EAA-B4C632D011E1"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+<tableCheckConstraints itemClass="oracle.dbtools.crest.model.design.constraint.TableLevelConstraint">
+<tableCheckConstraint name="CK_FORECAST_BOUNDS" directorySegmentName="seg_0" id="7B6BBB9D-9570-EF59-3DCD-1B85DF504243">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_FORECAST_BOUNDS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[
+            (LOWER_BOUND IS NULL OR LOWER_BOUND <= PREDICTED_PICKUPS)
+            AND
+            (UPPER_BOUND IS NULL OR UPPER_BOUND >= PREDICTED_PICKUPS)
+        ]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="CK_FORECAST_PERIOD" directorySegmentName="seg_0" id="A49EA69C-A2C0-4526-430F-83D8506CAF1F">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_FORECAST_PERIOD</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[FORECAST_PERIOD_END > FORECAST_PERIOD_START]]></rule>
+</tableCheckConstraint>
+</tableCheckConstraints>
+</Table>

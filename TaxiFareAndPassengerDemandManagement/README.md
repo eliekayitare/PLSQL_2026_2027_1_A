@@ -1,76 +1,161 @@
 # Taxi Fare and Passenger Demand Management System
 
-**INSY 8311 — Database Development with PL/SQL** 
-
-**Name:** `Cedrick Rukundo`
-
-**ID:** `27946` 
-
-**Project branch:** `27946_cedrick_rukundo_project`
+**Course:** INSY 8311 - Database Development with PL/SQL  
+**Student:** Cedrick Rukundo  
+**Student ID:** 27946  
+**Project branch:** `27946_cedrick_rukundo_project`  
+**Status:** In development (1 December 2026)
 
 ## 1. Project Overview
 
-I am developing an Oracle Database and PL/SQL system to organize and analyze New York City taxi trip records. My goal is to identify busy pickup locations and periods, analyze fares and trip distances, generate reports, and later predict passenger demand. I will also implement data cleaning, business rules, user access control, and a read-only AI question-answering feature.
+I am developing a Taxi Fare and Passenger Demand Management System using Oracle Database and PL/SQL. The system is designed to organize New York City taxi trip records and help users understand passenger demand, busy pickup locations and periods, fare patterns, and trip distances.
 
-## 2. Dataset Preparation
+The finished system will include data cleaning, business rules, role-based access control, audit history, reports, demand forecasting, and a read-only AI question-answering feature. These features are planned and will be implemented and tested in later stages.
 
-I downloaded the **NYC TLC Yellow Taxi Trip Data for January 2025**. The original Parquet dataset contains **3,475,226 records and 20 columns**. Using Jupyter Notebook, I examined its structure, converted it to CSV, and confirmed that the CSV had the same record and column counts.
+## 2. Dataset and Python Preparation
 
-I also prepared the **Taxi Zone Lookup CSV**, which contains **265 locations** and four columns: `LocationID`, `Borough`, `Zone`, and `service_zone`.
+I downloaded the **NYC TLC Yellow Taxi Trip Data for January 2025**, supplied in Parquet format. It contains **3,475,226 trip records and 20 columns**. I also obtained the **Taxi Zone Lookup** CSV, which contains **265 locations and four columns** (`LocationID`, `Borough`, `Zone`, and `service_zone`).
 
 **Data source:** [NYC Taxi and Limousine Commission](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)  
 **Notebook:** [`notebooks/TaxiProject.ipynb`](notebooks/TaxiProject.ipynb)
 
-The large raw datasets are kept locally rather than uploaded to GitHub.
+I used **Python and Jupyter Notebook** to understand and prepare the data before accessing it from Oracle. Jupyter Notebook allowed me to run code in individual cells and inspect the results. The large original datasets are stored locally and are not committed to GitHub.
 
-## 3. Database Creation
+### 2.1 Loading the original Parquet dataset
 
-I configured Oracle Database 21c XE and created my project schema, `TAXI_PROJECT`. I then used Oracle SQL Developer to create **16 related tables** with primary keys, foreign keys, and validation constraints.
+![Loading the original Parquet dataset](screenshots/01_python_parquet_loading.png)
+
+**Figure 1: Reading the original taxi dataset and inspecting its metadata.** I used PyArrow to locate the Parquet file and examine its metadata without loading all the trip records into memory. The output confirmed **3,475,226 records and 20 columns**.
+
+### 2.2 Inspecting sample taxi trips
+
+![Inspecting five sample taxi trips](screenshots/02_python_sample_records.png)
+
+**Figure 2: Examining five sample trips.** I selected pickup and drop-off times, pickup and drop-off location IDs, trip distance, and fare amount. Reading only five records helped me understand the information stored in an individual trip without processing the full dataset.
+
+### 2.3 Loading the taxi zone lookup file
+
+![Loading the taxi zone lookup CSV](screenshots/03_python_zone_lookup_loading.png)
+
+**Figure 3: Exploring the taxi zone lookup data.** I used Python's CSV library to read the location reference file and display sample records. It contains **265 zones** and four fields, allowing numerical taxi location IDs to be interpreted as actual zone names.
+
+### 2.4 Matching location IDs with zone names
+
+![Mapping taxi location identifiers to zone names](screenshots/04_python_location_id_mapping.png)
+
+**Figure 4: Mapping pickup and drop-off IDs to readable names.** I created a Python dictionary that matches `LocationID` with `Zone` and used it to display the pickup and drop-off names for sample trips. This helped me understand how the trip dataset relates to the zone lookup dataset.
+
+### 2.5 Checking location identifiers
+
+![Validating pickup and drop-off identifiers](screenshots/05_python_location_validation.png)
+
+**Figure 5: Checking for unmatched taxi zone identifiers.** I processed the trip dataset in batches of 50,000 and compared pickup and drop-off IDs with the lookup dictionary. The results showed **zero unmatched pickup IDs and zero unmatched drop-off IDs**. This was an initial location check, not a full validation of every taxi field.
+
+### 2.6 Converting Parquet to CSV
+
+![Converting Parquet to CSV](screenshots/06_python_parquet_to_csv.png)
+
+**Figure 6: Converting the original taxi dataset to CSV.** I used PyArrow to read and write the dataset in batches of 50,000 records. This helped control memory usage and produced a CSV file that could be accessed using Oracle's external table feature. The conversion process reported **3,475,226 records written**.
+
+### 2.7 Verifying the converted CSV
+
+![Verifying the converted CSV](screenshots/07_python_csv_verification.png)
+
+**Figure 7: Comparing the converted CSV with the original Parquet dataset.** I reopened the CSV using Python, counted its data records, checked its column names, and compared the row count against the Parquet metadata. The output confirmed **3,475,226 records, 20 columns, and matching record counts**. This verifies the expected structure and record count, but not every field value individually.
+
+**Outcome:** The original trip data and taxi zone information were explored and prepared for Oracle. The main record-cleaning and rejection-handling process will be implemented using PL/SQL, as required by the project.
+
+## 3. Oracle Database Creation and Design
+
+I configured **Oracle Database 21c XE** and created the `TAXI_PROJECT` schema. I then created **16 related project tables** with primary keys, foreign keys, and validation constraints.
 
 | Area | Tables |
 |---|---|
 | Taxi information | `TAXI_ZONES`, `TAXI_TRIPS`, `VENDORS`, `RATE_CODES`, `PAYMENT_TYPES` |
-| Import and cleaning | `IMPORT_BATCHES`, `STG_TAXI_TRIPS`, `DATA_REJECTION_LOG` |
+| Import and data cleaning | `IMPORT_BATCHES`, `STG_TAXI_TRIPS`, `DATA_REJECTION_LOG` |
 | Users and security | `USER_ACCOUNTS`, `ROLES`, `USER_ROLE_ASSIGNMENTS`, `AUDIT_LOG` |
 | Alerts and prediction | `ALERT_RULES`, `ALERTS`, `PREDICTION_RUNS`, `DEMAND_FORECASTS` |
 
-![Creating TAXI_ZONES](screenshots/01_create_taxi_zones.png)
+![Creating the TAXI_ZONES table](screenshots/01_create_taxi_zones.png)
 
-**Figure 1: Creating the TAXI_ZONES table.** I executed the table definition successfully in Oracle SQL Developer.
+**Figure 8: Creating the TAXI_ZONES table.** Oracle SQL Developer successfully executed the table creation statement.
 
-![All database tables](screenshots/16_all_database_tables.png)
+![Verifying database tables](screenshots/16_all_database_tables.png)
 
-**Figure 2: Verifying the 16 database tables.** I queried Oracle to confirm that the tables exist in my project schema.
+**Figure 9: Verifying the database structure.** I checked that the 16 main project tables exist in the `TAXI_PROJECT` schema.
 
 **SQL script:** [`sql/01_create_tables.sql`](sql/01_create_tables.sql)
 
+### 3.1 Entity-relationship diagram (ERD)
+
+I used **Oracle SQL Developer Data Modeler** to import the existing `TAXI_PROJECT` tables and create a relational diagram from their real primary-key and foreign-key definitions. The import reported **16 imported objects and zero failures**.
+
+The full diagram is large, so I documented it in three overlapping sections to make key columns and relationships easier to read. In the simplified diagram, **P** identifies primary keys, **F** foreign keys, and **U** unique keys. The diagram displays key columns while the complete model retains the other table details.
+
+**Part 1 - Taxi trips, reference data, and import processing**
+
+![ER diagram part 1](screenshots/33_erd_part_1.png)
+
+**Figure 10: Taxi records and related data-processing tables.** `TAXI_TRIPS` references `VENDORS`, `RATE_CODES`, `PAYMENT_TYPES`, and `TAXI_ZONES`. The two separate zone relationships identify pickup and drop-off locations. `STG_TAXI_TRIPS` is linked to `IMPORT_BATCHES`, and `DATA_REJECTION_LOG` references the staging records so rejected trips can be traced.
+
+**Part 2 - Forecasts, alerts, and user references**
+
+![ER diagram part 2](screenshots/33_erd_part_2.png)
+
+**Figure 11: Prediction, alert, and user-related relationships.** `DEMAND_FORECASTS` references `PREDICTION_RUNS` and `TAXI_ZONES`; `ALERTS` can reference a rule, location, forecast, and acknowledging user. `PREDICTION_RUNS` also identifies the user who created a prediction run. These relationships support features that will be implemented later.
+
+**Part 3 - User roles and audit history**
+
+![ER diagram part 3](screenshots/33_erd_part_3.png)
+
+**Figure 12: User, role-assignment, and audit relationships.** `USER_ROLE_ASSIGNMENTS` connects `USER_ACCOUNTS` and `ROLES`, while `AUDIT_LOG` references the application user associated with an action. These tables provide the structure for later PL/SQL authorization checks and auditing.
+
+The visual export is saved at [`docs/taxi_database_erd_backup.svg`](docs/taxi_database_erd_backup.svg). The editable Data Modeler design consists of [`docs/Taxi_Database_Model.dmd`](docs/Taxi_Database_Model.dmd) and its companion `docs/Taxi_Database_Model/` folder.
+
+### 3.2 Database constraints verification
+
+I queried Oracle's `USER_CONSTRAINTS` view to verify the constraints actually created in the database.
+
+![Database constraint counts](screenshots/34_database_constraints_summary.png)
+
+**Figure 13: Verified Oracle constraint counts.** The query returned the following results:
+
+| Constraint type | Total |
+|---|---:|
+| Primary keys | 16 |
+| Foreign keys | 20 |
+| CHECK / NOT NULL | 120 |
+| Unique constraints | 7 |
+
+The **120 CHECK / NOT NULL** total includes both value-check conditions and mandatory-column constraints; it does **not** mean the project has 120 separate business rules. I also queried the foreign-key metadata to identify the actual parent and child columns used in the ER diagram.
+
 ## 4. Populating Reference Tables
 
-I used SQL `INSERT INTO` statements to add descriptions from the official TLC data dictionary. These descriptions explain the numeric codes that appear in the trip dataset.
+I populated the small reference tables using SQL `INSERT INTO` statements, based on the published TLC code descriptions. These records make vendor IDs, rate codes, and payment type values easier to interpret.
 
-![Vendor records](screenshots/17_vendor_records.png)
+![Vendor reference records](screenshots/17_vendor_records.png)
 
-**Figure 3: Vendor reference data.** I inserted and verified four technology-provider records.
+**Figure 14: Vendor reference records.** I inserted and verified **four vendors**.
 
-![Rate-code records](screenshots/18_rate_code_records.png)
+![Rate code reference records](screenshots/18_rate_code_records.png)
 
-**Figure 4: Fare rate categories.** I inserted and verified seven rate-code records.
+**Figure 15: Rate-code reference records.** I inserted and verified **seven rate codes**.
 
-![Payment-type records](screenshots/19_payment_type_records.png)
+![Payment type reference records](screenshots/19_payment_type_records.png)
 
-**Figure 5: Payment methods.** I inserted and verified seven payment-type records.
+**Figure 16: Payment-type reference records.** I inserted and verified **seven payment types**.
 
 **SQL script:** [`sql/02_insert_lookup_data.sql`](sql/02_insert_lookup_data.sql)
 
-## 5. Importing Taxi Zones from CSV
+## 5. Importing and Verifying Taxi Zones
 
-Unlike the three small reference tables, I imported the **265 taxi zones directly from a CSV file** using SQL Developer's Import Data Wizard.
+Unlike the smaller lookup tables, I imported the **265 taxi zone records** from `taxi_zone_lookup.csv` using the Oracle SQL Developer Import Data Wizard.
 
-![CSV preview](screenshots/03_csv_data_preview.png)
+![Previewing the taxi zone CSV](screenshots/03_csv_data_preview.png)
 
-**Figure 6: Previewing the taxi zone CSV.** I confirmed that SQL Developer correctly read the four source columns.
+**Figure 17: Previewing the zone CSV file.** I confirmed that Oracle SQL Developer recognized the four source columns.
 
-I selected the **Insert** method and matched each source column with the existing Oracle table:
+I selected the **Insert** method and mapped each CSV field to its corresponding Oracle column:
 
 | CSV column | Oracle column |
 |---|---|
@@ -79,45 +164,94 @@ I selected the **Insert** method and matched each source column with the existin
 | `Zone` | `ZONE_NAME` |
 | `service_zone` | `SERVICE_ZONE` |
 
-![Final column mapping](screenshots/12_final_column_mapping.png)
+![Checking the CSV column mapping](screenshots/12_final_column_mapping.png)
 
-**Figure 7: Confirming the column mapping.** I checked all four mappings before importing the records.
+**Figure 18: Confirming the column mapping** before importing the CSV records.
 
-![Successful import](screenshots/13_import_success.png)
+![Successful taxi zone import](screenshots/13_import_success.png)
 
-**Figure 8: Successful CSV import.** SQL Developer confirmed that the import completed and was committed.
+**Figure 19: Successful taxi zone import.** SQL Developer confirmed that the import completed and was committed.
 
-## 6. Verifying the Imported Data
+![Verifying imported taxi zone records](screenshots/14_imported_zones.png)
 
-I ran SQL queries to verify the number and completeness of the imported taxi zones. The results showed **265 records, 265 unique location IDs, and non-null values in all four columns**.
+**Figure 20: Verifying the imported zones.** Oracle queries confirmed **265 records, 265 unique location IDs**, and non-null values in all four imported fields.
 
-![Imported taxi zones](screenshots/14_imported_zones.png)
+![Summary of populated lookup tables](screenshots/20_lookup_data_summary.png)
 
-**Figure 9: Checking the imported locations.** The query confirmed that 265 taxi zone records were stored in Oracle.
+**Figure 21: Summary of the reference data.** The four reference tables contain **4 vendors + 7 rate codes + 7 payment types + 265 taxi zones = 283 records**.
 
-I also checked the total records across the four populated reference tables:
+Additional screenshots from the import wizard are available in the [`screenshots/`](screenshots/) folder.
 
-![Lookup data summary](screenshots/20_lookup_data_summary.png)
+## 6. Reading the Main Trip Dataset with an Oracle External Table
 
-**Figure 10: Summary of populated reference tables.** The database contains 4 vendors, 7 rate codes, 7 payment types, and 265 taxi zones — **283 reference records in total**.
+Because the main taxi CSV contains millions of records, I configured an Oracle directory object named `TAXI_DATA_DIR` to give Oracle access to a local copy of the CSV file at `C:\TaxiData`. I then created an external table named `TAXI_TRIPS_EXT`.
 
-Additional screenshots of the import wizard and individual field mappings are available in the [`screenshots`](screenshots/) folder.
+An **external table** allows Oracle to query records stored in the CSV without first copying all of them into a regular Oracle table. This is the starting point for our planned staging and PL/SQL cleaning process.
 
-## 7. Current Progress and Next Steps
+![Reading trip details from the external table](screenshots/26_external_table_trip_details.png)
 
-| Completed | Still to implement |
+**Figure 22: Reading sample trip details from the CSV through Oracle.** I retrieved taxi vendor IDs, pickup times, pickup location IDs, and fares from `TAXI_TRIPS_EXT`.
+
+![Reading pickup locations and fares](screenshots/27_external_table_location_fares.png)
+
+**Figure 23: Inspecting sample pickup-location IDs and fares** in the external table.
+
+![Counting all records in the external table](screenshots/28_external_table_record_count.png)
+
+**Figure 24: Confirming the main dataset record count.** Running `SELECT COUNT(*) FROM TAXI_TRIPS_EXT` returned **3,475,226**, matching the Python verification.
+
+**SQL script:** [`sql/03_create_external_table.sql`](sql/03_create_external_table.sql)
+
+**Current limitation:** At this stage, `TAXI_TRIPS_EXT` can read the CSV, but the taxi trip records have **not yet been loaded into `STG_TAXI_TRIPS` or processed into `TAXI_TRIPS`**.
+
+## 7. Preparing Import Batch and Staging Identifiers
+
+I created two Oracle sequences to generate unique identifiers during future data imports:
+
+| Sequence | Purpose | Setting |
+|---|---|---|
+| `SEQ_IMPORT_BATCHES` | Generate IDs for records in `IMPORT_BATCHES` | `START WITH 1`, `INCREMENT BY 1`, `NOCACHE` |
+| `SEQ_STG_TAXI_TRIPS` | Generate IDs for individual staging records | `START WITH 1`, `INCREMENT BY 1`, `CACHE 1000` |
+
+![Verifying the import batch sequence](screenshots/29_import_batch_sequence.png)
+
+**Figure 25: Verifying the sequence for import batch identifiers.** Oracle confirmed that `SEQ_IMPORT_BATCHES` exists.
+
+![Verifying the staging record sequence](screenshots/30_staging_sequence_verification.png)
+
+**Figure 26: Verifying the staging sequence.** Oracle confirmed that `SEQ_STG_TAXI_TRIPS` exists with a cache size of 1,000.
+
+**SQL script:** [`sql/07_sequences_and_triggers.sql`](sql/07_sequences_and_triggers.sql) (currently contains the two completed sequence definitions; triggers will be implemented later).
+
+No import batch has been registered yet. The next step is to create a test import batch, load an initial sample of 1,000 raw taxi records into staging, and develop the PL/SQL processing and rejection report.
+
+## 8. Current Progress and Remaining Work
+
+| Completed and verified | Remaining implementation |
 |---|---|
-| Dataset exploration and CSV preparation | Import large taxi trip CSV into staging |
-| Creation of 16 Oracle tables | PL/SQL validation and rejection logging |
-| Population of vendor, rate, and payment lookups | Business rules, triggers, and security checks |
-| Import and verification of 265 taxi zones | Reports, findings, and prediction |
-| SQL scripts committed to GitHub | AI question answering and final demonstration |
+| Approved project topic and public dataset selection | Register and test import batches |
+| Python data exploration, zone mapping, CSV conversion, and record-count verification | Load raw taxi records into staging |
+| Creation of 16 project tables and ER diagram | Validate and clean data with PL/SQL; retain rejected rows and report counts |
+| Verification of 16 primary keys, 20 foreign keys, and other constraints | Implement at least six business rules with clear errors |
+| Population of 283 reference records | Enforce at least three user roles in PL/SQL |
+| External table reading all 3,475,226 taxi trip records | Implement four trigger-driven actions and audit history |
+| Two import/staging ID sequences | Produce analytics, charts, three findings, and demand predictions |
+| | Build read-only AI question answering and a usable interface |
+| | Complete final testing, reporting, demonstration, and GitHub documentation |
 
-**Next, I will prepare the large taxi trip import, load raw records into `STG_TAXI_TRIPS`, and clean them with PL/SQL before transferring accepted records into `TAXI_TRIPS`.**
+The project is **still under development**. The database structure and data access are working, while the main PL/SQL processing and end-user features remain to be implemented and tested.
 
-## 8. Tools and Repository
+## 9. Tools and Repository Organization
 
-I am using **Oracle Database 21c XE**, **Oracle SQL Developer**, **VS Code**, **Python/Jupyter Notebook**, **Git**, and **GitHub**. I save my SQL scripts in `sql/`, notebooks in `notebooks/`, implementation evidence in `screenshots/`, and final reports in `reports/`.
+I am using **Oracle Database 21c XE**, **Oracle SQL Developer and Data Modeler**, **Python/Jupyter Notebook**, **VS Code**, **Git**, and **GitHub**.
 
-I update this README and push completed work regularly to show my development progress.
-So I'm `Currently in development progress`
+The project is organized as follows:
+
+- `sql/` - completed and future Oracle SQL/PLSQL implementation scripts.
+- `notebooks/` - Python data preparation notebook.
+- `docs/` - editable Data Modeler design, supporting files, and exported ER diagram.
+- `screenshots/` - evidence of completed implementation and verification steps.
+- `reports/` - final project report and related outputs when completed.
+- `data/` - data-related project documentation; large raw dataset files remain local.
+
+I will continue saving completed SQL scripts, documenting verified results, and pushing changes to my personal project branch as the system is developed.

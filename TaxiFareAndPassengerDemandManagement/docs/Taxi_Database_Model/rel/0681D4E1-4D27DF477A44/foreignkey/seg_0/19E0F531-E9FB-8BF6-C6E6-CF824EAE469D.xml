@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="19E0F531-E9FB-8BF6-C6E6-CF824EAE469D" containerWithKeyObject="132E0B4A-0011-150B-C7D0-00445102264B" localFKIndex="A78704F7-16F6-990B-2DE8-4A8242BB1801" name="FK_USER_ROLE_ROLE">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>FK_USER_ROLE_ROLE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<referredTableLongName>TAXI_PROJECT.ROLES</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>C054693C-0418-7599-CADC-15CF59F8EACE</referredTableID>
+<keyObject>DDFCCE9F-6373-80C0-C708-42991A1C43D3</keyObject>
+<referredKeyID>DDFCCE9F-6373-80C0-C708-42991A1C43D3</referredKeyID>
+<mandatory>true</mandatory>
+<refColNames>ROLE_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

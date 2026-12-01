@@ -1,0 +1,8 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<OSDM_Design class="oracle.dbtools.crest.model.design.Design" name="Taxi_Database_Model" id="5F8B1164-EC88-2C15-189A-2F572B324BFA" version="3.5">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:13:13 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<capitalNames>false</capitalNames>
+<designId>5F8B1164-EC88-2C15-189A-2F572B324BFA</designId>
+</OSDM_Design>

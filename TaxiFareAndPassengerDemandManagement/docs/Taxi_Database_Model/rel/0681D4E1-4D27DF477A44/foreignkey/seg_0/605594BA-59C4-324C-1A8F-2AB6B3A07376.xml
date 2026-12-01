@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="605594BA-59C4-324C-1A8F-2AB6B3A07376" containerWithKeyObject="9B24993A-21B9-739E-B711-C4E371C3E98A" localFKIndex="9A8A8512-F103-E45C-156F-2C64F8AD6CEC" name="FK_TRIP_DROPOFF_ZONE">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>FK_TRIP_DROPOFF_ZONE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<referredTableLongName>TAXI_PROJECT.TAXI_ZONES</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>DA2606D2-1A5D-C4D1-54ED-7E14AD379745</referredTableID>
+<keyObject>F55B19F0-F1F7-7B9F-0F1E-CFBA7106A646</keyObject>
+<referredKeyID>F55B19F0-F1F7-7B9F-0F1E-CFBA7106A646</referredKeyID>
+<mandatory>true</mandatory>
+<refColNames>LOCATION_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

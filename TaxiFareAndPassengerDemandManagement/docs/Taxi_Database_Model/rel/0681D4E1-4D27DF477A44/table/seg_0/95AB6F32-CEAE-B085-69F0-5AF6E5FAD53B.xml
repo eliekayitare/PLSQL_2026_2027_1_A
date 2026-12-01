@@ -1,0 +1,188 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="95AB6F32-CEAE-B085-69F0-5AF6E5FAD53B" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="AUDIT_LOG">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>AUDIT_LOG</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="AUDIT_ID" id="FA2A3313-0BD3-B66A-E980-96AD24047DA5">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>AUDIT_LOG</sourceObjSchema>
+<sourceObjName>AUDIT_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="USER_ID" id="57430FF3-39DF-3CD6-184A-34796823FB08">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>AUDIT_LOG</sourceObjSchema>
+<sourceObjName>USER_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>10</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,10,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="7A8D753D-84DD-F44D-5542-771C4BEA3A35" referredColumn="73789DD4-45F6-3E94-BD22-3062E4891681"/>
+</associations>
+</Column>
+<Column name="DB_USERNAME" id="D9789FFB-17D4-E36D-1D38-D7064C4FD4CC">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>AUDIT_LOG</sourceObjSchema>
+<sourceObjName>DB_USERNAME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>128 BYTE</dataTypeSize>
+<ownDataTypeParameters>128 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="ACTION_TYPE" id="4C91B269-FF4B-021B-BB95-DCD8A3FE83B4">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>AUDIT_LOG</sourceObjSchema>
+<sourceObjName>ACTION_TYPE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>30 BYTE</dataTypeSize>
+<ownDataTypeParameters>30 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TABLE_NAME" id="333B77DB-E5AC-EE32-F83E-C0F862170750">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>AUDIT_LOG</sourceObjSchema>
+<sourceObjName>TABLE_NAME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>128 BYTE</dataTypeSize>
+<ownDataTypeParameters>128 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="RECORD_ID" id="BF8579FA-A31F-C8DF-9DD0-FAA3BBA25FA7">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>AUDIT_LOG</sourceObjSchema>
+<sourceObjName>RECORD_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>100 BYTE</dataTypeSize>
+<ownDataTypeParameters>100 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="OLD_VALUES" id="9DCEAE32-7217-53F6-DB2B-E0AC5A5F4C48">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>AUDIT_LOG</sourceObjSchema>
+<sourceObjName>OLD_VALUES</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT028</logicalDatatype>
+<dataTypeSize>4000</dataTypeSize>
+<ownDataTypeParameters>4000,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="NEW_VALUES" id="0F2621F6-D4B3-8546-83C3-5D24942DF0C0">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>AUDIT_LOG</sourceObjSchema>
+<sourceObjName>NEW_VALUES</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT028</logicalDatatype>
+<dataTypeSize>4000</dataTypeSize>
+<ownDataTypeParameters>4000,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="ACTION_AT" id="A3BA6984-727A-588F-D786-0F1896A82B35">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>AUDIT_LOG</sourceObjSchema>
+<sourceObjName>ACTION_AT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="A4B9271F-4298-BE93-8341-841F487F25F0" name="PK_AUDIT_LOG">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_AUDIT_LOG</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="FA2A3313-0BD3-B66A-E980-96AD24047DA5"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="D213FE44-1C7D-E36E-6D27-58D3B126E858" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="PK_AUDIT_LOG">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_AUDIT_LOG</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="FA2A3313-0BD3-B66A-E980-96AD24047DA5"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="F5AD61B3-052A-EDA2-7A07-D7D72E361C62" name="FK_AUDIT_USER">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="57430FF3-39DF-3CD6-184A-34796823FB08"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

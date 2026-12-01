@@ -1,0 +1,537 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="9B24993A-21B9-739E-B711-C4E371C3E98A" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="TAXI_TRIPS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>TAXI_TRIPS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="TRIP_ID" id="5E4B126C-3D08-2BC9-7262-31A4C1FB1614">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>TRIP_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="STAGING_ID" id="2DD54C3A-2BED-358A-903E-8E77810D2CD1">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>STAGING_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="9A7D9044-14A1-5769-CF5F-6FF7025DA34F" referredColumn="6D1F296F-DACC-8D1E-1101-50CA716C577F"/>
+</associations>
+</Column>
+<Column name="VENDOR_ID" id="FA2A59AA-DDE0-CF9F-C384-6952A2EF636F">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>VENDOR_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>2</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,2,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="D4D5D5B2-E01F-8437-38E2-0EE599CF6E45" referredColumn="48676326-38A5-50B4-5694-615B8AFF2169"/>
+</associations>
+</Column>
+<Column name="PICKUP_DATETIME" id="059374A0-8FCE-EF05-7B34-BBCC9AF3B3CF">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>PICKUP_DATETIME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="DROPOFF_DATETIME" id="C11B9941-941D-B45F-FDA0-B56FAC51F7E1">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>DROPOFF_DATETIME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="PASSENGER_COUNT" id="59AE8074-F715-5EF2-4841-9A4BDF5AFF8D">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>PASSENGER_COUNT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_TRIP_PASSENGERS</constraintName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>3</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="PASSENGER_COUNT &gt;= 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="PASSENGER_COUNT &gt;= 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,3,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TRIP_DISTANCE" id="D86E3FFC-3A0C-C631-F09B-F7698DFCA8ED">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>TRIP_DISTANCE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_TRIP_DISTANCE</constraintName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>3</dataTypeScale>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="TRIP_DISTANCE &gt;= 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="TRIP_DISTANCE &gt;= 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,12,3</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="RATECODE_ID" id="B2D3C19E-3370-ADD9-2CF2-86C31A18D2AB">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>RATECODE_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>2</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,2,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="961523B0-6B97-91AC-442A-B9E35E38B974" referredColumn="722AB007-9C07-006D-13E4-B75997537DB2"/>
+</associations>
+</Column>
+<Column name="STORE_AND_FWD_FLAG" id="7BEDA88E-1FDB-493D-54C9-B72274EB11C0">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>STORE_AND_FWD_FLAG</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_TRIP_STORE_FLAG</constraintName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>1 BYTE</dataTypeSize>
+<listOfValues>
+<valueDef value="&apos;N&apos;" description=""/>
+<valueDef value="&apos;Y&apos;" description=""/>
+</listOfValues>
+<ownDataTypeParameters>1 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="PU_LOCATION_ID" id="1FCDB94D-2DA1-9DF8-EACF-D5FCBB67A595">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>PU_LOCATION_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>5</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,5,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="7D175277-00E5-FC6F-FAB5-530E8ECF62CA" referredColumn="87F6F35C-420F-58C2-38E3-0EB6FE3E48BB"/>
+</associations>
+</Column>
+<Column name="DO_LOCATION_ID" id="C3B48951-CEAE-03F0-B87A-B0FCD52C969C">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>DO_LOCATION_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>5</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,5,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="605594BA-59C4-324C-1A8F-2AB6B3A07376" referredColumn="87F6F35C-420F-58C2-38E3-0EB6FE3E48BB"/>
+</associations>
+</Column>
+<Column name="PAYMENT_TYPE_ID" id="80D4A522-CCA2-2A62-A0B0-0C31CD49DD00">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>PAYMENT_TYPE_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>2</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,2,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="6729EF89-7C60-A7AA-C9EA-3F14D22C4693" referredColumn="9EA1F3A7-375E-5AAE-5C9A-524D10B79196"/>
+</associations>
+</Column>
+<Column name="FARE_AMOUNT" id="9B006820-2B3D-4760-5697-7998349F7E50">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>FARE_AMOUNT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="EXTRA" id="EBF8FF6B-1F4A-94DA-C7C6-E4314B4B8F8D">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>EXTRA</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="MTA_TAX" id="9F52CBA6-6BF6-9938-4FD4-7C732BF141A8">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>MTA_TAX</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TIP_AMOUNT" id="AA299845-51B7-F66A-2FC8-19AE20F70FC6">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>TIP_AMOUNT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TOLLS_AMOUNT" id="C678F926-6342-AB00-16DA-168838625631">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>TOLLS_AMOUNT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="IMPROVEMENT_SURCHARGE" id="67938158-DD0B-7240-5A51-64CA9B93C643">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>IMPROVEMENT_SURCHARGE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TOTAL_AMOUNT" id="3B6BB588-6FCD-76B9-A5CE-A16F417D27E9">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>TOTAL_AMOUNT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="CONGESTION_SURCHARGE" id="24F82D21-A893-230F-CB08-62442C08372F">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>CONGESTION_SURCHARGE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="AIRPORT_FEE" id="C30DF922-3A42-5CE1-B0AC-51C5186BDE62">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>AIRPORT_FEE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="CBD_CONGESTION_FEE" id="C2A1CE80-D44D-963B-FFE3-6E45E4573F95">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>CBD_CONGESTION_FEE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TRIP_DURATION_MINUTES" id="11140414-1A1B-A37E-95D0-398D966BDE3A">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_TRIPS</sourceObjSchema>
+<sourceObjName>TRIP_DURATION_MINUTES</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_TRIP_DURATION</constraintName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>10</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="TRIP_DURATION_MINUTES &gt;= 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="TRIP_DURATION_MINUTES &gt;= 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,10,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="6F889626-FB02-3DE9-EA93-9BC8A6BFBB4E" name="PK_TAXI_TRIPS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_TAXI_TRIPS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="5E4B126C-3D08-2BC9-7262-31A4C1FB1614"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="0A60B842-CBF9-2457-A38E-356D12EB511C" name="UQ_TRIP_STAGING">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>UQ_TRIP_STAGING</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="2DD54C3A-2BED-358A-903E-8E77810D2CD1"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="CCE1F349-AB59-8290-BC4A-A45EACED050B" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="PK_TAXI_TRIPS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_TAXI_TRIPS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="5E4B126C-3D08-2BC9-7262-31A4C1FB1614"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="809A63C8-5151-1FF5-C930-6396D6D889EF" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="UQ_TRIP_STAGING">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>UQ_TRIP_STAGING</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="2DD54C3A-2BED-358A-903E-8E77810D2CD1"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="9A8A8512-F103-E45C-156F-2C64F8AD6CEC" name="FK_TRIP_DROPOFF_ZONE">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="C3B48951-CEAE-03F0-B87A-B0FCD52C969C"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="69BA9EB1-9779-A3E3-F345-6DF187F9EF03" name="FK_TRIP_PAYMENT">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="80D4A522-CCA2-2A62-A0B0-0C31CD49DD00"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="B76A406C-E5CA-28D4-1982-DBBC86524826" name="FK_TRIP_PICKUP_ZONE">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="1FCDB94D-2DA1-9DF8-EACF-D5FCBB67A595"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="73610A71-61B3-CA98-A83F-AEF7C6F1763B" name="FK_TRIP_RATE">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="B2D3C19E-3370-ADD9-2CF2-86C31A18D2AB"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="2A257777-FA5C-2E20-64F6-60EB3BFEE4C2" name="FK_TRIP_STAGING">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="2DD54C3A-2BED-358A-903E-8E77810D2CD1"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="FF03950A-301D-DEB2-2EA8-43F71294A383" name="FK_TRIP_VENDOR">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="FA2A59AA-DDE0-CF9F-C384-6952A2EF636F"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+<tableCheckConstraints itemClass="oracle.dbtools.crest.model.design.constraint.TableLevelConstraint">
+<tableCheckConstraint name="CK_TRIP_TIME_RANGE" directorySegmentName="seg_0" id="231C8100-3A2B-8B8D-F9BA-16E7F74EE26A">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_TRIP_TIME_RANGE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[DROPOFF_DATETIME >= PICKUP_DATETIME]]></rule>
+</tableCheckConstraint>
+</tableCheckConstraints>
+</Table>

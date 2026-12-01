@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="BB4A2346-906A-65F4-7A03-7D9B85686F6F" containerWithKeyObject="D272F1B0-DD5F-9BA9-DDD5-DAFF42051E0D" localFKIndex="F9E2A90E-756F-3DFD-EE07-9C51BEEF35A4" name="FK_STG_IMPORT_BATCH">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>FK_STG_IMPORT_BATCH</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<referredTableLongName>TAXI_PROJECT.IMPORT_BATCHES</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>9B3D96C6-2BC3-5476-59D0-0349AF6AE56E</referredTableID>
+<keyObject>DD0A0385-40CD-A522-4902-4059D923B926</keyObject>
+<referredKeyID>DD0A0385-40CD-A522-4902-4059D923B926</referredKeyID>
+<mandatory>true</mandatory>
+<refColNames>BATCH_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

@@ -1,0 +1,200 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<TableProxyOraclev20c class="oracle.dbtools.crest.model.design.storage.oracle.v20c.TableProxyOraclev20c" name="STG_TAXI_TRIPS" directorySegmentName="seg_0" id="D272F1B0-DD5F-9BA9-DDD5-DAFF42051E0D">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<schemaObject>2B3F9924-54D8-B6CE-4330-8928414F63CC</schemaObject>
+<logging>YES</logging>
+<partitionedRowMovement>DISABLE</partitionedRowMovement>
+<segment>390C256F-C892-F2C2-F752-59F5BDD68DFD</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+<temporaryChanged>false</temporaryChanged>
+<accessDriverType>oracle_loader</accessDriverType>
+<rejectLimit></rejectLimit>
+<inMemory>NO</inMemory>
+<columnProxies itemClass="oracle.dbtools.crest.model.design.storage.oracle.v12c.ColumnProxyOraclev12c">
+<ColumnProxy name="PROCESSED_AT" id="01027705-167B-43E7-6602-D3419A0F5F4A">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_AIRPORT_FEE" id="0234DB89-FC02-9477-4BA0-892125D7819B">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_CONGESTION_SURCHARGE" id="06B8C22E-275D-09A9-4AFA-28A275ED37B6">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_PASSENGER_COUNT" id="0EFA3BC0-F5EE-2895-C176-DC8EBF9B4073">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_PULOCATIONID" id="21627C3C-4034-D9FF-6669-EF718DA1130C">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_IMPROVEMENT_SURCHARGE" id="2EDE0EB9-2944-3DC0-78F4-B7C8C003DE36">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_PICKUP_DATETIME" id="3110B687-70A3-5AEA-3959-22431D6E1C07">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="SOURCE_ROW_NUMBER" id="444926F1-1423-862E-865B-75C05ED98DEA">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="PROCESS_STATUS" id="4A436C8D-F83A-C24A-BE03-CA329649D3C3">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>&apos;PENDING&apos;</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="RAW_DROPOFF_DATETIME" id="60C80083-EAE9-275B-488A-931A191BF023">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_TRIP_DISTANCE" id="63BCAD96-BE79-524B-3E51-96BAC445D325">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="STAGING_ID" id="6D1F296F-DACC-8D1E-1101-50CA716C577F">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_RATECODE_ID" id="7FACF4CB-EC6F-0FFA-F66B-978E6E92A7D3">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_DOLOCATIONID" id="85676492-1904-3E8C-1D4B-4FEA616BE9E0">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_VENDOR_ID" id="874D46BF-E60C-434E-DAB8-2B163FABE4FC">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="IMPORTED_AT" id="94350189-DF5B-A186-75A9-D4C6C073D6FB">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="RAW_CBD_CONGESTION_FEE" id="9663EAB7-15FF-96CE-A69F-9570897922E1">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_TIP_AMOUNT" id="975E0AF0-0564-3ECE-3646-6C78FB795E0A">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_PAYMENT_TYPE" id="B14362CD-B776-7D6D-C4E0-AEBD5A670953">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_STORE_AND_FWD_FLAG" id="B9A6EF93-BB49-1368-0D8A-26B8254DB693">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_MTA_TAX" id="BF180F77-9AEA-A28D-5A53-56D52289DBF6">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_EXTRA" id="D1F2900F-D870-B347-8816-AB2FD9C64143">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_FARE_AMOUNT" id="D237A4E7-F455-92B1-BE5D-0050013197AE">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_TOTAL_AMOUNT" id="D7E55356-4C55-42AE-818F-47FF683A0597">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="BATCH_ID" id="E6F49732-1DFB-AA95-C6BD-A35B4A17F6D6">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RAW_TOLLS_AMOUNT" id="FD762845-F2B4-025C-00B0-EEDC4B325468">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+</columnProxies>
+<indexProxies>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="UQ_STG_BATCH_ROW" id="726A1E2C-927F-8C93-8323-AB902FCFA534">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<schemaObject>2B3F9924-54D8-B6CE-4330-8928414F63CC</schemaObject>
+<segment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+</IndexProxy>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="PK_STG_TAXI_TRIPS" id="C91BAE45-47E0-593E-302E-F0E8BCC9CA30">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<schemaObject>2B3F9924-54D8-B6CE-4330-8928414F63CC</schemaObject>
+<segment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+</IndexProxy>
+</indexProxies>
+<foreignKeys>
+<ForeignKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.FKProxyOraclev10g" name="FK_STG_IMPORT_BATCH" id="F9E2A90E-756F-3DFD-EE07-9C51BEEF35A4">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ForeignKey>
+</foreignKeys>
+<primaryKeys>
+<PrimaryKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.PKProxyOraclev10g" name="PK_STG_TAXI_TRIPS" id="2A9D0011-CF47-7010-1D64-7E8BADFA5594">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<segment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+<existingIndex>C91BAE45-47E0-593E-302E-F0E8BCC9CA30</existingIndex>
+<indexSegment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</PrimaryKey>
+</primaryKeys>
+<uniqueKeys>
+<UniqueKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.UniqueOraclev10g" name="UQ_STG_BATCH_ROW" id="2CD4DC5F-9F68-0AF5-884A-AE4512200B13">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<segment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+<existingIndex>726A1E2C-927F-8C93-8323-AB902FCFA534</existingIndex>
+<indexSegment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</UniqueKey>
+</uniqueKeys>
+</TableProxyOraclev20c>

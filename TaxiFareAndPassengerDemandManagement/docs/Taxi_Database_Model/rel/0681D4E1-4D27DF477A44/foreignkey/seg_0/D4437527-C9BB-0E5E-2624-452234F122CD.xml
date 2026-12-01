@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="D4437527-C9BB-0E5E-2624-452234F122CD" containerWithKeyObject="7AA8D88A-D24F-58AD-D50A-5E90CE56B82C" localFKIndex="2C118BC9-BCD0-BDF8-BEC6-55E153E20F9E" name="FK_ALERT_RULE">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>FK_ALERT_RULE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<referredTableLongName>TAXI_PROJECT.ALERT_RULES</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>558C5C74-8D35-A60F-05C1-B1A5BFF1BED4</referredTableID>
+<keyObject>44949D91-85ED-F9CD-5304-8BBA27956B1F</keyObject>
+<referredKeyID>44949D91-85ED-F9CD-5304-8BBA27956B1F</referredKeyID>
+<mandatory>true</mandatory>
+<refColNames>RULE_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

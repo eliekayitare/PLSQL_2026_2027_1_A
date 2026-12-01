@@ -1,0 +1,239 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="558C5C74-8D35-A60F-05C1-B1A5BFF1BED4" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="ALERT_RULES">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>ALERT_RULES</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="RULE_ID" id="E7168A7A-27EE-C9CD-E94E-C7276CABF325">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>ALERT_RULES</sourceObjSchema>
+<sourceObjName>RULE_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>10</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,10,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="RULE_NAME" id="994859D8-8F33-2BF7-477E-0F6819B2776A">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>ALERT_RULES</sourceObjSchema>
+<sourceObjName>RULE_NAME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>100 BYTE</dataTypeSize>
+<ownDataTypeParameters>100 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="METRIC_NAME" id="AA6BD64A-6490-2631-C832-3DA06A8B14CF">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>ALERT_RULES</sourceObjSchema>
+<sourceObjName>METRIC_NAME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>50 BYTE</dataTypeSize>
+<ownDataTypeParameters>50 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="COMPARISON_OPERATOR" id="6C28E97C-3A43-7126-3A03-CCFBA460CB90">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>ALERT_RULES</sourceObjSchema>
+<sourceObjName>COMPARISON_OPERATOR</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_ALERT_OPERATOR</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>2 BYTE</dataTypeSize>
+<listOfValues>
+<valueDef value="&apos;&lt;&apos;" description=""/>
+<valueDef value="&apos;&lt;=&apos;" description=""/>
+<valueDef value="&apos;=&apos;" description=""/>
+<valueDef value="&apos;&gt;&apos;" description=""/>
+<valueDef value="&apos;&gt;=&apos;" description=""/>
+</listOfValues>
+<ownDataTypeParameters>2 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="THRESHOLD_VALUE" id="C9CACBED-931D-F8ED-6918-144E02599751">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>ALERT_RULES</sourceObjSchema>
+<sourceObjName>THRESHOLD_VALUE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_ALERT_THRESHOLD</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="THRESHOLD_VALUE &gt;= 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="THRESHOLD_VALUE &gt;= 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,12,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="WINDOW_MINUTES" id="11C22A33-689B-DD36-5434-FBB5EB916338">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>ALERT_RULES</sourceObjSchema>
+<sourceObjName>WINDOW_MINUTES</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_ALERT_WINDOW</constraintName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>5</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="WINDOW_MINUTES IS NULL OR WINDOW_MINUTES &gt; 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="WINDOW_MINUTES IS NULL OR WINDOW_MINUTES &gt; 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,5,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="LOCATION_ID" id="27027B31-822D-BD16-3454-90907450EC98">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>ALERT_RULES</sourceObjSchema>
+<sourceObjName>LOCATION_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>5</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,5,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="C04CA918-913D-0541-12FD-08D2BD4F7DDA" referredColumn="87F6F35C-420F-58C2-38E3-0EB6FE3E48BB"/>
+</associations>
+</Column>
+<Column name="IS_ACTIVE" id="7EF93A60-6BBC-D6DB-AFFB-5B94FAC10554">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>ALERT_RULES</sourceObjSchema>
+<sourceObjName>IS_ACTIVE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_ALERT_ACTIVE</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT025</logicalDatatype>
+<dataTypeSize>1 BYTE</dataTypeSize>
+<listOfValues>
+<valueDef value="&apos;N&apos;" description=""/>
+<valueDef value="&apos;Y&apos;" description=""/>
+</listOfValues>
+<defaultValue>&apos;Y&apos;</defaultValue>
+<ownDataTypeParameters>1 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="CREATED_AT" id="87A7D502-1462-68DE-3898-481D84760830">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>ALERT_RULES</sourceObjSchema>
+<sourceObjName>CREATED_AT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="44949D91-85ED-F9CD-5304-8BBA27956B1F" name="PK_ALERT_RULES">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_ALERT_RULES</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="E7168A7A-27EE-C9CD-E94E-C7276CABF325"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="67234908-E5C7-A881-8496-60EB9A54BFFD" name="UQ_ALERT_RULE_NAME">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>UQ_ALERT_RULE_NAME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="994859D8-8F33-2BF7-477E-0F6819B2776A"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="7DB9DAF2-A5D7-D724-13C0-08D35D87611E" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="PK_ALERT_RULES">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_ALERT_RULES</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="E7168A7A-27EE-C9CD-E94E-C7276CABF325"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="213C8D7C-8B6D-C632-110C-350A1E7934F6" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="UQ_ALERT_RULE_NAME">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>UQ_ALERT_RULE_NAME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="994859D8-8F33-2BF7-477E-0F6819B2776A"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="134E8D75-E277-C16E-F602-B88089EEACC0" name="FK_ALERT_RULE_ZONE">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="27027B31-822D-BD16-3454-90907450EC98"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

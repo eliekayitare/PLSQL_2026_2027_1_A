@@ -1,0 +1,145 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="40D8C710-E253-D01D-9D98-EE6F2670B664" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="DATA_REJECTION_LOG">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>DATA_REJECTION_LOG</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="REJECTION_ID" id="F053B227-8CE1-C004-6CB9-18E49A697E46">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DATA_REJECTION_LOG</sourceObjSchema>
+<sourceObjName>REJECTION_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="STAGING_ID" id="75DE247E-B690-AD1B-F87A-EED32C5FA409">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DATA_REJECTION_LOG</sourceObjSchema>
+<sourceObjName>STAGING_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="65F11E76-E3D7-4C0D-8C16-3C4CF4B44091" referredColumn="6D1F296F-DACC-8D1E-1101-50CA716C577F"/>
+</associations>
+</Column>
+<Column name="ERROR_CODE" id="2C2153C3-F3EA-7676-7C10-AA6B09319640">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DATA_REJECTION_LOG</sourceObjSchema>
+<sourceObjName>ERROR_CODE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>30 BYTE</dataTypeSize>
+<ownDataTypeParameters>30 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="COLUMN_NAME" id="D8600D29-851C-ADBD-F1B8-BB0CFEC15732">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DATA_REJECTION_LOG</sourceObjSchema>
+<sourceObjName>COLUMN_NAME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>100 BYTE</dataTypeSize>
+<ownDataTypeParameters>100 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="REJECTION_REASON" id="4F9D1982-8D71-9937-408F-1C64DBB025D2">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DATA_REJECTION_LOG</sourceObjSchema>
+<sourceObjName>REJECTION_REASON</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>500 BYTE</dataTypeSize>
+<ownDataTypeParameters>500 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="REJECTED_AT" id="7495BD42-0DBD-B8EA-5473-F5A1423C8FBA">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>DATA_REJECTION_LOG</sourceObjSchema>
+<sourceObjName>REJECTED_AT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="3DCA99A7-791F-608C-A153-370A2FBA1764" name="PK_DATA_REJECTION_LOG">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_DATA_REJECTION_LOG</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="F053B227-8CE1-C004-6CB9-18E49A697E46"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="75508F41-EBD9-89E5-7482-AA4C4E1730DD" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="PK_DATA_REJECTION_LOG">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_DATA_REJECTION_LOG</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="F053B227-8CE1-C004-6CB9-18E49A697E46"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="249939B3-15BA-7DEA-2E3C-AC7A62196657" name="FK_REJECT_STAGING">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="75DE247E-B690-AD1B-F87A-EED32C5FA409"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

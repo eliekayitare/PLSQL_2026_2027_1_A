@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="3840B3C0-D109-D5DC-EF66-7E8A889D970C" containerWithKeyObject="4E68BB9E-9D30-7236-655E-BD5ACF7A3BCF" localFKIndex="941D3E6A-728E-A0D5-4727-C336A5747C87" name="FK_FORECAST_RUN">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>FK_FORECAST_RUN</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<referredTableLongName>TAXI_PROJECT.PREDICTION_RUNS</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>A3D4B455-6BF1-DF12-5E33-4E635CDB1AA5</referredTableID>
+<keyObject>5C2C55E1-407F-6AD6-E2D1-B17C461921B0</keyObject>
+<referredKeyID>5C2C55E1-407F-6AD6-E2D1-B17C461921B0</referredKeyID>
+<mandatory>true</mandatory>
+<refColNames>RUN_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

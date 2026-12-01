@@ -1,0 +1,129 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<TableProxyOraclev20c class="oracle.dbtools.crest.model.design.storage.oracle.v20c.TableProxyOraclev20c" name="IMPORT_BATCHES" directorySegmentName="seg_0" id="9B3D96C6-2BC3-5476-59D0-0349AF6AE56E">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<schemaObject>2B3F9924-54D8-B6CE-4330-8928414F63CC</schemaObject>
+<logging>YES</logging>
+<partitionedRowMovement>DISABLE</partitionedRowMovement>
+<segment>390C256F-C892-F2C2-F752-59F5BDD68DFD</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+<temporaryChanged>false</temporaryChanged>
+<accessDriverType>oracle_loader</accessDriverType>
+<rejectLimit></rejectLimit>
+<inMemory>NO</inMemory>
+<columnProxies itemClass="oracle.dbtools.crest.model.design.storage.oracle.v12c.ColumnProxyOraclev12c">
+<ColumnProxy name="BATCH_STATUS" id="039A68F0-6371-D0BB-6E12-0BB17A28DE41">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>&apos;PENDING&apos;</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="SOURCE_NAME" id="073F7576-8198-BBCD-7EF0-C5940176C86A">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="BATCH_ID" id="0779A4BA-23EB-84B5-9452-5068CFCD0557">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="PROCESSED_RECORDS" id="1162393C-221D-8384-165E-4CE0A9A23546">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>0</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="IMPORT_STARTED_AT" id="1F3626E8-A276-DBC1-3815-0FF5CE339507">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="FILE_NAME" id="673355CA-2E73-0936-4A05-B863F4E49FDA">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="IMPORT_COMPLETED_AT" id="846AB817-C9DB-B48A-45DF-42F9F28D5478">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="ACCEPTED_RECORDS" id="A4D076D7-4671-2244-6440-4D13160AE650">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>0</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="TOTAL_RECORDS" id="D22F5981-75F3-7CC4-A68C-FA121783EF20">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>0</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="FILE_FORMAT" id="E510986C-B776-FCF8-3716-A059128460AB">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>&apos;CSV&apos;</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="SOURCE_URL" id="E79664FA-F48B-4E88-E16B-3DE6F9820C80">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="REJECTED_RECORDS" id="EEA678DD-5612-E2F3-1C6D-7620112E8F7F">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>0</defaultValue>
+</ColumnProxy>
+</columnProxies>
+<indexProxies>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="PK_IMPORT_BATCHES" id="4CE94183-3334-E26F-8A3A-D07628D80725">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<schemaObject>2B3F9924-54D8-B6CE-4330-8928414F63CC</schemaObject>
+<segment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+</IndexProxy>
+</indexProxies>
+<primaryKeys>
+<PrimaryKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.PKProxyOraclev10g" name="PK_IMPORT_BATCHES" id="DD0A0385-40CD-A522-4902-4059D923B926">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<segment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+<existingIndex>4CE94183-3334-E26F-8A3A-D07628D80725</existingIndex>
+<indexSegment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</PrimaryKey>
+</primaryKeys>
+<tableCheckConstraints itemClass="oracle.dbtools.crest.model.design.storage.oracle.TableCheckConstraintOracle">
+<TableCheckConstraint name="CK_BATCH_COUNTS" id="361181CD-55AD-304C-1BB4-E2991EBD5BDC">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</TableCheckConstraint>
+<TableCheckConstraint name="CK_BATCH_TOTALS" id="3F7C2F65-F537-9F98-519F-6C2C2822EA63">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</TableCheckConstraint>
+<TableCheckConstraint name="CK_BATCH_PROCESSED" id="4CB0A5D5-2AC3-02BE-3DC7-141B32996193">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</TableCheckConstraint>
+<TableCheckConstraint name="CK_BATCH_TIME_RANGE" id="68903955-395A-8F90-FE76-2753C43750CD">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</TableCheckConstraint>
+</tableCheckConstraints>
+</TableProxyOraclev20c>

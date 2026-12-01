@@ -1,0 +1,55 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<TableProxyOraclev20c class="oracle.dbtools.crest.model.design.storage.oracle.v20c.TableProxyOraclev20c" name="PAYMENT_TYPES" directorySegmentName="seg_0" id="FBF683F9-31F6-AB52-79B7-8F483E661AAA">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<schemaObject>2B3F9924-54D8-B6CE-4330-8928414F63CC</schemaObject>
+<logging>YES</logging>
+<partitionedRowMovement>DISABLE</partitionedRowMovement>
+<segment>0BA5B45D-9A10-8EFB-3720-947B429A95D1</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+<temporaryChanged>false</temporaryChanged>
+<accessDriverType>oracle_loader</accessDriverType>
+<rejectLimit></rejectLimit>
+<inMemory>NO</inMemory>
+<columnProxies itemClass="oracle.dbtools.crest.model.design.storage.oracle.v12c.ColumnProxyOraclev12c">
+<ColumnProxy name="PAYMENT_NAME" id="3A4750A6-7C18-12FA-A040-75A28A56061C">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="DESCRIPTION" id="6801EAC2-7655-8AC6-4DD5-285C39028FCC">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="PAYMENT_TYPE_ID" id="9EA1F3A7-375E-5AAE-5C9A-524D10B79196">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+</columnProxies>
+<indexProxies>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="PK_PAYMENT_TYPES" id="3B565426-26F4-0945-31A3-935331DD4BF5">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<schemaObject>2B3F9924-54D8-B6CE-4330-8928414F63CC</schemaObject>
+<segment>4DFD40FB-8EC7-FD86-AF98-34A57A673FC1</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+</IndexProxy>
+</indexProxies>
+<primaryKeys>
+<PrimaryKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.PKProxyOraclev10g" name="PK_PAYMENT_TYPES" id="13B7D5D7-59C3-4CE1-01F9-38D7F1BD4CBE">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<segment>4DFD40FB-8EC7-FD86-AF98-34A57A673FC1</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+<existingIndex>3B565426-26F4-0945-31A3-935331DD4BF5</existingIndex>
+<indexSegment>4DFD40FB-8EC7-FD86-AF98-34A57A673FC1</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</PrimaryKey>
+</primaryKeys>
+</TableProxyOraclev20c>

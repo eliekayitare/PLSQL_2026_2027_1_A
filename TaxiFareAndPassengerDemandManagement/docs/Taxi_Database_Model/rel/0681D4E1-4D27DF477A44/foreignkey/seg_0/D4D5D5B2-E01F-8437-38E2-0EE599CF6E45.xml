@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="D4D5D5B2-E01F-8437-38E2-0EE599CF6E45" containerWithKeyObject="9B24993A-21B9-739E-B711-C4E371C3E98A" localFKIndex="FF03950A-301D-DEB2-2EA8-43F71294A383" name="FK_TRIP_VENDOR">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>FK_TRIP_VENDOR</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<referredTableLongName>TAXI_PROJECT.VENDORS</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>5D6C7471-CC9F-F552-2DA9-0D76940B395A</referredTableID>
+<keyObject>1DEC3C8C-939E-1504-9850-FF40B1072114</keyObject>
+<referredKeyID>1DEC3C8C-939E-1504-9850-FF40B1072114</referredKeyID>
+<mandatory>false</mandatory>
+<refColNames>VENDOR_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

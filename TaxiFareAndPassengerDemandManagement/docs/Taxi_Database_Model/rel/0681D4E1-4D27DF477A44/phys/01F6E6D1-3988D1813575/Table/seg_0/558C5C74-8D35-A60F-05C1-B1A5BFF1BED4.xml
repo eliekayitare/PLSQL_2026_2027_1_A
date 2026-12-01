@@ -1,0 +1,115 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<TableProxyOraclev20c class="oracle.dbtools.crest.model.design.storage.oracle.v20c.TableProxyOraclev20c" name="ALERT_RULES" directorySegmentName="seg_0" id="558C5C74-8D35-A60F-05C1-B1A5BFF1BED4">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<schemaObject>2B3F9924-54D8-B6CE-4330-8928414F63CC</schemaObject>
+<logging>YES</logging>
+<partitionedRowMovement>DISABLE</partitionedRowMovement>
+<segment>390C256F-C892-F2C2-F752-59F5BDD68DFD</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+<temporaryChanged>false</temporaryChanged>
+<accessDriverType>oracle_loader</accessDriverType>
+<rejectLimit></rejectLimit>
+<inMemory>NO</inMemory>
+<columnProxies itemClass="oracle.dbtools.crest.model.design.storage.oracle.v12c.ColumnProxyOraclev12c">
+<ColumnProxy name="WINDOW_MINUTES" id="11C22A33-689B-DD36-5434-FBB5EB916338">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="LOCATION_ID" id="27027B31-822D-BD16-3454-90907450EC98">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="COMPARISON_OPERATOR" id="6C28E97C-3A43-7126-3A03-CCFBA460CB90">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="IS_ACTIVE" id="7EF93A60-6BBC-D6DB-AFFB-5B94FAC10554">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>&apos;Y&apos;</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="CREATED_AT" id="87A7D502-1462-68DE-3898-481D84760830">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="RULE_NAME" id="994859D8-8F33-2BF7-477E-0F6819B2776A">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="METRIC_NAME" id="AA6BD64A-6490-2631-C832-3DA06A8B14CF">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="THRESHOLD_VALUE" id="C9CACBED-931D-F8ED-6918-144E02599751">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RULE_ID" id="E7168A7A-27EE-C9CD-E94E-C7276CABF325">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ColumnProxy>
+</columnProxies>
+<indexProxies>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="UQ_ALERT_RULE_NAME" id="213C8D7C-8B6D-C632-110C-350A1E7934F6">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<schemaObject>2B3F9924-54D8-B6CE-4330-8928414F63CC</schemaObject>
+<segment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+</IndexProxy>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="PK_ALERT_RULES" id="7DB9DAF2-A5D7-D724-13C0-08D35D87611E">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<schemaObject>2B3F9924-54D8-B6CE-4330-8928414F63CC</schemaObject>
+<segment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+</IndexProxy>
+</indexProxies>
+<foreignKeys>
+<ForeignKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.FKProxyOraclev10g" name="FK_ALERT_RULE_ZONE" id="134E8D75-E277-C16E-F602-B88089EEACC0">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+</ForeignKey>
+</foreignKeys>
+<primaryKeys>
+<PrimaryKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.PKProxyOraclev10g" name="PK_ALERT_RULES" id="44949D91-85ED-F9CD-5304-8BBA27956B1F">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<segment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+<existingIndex>7DB9DAF2-A5D7-D724-13C0-08D35D87611E</existingIndex>
+<indexSegment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</PrimaryKey>
+</primaryKeys>
+<uniqueKeys>
+<UniqueKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.UniqueOraclev10g" name="UQ_ALERT_RULE_NAME" id="67234908-E5C7-A881-8496-60EB9A54BFFD">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<segment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</segment>
+<tableSpace>490B62A7-F626-806E-6B87-BB83700D5C7A</tableSpace>
+<existingIndex>213C8D7C-8B6D-C632-110C-350A1E7934F6</existingIndex>
+<indexSegment>004E6982-4B13-3C8B-5D3E-1DBF50D71CFA</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</UniqueKey>
+</uniqueKeys>
+</TableProxyOraclev20c>

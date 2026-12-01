@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="C04CA918-913D-0541-12FD-08D2BD4F7DDA" containerWithKeyObject="558C5C74-8D35-A60F-05C1-B1A5BFF1BED4" localFKIndex="134E8D75-E277-C16E-F602-B88089EEACC0" name="FK_ALERT_RULE_ZONE">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>FK_ALERT_RULE_ZONE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<referredTableLongName>TAXI_PROJECT.TAXI_ZONES</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>DA2606D2-1A5D-C4D1-54ED-7E14AD379745</referredTableID>
+<keyObject>F55B19F0-F1F7-7B9F-0F1E-CFBA7106A646</keyObject>
+<referredKeyID>F55B19F0-F1F7-7B9F-0F1E-CFBA7106A646</referredKeyID>
+<mandatory>false</mandatory>
+<refColNames>LOCATION_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

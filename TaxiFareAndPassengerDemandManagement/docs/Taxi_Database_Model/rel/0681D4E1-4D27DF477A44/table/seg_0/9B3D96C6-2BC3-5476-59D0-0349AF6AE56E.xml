@@ -1,0 +1,284 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="9B3D96C6-2BC3-5476-59D0-0349AF6AE56E" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="IMPORT_BATCHES">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>IMPORT_BATCHES</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="BATCH_ID" id="0779A4BA-23EB-84B5-9452-5068CFCD0557">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>BATCH_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="FILE_NAME" id="673355CA-2E73-0936-4A05-B863F4E49FDA">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>FILE_NAME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>255 BYTE</dataTypeSize>
+<ownDataTypeParameters>255 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="SOURCE_NAME" id="073F7576-8198-BBCD-7EF0-C5940176C86A">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>SOURCE_NAME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>100 BYTE</dataTypeSize>
+<ownDataTypeParameters>100 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="SOURCE_URL" id="E79664FA-F48B-4E88-E16B-3DE6F9820C80">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>SOURCE_URL</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>500 BYTE</dataTypeSize>
+<ownDataTypeParameters>500 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="FILE_FORMAT" id="E510986C-B776-FCF8-3716-A059128460AB">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>FILE_FORMAT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_BATCH_FORMAT</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>10 BYTE</dataTypeSize>
+<listOfValues>
+<valueDef value="&apos;CSV&apos;" description=""/>
+<valueDef value="&apos;PARQUET&apos;" description=""/>
+</listOfValues>
+<defaultValue>&apos;CSV&apos;</defaultValue>
+<ownDataTypeParameters>10 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="IMPORT_STARTED_AT" id="1F3626E8-A276-DBC1-3815-0FF5CE339507">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>IMPORT_STARTED_AT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="IMPORT_COMPLETED_AT" id="846AB817-C9DB-B48A-45DF-42F9F28D5478">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>IMPORT_COMPLETED_AT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TOTAL_RECORDS" id="D22F5981-75F3-7CC4-A68C-FA121783EF20">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>TOTAL_RECORDS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<defaultValue>0</defaultValue>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="PROCESSED_RECORDS" id="1162393C-221D-8384-165E-4CE0A9A23546">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>PROCESSED_RECORDS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<defaultValue>0</defaultValue>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="ACCEPTED_RECORDS" id="A4D076D7-4671-2244-6440-4D13160AE650">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>ACCEPTED_RECORDS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<defaultValue>0</defaultValue>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="REJECTED_RECORDS" id="EEA678DD-5612-E2F3-1C6D-7620112E8F7F">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>REJECTED_RECORDS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<defaultValue>0</defaultValue>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="BATCH_STATUS" id="039A68F0-6371-D0BB-6E12-0BB17A28DE41">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>IMPORT_BATCHES</sourceObjSchema>
+<sourceObjName>BATCH_STATUS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_BATCH_STATUS</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>20 BYTE</dataTypeSize>
+<listOfValues>
+<valueDef value="&apos;COMPLETED&apos;" description=""/>
+<valueDef value="&apos;FAILED&apos;" description=""/>
+<valueDef value="&apos;PENDING&apos;" description=""/>
+<valueDef value="&apos;RUNNING&apos;" description=""/>
+</listOfValues>
+<defaultValue>&apos;PENDING&apos;</defaultValue>
+<ownDataTypeParameters>20 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="DD0A0385-40CD-A522-4902-4059D923B926" name="PK_IMPORT_BATCHES">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_IMPORT_BATCHES</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="0779A4BA-23EB-84B5-9452-5068CFCD0557"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="4CE94183-3334-E26F-8A3A-D07628D80725" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="PK_IMPORT_BATCHES">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_IMPORT_BATCHES</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="0779A4BA-23EB-84B5-9452-5068CFCD0557"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+<tableCheckConstraints itemClass="oracle.dbtools.crest.model.design.constraint.TableLevelConstraint">
+<tableCheckConstraint name="CK_BATCH_COUNTS" directorySegmentName="seg_0" id="361181CD-55AD-304C-1BB4-E2991EBD5BDC">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_BATCH_COUNTS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[
+            TOTAL_RECORDS >= 0
+            AND PROCESSED_RECORDS >= 0
+            AND ACCEPTED_RECORDS >= 0
+            AND REJECTED_RECORDS >= 0
+        ]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="CK_BATCH_PROCESSED" directorySegmentName="seg_0" id="4CB0A5D5-2AC3-02BE-3DC7-141B32996193">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_BATCH_PROCESSED</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[PROCESSED_RECORDS =
+               ACCEPTED_RECORDS + REJECTED_RECORDS]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="CK_BATCH_TIME_RANGE" directorySegmentName="seg_0" id="68903955-395A-8F90-FE76-2753C43750CD">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_BATCH_TIME_RANGE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[
+            IMPORT_COMPLETED_AT IS NULL
+            OR IMPORT_COMPLETED_AT >= IMPORT_STARTED_AT
+        ]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="CK_BATCH_TOTALS" directorySegmentName="seg_0" id="3F7C2F65-F537-9F98-519F-6C2C2822EA63">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_BATCH_TOTALS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[PROCESSED_RECORDS <= TOTAL_RECORDS]]></rule>
+</tableCheckConstraint>
+</tableCheckConstraints>
+</Table>

@@ -1,0 +1,317 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="A3D4B455-6BF1-DF12-5E33-4E635CDB1AA5" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="PREDICTION_RUNS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PREDICTION_RUNS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="RUN_ID" id="7D8C3D5D-1ECB-EBAE-ADE0-22A16F1616F6">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>RUN_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,12,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="MODEL_NAME" id="89230D3E-491C-3544-2F5C-5EEBC17C7B7B">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>MODEL_NAME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>100 BYTE</dataTypeSize>
+<ownDataTypeParameters>100 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="MODEL_VERSION" id="11D57EA5-270A-E8C2-3C7F-CB1493A0E658">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>MODEL_VERSION</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>50 BYTE</dataTypeSize>
+<ownDataTypeParameters>50 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TRAINING_START_DATE" id="8587D345-004A-89B3-B5C1-D04A8AA4BC92">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>TRAINING_START_DATE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TRAINING_END_DATE" id="1A643FE7-0223-887F-A8AF-2F409EDD607C">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>TRAINING_END_DATE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TEST_START_DATE" id="58BB9A1A-D1D5-C539-2066-4D815DCA63BC">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>TEST_START_DATE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="TEST_END_DATE" id="D8FE8445-39E4-7116-8CBC-45FA08787408">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>TEST_END_DATE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="RUN_STARTED_AT" id="A53B6937-757D-352E-8A07-1F265F667F1A">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>RUN_STARTED_AT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="RUN_COMPLETED_AT" id="789A7117-DE63-BDB4-2653-F4EF308A8373">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>RUN_COMPLETED_AT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="MAE" id="6A386A2B-1372-3CA9-CBA9-241CD7C3F0FF">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>MAE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>4</dataTypeScale>
+<ownDataTypeParameters>,12,4</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="RMSE" id="83B0CCED-B09F-6721-9C2E-6DE8E1D1F118">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>RMSE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>4</dataTypeScale>
+<ownDataTypeParameters>,12,4</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="MAPE" id="F3218199-4C99-14D3-79BB-8AFC2F6CFB26">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>MAPE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>12</dataTypePrecision>
+<dataTypeScale>4</dataTypeScale>
+<ownDataTypeParameters>,12,4</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="RUN_STATUS" id="80BFF46E-6E25-E9B1-6000-A44AE99442BC">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>RUN_STATUS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_PRED_STATUS</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>20 BYTE</dataTypeSize>
+<listOfValues>
+<valueDef value="&apos;COMPLETED&apos;" description=""/>
+<valueDef value="&apos;FAILED&apos;" description=""/>
+<valueDef value="&apos;PENDING&apos;" description=""/>
+<valueDef value="&apos;RUNNING&apos;" description=""/>
+</listOfValues>
+<defaultValue>&apos;PENDING&apos;</defaultValue>
+<ownDataTypeParameters>20 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="CREATED_BY_USER_ID" id="33EE709B-E12E-519B-AAF7-F591691AF8DB">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>PREDICTION_RUNS</sourceObjSchema>
+<sourceObjName>CREATED_BY_USER_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>10</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,10,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="6696415F-85EC-C984-5091-C7EC6D2134DF" referredColumn="73789DD4-45F6-3E94-BD22-3062E4891681"/>
+</associations>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="5C2C55E1-407F-6AD6-E2D1-B17C461921B0" name="PK_PREDICTION_RUNS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_PREDICTION_RUNS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="7D8C3D5D-1ECB-EBAE-ADE0-22A16F1616F6"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="3361937B-2684-D2E8-3CA2-F7DF4F1ACD34" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="PK_PREDICTION_RUNS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_PREDICTION_RUNS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="7D8C3D5D-1ECB-EBAE-ADE0-22A16F1616F6"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="674011C4-3547-9CFA-D237-1CF2F2B70A5A" name="FK_PREDICT_USER">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="33EE709B-E12E-519B-AAF7-F591691AF8DB"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+<tableCheckConstraints itemClass="oracle.dbtools.crest.model.design.constraint.TableLevelConstraint">
+<tableCheckConstraint name="CK_PRED_METRICS" directorySegmentName="seg_0" id="F6F531F5-882E-3F7B-6A99-B6CD9D17B9F2">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_PRED_METRICS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[
+            (MAE IS NULL OR MAE >= 0)
+            AND (RMSE IS NULL OR RMSE >= 0)
+            AND (MAPE IS NULL OR MAPE >= 0)
+        ]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="CK_PRED_RUN_TIME" directorySegmentName="seg_0" id="7F306E75-FC6A-EDDB-B932-353C9113E431">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_PRED_RUN_TIME</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[
+            RUN_COMPLETED_AT IS NULL
+            OR RUN_COMPLETED_AT >= RUN_STARTED_AT
+        ]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="CK_PRED_TEST_RANGE" directorySegmentName="seg_0" id="A9941EFD-4FDB-DA1D-5A62-D77DCBB9B4F5">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_PRED_TEST_RANGE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[TEST_END_DATE >= TEST_START_DATE]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="CK_PRED_TRAIN_RANGE" directorySegmentName="seg_0" id="84548C42-90B7-1522-297B-A196152CAC30">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>CK_PRED_TRAIN_RANGE</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<rule><![CDATA[TRAINING_END_DATE >= TRAINING_START_DATE]]></rule>
+</tableCheckConstraint>
+</tableCheckConstraints>
+</Table>

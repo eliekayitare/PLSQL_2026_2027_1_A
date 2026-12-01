@@ -1,0 +1,180 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="132E0B4A-0011-150B-C7D0-00445102264B" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="USER_ROLE_ASSIGNMENTS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>USER_ROLE_ASSIGNMENTS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="USER_ID" id="DAE92281-A269-2EA8-903D-8FA80210520A">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>USER_ROLE_ASSIGNMENTS</sourceObjSchema>
+<sourceObjName>USER_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>10</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,10,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="A9CD3680-8F81-C89E-F35F-E55357974216" referredColumn="73789DD4-45F6-3E94-BD22-3062E4891681"/>
+</associations>
+</Column>
+<Column name="ROLE_ID" id="30FB1FCA-ADE3-7C64-35FD-7737FDBA4202">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>USER_ROLE_ASSIGNMENTS</sourceObjSchema>
+<sourceObjName>ROLE_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>5</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,5,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="19E0F531-E9FB-8BF6-C6E6-CF824EAE469D" referredColumn="C5AA21CD-8797-1248-40D0-09F263CA602E"/>
+</associations>
+</Column>
+<Column name="ASSIGNED_AT" id="236E74B4-D699-222A-4C07-39E947E07E40">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>USER_ROLE_ASSIGNMENTS</sourceObjSchema>
+<sourceObjName>ASSIGNED_AT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="ASSIGNED_BY_USER_ID" id="0ECD6250-5B1A-EC72-6A29-9D05A373324A">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>USER_ROLE_ASSIGNMENTS</sourceObjSchema>
+<sourceObjName>ASSIGNED_BY_USER_ID</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>10</dataTypePrecision>
+<dataTypeScale>0</dataTypeScale>
+<ownDataTypeParameters>,10,0</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="F3DB1D60-720B-2DF8-8510-33088DE7DF98" referredColumn="73789DD4-45F6-3E94-BD22-3062E4891681"/>
+</associations>
+</Column>
+<Column name="ASSIGNMENT_STATUS" id="2F3887C7-3DBF-848F-5F0C-05BFEC9D0625">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>USER_ROLE_ASSIGNMENTS</sourceObjSchema>
+<sourceObjName>ASSIGNMENT_STATUS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<constraintName>CK_USER_ROLE_STATUS</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>10 BYTE</dataTypeSize>
+<listOfValues>
+<valueDef value="&apos;ACTIVE&apos;" description=""/>
+<valueDef value="&apos;REVOKED&apos;" description=""/>
+</listOfValues>
+<defaultValue>&apos;ACTIVE&apos;</defaultValue>
+<ownDataTypeParameters>10 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="REVOKED_AT" id="A6DE937C-E9F0-0921-FCAA-1032E9695866">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>USER_ROLE_ASSIGNMENTS</sourceObjSchema>
+<sourceObjName>REVOKED_AT</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:46 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<dataTypePrecision>6</dataTypePrecision>
+<ownDataTypeParameters>,6,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="9DB40FC6-74E5-0350-54AB-FC36F9CFB16E" name="PK_USER_ROLE_ASSIGNMENTS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_USER_ROLE_ASSIGNMENTS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:51 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="DAE92281-A269-2EA8-903D-8FA80210520A"/>
+<colUsage columnID="30FB1FCA-ADE3-7C64-35FD-7737FDBA4202"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="1229C395-0ACC-8CF0-AF7A-0E41440F4051" schemaObject="2B3F9924-54D8-B6CE-4330-8928414F63CC" name="PK_USER_ROLE_ASSIGNMENTS">
+<sourceConnName>TAXI_PROJECT</sourceConnName>
+<sourceObjSchema>TAXI_PROJECT</sourceObjSchema>
+<sourceObjName>PK_USER_ROLE_ASSIGNMENTS</sourceObjName>
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:50 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="DAE92281-A269-2EA8-903D-8FA80210520A"/>
+<colUsage columnID="30FB1FCA-ADE3-7C64-35FD-7737FDBA4202"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="E0DF4231-6BC4-0CE3-8D38-F73BDBF75AD3" name="FK_USER_ROLE_ASSIGNED_BY">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="0ECD6250-5B1A-EC72-6A29-9D05A373324A"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="A78704F7-16F6-990B-2DE8-4A8242BB1801" name="FK_USER_ROLE_ROLE">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="30FB1FCA-ADE3-7C64-35FD-7737FDBA4202"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="5589E640-75F1-2BFA-C614-B6F78EF8192F" name="FK_USER_ROLE_USER">
+<createdBy>Cedrick</createdBy>
+<createdTime>2026-12-01 13:24:53 UTC</createdTime>
+<ownerDesignName>Taxi_Database_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="DAE92281-A269-2EA8-903D-8FA80210520A"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>
