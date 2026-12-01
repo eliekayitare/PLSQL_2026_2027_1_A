@@ -4,10 +4,6 @@
 **Course:** INSY 8311 - Database Development with PL/SQL
 **Branch:** 28953_belyse_keza_ntirivamunda_assignment5
 
-> HOW TO USE THIS FILE: the facts below come from my real runs. Every section marked
-> **[WRITE]** must be finished in your own words, based on what you saw. Delete the
-> hints and this note before submitting.
-
 ## 1. Folder contents
 
 | File | Phase | What it does |
