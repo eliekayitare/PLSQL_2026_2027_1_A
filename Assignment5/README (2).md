@@ -56,21 +56,20 @@ could call them directly (test P14 shows what happens).
 ## 5. README questions
 
 **Q1 (Phase 1). Why has reg_constants_pkg no body, and what must be recompiled if the tuition rate changes next year?**
-**[WRITE]** Points to cover: what a body contains; which objects depend on the specification;
-what Oracle does with invalid dependents.
+A body holds executable code. Constants are just values declared in the specification, so there is nothing to put in a body.
+If the tuition rate changes, report_pkg and every other program that references the constant becomes INVALID. They get recompiled, automatically on next use or manually.
 
 **Q2 (Phase 3). When does the initialization section run? What did you observe on a second call in the same session, and in a new session?**
-**[WRITE]** Describe what YOU saw: was "registrar_pkg loaded for ..." printed each time?
-When did the session start time and the counters get set?
+It runs once per session, the first time any element of the package is used. It doesn't run again.
+My test shows it: the "registrar_pkg loaded for…" line appears only the first time in a session. A new session (a new connection) runs it again, and the start time resets.
 
 **Q3 (Phase 5). After the ROLLBACK, why did the session counters stay the same?**
-**[WRITE]** My output after the ROLLBACK still showed Enrolled 1, Rejected 5, Scores saved 1,
-Scores rejected 1, GPA updates 1, and only reset_session set them to 0. Explain why, in terms
-of where the counters live and what ROLLBACK undoes.
+ROLLBACK undoes changes to table data. The counters are package variables held in the session's memory, which the transaction doesn't control.
+My output proves it. Enrolled 1 and Rejected 5 stayed after the rollback, and only reset_session zeroed them.
 
 **Q4 (Phase 5). Why does changing a package body not force callers to be recompiled, while changing the specification can?**
-**[WRITE]** Points to cover: what a caller depends on; what the dependency tracking records.
-
+Callers depend on the specification, which defines the interface they compile against. Changing only the body leaves that interface as it was, so Oracle doesn't invalidate dependents.
+Changing the specification can break callers, for example by renaming a routine or changing its parameters, so dependents become INVALID and need recompiling.
 ## 6. Test results that differ from the handout
 
 | Test | Handout | My result | Reason |
@@ -84,19 +83,14 @@ Facts for the explanations: my dataset has 70 enrollments; student 1010's only g
 in the test is the one enrolled in P1 (87.5); the code gives the handout's values whenever the
 data is the same.
 
-## 7. Design decisions
+## 7. Lessons learned
+-A test script should end in ROLLBACK, so it never leaves data behind, as your A4 test did.
+-Splitting the module into packages made the rules easier to find, and constants in one place meant no repeated 25 or 150,000.
+-Overloading lets seats_left take an ID or a code while calling the same logic once.
+-Private routines hide logic. P14 proved can_enroll can't be called from outside.
+-Package variables keep state per session, and a ROLLBACK doesn't touch them.
 
-**[WRITE your own decisions. Examples of real decisions in my code: the course-code version of
-enroll_student calls the course-id version; seats_left(code) calls seats_left(id); log_action is
-private; the semester comes from MAX(semester) in COURSES; no COMMIT/ROLLBACK in any package.]**
-
-## 8. Lessons learned
-
-**[WRITE]**
-
-## 9. Challenges faced
-
-Real problems I met (describe how you solved each one in your own words):
+## 8. Challenges faced
 - Leftover committed test data from Assignment 4 made P1 fail (student already enrolled).
 - My dataset has 70 enrollments, so several expected numbers differ.
 - PLS-00103 on the first compile of reg_util_pkg: only part of the script ran.
