@@ -18,11 +18,11 @@ async function main() {
         ).trim().toLowerCase();
 
         const password = await rl.question(
-            "Enter new password (minimum 12 characters): "
+            "Enter new password (minimum 5 characters): "
         );
 
-        if (password.length < 12) {
-            throw new Error("Password must contain at least 12 characters.");
+        if (password.length < 5) {
+            throw new Error("Password must contain at least 5 characters.");
         }
 
         const confirmation = await rl.question("Confirm new password: ");
@@ -37,7 +37,7 @@ async function main() {
             connectString: process.env.ORACLE_CONNECT_STRING
         });
 
-        const hash = await bcrypt.hash(password, 12);
+        const hash = await bcrypt.hash(password, 5);
 
         const result = await connection.execute(
             `UPDATE APP_USERS U

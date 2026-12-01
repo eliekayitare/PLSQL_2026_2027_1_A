@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -9,15 +10,20 @@ const forecastRoutes = require("./routes/forecast.routes");
 
 const app = express();
 
+// Security and request middleware
 app.use(helmet());
 
-app.use(cors({
-    origin: process.env.FRONTEND_URL || true
-}));
+app.use(
+    cors({
+        origin: process.env.FRONTEND_URL || true
+    })
+);
 
 app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
 
+// API health check
 app.get("/", (req, res) => {
     res.json({
         message: "Welcome to EVOLUA API",
@@ -25,21 +31,12 @@ app.get("/", (req, res) => {
     });
 });
 
-app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL || true }));
-
-// Parse incoming request bodies BEFORE routes
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-app.use(morgan("dev"));
-
-// Routes
+// Registered API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/forecast", forecastRoutes);
 
-// Handle unknown routes.
+// Handle unknown routes
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -47,7 +44,7 @@ app.use((req, res) => {
     });
 });
 
-// Central error handler.
+// Central error handler
 app.use((error, req, res, next) => {
     console.error("API Error:", error.message);
 

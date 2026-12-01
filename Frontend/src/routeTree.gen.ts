@@ -16,6 +16,7 @@ import { Route as AuditLogsRouteImport } from './routes/audit-logs'
 import { Route as ChatbotRouteImport } from './routes/chatbot'
 import { Route as ForecastingRouteImport } from './routes/forecasting'
 import { Route as InventoryRouteImport } from './routes/inventory'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MovementsRouteImport } from './routes/movements'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PurchaseOrdersRouteImport } from './routes/purchase-orders'
@@ -57,6 +58,11 @@ const ForecastingRoute = ForecastingRouteImport.update({
 const InventoryRoute = InventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MovementsRoute = MovementsRouteImport.update({
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/chatbot': typeof ChatbotRoute
   '/forecasting': typeof ForecastingRoute
   '/inventory': typeof InventoryRoute
+  '/login': typeof LoginRoute
   '/movements': typeof MovementsRoute
   '/products': typeof ProductsRoute
   '/purchase-orders': typeof PurchaseOrdersRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/chatbot': typeof ChatbotRoute
   '/forecasting': typeof ForecastingRoute
   '/inventory': typeof InventoryRoute
+  '/login': typeof LoginRoute
   '/movements': typeof MovementsRoute
   '/products': typeof ProductsRoute
   '/purchase-orders': typeof PurchaseOrdersRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/chatbot': typeof ChatbotRoute
   '/forecasting': typeof ForecastingRoute
   '/inventory': typeof InventoryRoute
+  '/login': typeof LoginRoute
   '/movements': typeof MovementsRoute
   '/products': typeof ProductsRoute
   '/purchase-orders': typeof PurchaseOrdersRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/chatbot'
     | '/forecasting'
     | '/inventory'
+    | '/login'
     | '/movements'
     | '/products'
     | '/purchase-orders'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/chatbot'
     | '/forecasting'
     | '/inventory'
+    | '/login'
     | '/movements'
     | '/products'
     | '/purchase-orders'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/chatbot'
     | '/forecasting'
     | '/inventory'
+    | '/login'
     | '/movements'
     | '/products'
     | '/purchase-orders'
@@ -203,6 +215,7 @@ export interface RootRouteChildren {
   ChatbotRoute: typeof ChatbotRoute
   ForecastingRoute: typeof ForecastingRoute
   InventoryRoute: typeof InventoryRoute
+  LoginRoute: typeof LoginRoute
   MovementsRoute: typeof MovementsRoute
   ProductsRoute: typeof ProductsRoute
   PurchaseOrdersRoute: typeof PurchaseOrdersRoute
@@ -261,6 +274,13 @@ declare module '@tanstack/react-router' {
       path: '/inventory'
       fullPath: '/inventory'
       preLoaderRoute: typeof InventoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/movements': {
@@ -323,6 +343,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChatbotRoute: ChatbotRoute,
   ForecastingRoute: ForecastingRoute,
   InventoryRoute: InventoryRoute,
+  LoginRoute: LoginRoute,
   MovementsRoute: MovementsRoute,
   ProductsRoute: ProductsRoute,
   PurchaseOrdersRoute: PurchaseOrdersRoute,

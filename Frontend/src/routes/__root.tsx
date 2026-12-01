@@ -14,6 +14,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { InventoryProvider } from "../components/evolua/InventoryProvider";
 import { AppShell } from "../components/evolua/AppShell";
+import { AuthProvider } from "../components/evolua/AuthProvider";
+import { AuthBoundary } from "../components/evolua/AuthBoundary";
 
 function NotFoundComponent() {
   return (
@@ -130,12 +132,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <InventoryProvider>
-        <AppShell>
+      <AuthProvider>
+        <AuthBoundary>
           <Outlet />
-        </AppShell>
-      </InventoryProvider>
+        </AuthBoundary>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

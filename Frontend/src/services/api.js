@@ -1,18 +1,88 @@
-// Future FastAPI integration: provide a public API URL, never Oracle credentials.
-// All current inventory screens use demo data; this service is not called yet.
-export async function readApiData(baseUrl, resource) {
-  const response = await fetch(`${baseUrl}/${resource}`);
-  if (!response.ok) throw new Error("The inventory service is unavailable.");
-  return response.json();
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
+).replace(/\/$/, "");
+
+const TOKEN_KEY = "evolua_access_token";
+
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
 }
-// Chat must use a restricted read-only backend endpoint, not generated SQL.
-export async function askInventoryQuestion(baseUrl, question) {
-  const response = await fetch(`${baseUrl}/inventory/questions`, {
+
+export function saveToken(token) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+export async function apiRequest(endpoint, options = {}) {
+  const token = getToken();
+
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers,
+  };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  let response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error(
+      "Cannot connect to EVOLUA. Check that the backend server is running."
+    );
+  }
+
+  let result;
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("The server returned an invalid response.");
+  }
+
+  if (!response.ok || result.success === false) {
+    if (response.status === 401 && endpoint !== "/auth/login") {
+      clearToken();
+      window.dispatchEvent(new Event("evolua:unauthorized"));
+    }
+
+    throw new Error(result.message || "The request could not be completed.");
+  }
+
+  return result;
+}
+
+export async function loginRequest(username, password) {
+  return apiRequest("/auth/login", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export async function getCurrentUser() {
+  return apiRequest("/auth/me");
+}
+
+export async function readApiData(resource) {
+  const result = await apiRequest(`/${resource}`);
+  return result.data;
+}
+
+export async function askInventoryQuestion(question) {
+  const result = await apiRequest("/chatbot/questions", {
+    method: "POST",
     body: JSON.stringify({ question }),
   });
-  if (!response.ok)
-    throw new Error("Database information is unavailable. No result has been inferred.");
-  return response.json();
+
+  return result.data;
 }
