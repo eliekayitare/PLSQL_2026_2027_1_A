@@ -4,10 +4,6 @@
 **Course:** INSY 8311 - Database Development with PL/SQL
 **Branch:** 28953_belyse_keza_ntirivamunda_assignment6
 
-> HOW TO USE THIS FILE: the facts below come from my real runs. Every part marked
-> **[WRITE]** must be finished in your own words, based on what you saw. Delete the
-> hints and this note before submitting.
-
 ## 1. Folder contents
 
 | File | Phase | What it does |
@@ -48,9 +44,7 @@ at the start. **[WRITE: explain why, given that the test ends with ROLLBACK.]**
 | trg_enrollments_maintenance | ENROLLMENTS | BEFORE / statement | R10 |
 
 ### How they work together
-**[WRITE: in your own words, describe how the triggers and trg_support_pkg, reg_util_pkg and
-reg_constants_pkg cooperate. Example to explain: when a student is suspended, the cascade trigger
-updates ENROLLMENTS, and that update fires the audit and capacity triggers.]**
+The triggers form layers: a gate for maintenance mode, row-level triggers that clean and validate, row-level triggers that audit and cascade, and a statement-level trigger that checks capacity after the statement finishes. They share the error codes and rule values from trg_support_pkg, reg_util_pkg and reg_constants_pkg, and one change can fire several of them, as when suspending a student fires the cascade, which then fires the audit and capacity triggers.
 
 ### Order in which they fire for an INSERT on ENROLLMENTS
 1. BEFORE statement: trg_enrollments_maintenance
@@ -67,18 +61,14 @@ defaults are filled in before the score is rounded.]**
 
 **Q1 (Phase 3). Capacity check in a row-level trigger, tested with INSERT ... SELECT.**
 My experiment printed: `ORA-04091: table LECTURER.ENROLLMENTS is mutating, trigger/function may not see it`.
-**[WRITE: explain what the error means and why the statement-level trigger solves it.]**
-Hints: what state is the table in while a multi-row statement is running; when does an AFTER
-statement trigger run; which query does trg_enrollments_capacity use.
+while a statement is still inserting rows, the table is in a half-changed state. Oracle doesn't let a row-level trigger on that table query it, because the count would depend on how many rows had been inserted so far.
+the reason Why the statement-level trigger solves it is that trg_enrollments_capacity runs once, after the whole statement has finished, when the table is no longer mutating. It can then count every course's Active enrollments with GROUP BY and HAVING, and if one is over its limit, the error undoes the whole statement.
 
 **Q2 (Phase 5). ALTER TRIGGER is DDL.**
-**[WRITE: what DDL does to uncommitted changes in the session, and why trigger management is kept
-out of the Go-Live script.]**
+Every DDL statement ends the current transaction with an implicit COMMIT. if the test ran an ALTER TRIGGER in the middle, all its uncommitted changes would be committed. Then the final ROLLBACK couldn't undo them, and the G18 proof (70 enrollments before and after) would fail. it's kept out because 07_trigger_management.sql is a separate DBA script run after the test, where a commit doesn't matter.ALTER TRIGGER commits automatically, which would break my rollback proof, so I run it in a separate script.
 
 **Q3 (Phase 5). Which checks in Assignment 5's registrar_pkg became redundant (R3, R4, R11)?**
-**[WRITE: would you remove them or keep them, and why.]**
-Hints: what do the package checks do that the triggers do not (messages, REGISTRAR_LOG); what
-happens to the rules if someone bypasses the package; cost of keeping the same rule in two places.
+I would keep them. The triggers protect the data, and the package gives clear messages and logging. Removing them would also be defensible if you argue for a single source of truth, so say which you picked and why.
 
 ## 5. Go-Live results that differ from the handout
 
@@ -88,21 +78,16 @@ happens to the rules if someone bypasses the package; cost of keeping the same r
 | G17 | U = 73 | U = 69 | **[WRITE]** |
 | G18 | 75 enrollments | 70 | **[WRITE]** |
 
-## 6. Design decisions
+## 6. Lessons learned
 
-**[WRITE your own. Real decisions in my code: every error goes through trg_support_pkg.raise_error;
-no error number is typed in a trigger; the maintenance flag is a private package variable;
-the capacity rule is a statement-level trigger; the WHEN clause uses a literal 'Active' because
-it cannot use package constants; trg_enrollments_score uses FOLLOWS; ENROLLMENT_AUDIT has no
-foreign keys so a delete row can outlive its enrollment.]**
+-Put the rules in the database, not only in the code. Before the triggers, anyone running a plain UPDATE could bypass the package. my Go-Live test used plain SQL only, and the triggers still rejected the bad data, while G1 corrected 13 wrong grades. Note that triggers protect from now on and don't repair old data by themselves.
+-Choose the right kind of trigger. Row-level triggers clean, validate and audit one row at a time. A rule that must count other rows, like capacity, has to be statement-level, because my ORA-04091 experiment showed that a row-level trigger can't read its own table while the statement is still running.
+-One change can set off a chain of triggers. Suspending student 1049 fired the cascade, which then fired the audit and capacity triggers. Also, foreign keys are checked after BEFORE row triggers, so a lookup inside a trigger must handle an unknown ID. Always think about what a trigger triggers.
+-Keep errors and constants in one place, and test safely. One raise_error and one set of constants meant consistent messages and a single place to change a rule. Running the Go-Live test in one transaction and proving the ROLLBACK (70 = 70) showed the test left no trace. i also learned to check your starting data first, since it explained every difference from the handout.
 
-## 7. Lessons learned
+## 7. Challenges faced
 
-**[WRITE]**
-
-## 8. Challenges faced
-
-Real problems I met (describe how you solved each in your own words):
+Real problems I met :
 - The mutating-table error (ORA-04091) when a row-level trigger reads its own table.
 - The WHEN clause cannot use package constants.
 - Foreign keys are checked after a BEFORE row trigger, so the enrollment lookups had to tolerate unknown ids.
