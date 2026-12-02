@@ -7,6 +7,7 @@ const morgan = require("morgan");
 const authRoutes = require("./routes/auth.routes");
 const analyticsRoutes = require("./routes/analytics.routes");
 const forecastRoutes = require("./routes/forecast.routes");
+const inventoryRoutes = require("./routes/inventory.routes");
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/forecast", forecastRoutes);
+app.use("/api/inventory", inventoryRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {
