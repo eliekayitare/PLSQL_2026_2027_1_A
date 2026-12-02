@@ -90,7 +90,6 @@ I would keep them. The triggers protect the data, and the package gives clear me
 
 ## 7. Challenges faced
 
-Real problems I met :
 - The mutating-table error (ORA-04091) when a row-level trigger reads its own table.
 - The WHEN clause cannot use package constants.
 - Foreign keys are checked after a BEFORE row trigger, so the enrollment lookups had to tolerate unknown ids.
