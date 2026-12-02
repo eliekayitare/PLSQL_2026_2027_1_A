@@ -81,8 +81,11 @@ I would keep them. The triggers protect the data, and the package gives clear me
 ## 6. Lessons learned
 
 -Put the rules in the database, not only in the code. Before the triggers, anyone running a plain UPDATE could bypass the package. my Go-Live test used plain SQL only, and the triggers still rejected the bad data, while G1 corrected 13 wrong grades. Note that triggers protect from now on and don't repair old data by themselves.
+
 -Choose the right kind of trigger. Row-level triggers clean, validate and audit one row at a time. A rule that must count other rows, like capacity, has to be statement-level, because my ORA-04091 experiment showed that a row-level trigger can't read its own table while the statement is still running.
+
 -One change can set off a chain of triggers. Suspending student 1049 fired the cascade, which then fired the audit and capacity triggers. Also, foreign keys are checked after BEFORE row triggers, so a lookup inside a trigger must handle an unknown ID. Always think about what a trigger triggers.
+
 -Keep errors and constants in one place, and test safely. One raise_error and one set of constants meant consistent messages and a single place to change a rule. Running the Go-Live test in one transaction and proving the ROLLBACK (70 = 70) showed the test left no trace. i also learned to check your starting data first, since it explained every difference from the handout.
 
 ## 7. Challenges faced
