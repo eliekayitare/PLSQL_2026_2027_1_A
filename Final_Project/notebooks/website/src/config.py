@@ -16,5 +16,9 @@ REG_DB_DSN = os.getenv("REG_DB_DSN")
 
 #RSHMS_Chatbot API Key
 GROQ_API_KEY=os.getenv("GROQ_API_KEY")
+GROQ_API_KEY1=os.getenv("GROK_API_KEY1")
 if not GROQ_API_KEY:
+    raise ValueError("GROQ_API_KEY is missing from the .env file")
+
+if not GROQ_API_KEY1:
     raise ValueError("GROQ_API_KEY is missing from the .env file")
