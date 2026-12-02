@@ -56,3 +56,30 @@ def get_severity_summary():
     finally:
         if connection:
             connection.close()
+
+
+def get_hotspots():
+    connection = get_ai_connection()
+    cursor = connection.cursor()
+
+    query = """
+        SELECT
+            LONGITUDE,
+            LATITUDE,
+            TOTAL_COLLISIONS,
+            TOTAL_CASUALTIES,
+            FATAL_SERIOUS_COLLISIONS
+        FROM RSHMS.V_AI_HOTSPOTS
+        ORDER BY TOTAL_COLLISIONS DESC
+        FETCH FIRST 15 ROWS ONLY
+    """
+
+    cursor.execute(query)
+
+    columns = [column[0].lower() for column in cursor.description]
+    results = [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+    cursor.close()
+    connection.close()
+
+    return results
