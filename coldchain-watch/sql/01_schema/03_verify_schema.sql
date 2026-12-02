@@ -22,3 +22,6 @@ FROM   user_constraints c
 JOIN   user_constraints p ON p.constraint_name = c.r_constraint_name
 WHERE  c.constraint_type = 'R'
 ORDER  BY c.table_name, c.constraint_name;
+
+
+
