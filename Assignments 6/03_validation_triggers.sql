@@ -1,0 +1,188 @@
+ File: 03_validation_triggers.sql
+-- Phase 2: BEFORE row-level validation triggers
+-- ============================================================================
+
+-- TRIGGER: trg_students_validate
+-- Table  : STUDENTS
+-- Timing : BEFORE  Level: ROW
+-- Events : INSERT OR UPDATE
+-- Rules  : R1
+-- Author : murisa francine
+ID :20252SEN235
+CREATE OR REPLACE TRIGGER trg_students_validate
+BEFORE INSERT OR UPDATE ON students
+FOR EACH ROW
+DECLARE
+    v_at_pos  PLS_INTEGER;
+    v_dot_pos PLS_INTEGER;
+BEGIN
+    IF :NEW.first_name IS NOT NULL THEN
+        :NEW.first_name := INITCAP(TRIM(:NEW.first_name));
+    END IF;
+
+    IF :NEW.last_name IS NOT NULL THEN
+        :NEW.last_name := INITCAP(TRIM(:NEW.last_name));
+    END IF;
+
+    IF :NEW.email IS NOT NULL THEN
+        :NEW.email := LOWER(TRIM(:NEW.email));
+        v_at_pos  := INSTR(:NEW.email, '@');
+        v_dot_pos := INSTR(:NEW.email, '.', GREATEST(v_at_pos, 1));
+        IF v_at_pos = 0 OR v_dot_pos = 0 THEN
+            trg_support_pkg.raise_error(
+                trg_support_pkg.c_err_invalid_student,
+                'Invalid email format: ' || :NEW.email
+            );
+        END IF;
+    END IF;
+
+    IF :NEW.status IS NULL OR TRIM(:NEW.status) IS NULL THEN
+        :NEW.status := 'Active';
+    ELSE
+        :NEW.status := INITCAP(TRIM(:NEW.status));
+        IF :NEW.status NOT IN ('Active', 'Inactive', 'Suspended', 'Graduated') THEN
+            trg_support_pkg.raise_error(
+                trg_support_pkg.c_err_invalid_student,
+                'Invalid status: ' || :NEW.status
+            );
+        END IF;
+    END IF;
+END;
+/
+
+-- TRIGGER: trg_enrollments_before_insert
+-- Table  : ENROLLMENTS
+-- Timing : BEFORE  Level: ROW
+-- Events : INSERT
+-- Rules  : R2, R3, R11
+-- Author : MUREKATETE Joyce
+CREATE OR REPLACE TRIGGER trg_enrollments_before_insert
+BEFORE INSERT ON enrollments
+FOR EACH ROW
+DECLARE
+    v_stu_status  students.status%TYPE;
+    v_stu_gpa     students.gpa%TYPE;
+    v_course_code courses.course_code%TYPE;
+    v_lvl_str     VARCHAR2(20);
+    v_lvl_num     NUMBER;
+BEGIN
+    IF :NEW.enrollment_date IS NULL THEN
+        :NEW.enrollment_date := TRUNC(SYSDATE);
+    END IF;
+
+    IF :NEW.status IS NULL OR TRIM(:NEW.status) IS NULL THEN
+        :NEW.status := 'Active';
+    END IF;
+
+    SELECT status, gpa
+    INTO v_stu_status, v_stu_gpa
+    FROM students
+    WHERE student_id = :NEW.student_id;
+
+    IF NVL(v_stu_status, 'x') <> 'Active' THEN
+        trg_support_pkg.raise_error(
+            trg_support_pkg.c_err_student_not_active,
+            'Student ' || :NEW.student_id || ' status is ' || NVL(v_stu_status, 'NULL')
+        );
+    END IF;
+
+    SELECT course_code
+    INTO v_course_code
+    FROM courses
+    WHERE course_id = :NEW.course_id;
+
+    v_lvl_str := REGEXP_SUBSTR(v_course_code, '[0-9]+');
+    IF v_lvl_str IS NOT NULL THEN
+        v_lvl_num := TO_NUMBER(v_lvl_str);
+        IF v_lvl_num >= 500 AND NVL(v_stu_gpa, 0) < 3.0 THEN
+            trg_support_pkg.raise_error(
+                trg_support_pkg.c_err_gpa_too_low,
+                'Student ' || :NEW.student_id || ' GPA ' || NVL(TO_CHAR(v_stu_gpa), 'NULL') ||
+                ' below 3.0 for ' || v_course_code
+            );
+        END IF;
+    END IF;
+END;
+/
+
+-- TRIGGER: trg_enrollments_score
+-- Table  : ENROLLMENTS
+-- Timing : BEFORE  Level: ROW
+-- Events : INSERT OR UPDATE OF score, grade
+-- Rules  : R5, R6
+-- Author : MUREKATETE Joyce
+CREATE OR REPLACE TRIGGER trg_enrollments_score
+BEFORE INSERT OR UPDATE OF score, grade ON enrollments
+FOR EACH ROW
+BEGIN
+    IF UPDATING('GRADE') AND NOT UPDATING('SCORE') THEN
+        IF NVL(:NEW.grade, '!') <> NVL(:OLD.grade, '!') THEN
+            trg_support_pkg.raise_error(
+                trg_support_pkg.c_err_grade_change,
+                'Enrollment ' || :NEW.enrollment_id
+            );
+        END IF;
+    END IF;
+
+    IF INSERTING OR UPDATING('SCORE') THEN
+        IF :NEW.score IS NULL THEN
+            :NEW.grade := NULL;
+        ELSE
+            IF :NEW.score < 0 OR :NEW.score > 100 THEN
+                trg_support_pkg.raise_error(
+                    trg_support_pkg.c_err_invalid_score,
+                    'Score ' || :NEW.score || ' out of range [0..100]'
+                );
+            END IF;
+
+            :NEW.score := reg_util_pkg.round_score(:NEW.score);
+            :NEW.grade := reg_util_pkg.letter_grade(:NEW.score);
+        END IF;
+    END IF;
+END;
+/
+
+-- TRIGGER: trg_courses_protect
+-- Table  : COURSES
+-- Timing : BEFORE  Level: ROW
+-- Events : DELETE OR UPDATE OF max_students
+-- Rules  : R9
+-- Author : MUREKATETE Joyce
+CREATE OR REPLACE TRIGGER trg_courses_protect
+BEFORE DELETE OR UPDATE OF max_students ON courses
+FOR EACH ROW
+DECLARE
+    v_total_enr  NUMBER;
+    v_active_enr NUMBER;
+BEGIN
+    IF DELETING THEN
+        SELECT COUNT(*)
+        INTO v_total_enr
+        FROM enrollments
+        WHERE course_id = :OLD.course_id;
+
+        IF v_total_enr > 0 THEN
+            trg_support_pkg.raise_error(
+                trg_support_pkg.c_err_course_in_use,
+                :OLD.course_code || ' has ' || v_total_enr || ' enrollment(s)'
+            );
+        END IF;
+    END IF;
+
+    IF UPDATING('MAX_STUDENTS') THEN
+        SELECT COUNT(*)
+        INTO v_active_enr
+        FROM enrollments
+        WHERE course_id = :NEW.course_id
+          AND status = 'Active';
+
+        IF :NEW.max_students < v_active_enr THEN
+            trg_support_pkg.raise_error(
+                trg_support_pkg.c_err_capacity_too_low,
+                :NEW.course_code || ' requested max ' || :NEW.max_students ||
+                ' < active enrollments ' || v_active_enr
+            );
+        END IF;
+    END IF;
+END;
+/
