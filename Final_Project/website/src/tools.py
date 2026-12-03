@@ -34,7 +34,18 @@ tools = [
             "properties": {},
             "required": []
         }
-    },
-    
+    }    
+},
+{
+    "type": "function",
+    "function": {
+        "name": "get_collision_summary",
+        "description": "Retrieves the collisions summary in the RSHMS 2025 Great Britain dataset.",
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": []
+        }
+    }
 }
 ]

@@ -1,6 +1,6 @@
 
 from src.database.oracle import get_ai_connection
-
+import oracledb
 
 def get_total_collisions():
     connection = None
@@ -59,27 +59,59 @@ def get_severity_summary():
 
 
 def get_hotspots():
-    connection = get_ai_connection()
-    cursor = connection.cursor()
 
-    query = """
+    connection = None
+
+    try:
+        connection = get_ai_connection()
+        cursor = connection.cursor()
+
+        query = """
+            SELECT
+                LONGITUDE,
+                LATITUDE,
+                AREA_NAME,
+                TOTAL_COLLISIONS,
+                TOTAL_CASUALTIES,
+                FATAL_SERIOUS_COLLISIONS
+            FROM RSHMS.V_AI_HOTSPOTS
+            ORDER BY TOTAL_COLLISIONS DESC
+            FETCH FIRST 15 ROWS ONLY
+        """
+
+        cursor.execute(query)
+        columns = [column[0].lower() for column in cursor.description]
+        results = [dict(zip(columns, row)) for row in cursor.fetchall()]
+        cursor.close()
+        connection.close()
+        return results
+    except oracledb.Error as e:
+            return f"{e}"
+    finally:
+        if connection:
+            connection.close()
+
+def get_collision_summary():
+    connection = None
+    try:
+        connection = get_ai_connection()
+        cursor = connection.cursor()
+        query="""
         SELECT
-            LONGITUDE,
-            LATITUDE,
-            TOTAL_COLLISIONS,
-            TOTAL_CASUALTIES,
-            FATAL_SERIOUS_COLLISIONS
-        FROM RSHMS.V_AI_HOTSPOTS
-        ORDER BY TOTAL_COLLISIONS DESC
-        FETCH FIRST 15 ROWS ONLY
-    """
-
-    cursor.execute(query)
-
-    columns = [column[0].lower() for column in cursor.description]
-    results = [dict(zip(columns, row)) for row in cursor.fetchall()]
-
-    cursor.close()
-    connection.close()
-
-    return results
+            SEVERITY_NAME,
+            AREA_NAME,
+            COUNT(*) AS TOTAL_COLLISIONS
+            FROM RSHMS.V_AI_COLLISION_SUMMARY
+            GROUP BY SEVERITY_NAME, AREA_NAME
+        """
+        cursor.execute(query)
+        columns =[column[0].lower() for column in cursor.description]
+        results =[dict(zip(columns, row)) for row in cursor.fetchall()]
+        cursor.close()
+        return results
+    except oracledb.Error as e:
+        return f"{e}"
+    finally:
+        if connection:
+            connection.close()
+        
