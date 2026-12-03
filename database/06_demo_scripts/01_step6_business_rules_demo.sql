@@ -1,0 +1,164 @@
+SET SERVEROUTPUT ON SIZE UNLIMITED
+
+DECLARE
+    v_hh_id      farmers.household_id%TYPE;
+    v_plot_id    farm_plots.plot_id%TYPE;
+    v_season     VARCHAR2(20);
+    v_moist_chk  VARCHAR2(50);
+    v_profit_rwf NUMBER;
+BEGIN
+    SELECT MIN(household_id) INTO v_hh_id FROM farmers;
+    SELECT MIN(plot_id) INTO v_plot_id FROM farm_plots WHERE household_id = v_hh_id;
+    IF v_plot_id IS NULL THEN
+        SELECT MIN(plot_id) INTO v_plot_id FROM farm_plots;
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('=== PART A: INTENTIONALLY BROKEN RULES (MUST BE BLOCKED) ===');
+
+    -- 1. Blocked by CHECK constraint CHK_SOIL_PH_RANGE (soil_ph BETWEEN 3.00 AND 10.00)
+    BEGIN
+        agrihub_agronomy_pkg.pr_record_soil_test(
+            p_plot_id       => v_plot_id,
+            p_test_date     => TRUNC(SYSDATE),
+            p_soil_ph       => 14.50,
+            p_lime_applied  => 'N',
+            p_lime_qty_kg   => 0
+        );
+        DBMS_OUTPUT.PUT_LINE('UNEXPECTED: Soil pH 14.50 succeeded');
+    EXCEPTION
+        WHEN OTHERS THEN
+            DBMS_OUTPUT.PUT_LINE('BLOCKED [CHK_SOIL_PH_RANGE - pH 14.50]: ' || SQLERRM);
+    END;
+
+    -- 2. Blocked by PR_LOG_PESTICIDE dose rule (dose > max_safe_dose)
+    BEGIN
+        agrihub_agronomy_pkg.pr_log_pesticide(
+            p_plot_id          => v_plot_id,
+            p_pesticide_name   => 'Dithane M-45',
+            p_dose             => 5.5,
+            p_max_safe_dose    => 2.5,
+            p_application_date => TRUNC(SYSDATE),
+            p_pre_harvest_days => 14,
+            p_cost_rwf         => 18500,
+            p_household_id     => v_hh_id,
+            p_season_label     => '2026B'
+        );
+        DBMS_OUTPUT.PUT_LINE('UNEXPECTED: Overdose pesticide succeeded');
+    EXCEPTION
+        WHEN OTHERS THEN
+            DBMS_OUTPUT.PUT_LINE('BLOCKED [PR_LOG_PESTICIDE overdose / RWF cost]: ' || SQLERRM);
+    END;
+
+    -- 3. Blocked by TRG_SEED_CERTIFICATION_GATE (CERTIFIED seed missing certification_no)
+    BEGIN
+        INSERT INTO seed_logs (
+            plot_id, crop_name, seed_category, certification_no,
+            quantity_kg, seed_cost_rwf, planted_date
+        ) VALUES (
+            v_plot_id, 'Beans', 'CERTIFIED', NULL,
+            25, 15000, TRUNC(SYSDATE)
+        );
+        DBMS_OUTPUT.PUT_LINE('UNEXPECTED: Uncertified CERTIFIED seed succeeded');
+    EXCEPTION
+        WHEN OTHERS THEN
+            DBMS_OUTPUT.PUT_LINE('BLOCKED [TRG_SEED_CERTIFICATION_GATE]: ' || SQLERRM);
+    END;
+
+    -- 4. Blocked by TRG_HARVEST_WITHHOLDING_GATE (harvest only 3 days after 14-day pre-harvest spray)
+    BEGIN
+        agrihub_agronomy_pkg.pr_log_pesticide(
+            p_plot_id          => v_plot_id,
+            p_pesticide_name   => 'Mancozeb',
+            p_dose             => 1.5,
+            p_max_safe_dose    => 2.5,
+            p_application_date => TRUNC(SYSDATE),
+            p_pre_harvest_days => 14,
+            p_cost_rwf         => 10000,
+            p_household_id     => v_hh_id,
+            p_season_label     => '2026B'
+        );
+
+        INSERT INTO harvest_records (
+            household_id, plot_id, crop_name_en, crop_name_rw, harvest_date,
+            produced_kg, sold_kg, price_per_kg_rwf, stored_kg, post_harvest_loss_kg,
+            moisture_pct, storage_facility, storage_status
+        ) VALUES (
+            v_hh_id, v_plot_id, 'Irish Potato', 'Ibirayi', TRUNC(SYSDATE) + 3,
+            500, 300, 420, 180, 20,
+            12.0, 'Cooperative warehouse', 'APPROVED'
+        );
+        DBMS_OUTPUT.PUT_LINE('UNEXPECTED: Early harvest before withholding period succeeded');
+    EXCEPTION
+        WHEN OTHERS THEN
+            DBMS_OUTPUT.PUT_LINE('BLOCKED [TRG_HARVEST_WITHHOLDING_GATE]: ' || SQLERRM);
+    END;
+
+    -- Reset test rows from Part A before running Part B
+    ROLLBACK;
+
+    DBMS_OUTPUT.PUT_LINE('=== PART B: VALID RULES IN RWF (MUST SUCCEED) ===');
+
+    -- 5. Allowed soil test (acidic pH 4.80 with lime)
+    agrihub_agronomy_pkg.pr_record_soil_test(
+        p_plot_id       => v_plot_id,
+        p_test_date     => TRUNC(SYSDATE),
+        p_soil_ph       => 4.80,
+        p_lime_applied  => 'Y',
+        p_lime_qty_kg   => 120
+    );
+    DBMS_OUTPUT.PUT_LINE('ALLOWED [PR_RECORD_SOIL_TEST]: Acidic soil test recorded; FN_IS_SOIL_ACIDIC = '
+        || agrihub_agronomy_pkg.fn_is_soil_acidic(v_plot_id));
+
+    -- 6. Allowed harvest sale & moisture check in RWF
+    v_moist_chk := agrihub_harvest_finance_pkg.fn_check_moisture_safe(12.2);
+    agrihub_harvest_finance_pkg.pr_record_harvest_sale(
+        p_household_id     => v_hh_id,
+        p_plot_id          => v_plot_id,
+        p_crop_name_en     => 'Maize',
+        p_crop_name_rw     => 'Ibigori',
+        p_harvest_date     => TRUNC(SYSDATE),
+        p_produced_kg      => 400,
+        p_sold_kg          => 300,
+        p_price_per_kg_rwf => 550,
+        p_stored_kg        => 90,
+        p_moisture_pct     => 12.2,
+        p_storage_facility => 'Cooperative warehouse'
+    );
+
+    -- Read the exact season_label generated by PR_RECORD_HARVEST_SALE
+    SELECT MAX(season_label) INTO v_season
+      FROM farm_finances
+     WHERE household_id = v_hh_id;
+
+    -- 7. Allowed safe pesticide application in RWF under the matching season
+    agrihub_agronomy_pkg.pr_log_pesticide(
+        p_plot_id          => v_plot_id,
+        p_pesticide_name   => 'Ridomil Gold',
+        p_dose             => 1.8,
+        p_max_safe_dose    => 2.5,
+        p_application_date => TRUNC(SYSDATE) - 30,
+        p_pre_harvest_days => 14,
+        p_cost_rwf         => 14000,
+        p_household_id     => v_hh_id,
+        p_season_label     => v_season
+    );
+    DBMS_OUTPUT.PUT_LINE('ALLOWED [PR_LOG_PESTICIDE]: Safe dose logged for 14000 RWF');
+
+    -- 8. Allowed certified seed in RWF
+    INSERT INTO seed_logs (
+        plot_id, crop_name, seed_category, certification_no,
+        quantity_kg, seed_cost_rwf, planted_date
+    ) VALUES (
+        v_plot_id, 'Maize', 'CERTIFIED', 'RAB-CERT-2026-001',
+        30, 24000, TRUNC(SYSDATE) - 30
+    );
+    DBMS_OUTPUT.PUT_LINE('ALLOWED [TRG_SEED_CERTIFICATION_GATE]: CERTIFIED seed logged for 24000 RWF');
+
+    v_profit_rwf := agrihub_harvest_finance_pkg.fn_seasonal_profit_rwf(v_hh_id, v_season);
+    DBMS_OUTPUT.PUT_LINE('ALLOWED [PR_RECORD_HARVEST_SALE]: Sale recorded (300 kg @ 550 RWF = 165000 RWF); '
+        || 'Moisture status = ' || v_moist_chk || '; Seasonal profit (' || v_season || ') = ' || v_profit_rwf || ' RWF');
+
+    ROLLBACK;
+    DBMS_OUTPUT.PUT_LINE('Demo test changes rolled back so test data does not pollute baseline.');
+END;
+/
