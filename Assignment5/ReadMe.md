@@ -1,25 +1,42 @@
-Assignment 5 - README
-Name: Cyomoro Kenny Ruzigana Student ID: 29323 Branch: 29323_cyomoro_kenny_ruzigana_assignment5 Database: Oracle XE 21c (Docker), schema LECTURER, service XEPDB1
+# Assignment 5 — Registrar Module 2.0
 
-What this assignment covers
-Registrar Module 2.0 as four packages, plus a test script and a management script:
+* **Student Name:** Cyomoro Kenny Ruzigana
+* **Student ID:** 29323
+* **Git Branch:** `29323_cyomoro_kenny_ruzigana_assignment5`
+* **Environment:** Oracle Database XE 21c (Docker), Schema `LECTURER`, Service `XEPDB1`
 
-Phase 0 — Log table guard and three SQL baseline queries (tuition, grade distribution, current objects).
+---
 
-Phase 1 — reg_constants_pkg: every fixed value (grade boundaries, GPA formula, tuition rate, status names, log actions) defined once, spec only.
+## Overview
 
-Phase 2 — reg_util_pkg: shared functions letter_grade, round_score, student_name (×2), seats_left (×2), format_rwf.
+This project refactors **Registrar Module 2.0** into four modular PL/SQL packages with centralized constants, shared utility functions, encapsulated transactional logic, and reporting tools, supported by an automated integration test suite and a package management script.
 
-Phase 3 — registrar_pkg: enroll_student (by ID and by code), record_score, recalculate_gpa, print_session_summary, reset_session. Private can_enroll and log_action.
+### Repository Structure
 
-Phase 4 — report_pkg: tuition_for_student, tuition_for_credits, student_transcript, course_report.
+| File | Phase | Description |
+| :--- | :---: | :--- |
+| `01_setup_and_baseline.sql` | Phase 0 | Idempotent creation of `REGISTRAR_LOG` and `REGISTRAR_LOG_SEQ`, plus baseline queries for tuition, grade distribution, and schema objects. |
+| `02_reg_constants_pkg.sql` | Phase 1 | Package specification defining all system constants (grade boundaries, GPA weights, tuition rates, status labels, log action codes). |
+| `03_reg_util_pkg.sql` | Phase 2 | Stateless SQL-callable helper functions (`letter_grade`, `round_score`, overloaded `student_name` & `seats_left`, `format_rwf`). |
+| `04_registrar_pkg.sql` | Phase 3 | Core enrollment and grading workflows, session state tracking, and private validation/audit helpers. |
+| `05_report_pkg.sql` | Phase 4 | Read-only tuition calculations, student transcripts, and department course reports. |
+| `06_integration_test.sql` | Phase 5 | End-to-end verification suite (`P1`–`P15`) executed inside a single rolled-back transaction. |
+| `07_package_management.sql` | Phase 5 | Data dictionary checks, package body recompilation test, and cleanup of legacy standalone objects. |
 
-Phase 5 — 06_integration_test.sql (P1–P15 in one rolled-back transaction) and 07_package_management.sql (list, recompile, drop old standalone objects).
+---
 
-How to run
-Run in this order on a fresh DB:
+## Prerequisites & How to Run
 
-text
+### Prerequisites
+* Access to Oracle XE 21c (`XEPDB1`) logged in as schema `LECTURER` with the base university tables (`STUDENTS`, `COURSES`, `ENROLLMENTS`, etc.) populated.
+* SQL\*Plus or Oracle SQL Developer with `SERVEROUTPUT` enabled (`SET SERVEROUTPUT ON`).
+
+### Execution Order
+On a fresh database, execute the scripts sequentially:
+
+```sql
+SET SERVEROUTPUT ON;
+
 @01_setup_and_baseline.sql
 @02_reg_constants_pkg.sql
 @03_reg_util_pkg.sql
@@ -27,89 +44,78 @@ text
 @05_report_pkg.sql
 @06_integration_test.sql
 @07_package_management.sql
-How the packages depend on each other
-text
-reg_constants_pkg
-      ▲
-      │
+```
+
+---
+
+## Architecture & Package Dependencies
+
+```text
+      reg_constants_pkg
+              ▲
+              │
+     ┌────────┴────────┐
+     │                 │
 reg_util_pkg ──► registrar_pkg
-      │
-      └────────► report_pkg
-reg_constants_pkg is used by everyone. It has no body.
+     │
+     └─────────► report_pkg
+```
 
-reg_util_pkg is used by registrar_pkg and report_pkg.
+* **`reg_constants_pkg` (Specification Only):** Acts as the single source of truth for all business rules and literals; referenced by all three dependent packages.
+* **`reg_util_pkg`:** Provides reusable formatting, grading, and lookup functions used by both `registrar_pkg` and `report_pkg`.
+* **`registrar_pkg` & `report_pkg`:** Completely decoupled from one another—neither package depends on or invokes the other.
 
-registrar_pkg and report_pkg do not call each other.
+---
 
-Public vs private
-Package	Public	Private
-reg_constants_pkg	all c_* constants	—
-reg_util_pkg	letter_grade, round_score, student_name (×2), seats_left (×2), format_rwf	—
-registrar_pkg	enroll_student (×2), record_score, recalculate_gpa, print_session_summary, reset_session	can_enroll, log_action, and the 5 counters + g_session_start + g_semester
-report_pkg	tuition_for_student, tuition_for_credits, student_transcript, course_report	—
-Why private:
+## Encapsulation: Public vs. Private Design
 
-can_enroll is only used by enroll_student. If staff could call it, they could bypass the counters and the log.
+| Package | Public Interface | Private Implementation |
+| :--- | :--- | :--- |
+| **`reg_constants_pkg`** | All `c_*` constants | *None (spec-only package)* |
+| **`reg_util_pkg`** | `letter_grade`, `round_score`, `student_name` (×2), `seats_left` (×2), `format_rwf` | *None* |
+| **`registrar_pkg`** | `enroll_student` (×2), `record_score`, `recalculate_gpa`, `print_session_summary`, `reset_session` | `can_enroll`, `log_action`, 5 session counters, `g_session_start`, `g_semester` |
+| **`report_pkg`** | `tuition_for_student`, `tuition_for_credits`, `student_transcript`, `course_report` | *None* |
 
-log_action is only used by the public procedures. If it were public, the log could be written without updating the counters.
+### Rationale for Private Members
+1. **Preventing State & Audit Bypass (`can_enroll` & `log_action`):** `can_enroll` is only meaningful as a pre-check inside `enroll_student`, and `log_action` records audit trails for completed actions. Exposing either publicly would allow callers to write log entries or run eligibility checks out of sync with the session counters.
+2. **Protecting Session State (`g_*` variables & counters):** Internal counters (`g_enrolled`, `g_rejected`, etc.) and session metadata (`g_session_start`, `g_semester`) must only be mutated by controlled package procedures or reset explicitly via `reset_session`.
+3. **Compile-Time Enforcement:** Test `P14` verifies encapsulation—attempting to invoke `registrar_pkg.can_enroll` externally fails compilation with `PLS-00302: component 'CAN_ENROLL' must be declared`.
 
-The counters and session variables only make sense inside the package.
+---
 
-Test P14 proves can_enroll is hidden: calling it from outside gives PLS-00302.
+## Key PL/SQL Design Concepts
 
-Overloading
-student_name(NUMBER) vs student_name(VARCHAR2, VARCHAR2).
-seats_left(NUMBER) vs seats_left(VARCHAR2).
+### 1. Subprogram Overloading
+* `reg_util_pkg.student_name(p_student_id NUMBER)` vs. `student_name(p_first VARCHAR2, p_last VARCHAR2)`
+* `reg_util_pkg.seats_left(p_course_id NUMBER)` vs. `seats_left(p_course_code VARCHAR2)`
+* `registrar_pkg.enroll_student` (by `course_id NUMBER` vs. by `course_code VARCHAR2`)
 
-Oracle picks the right one by number and datatype of parameters, not by name. Two versions both taking one NUMBER would be illegal (PLS-00307) because the signatures would be the same.
+Oracle resolves overloaded calls using **parameter count and parameter datatype families**, not parameter names. Defining two overloads with identical signatures (e.g., two functions each taking a single `NUMBER`) is illegal and raises `PLS-00307`.
 
-How I tested my code
-For each phase I ran the script in SQL Developer, read the output, and checked a few rows by hand. Below is what I did for each phase.
+### 2. Session State vs. Transaction Control (`ROLLBACK`)
+* **No `COMMIT`/`ROLLBACK` inside packages:** All four packages omit transaction control statements so callers manage transaction boundaries (verified by inspecting all package bodies; `06_integration_test.sql` holds the sole `ROLLBACK`).
+* **Why `ROLLBACK` does not reset counters:** Package variables reside in session memory (PGA), not in database tables. Rolling back DML changes restores table rows (`STUDENTS`, `ENROLLMENTS`, `REGISTRAR_LOG`), whereas `registrar_pkg.reset_session` must be called explicitly to reset in-memory counters to `0`.
 
-Phase 0
-I ran 01_setup_and_baseline.sql on a fresh DB, saw REGISTRAR_LOG created. and REGISTRAR_LOG_SEQ created., then ran it again and saw already exists - kept.. I kept the three baseline outputs (tuition, grade distribution, objects) next to the screenshots.
+### 3. Constant Inlining & Recompilation
+* Because PL/SQL inlines scalar constants from `reg_constants_pkg` into dependent packages at compile time, modifying a constant requires recompiling dependent packages (`reg_util_pkg`, `registrar_pkg`, `report_pkg`), while recompiling a package body (`ALTER PACKAGE registrar_pkg COMPILE BODY`) leaves its specification and dependents `VALID`.
 
-Phase 1
-I compiled 02_reg_constants_pkg.sql and then ran SELECT reg_constants_pkg.c_tuition_per_credit FROM dual; to make sure the constant is reachable from SQL. It returned 150000.
+---
 
-Phase 2
-I ran one SELECT that calls every function on real rows (students and courses) to prove they are usable inside SQL, as the assignment requires. I also ran student_name(1010) and student_name('elie','kayitare') side by side to prove the overload picks the right version.
+## Verification & Testing Summary
 
-Phase 3
-I opened a new SQL*Plus session and saw registrar_pkg loaded for <semester> — that is the initialization. I called it a second time in the same session and the message did not appear again; the counters kept their values. Then I opened a new session and the message appeared again with counters at 0.
+| Phase | Verification Performed | Outcome |
+| :--- | :--- | :--- |
+| **Phase 0** | Executed `01_setup_and_baseline.sql` twice on a fresh schema and saved baseline outputs. | First run created `REGISTRAR_LOG` and `REGISTRAR_LOG_SEQ`; second run printed `already exists - kept.` cleanly. |
+| **Phase 1** | Compiled `02_reg_constants_pkg.sql` and queried `reg_constants_pkg.c_tuition_per_credit` from `DUAL`. | Returned `150000`, confirming SQL accessibility. |
+| **Phase 2** | Executed a multi-function `SELECT` against live `STUDENTS` and `COURSES` rows, testing `student_name(1010)` and `student_name('elie', 'kayitare')`. | All functions executed inside SQL without error and resolved overloads accurately. |
+| **Phase 3** | Tested package initialization across separate SQL\*Plus sessions and repeated calls within the same session. | Initialization banner ran once per session; counters persisted across calls and reset to `0` on a new session or `reset_session`. |
+| **Phase 4** | Compared `tuition_for_student` (`1001`–`1010`) and `course_report('Computer Science')` against Phase 0 baselines. | 100% match across all 10 student tuition totals and all Computer Science course grade distributions. |
+| **Phase 5** | Executed `06_integration_test.sql` (`P1`–`P15`) and `07_package_management.sql`. | `P1`–`P13` passed, `P14` confirmed `PLS-00302` when uncommented, `P15` confirmed 75 baseline enrollments with 0 test log rows left behind, and all 4 packages compiled `VALID`. |
 
-Phase 4
-I ran report_pkg.tuition_for_student for students 1001–1010 and compared with the Phase 0 tuition baseline. They matched for all ten students. I ran course_report('Computer Science') and compared with the Phase 0 grade distribution query. They matched for every CS course.
+---
 
-Phase 5
-I ran 06_integration_test.sql. Each test P1–P13 printed its message, P14 printed PLS-00302 when I uncommented it, and P15 showed 75 enrollments and no test rows in REGISTRAR_LOG. I then ran 07_package_management.sql and saw the four packages VALID, ALTER PACKAGE registrar_pkg COMPILE BODY kept the spec VALID, and the old standalone objects were dropped one by one.
+## Troubleshooting Log
 
-Problems I ran into and how I fixed them
-Phase 0 — ORA-00955 when running the script twice.
-CREATE TABLE REGISTRAR_LOG failed on the second run. I wrapped it in a SELECT COUNT(*) FROM USER_TABLES WHERE table_name = 'REGISTRAR_LOG' guard and only ran EXECUTE IMMEDIATE when it was missing. Same trick for REGISTRAR_LOG_SEQ with USER_SEQUENCES.
-
-Phase 3 — P6 (XX999) did not increment Rejected.
-The course-code overload looked up the course, got NO_DATA_FOUND, and returned without logging. But the ID overload (which logs) is never reached when the course does not exist. I added log_action and g_rejected + 1 inside the code overload's exception handler, then the P12 summary matched.
-
-Phase 3 — g_enrolled was not resetting after ROLLBACK.
-At first I expected the counters to go back to 0 after the test's ROLLBACK. They did not. I realised the counters are package variables, not rows, so ROLLBACK has no effect on them. reset_session is what sets them to 0. This is what README Question 3 is about.
-
-Phase 3 — PLS-00302 on P14.
-That one is on purpose. I uncommented registrar_pkg.can_enroll(1010, 103) in the test, ran it, captured the PLS-00302: component 'CAN_ENROLL' must be declared, then commented the line out again so the rest of the test runs. The error is the proof the routine is private.
-
-Phase 4 — hardcoded 150000 inside report_pkg.
-I had typed the tuition rate directly in tuition_for_credits on the first draft. The assignment says no rule value may appear outside reg_constants_pkg. I replaced it with reg_constants_pkg.c_tuition_per_credit and then grepped all four package bodies for 150000, 3.0, 25, 90, 80, 70, 60, 0.5, and 'Active'. Nothing was left outside reg_constants_pkg.
-
-R9 — no COMMIT/ROLLBACK in any package.
-I grepped all four package bodies for COMMIT and ROLLBACK. The only transaction boundary is in 06_integration_test.sql, as the assignment requires.
-
-What I learned
-Package variables belong to the session. ROLLBACK clears the database but not the counters, so the summary has to be reset with a procedure, not a transaction.
-
-Constants get inlined into the compiled code of every package that uses them. Changing one constant still forces those packages to be recompiled — but not the ones that do not use it.
-
-Overloading is decided by parameter datatypes and count, not by parameter names. Two single-NUMBER versions of the same name are illegal.
-
-Keeping can_enroll and log_action private is a real safety feature: it stops staff from bypassing the counters or the log.
-
-ROLLBACK is not "reset the module". The database and the module are two different things and both have to be reset separately.
+1. **`ORA-00955` on Re-running Phase 0 Setup:** Wrapped `CREATE TABLE` and `CREATE SEQUENCE` in `USER_TABLES` / `USER_SEQUENCES` existence checks using `EXECUTE IMMEDIATE` so the setup script is safely idempotent.
+2. **Missing Rejection Count on Invalid Course Code (`P6` — `XX999`):** The course-code overload of `enroll_student` caught `NO_DATA_FOUND` before delegating to the course-ID overload. Added `log_action` and `g_rejected` increment inside the `NO_DATA_FOUND` handler so the `P12` summary matched expected counts.
+3. **Eliminating Hardcoded Business Literals:** Replaced an initial literal `150000` in `report_pkg.tuition_for_credits` with `reg_constants_pkg.c_tuition_per_credit`, then audited all four package bodies to confirm zero hardcoded constants (`150000`, `3.0`, `25`, `90`, `80`, `70`, `60`, `0.5`, `'Active'`) remained outside `reg_constants_pkg`.
