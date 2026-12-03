@@ -77,16 +77,16 @@ end trg_students_status_cascade;
 /
 
 -- ----------------------------------------------------------------------------
--- 3.3 trg_maintenance_guard (Rule R10 - Statement-level trigger)
+-- 3.3 TRG_ENROLLMENTS_MAINTENANCE (Rule R10 - Statement-level trigger)
 -- ============================================================================
--- TRIGGER: trg_maintenance_guard
+-- TRIGGER: TRG_ENROLLMENTS_MAINTENANCE
 -- Table  : ENROLLMENTS
 -- Timing : BEFORE  Level: STATEMENT
 -- Events : INSERT OR UPDATE OR DELETE
 -- Rules  : R10
 -- Author : Kelly Tuyisenge | ID: 28417
 -- ============================================================================
-create or replace trigger trg_maintenance_guard
+create or replace trigger TRG_ENROLLMENTS_MAINTENANCE
 before insert or update or delete on enrollments
 begin
     if trg_support_pkg.is_maintenance_mode then
@@ -95,7 +95,7 @@ begin
             'Enrollment changes are blocked during maintenance'
         );
     end if;
-end trg_maintenance_guard;
+end TRG_ENROLLMENTS_MAINTENANCE;
 /
 
 -- ----------------------------------------------------------------------------
@@ -106,6 +106,6 @@ from user_triggers
 where trigger_name in (
     'TRG_ENROLLMENTS_AUDIT',
     'TRG_STUDENTS_STATUS_CASCADE',
-    'TRG_MAINTENANCE_GUARD'
+    'TRG_ENROLLMENTS_MAINTENANCE'
 )
 order by trigger_name;

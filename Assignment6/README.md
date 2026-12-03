@@ -1,4 +1,4 @@
-ï»¿# Assignment 6: Database Triggers & Business Rule Automation
+# Assignment 6: Database Triggers & Business Rule Automation
 
 - **Student Name:** Kelly Tuyisenge
 - **Student ID:** 28417
@@ -21,7 +21,7 @@ This project implements an event-driven business rule, validation, cascading upd
 | `03_validation_triggers.sql` | Phase 2 | Creates the four row-level `BEFORE` validation and normalization triggers (`R1`, `R2`, `R3`, `R5`, `R6`, `R9`, `R11`). |
 | `04_audit_cascade_triggers.sql` | Phase 3 | Creates the row-level `AFTER` audit trail (`R7`), student status cascade (`R8`), and statement-level maintenance guard (`R10`). |
 | `05_capacity_compound_trg.sql` | Phase 4 | Creates the compound trigger `TRG_ENROLLMENTS_CAPACITY` (`R4`) to enforce course capacity on multi-row DML without `ORA-04091`. |
-| `06_trigger_test_suite.sql` | Phase 5 | Automated PL/SQL test harness verifying all 11 business rules (`R1`â€“`R11`) with rollback isolation (`12/12` passing). |
+| `06_trigger_test_suite.sql` | Phase 5 | Automated PL/SQL test harness verifying all 11 business rules (`R1`–`R11`) with rollback isolation (`12/12` passing). |
 | `07_trigger_management.sql` | Phase 5 | Demonstrates controlled trigger `DISABLE`/`ENABLE` during data maintenance, verifies all 8 triggers `ENABLED`, and confirms `0` baseline anomalies remain. |
 
 ---
@@ -34,9 +34,9 @@ This project implements an event-driven business rule, validation, cascading upd
 | `TRG_ENROLLMENTS_BEFORE_INSERT` | `ENROLLMENTS` | `BEFORE` / `ROW` | `INSERT` | R2, R3, R11 | `-20102`, `-20109` |
 | `TRG_ENROLLMENTS_SCORE` | `ENROLLMENTS` | `BEFORE` / `ROW` | `INSERT OR UPDATE OF score, grade` | R5, R6 | `-20104`, `-20105` |
 | `TRG_COURSES_PROTECT` | `COURSES` | `BEFORE` / `ROW` | `DELETE OR UPDATE OF max_students` | R9 | `-20106`, `-20107` |
-| `TRG_ENROLLMENTS_AUDIT` | `ENROLLMENTS` | `AFTER` / `ROW` | `INSERT OR UPDATE OR DELETE` | R7 | â€” |
-| `TRG_STUDENTS_STATUS_CASCADE` | `STUDENTS` | `AFTER` / `ROW` | `UPDATE OF status` | R8 | â€” |
-| `TRG_MAINTENANCE_GUARD` | `ENROLLMENTS` | `BEFORE` / `STATEMENT` | `INSERT OR UPDATE OR DELETE` | R10 | `-20108` |
+| `TRG_ENROLLMENTS_AUDIT` | `ENROLLMENTS` | `AFTER` / `ROW` | `INSERT OR UPDATE OR DELETE` | R7 | — |
+| `TRG_STUDENTS_STATUS_CASCADE` | `STUDENTS` | `AFTER` / `ROW` | `UPDATE OF status` | R8 | — |
+| `TRG_ENROLLMENTS_MAINTENANCE` | `ENROLLMENTS` | `BEFORE` / `STATEMENT` | `INSERT OR UPDATE OR DELETE` | R10 | `-20108` |
 | `TRG_ENROLLMENTS_CAPACITY` | `ENROLLMENTS` | `COMPOUND` (`AFTER ROW` + `AFTER STMT`) | `INSERT OR UPDATE OF course_id, status` | R4 | `-20103` |
 
 ---
@@ -56,7 +56,7 @@ A naive `AFTER INSERT OR UPDATE` row-level trigger on `ENROLLMENTS` that runs `S
 When a student's status transitions from `'Active'` to `'Inactive'`, `'Suspended'`, or `'Graduated'`, the following chain executes automatically:
 1. `TRG_STUDENTS_VALIDATE` (`BEFORE UPDATE` on `STUDENTS`) normalizes fields and validates the new status.
 2. `TRG_STUDENTS_STATUS_CASCADE` (`AFTER UPDATE OF status` on `STUDENTS`) updates all `'Active'` rows for that `student_id` in `ENROLLMENTS` to `'Dropped'`.
-3. That internal `UPDATE` on `ENROLLMENTS` fires `TRG_MAINTENANCE_GUARD` (`BEFORE STATEMENT`), `TRG_ENROLLMENTS_AUDIT` (`AFTER EACH ROW`, logging `'U'` rows with `old_status = 'Active'` and `new_status = 'Dropped'`), and `TRG_ENROLLMENTS_CAPACITY` (`COMPOUND`, confirming active seat counts remain valid).
+3. That internal `UPDATE` on `ENROLLMENTS` fires `TRG_ENROLLMENTS_MAINTENANCE` (`BEFORE STATEMENT`), `TRG_ENROLLMENTS_AUDIT` (`AFTER EACH ROW`, logging `'U'` rows with `old_status = 'Active'` and `new_status = 'Dropped'`), and `TRG_ENROLLMENTS_CAPACITY` (`COMPOUND`, confirming active seat counts remain valid).
 
 ---
 
@@ -84,7 +84,7 @@ When a student's status transitions from `'Active'` to `'Inactive'`, `'Suspended
 ![Phase 2 Triggers](screenshots/phase2_01_before_triggers.png)
 
 ### Phase 3: Audit, Cascade & Statement-Level Triggers (`04_audit_cascade_triggers.sql`)
-- Compiled and enabled `TRG_ENROLLMENTS_AUDIT`, `TRG_STUDENTS_STATUS_CASCADE`, and `TRG_MAINTENANCE_GUARD`.
+- Compiled and enabled `TRG_ENROLLMENTS_AUDIT`, `TRG_STUDENTS_STATUS_CASCADE`, and `TRG_ENROLLMENTS_MAINTENANCE`.
 
 ![Phase 3 Triggers](screenshots/phase3_01_after_stmt_triggers.png)
 
@@ -95,7 +95,7 @@ When a student's status transitions from `'Active'` to `'Inactive'`, `'Suspended
 ![Multi-Row Capacity Verification](screenshots/phase4_02_no_mutating_error.png)
 
 ### Phase 5: Automated Test Suite & Trigger Management (`06_trigger_test_suite.sql`, `07_trigger_management.sql`)
-- All 12 test assertions across rules `R1`â€“`R11` passed (`PASSED = 12 | FAILED = 0`).
+- All 12 test assertions across rules `R1`–`R11` passed (`PASSED = 12 | FAILED = 0`).
 - Confirmed all 8 triggers are `ENABLED` and post-cleanup baseline queries return `0 rows`.
 
 ![Automated Test Suite](screenshots/phase5_01_test_suite.png)

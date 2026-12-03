@@ -34,7 +34,7 @@ where trigger_name in (
     'TRG_COURSES_PROTECT',
     'TRG_ENROLLMENTS_AUDIT',
     'TRG_STUDENTS_STATUS_CASCADE',
-    'TRG_MAINTENANCE_GUARD',
+    'TRG_ENROLLMENTS_MAINTENANCE',
     'TRG_ENROLLMENTS_CAPACITY'
 )
 order by table_name, trigger_name;
