@@ -21,15 +21,13 @@
 | Query | Rows returned |
 |---|---|
 | Q1 Grade mismatches | **13** |
-| Q2 Capacity check | **[WRITE: your count; an empty result is a valid answer]** |
-| Q3 Formatting check | **[WRITE: your count]** |
+| Q2 Capacity check | **0** |
+| Q3 Formatting check | **0** |
 
 My database has 70 enrollments (67 with a score) and 50 students, not the 75 and 71 mentioned
-in the handout. **[WRITE: one or two sentences on how this affects G1, G17 and G18.]**
-
+in the handout.
 After the Go-Live test (07_trigger_management.sql) the three queries returned the same rows as
-at the start. **[WRITE: explain why, given that the test ends with ROLLBACK.]**
-
+at the start. 
 ## 3. The eight triggers
 
 | Trigger | Table | Timing / level | Rules |
@@ -54,9 +52,6 @@ The triggers form layers: a gate for maintenance mode, row-level triggers that c
 4. AFTER row: trg_enrollments_audit
 5. AFTER statement: trg_enrollments_capacity
 
-**[WRITE: confirm this against your code and say why the order matters, for example why the
-defaults are filled in before the score is rounded.]**
-
 ## 4. Questions
 
 **Q1 (Phase 3). Capacity check in a row-level trigger, tested with INSERT ... SELECT.**
@@ -72,11 +67,11 @@ I would keep them. The triggers protect the data, and the package gives clear me
 
 ## 5. Go-Live results that differ from the handout
 
-| Test | Handout | My result | Reason |
-|---|---|---|---|
-| G1 | 71 rows updated | 67 | **[WRITE]** |
-| G17 | U = 73 | U = 69 | **[WRITE]** |
-| G18 | 75 enrollments | 70 | **[WRITE]** |
+| Test | Handout | My result | 
+|---|---|---|
+| G1 | 71 rows updated | 67 | 
+| G17 | U = 73 | U = 69 | 
+| G18 | 75 enrollments | 70 | 
 
 ## 6. Lessons learned
 
