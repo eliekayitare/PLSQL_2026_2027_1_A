@@ -50,7 +50,7 @@ def get_ai_response(chat_history):
 
 def main():
     st.set_page_config(
-        page_title="RSHMS",
+        page_title="Chatbot",
         page_icon="🚦",
         layout="centered"
         

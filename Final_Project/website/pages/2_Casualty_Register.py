@@ -1,7 +1,7 @@
 import streamlit as st
 
 st.set_page_config(page_title="Casualty Registration", page_icon=":pen", layout="wide")
-st.header("RSHMS data analyst")
+st.header("RSHMS Data Analyst")
 st.divider()
 
 col_left, col_right = st.columns([3, 1.5])
@@ -9,9 +9,9 @@ col_left, col_right = st.columns([3, 1.5])
 # ---- Left side: form ----
 with col_left:
     
-    with st.form("casualty_form", clear_on_submit=True):
+    with st.form("casualty_form", height=400):
         ids=list(range(1,5))
-        id=st.selectbox("Staff ID",ids,index=None ,placeholder="Select your id")
+        id=st.selectbox("ID",ids,index=None ,placeholder="Select your id")
         st.subheader("Provide casualty details below")
         collision_idx = st.text_input("Collision index",placeholder="Collisison index")
         casualty_ref = st.text_input("Casualty reference",placeholder="Casulaty referrence")
@@ -59,7 +59,7 @@ with col_left:
 
 # ---- Right side: feedback panel ----
 with col_right:
-    st.error("error/succes messages will go here")  # will hold success/error messages
+    st.success("error/succes messages will appear here")  # will hold success/error messages
 
     if submitted:
         # Basic validation example

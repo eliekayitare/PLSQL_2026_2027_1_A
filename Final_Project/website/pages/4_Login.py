@@ -1,12 +1,12 @@
 import streamlit as st
 
 
-st.set_page_config(page_title="Login", page_icon="R", layout="centered")
+st.set_page_config(page_title="Login", page_icon="L", layout="centered")
 st.header("RSHMS")
 left, right = st.columns([2,1])
 
 with left:
-    with st.form("Login form"):
+    with st.form("Login form",height=380):
         st.subheader("Login")
 
         email=st.text_input("Email", type="email",placeholder="example@gmail.com")

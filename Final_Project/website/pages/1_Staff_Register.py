@@ -6,10 +6,10 @@ from src.database.register_repostory import (staff_register, get_admin_ids)
 st.set_page_config(page_title="Staff Registration", page_icon="RS", layout="centered")
 
 st.header("Only Admin")
-left, right = st.columns([2,1.4])
+left, right = st.columns([3, 1.5])
 
 with left:
-    with st.form("Staff Form", height=350):
+    with st.form("Staff Form", height=400):
         admin_id=get_admin_ids()
        
         selected_id=st.selectbox("Admin ID",admin_id,index=None ,placeholder="Select your id")
@@ -25,20 +25,20 @@ with left:
         submitted = st.form_submit_button("Register")
 
 if submitted:
-    if selected_id is None or name.strip()=="" or email.strip()=="" or password.strip()=="" or role is None :
-        with right:
-            st.error("Please select your ID and fill all filieds")
+    with right:
+        if selected_id is None or name.strip()=="" or email.strip()=="" or password.strip()=="" or role is None :
             
-    else:
-        ph = PasswordHasher()
-        hashed_p = ph.hash(password)
-        feedback = staff_register(selected_id,name,email,hashed_p,role)
-        if "saved" in feedback.lower():
-            with right:
-                st.success(feedback)
+            st.error("Please select your ID and fill all filieds")
+                
         else:
-            with right:
-                st.error(feedback)
+            ph = PasswordHasher()
+            hashed_p = ph.hash(password)
+            feedback = staff_register(selected_id,name,email,hashed_p,role)
+            if "saved" in feedback.lower():
+                
+                st.success(feedback)
+            else:
+                st.warning(feedback)
 
 
 

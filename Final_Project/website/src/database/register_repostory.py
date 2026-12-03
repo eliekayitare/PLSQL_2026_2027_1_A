@@ -1,5 +1,6 @@
 from src.database.oracle import get_registration_connection 
 import oracledb
+
 def staff_register(user_id, name,email,password,role):
     connection=None
     try:
