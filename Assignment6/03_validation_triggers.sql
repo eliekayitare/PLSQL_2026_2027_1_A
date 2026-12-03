@@ -4,7 +4,6 @@
 -- Author : Keza NTIRIVAMUNDA Belyse | ID: 28953
 -- Order of the row-level BEFORE triggers on an INSERT into ENROLLMENTS:
 --   trg_enrollments_before_insert  ->  trg_enrollments_score
--- (the second is created with FOLLOWS, so the order is guaranteed)
 -- =====================================================================
 
 -- ===========================================
