@@ -23,7 +23,7 @@ In Assignment 2, every PL/SQL block I wrote read a single row using `SELECT INTO
 
 ## 2. Database Schema & Environment Notes
 
-I completed and tested all tasks in **Oracle SQL Developer** while connected as the `lecturer` user to the `XEPDB1` database. The schema consists of five tables: `STUDENTS`, `COURSES`, `ENROLLMENTS`, `EMPLOYEES`, and `DEPARTMENTS`.
+I completed and tested all tasks in **Oracle SQL Developer**  The schema consists of five tables: `STUDENTS`, `COURSES`, `ENROLLMENTS`, `EMPLOYEES`, and `DEPARTMENTS`.
 
 Before writing the blocks, I checked the schema structure and kept the following details in mind:
 
