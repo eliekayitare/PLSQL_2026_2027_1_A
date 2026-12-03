@@ -1,4 +1,4 @@
--- ===========================================
+﻿-- ===========================================
 -- PACKAGE : registrar_pkg
 -- Purpose : enrollment, scores and GPA (R1-R9)
 -- Public  : enroll_student (2 versions),
@@ -23,7 +23,7 @@
 -- ===========================================
 
 
--- ── Specification ───────────────────────────────
+-- â”€â”€ Specification â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE OR REPLACE PACKAGE registrar_pkg AS
 
     -- Enroll by course_id
@@ -64,10 +64,10 @@ END registrar_pkg;
 /
 
 
--- ── Body ────────────────────────────────────────
+-- â”€â”€ Body â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
 
-    -- ── Private package variables (session state) ─
+    -- â”€â”€ Private package variables (session state) â”€
     v_session_start     TIMESTAMP;
     v_semester          VARCHAR2(100);
     v_enrolled          NUMBER := 0;
@@ -334,7 +334,7 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
     END;
 
 
--- ── Initialization section ──────────────────────
+-- â”€â”€ Initialization section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 -- Runs once per session when the package is first
 -- referenced. Records the start time and reads the
 -- current semester from COURSES.
@@ -359,7 +359,7 @@ END registrar_pkg;
 /
 
 
--- ── Fix: use package-level semester variable ────
+-- â”€â”€ Fix: use package-level semester variable â”€â”€â”€â”€
 -- The body references v_semester_pkg which is
 -- actually v_semester - clean up the enroll message
 CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
@@ -583,14 +583,14 @@ END registrar_pkg;
 /
 
 
--- ── Confirm package is valid ────────────────────
+-- â”€â”€ Confirm package is valid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 PROMPT === registrar_pkg status ===
 SELECT object_name, object_type, status
   FROM user_objects
  WHERE object_name = 'REGISTRAR_PKG'
  ORDER BY object_type;
 
--- ── Quick test ──────────────────────────────────
+-- â”€â”€ Quick test â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 PROMPT === enroll_student test (by ID) ===
 DECLARE v_msg VARCHAR2(200); BEGIN
     registrar_pkg.enroll_student(1010, 103, v_msg);
@@ -629,3 +629,4 @@ END;
 PROMPT === print_session_summary ===
 BEGIN registrar_pkg.print_session_summary; END;
 /
+
