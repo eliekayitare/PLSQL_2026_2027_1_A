@@ -2,9 +2,6 @@
 -- FILE   : 06_go_live_test.sql   (Phase 5)
 -- Project: INSY 8311 - Assignment 6 - Guarding the Registrar Data
 -- Author : Keza NTIRIVAMUNDA Belyse | ID: 28953
--- Plain SQL only (INSERT / UPDATE / DELETE), no registrar_pkg procedures.
--- One transaction: G1..G17, audit_report, ROLLBACK, then G18 proof.
--- Run the whole file with F5. Nothing is committed.
 -- =====================================================================
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET LINESIZE 200
@@ -293,9 +290,8 @@ BEGIN
 END;
 /
 
--- ---------------------------------------------------------------------
--- G18 proof in plain SQL (screenshot this)
--- ---------------------------------------------------------------------
+-- -------------------------------G18--------------------------------------
+ 
 SELECT (SELECT COUNT(*) FROM enrollments)                          AS enrollments,
        (SELECT COUNT(*) FROM students)                             AS students,
        (SELECT max_students FROM courses WHERE course_id = 115)    AS max_students_115,
