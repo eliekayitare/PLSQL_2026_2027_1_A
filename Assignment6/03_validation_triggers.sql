@@ -1,9 +1,11 @@
 -- ============================================================
--- FILE : 03_validation_triggers.sql
--- Phase : Phase 2 - Row-Level Validation Triggers, BEFORE
--- Author: Cyomoro Ruzigana Kenny | ID: 29323
+-- TRIGGER : trg_students_validate
+-- Table   : STUDENTS
+-- Timing  : BEFORE | Level: ROW
+-- Events  : INSERT OR UPDATE
+-- Rules   : R1
+-- Author  : Cyomoro Ruzigana Kenny | ID: 29323
 -- ============================================================
-
 CREATE OR REPLACE TRIGGER trg_students_validate
 BEFORE INSERT OR UPDATE ON STUDENTS
 FOR EACH ROW
@@ -28,6 +30,14 @@ BEGIN
 END;
 /
 
+-- ============================================================
+-- TRIGGER : trg_enrollments_before_insert
+-- Table   : ENROLLMENTS
+-- Timing  : BEFORE | Level: ROW
+-- Events  : INSERT
+-- Rules   : R2, R3, R11
+-- Author  : Cyomoro Ruzigana Kenny | ID: 29323
+-- ============================================================
 CREATE OR REPLACE TRIGGER trg_enrollments_before_insert
 BEFORE INSERT ON ENROLLMENTS
 FOR EACH ROW
@@ -61,6 +71,14 @@ BEGIN
 END;
 /
 
+-- ============================================================
+-- TRIGGER : trg_enrollments_score
+-- Table   : ENROLLMENTS
+-- Timing  : BEFORE | Level: ROW
+-- Events  : INSERT OR UPDATE OF score, grade
+-- Rules   : R5, R6
+-- Author  : Cyomoro Ruzigana Kenny | ID: 29323
+-- ============================================================
 CREATE OR REPLACE TRIGGER trg_enrollments_score
 BEFORE INSERT OR UPDATE OF score, grade ON ENROLLMENTS
 FOR EACH ROW
@@ -85,6 +103,14 @@ BEGIN
 END;
 /
 
+-- ============================================================
+-- TRIGGER : trg_courses_protect
+-- Table   : COURSES
+-- Timing  : BEFORE | Level: ROW
+-- Events  : DELETE OR UPDATE OF max_students
+-- Rules   : R9
+-- Author  : Cyomoro Ruzigana Kenny | ID: 29323
+-- ============================================================
 CREATE OR REPLACE TRIGGER trg_courses_protect
 BEFORE DELETE OR UPDATE OF max_students ON COURSES
 FOR EACH ROW

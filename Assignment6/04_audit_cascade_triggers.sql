@@ -1,9 +1,11 @@
 -- ============================================================
--- FILE : 04_audit_cascade_triggers.sql
--- Phase : Phase 3 - Audit, Cascade and Statement-Level Triggers
--- Author: Cyomoro Ruzigana Kenny | ID: 29323
+-- TRIGGER : trg_enrollments_audit
+-- Table   : ENROLLMENTS
+-- Timing  : AFTER | Level: ROW
+-- Events  : INSERT OR UPDATE OR DELETE
+-- Rules   : R7
+-- Author  : Cyomoro Ruzigana Kenny | ID: 29323
 -- ============================================================
-
 CREATE OR REPLACE TRIGGER trg_enrollments_audit
 AFTER INSERT OR UPDATE OR DELETE ON ENROLLMENTS
 FOR EACH ROW
@@ -36,6 +38,14 @@ BEGIN
 END;
 /
 
+-- ============================================================
+-- TRIGGER : trg_students_status_cascade
+-- Table   : STUDENTS
+-- Timing  : AFTER | Level: ROW
+-- Events  : UPDATE OF status
+-- Rules   : R8
+-- Author  : Cyomoro Ruzigana Kenny | ID: 29323
+-- ============================================================
 CREATE OR REPLACE TRIGGER trg_students_status_cascade
 AFTER UPDATE OF status ON STUDENTS
 FOR EACH ROW
@@ -49,6 +59,14 @@ BEGIN
 END;
 /
 
+-- ============================================================
+-- TRIGGER : trg_enrollments_capacity
+-- Table   : ENROLLMENTS
+-- Timing  : AFTER | Level: STATEMENT
+-- Events  : INSERT OR UPDATE OF status
+-- Rules   : R4
+-- Author  : Cyomoro Ruzigana Kenny | ID: 29323
+-- ============================================================
 CREATE OR REPLACE TRIGGER trg_enrollments_capacity
 AFTER INSERT OR UPDATE OF status ON ENROLLMENTS
 DECLARE
@@ -73,6 +91,14 @@ BEGIN
 END;
 /
 
+-- ============================================================
+-- TRIGGER : trg_enrollments_maintenance
+-- Table   : ENROLLMENTS
+-- Timing  : BEFORE | Level: STATEMENT
+-- Events  : INSERT OR UPDATE OR DELETE
+-- Rules   : R10
+-- Author  : Cyomoro Ruzigana Kenny | ID: 29323
+-- ============================================================
 CREATE OR REPLACE TRIGGER trg_enrollments_maintenance
 BEFORE INSERT OR UPDATE OR DELETE ON ENROLLMENTS
 BEGIN
