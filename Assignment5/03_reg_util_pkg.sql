@@ -27,21 +27,6 @@ END reg_util_pkg;
 CREATE OR REPLACE PACKAGE BODY reg_util_pkg IS
 
   -- -------------------------------------------------------------------
-  -- OVERLOADING: how Oracle chooses the version
-  -- At compile time Oracle compares the call with each declaration by the
-  -- NUMBER of arguments and the DATATYPE of each argument:
-  --   student_name(1010)         -> one NUMBER           -> version 1
-  --   student_name('jo','doe')   -> two VARCHAR2         -> version 2
-  --   seats_left(103)            -> NUMBER               -> version 1
-  --   seats_left('CS202')        -> VARCHAR2             -> version 2
-  -- Two versions that both take ONE NUMBER parameter would have identical
-  -- signatures: Oracle could not tell which one a call means, so the call
-  -- fails with PLS-00307 (too many declarations match). Only the parameter
-  -- names differ, and names are not used to choose a version when the call
-  -- is positional.
-  -- -------------------------------------------------------------------
-
-  -- -------------------------------------------------------------------
   -- letter_grade : letter grade from a score (R6); NULL for NULL score
   -- -------------------------------------------------------------------
   FUNCTION letter_grade (p_score IN NUMBER) RETURN VARCHAR2 IS
