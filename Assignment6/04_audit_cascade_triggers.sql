@@ -192,7 +192,7 @@ END;
 -- README QUESTION 1 EXPERIMENT
 -- Capacity check inside a ROW-level BEFORE INSERT trigger, tested with an
 -- INSERT ... SELECT of two rows. The trigger is temporary and is dropped
--- at the end. Take a screenshot of the printed error.
+-- at the end.
 -- ---------------------------------------------------------------------
 BEGIN
   EXECUTE IMMEDIATE q'[CREATE OR REPLACE TRIGGER trg_cap_experiment
