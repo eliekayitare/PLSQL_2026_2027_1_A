@@ -1,0 +1,9 @@
+oracledb
+pandas
+scikit-learn
+joblib
+matplotlib
+jupyter
+streamlit
+google-genai
+python-dotenv

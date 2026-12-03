@@ -26,8 +26,10 @@ Almanac is a database application that analyses Rwanda's crop and livestock prod
 The project uses **FAOSTAT: Crops and Livestock Products (QCL)** data for Rwanda.
 
 - [FAOSTAT Crops and Livestock Products](https://www.fao.org/faostat/en/#data/QCL)
-- Raw rows: 11,414
-- Approximate cleaned rows: 10,912
+- File: `data/raw/FAOSTAT_data_en_11-13-2026.csv`
+- 11,414 lines: 1 header line and 11,413 data rows
+- Years 1961 to 2024, 87 items, 14 measures (elements)
+- 501 rows have no value (flag M); removing only these leaves 10,912 rows
 - Each record includes an agricultural item, year, measure, value, unit, and quality flag
 
 ## Users and Roles
@@ -97,11 +99,14 @@ Analytics use Oracle views and SQL window functions such as `LAG` and `SUM OVER`
 
 ```text
 .
-|-- sql/
-|-- notebook/
-|-- app/
-|-- docs/
-|-- data/
+|-- sql/               numbered SQL scripts, run in order
+|-- data/raw/          FAOSTAT CSV read by the external table
+|-- notebook/          charts, findings and forecast notebook
+|-- models/            saved forecast model used by the app
+|-- app/               Streamlit app
+|-- docs/              ER diagram, report and screenshots
+|-- requirements.txt   Python packages
+|-- .env.example       settings to copy into .env
 `-- ReadMe.md
 ```
 
@@ -113,10 +118,12 @@ Analytics use Oracle views and SQL window functions such as `LAG` and `SUM OVER`
 4. Run the numbered SQL scripts in `sql/` in order.
 5. Create and activate the required users and roles.
 6. Run the data-loading and cleaning procedures.
-7. Install the Python dependencies.
+7. Install the Python dependencies and create your `.env` file.
 8. Start the Streamlit application.
 
 ```bash
+pip install -r requirements.txt
+cp .env.example .env
 streamlit run app/app.py
 ```
 

@@ -1,0 +1,17 @@
+# Secrets (Oracle passwords, Gemini key)
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Oracle external table log and bad files
+*.log
+*.bad
+*.dsc
+
+# Editor
+.vscode/
