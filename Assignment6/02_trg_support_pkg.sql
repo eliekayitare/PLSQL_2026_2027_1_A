@@ -56,11 +56,7 @@ CREATE OR REPLACE PACKAGE BODY trg_support_pkg AS
     v_maintenance_mode BOOLEAN := FALSE;
 
 
-    -- -------------------------------------------
-    -- PRIVATE FUNCTION: error_text
-    -- Purpose : returns the standard message for
-    --           each error code
-    -- -------------------------------------------
+    -- error_text (private): returns standard message for each error code
     FUNCTION error_text(p_code IN PLS_INTEGER) RETURN VARCHAR2 IS
     BEGIN
         CASE p_code
@@ -78,13 +74,7 @@ CREATE OR REPLACE PACKAGE BODY trg_support_pkg AS
     END;
 
 
-    -- -------------------------------------------
-    -- PUBLIC PROCEDURE: raise_error
-    -- Purpose : builds a formatted message and
-    --           calls RAISE_APPLICATION_ERROR
-    -- Params  : p_code IN PLS_INTEGER
-    --           p_detail IN VARCHAR2 DEFAULT NULL
-    -- -------------------------------------------
+    -- raise_error: builds formatted message and calls RAISE_APPLICATION_ERROR
     PROCEDURE raise_error(
         p_code   IN PLS_INTEGER,
         p_detail IN VARCHAR2 DEFAULT NULL
@@ -100,11 +90,7 @@ CREATE OR REPLACE PACKAGE BODY trg_support_pkg AS
     END;
 
 
-    -- -------------------------------------------
-    -- PUBLIC PROCEDURE: set_maintenance_mode
-    -- Purpose : turns maintenance mode on or off
-    -- Params  : p_on IN BOOLEAN
-    -- -------------------------------------------
+    -- set_maintenance_mode: turns maintenance lock ON (TRUE) or OFF (FALSE)
     PROCEDURE set_maintenance_mode(p_on IN BOOLEAN) AS
     BEGIN
         v_maintenance_mode := p_on;
@@ -116,11 +102,7 @@ CREATE OR REPLACE PACKAGE BODY trg_support_pkg AS
     END;
 
 
-    -- -------------------------------------------
-    -- PUBLIC FUNCTION: is_maintenance_mode
-    -- Purpose : returns the maintenance mode flag
-    -- Returns : BOOLEAN
-    -- -------------------------------------------
+    -- is_maintenance_mode: returns current maintenance flag value
     FUNCTION is_maintenance_mode RETURN BOOLEAN AS
     BEGIN
         RETURN v_maintenance_mode;

@@ -45,18 +45,14 @@ END report_pkg;
 -- ── Body (re-created with new procedure added) ──
 CREATE OR REPLACE PACKAGE BODY report_pkg AS
 
-    -- -------------------------------------------
-    -- FUNCTION: tuition_for_credits
-    -- -------------------------------------------
+    -- tuition_for_credits: credits * rate constant (R10)
     FUNCTION tuition_for_credits(p_credits IN NUMBER) RETURN NUMBER IS
     BEGIN
         RETURN NVL(p_credits, 0) * reg_constants_pkg.c_tuition_per_credit;
     END;
 
 
-    -- -------------------------------------------
-    -- FUNCTION: tuition_for_student
-    -- -------------------------------------------
+    -- tuition_for_student: total tuition for a student's active enrollments (R10)
     FUNCTION tuition_for_student(
         p_student_id IN students.student_id%TYPE
     ) RETURN NUMBER IS
@@ -72,9 +68,7 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
     END;
 
 
-    -- -------------------------------------------
-    -- PROCEDURE: student_transcript
-    -- -------------------------------------------
+    -- student_transcript: prints one line per course with GPA and tuition
     PROCEDURE student_transcript(
         p_student_id IN students.student_id%TYPE
     ) AS
@@ -126,9 +120,7 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
     END;
 
 
-    -- -------------------------------------------
-    -- PROCEDURE: course_report
-    -- -------------------------------------------
+    -- course_report: prints seats and grade distribution per course
     PROCEDURE course_report(p_department IN VARCHAR2 DEFAULT NULL) AS
         CURSOR c_courses IS
             SELECT course_id, course_code, course_name,
@@ -216,13 +208,7 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
     END;
 
 
-    -- -------------------------------------------
-    -- PROCEDURE: audit_report
-    -- Purpose : prints audit rows for all
-    --           enrollments changed since p_since
-    -- Params  : p_since IN TIMESTAMP
-    --           DEFAULT TRUNC(SYSTIMESTAMP)
-    -- -------------------------------------------
+    -- audit_report: prints ENROLLMENT_AUDIT rows since p_since
     PROCEDURE audit_report(
         p_since IN TIMESTAMP DEFAULT TRUNC(SYSTIMESTAMP)
     ) AS
