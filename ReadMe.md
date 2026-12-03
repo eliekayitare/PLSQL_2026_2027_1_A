@@ -80,7 +80,11 @@ FAOSTAT CSV
 
 The application is built in **Streamlit** and calls Oracle PL/SQL packages for all data actions. It does not implement business rules in application code.
 
-The database includes lookup and operational tables for items, elements, units, flags, production records, load runs, rejected records, users, roles, permissions, alert settings, alerts, forecasts, prediction evaluation, and change history.
+The database has 14 related tables: roles, users, role_permissions, elements, items, load_runs, production_records, other_measures, rejected_records, alert_settings, alerts, forecasts, prediction_eval and change_history. Units are stored in `elements` and `items`, and quality flags are short codes checked by constraints.
+
+## ER Diagram
+
+![Almanac ER diagram](docs/erd.png)
 
 ## Analytics
 
