@@ -1,0 +1,104 @@
+
+-- ============================================================
+-- TAXI FARE AND PASSENGER DEMAND MANAGEMENT SYSTEM
+-- SCRIPT: 13_profile_staging_data_quality.sql
+-- PURPOSE: Inspect and investigate staging data quality
+-- BATCH ID: 1
+-- ============================================================
+
+
+-- ============================================================
+-- QUERY 1: DATA QUALITY SUMMARY
+-- ============================================================
+
+SELECT
+    COUNT(*) AS TOTAL_RECORDS,
+
+    SUM(CASE WHEN TRIM(RAW_PICKUP_DATETIME) IS NULL
+        THEN 1 ELSE 0 END) AS MISSING_PICKUP_DATES,
+
+    SUM(CASE WHEN TRIM(RAW_DROPOFF_DATETIME) IS NULL
+        THEN 1 ELSE 0 END) AS MISSING_DROPOFF_DATES,
+
+    SUM(CASE WHEN VALIDATE_CONVERSION(
+        RAW_PICKUP_DATETIME AS TIMESTAMP,
+        'YYYY-MM-DD HH24:MI:SS.FF') = 0
+        THEN 1 ELSE 0 END) AS INVALID_PICKUP_DATES,
+
+    SUM(CASE WHEN VALIDATE_CONVERSION(
+        RAW_DROPOFF_DATETIME AS TIMESTAMP,
+        'YYYY-MM-DD HH24:MI:SS.FF') = 0
+        THEN 1 ELSE 0 END) AS INVALID_DROPOFF_DATES,
+
+    SUM(CASE
+        WHEN VALIDATE_CONVERSION(
+            RAW_FARE_AMOUNT AS NUMBER) = 1
+        AND TO_NUMBER(RAW_FARE_AMOUNT) < 0
+        THEN 1 ELSE 0 END) AS NEGATIVE_FARES,
+
+    SUM(CASE
+        WHEN VALIDATE_CONVERSION(
+            RAW_TRIP_DISTANCE AS NUMBER) = 1
+        AND TO_NUMBER(RAW_TRIP_DISTANCE) <= 0
+        THEN 1 ELSE 0 END) AS ZERO_OR_NEGATIVE_DISTANCE,
+
+    SUM(CASE WHEN TRIM(RAW_PASSENGER_COUNT) IS NULL
+        THEN 1 ELSE 0 END) AS MISSING_PASSENGER_COUNTS,
+
+    SUM(CASE WHEN TRIM(RAW_PULOCATIONID) IS NULL
+        THEN 1 ELSE 0 END) AS MISSING_PICKUP_LOCATIONS,
+
+    SUM(CASE WHEN TRIM(RAW_DOLOCATIONID) IS NULL
+        THEN 1 ELSE 0 END) AS MISSING_DROPOFF_LOCATIONS
+
+FROM STG_TAXI_TRIPS
+WHERE BATCH_ID = 1;
+
+
+-- ============================================================
+-- QUERY 2: INVESTIGATE NEGATIVE FARES AND INVALID DISTANCES
+-- ============================================================
+
+SELECT
+    SOURCE_ROW_NUMBER,
+    RAW_PICKUP_DATETIME,
+    RAW_DROPOFF_DATETIME,
+    RAW_PASSENGER_COUNT,
+    RAW_TRIP_DISTANCE,
+    RAW_FARE_AMOUNT,
+
+    CASE
+        WHEN VALIDATE_CONVERSION(
+            RAW_FARE_AMOUNT AS NUMBER) = 1
+        AND TO_NUMBER(RAW_FARE_AMOUNT) < 0
+        THEN 'NEGATIVE FARE'
+    END AS FARE_ISSUE,
+
+    CASE
+        WHEN VALIDATE_CONVERSION(
+            RAW_TRIP_DISTANCE AS NUMBER) = 1
+        AND TO_NUMBER(RAW_TRIP_DISTANCE) <= 0
+        THEN 'INVALID DISTANCE'
+    END AS DISTANCE_ISSUE
+
+FROM STG_TAXI_TRIPS
+WHERE BATCH_ID = 1
+AND (
+    (
+        VALIDATE_CONVERSION(
+            RAW_FARE_AMOUNT AS NUMBER) = 1
+        AND TO_NUMBER(RAW_FARE_AMOUNT) < 0
+    )
+    OR
+    (
+        VALIDATE_CONVERSION(
+            RAW_TRIP_DISTANCE AS NUMBER) = 1
+        AND TO_NUMBER(RAW_TRIP_DISTANCE) <= 0
+    )
+)
+ORDER BY SOURCE_ROW_NUMBER;
+
+
+-- ============================================================
+-- END OF DATA QUALITY INVESTIGATION
+-- ============================================================

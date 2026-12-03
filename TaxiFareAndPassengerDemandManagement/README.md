@@ -225,33 +225,88 @@ I created two Oracle sequences to generate unique identifiers during future data
 
 No import batch has been registered yet. The next step is to create a test import batch, load an initial sample of 1,000 raw taxi records into staging, and develop the PL/SQL processing and rejection report.
 
-## 8. Current Progress and Remaining Work
+## 8. Initial Taxi Data Import and Quality Assessment
+
+After configuring the Oracle external table and creating the import batch, I successfully loaded the first **1,000 taxi trip records** from `TAXI_TRIPS_EXT` into `STG_TAXI_TRIPS`.
+
+The records were imported in batches of 250 using PL/SQL `BULK COLLECT` and `FORALL`. Each record received a unique staging identifier and was associated with Import Batch 1.
+
+### 8.1 Staging Import Verification
+
+![Successful staging import](screenshots/35_staging_import_1000_records.png)
+
+**Figure 27: Successful import of 1,000 raw taxi records into the staging table.**
+
+![Staging record verification](screenshots/36_staging_import_verification.png)
+
+**Figure 28: Verification of the imported staging records.** Oracle confirmed 1,000 records, 1,000 unique source row numbers, and source row numbers ranging from 1 to 1,000.
+
+### 8.2 Import Batch Tracking
+
+I updated the `IMPORT_BATCHES` table to record the first import operation. The batch currently contains 1,000 total records, while processing, accepted, and rejected counts remain zero because data validation has not yet been performed.
+
+![Import batch statistics](screenshots/37_import_batch_statistics.png)
+
+**Figure 29: Import batch statistics after the initial staging import.** The batch remains in RUNNING status while the data-cleaning process is being developed.
+
+### 8.3 Initial Data Quality Assessment
+
+I used SQL queries to examine the first 1,000 staged records before implementing the PL/SQL cleaning rules.
+
+![Staging data quality profile](screenshots/38_staging_data_quality_profile.png)
+
+**Figure 30: Initial data-quality profile of the 1,000 staged records.** The investigation identified 13 records with negative fare amounts and 6 records with zero or negative trip distances. The checked date and location fields had no missing or invalid values in this sample.
+
+![Detailed data quality investigation](screenshots/39_data_quality_issue_details.png)
+
+**Figure 31: Detailed inspection of records with negative fares and zero or negative distances.** The query returned 19 records requiring further investigation.
+
+These findings will guide the implementation of the PL/SQL validation rules. The identified records have not yet been rejected or deleted. The next stage will implement validation, record rejection reasons in `DATA_REJECTION_LOG`, and transfer accepted records into `TAXI_TRIPS`.
+
+**SQL scripts:**
+- [`sql/02_import_staging_tables.sql`](sql/02_import_staging_tables.sql)
+- [`sql/11_load_staging_data.sql`](sql/11_load_staging_data.sql)
+- [`sql/12_update_import_batch.sql`](sql/12_update_import_batch.sql)
+- [`sql/13_profile_staging_data_quality.sql`](sql/13_profile_staging_data_quality.sql)
+
+
+## 9. Current Progress and Remaining Work
 
 | Completed and verified | Remaining implementation |
-|---|---|
-| Approved project topic and public dataset selection | Register and test import batches |
-| Python data exploration, zone mapping, CSV conversion, and record-count verification | Load raw taxi records into staging |
-| Creation of 16 project tables and ER diagram | Validate and clean data with PL/SQL; retain rejected rows and report counts |
-| Verification of 16 primary keys, 20 foreign keys, and other constraints | Implement at least six business rules with clear errors |
-| Population of 283 reference records | Enforce at least three user roles in PL/SQL |
-| External table reading all 3,475,226 taxi trip records | Implement four trigger-driven actions and audit history |
-| Two import/staging ID sequences | Produce analytics, charts, three findings, and demand predictions |
-| | Build read-only AI question answering and a usable interface |
-| | Complete final testing, reporting, demonstration, and GitHub documentation |
+| :--- | :--- |
+| Approved project topic and public dataset selection | Complete the full dataset import and batch-processing workflow |
+| Python data exploration, zone mapping, CSV conversion, and record-count verification | Complete PL/SQL data cleaning and validation |
+| Creation of 16 related database tables and ER diagram | Implement at least six business rules with clear rejection reasons |
+| Verification of 16 primary keys, 20 foreign keys, 120 CHECK/NOT NULL constraints, and 7 unique constraints | Transfer accepted records into TAXI_TRIPS and retain rejected records in DATA_REJECTION_LOG |
+| Population of 283 reference records | Enforce at least three user roles using PL/SQL |
+| External table successfully reading all 3,475,226 taxi trip records | Implement four trigger-driven actions and audit history |
+| Creation and verification of two import/staging ID sequences | Produce analytics, reports, charts, three findings, and demand predictions |
+| Registration of the first import batch and loading of 1,000 raw records into staging using BULK COLLECT and FORALL | Build read-only AI question answering and a usable interface |
+| Verification of 1,000 unique staged records and their source row numbers | Complete full testing, reporting, demonstration, and GitHub documentation |
+| Initial data-quality assessment identifying 13 negative fares and 6 zero or negative distances | Complete validation, rejection analysis, and import statistics for the full dataset |
 
-The project is **still under development**. The database structure and data access are working, while the main PL/SQL processing and end-user features remain to be implemented and tested.
+The project is **still under development**. The database structure, reference data, external table access, initial staging import, and preliminary data-quality investigation have been completed and verified. The main PL/SQL cleaning procedures, security implementation, analytics, prediction features, and AI functionality remain to be developed and tested.
 
-## 9. Tools and Repository Organization
 
-I am using **Oracle Database 21c XE**, **Oracle SQL Developer and Data Modeler**, **Python/Jupyter Notebook**, **VS Code**, **Git**, and **GitHub**.
+
+## 10. Tools and Repository Organization
+
+I am using the following tools to develop and manage the project:
+
+- **Oracle Database 21c XE** – Database storage and management.
+- **Oracle SQL Developer** – Writing and executing SQL and PL/SQL scripts.
+- **Oracle SQL Developer Data Modeler** – Designing and documenting database relationships.
+- **Python and Jupyter Notebook** – Dataset exploration, preparation, and conversion.
+- **VS Code** – Managing project files and source code.
+- **Git and GitHub** – To push and submit my work.
 
 The project is organized as follows:
 
-- `sql/` - completed and future Oracle SQL/PLSQL implementation scripts.
-- `notebooks/` - Python data preparation notebook.
-- `docs/` - editable Data Modeler design, supporting files, and exported ER diagram.
-- `screenshots/` - evidence of completed implementation and verification steps.
-- `reports/` - final project report and related outputs when completed.
-- `data/` - data-related project documentation; large raw dataset files remain local.
+- `sql/` – Oracle SQL and PL/SQL scripts for database creation, data import, cleaning, security, procedures, triggers, and reports.
+- `notebooks/` – Python data preparation notebook.
+- `docs/` – Editable Data Modeler design, supporting files, and exported ER diagram.
+- `screenshots/` – Evidence of completed implementation, execution results, and verification activities.
+- `reports/` – Final project report and related outputs when completed.
+- `data/` – Data-related project documentation; large raw dataset files remain stored locally.
 
-I will continue saving completed SQL scripts, documenting verified results, and pushing changes to my personal project branch as the system is developed.
+I will continue implementing the remaining system features, documenting completed activities, testing the results, and pushing verified changes to my personal project branch on GitHub.
