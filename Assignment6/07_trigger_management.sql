@@ -2,8 +2,6 @@
 -- FILE   : 07_trigger_management.sql   (Phase 5, for the DBA)
 -- Project: INSY 8311 - Assignment 6 - Guarding the Registrar Data
 -- Author : Keza NTIRIVAMUNDA Belyse | ID: 28953
--- Run AFTER 06_go_live_test.sql. ALTER TRIGGER is DDL (implicit commit),
--- which is why this is kept out of the Go-Live test.
 -- =====================================================================
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET LINESIZE 200
@@ -24,7 +22,6 @@ WHERE  trigger_name IN ('TRG_STUDENTS_VALIDATE', 'TRG_ENROLLMENTS_BEFORE_INSERT'
 ORDER  BY table_name, trigger_name;
 
 -- 2. Disable the audit trigger, change a row, show that nothing was audited
---    (if enrollment 1 does not exist in your data, pick an id that does)
 ALTER TRIGGER trg_enrollments_audit DISABLE;
 
 UPDATE enrollments SET score = score WHERE enrollment_id = 1;
