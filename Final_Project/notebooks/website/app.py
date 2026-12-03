@@ -2,13 +2,13 @@
 import streamlit as st
 from groq import Groq
 from groq import RateLimitError, APIConnectionError
-from src.config import (GROQ_API_KEY,GROQ_API_KEY1)
+from src.config import (GROQ_API_KEY)
 from src.available_functions import available_functions
 from src.tools import tools
 from system_prompt import SYSTEM_PROMPT
 
 
-client = Groq(api_key=GROQ_API_KEY1)
+client = Groq(api_key=GROQ_API_KEY)
 
 
 def get_ai_response(chat_history):
@@ -64,7 +64,7 @@ def main():
         if "messages" not in st.session_state:
             st.session_state.messages = []
             st.chat_message("assistant").write(
-                            "👋 Hello! Welcome to the RSHMS AI Assistant. "
+                            "Hello👋 ! Welcome to the RSHMS AI Assistant. "
                             "I'm here to help you explore road safety information "
                             "for Great Britain using the 2025 dataset. "
                             "How can I help you today?"
