@@ -2,19 +2,22 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { navigation } from "./navigation";
 import { useInventory } from "./InventoryProvider";
+import { useAuth } from "./AuthProvider";
 import { Button, Icon } from "./Button";
 export function AppShell({ children }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { role, setRole, products, notice, setNotice } = useInventory();
+  const { liveData, notice, setNotice } = useInventory();
+  const { user, logout } = useAuth();
+  const role = user?.role || "";
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [accountOpen, setAccountOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const currentPage = navigation.find((item) => item.path === pathname);
-  const alertCount = products.filter((p) => p.quantity <= p.reorder).length;
+  const alertCount = liveData.alerts.length;
   const searchResults = search.trim()
-    ? products
+    ? liveData.products
         .filter((p) => `${p.name} ${p.sku}`.toLowerCase().includes(search.toLowerCase()))
         .slice(0, 5)
     : [];
@@ -43,7 +46,7 @@ export function AppShell({ children }) {
             <div className="nav-group" key={group}>
               <div className="nav-group-label">{group}</div>
               {navigation
-                .filter((item) => item.group === group && (!item.admin || role === "Administrator"))
+                .filter((item) => item.group === group && (!item.admin || role === "ADMIN"))
                 .map((item) => (
                   <Link
                     key={item.path}
@@ -67,8 +70,8 @@ export function AppShell({ children }) {
           <div className="demo-status">
             <span className="status-dot" />
             <div>
-              <strong>Demo workspace</strong>
-              <small>No live database connected</small>
+              <strong>Authenticated workspace</strong>
+              <small>Oracle data enabled</small>
             </div>
             <Icon name="shield-check" />
           </div>
@@ -141,29 +144,25 @@ export function AppShell({ children }) {
               >
                 <span className="avatar">AM</span>
                 <span className="account-copy">
-                  <strong>Alex Morgan</strong>
+                  <strong>{user?.fullName || user?.username || "EVOLUA user"}</strong>
                   <small>{role}</small>
                 </span>
                 <Icon name="chevron-down" />
               </Button>
               {accountOpen && (
                 <div className="account-popover">
-                  <strong>Preview a demo role</strong>
-                  <small>Interface only · no sign-in</small>
-                  <select
-                    className="form-select mt-2"
-                    aria-label="Demo role"
-                    value={role}
-                    onChange={(e) => {
-                      setRole(e.target.value);
-                      setAccountOpen(false);
-                      navigate({ to: "/" });
+                  <strong>Signed in</strong>
+                  <small>{user?.username}</small>
+                  <Button
+                    variant="outline"
+                    className="mt-2"
+                    onClick={() => {
+                      logout();
+                      navigate({ to: "/login", replace: true });
                     }}
                   >
-                    <option>Administrator</option>
-                    <option>Inventory Manager</option>
-                    <option>Stock Clerk</option>
-                  </select>
+                    Sign out
+                  </Button>
                 </div>
               )}
             </div>
@@ -187,8 +186,9 @@ export function AppShell({ children }) {
           <footer className="app-footer">
             <span>© 2026 EVOLUA. All rights reserved.</span>
             <span>
-              <span className="status-dot" /> Demo data <span className="footer-separator">·</span>{" "}
-              Last updated: Nov 23, 2026
+              <span className="status-dot" /> Oracle-backed views are read-only
+              <span className="footer-separator"> · </span>
+              Other workflows remain labelled as demo data
             </span>
           </footer>
         </main>
@@ -207,10 +207,11 @@ export function AppShell({ children }) {
                 <Icon name="x-lg" />
               </Button>
             </div>
-            <p>EVOLUA university demo workspace</p>
+            <p>EVOLUA authenticated workspace</p>
             <p>
-              All records are demonstration data. Changes last until the page is refreshed. The
-              future FastAPI and Oracle connection is not configured.
+              Dashboard, inventory, alerts, movements, analytics, forecasts and chatbot data come
+              from the authenticated backend. Pages without corresponding write endpoints remain
+              demo-only and are labelled.
             </p>
             <p>For inventory support, contact your workspace administrator.</p>
             <Button onClick={() => setHelpOpen(false)}>Got it</Button>

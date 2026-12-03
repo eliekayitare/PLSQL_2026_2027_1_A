@@ -12,7 +12,6 @@ import {
   Legend,
 } from "chart.js";
 import { Bar, Line, Doughnut } from "react-chartjs-2";
-import { categories } from "../../services/inventory";
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -24,21 +23,16 @@ ChartJS.register(
   Filler,
   Legend,
 );
-export const demoTrends = {
-  week: {
-    labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    incoming: [120, 185, 150, 240, 195, 160, 205],
-    outgoing: [80, 125, 100, 155, 140, 110, 145],
-    sales: [620, 940, 800, 1420, 1190, 1680, 1540],
-  },
-  month: {
-    labels: ["Nov 1", "Nov 5", "Nov 10", "Nov 15", "Nov 20", "Nov 23"],
-    incoming: [350, 480, 390, 610, 530, 470],
-    outgoing: [220, 320, 280, 390, 350, 300],
-    sales: [1600, 2400, 2100, 3500, 2950, 3800],
-  },
-};
-export function ChartPanel({ type, products = [], period = "month" }) {
+export function ChartPanel({
+  type,
+  products = [],
+  categories = [],
+  movements = [],
+  monthlySales = [],
+  historicalDemand = [],
+  forecasts = [],
+  period = "12",
+}) {
   const [theme, setTheme] = useState(null);
   useEffect(() => {
     const css = getComputedStyle(document.documentElement);
@@ -55,7 +49,21 @@ export function ChartPanel({ type, products = [], period = "month" }) {
     });
   }, []);
   if (!theme) return <div className="chart-body" aria-label="Loading chart" />;
-  const series = demoTrends[period] || demoTrends.month;
+  const movementGroups = new Map();
+  for (const movement of movements) {
+    const key = movement.date;
+    if (!key || key === "Date not recorded" || movement.quantity === null) continue;
+
+    const group = movementGroups.get(key) || { incoming: 0, outgoing: 0 };
+    if (movement.type === "Stock In") group.incoming += movement.quantity;
+    if (movement.type === "Stock Out") group.outgoing += movement.quantity;
+    movementGroups.set(key, group);
+  }
+  const movementDates = [...movementGroups.keys()].sort().slice(-Number(period === "12" ? 7 : 30));
+  const salesRows = monthlySales.slice(-Number(period));
+  const selectedCategories = categories.length
+    ? categories
+    : [...new Set(products.map((product) => product.category))].sort();
   const options = {
     responsive: true,
     maintainAspectRatio: false,
@@ -79,9 +87,101 @@ export function ChartPanel({ type, products = [], period = "month" }) {
       },
     },
   };
+  if (type === "forecast") {
+    const actualByMonth = new Map(
+      historicalDemand.map((row) => [
+        new Date(row.SALES_MONTH).toISOString().slice(0, 7),
+        Number(row.ACTUAL_DEMAND),
+      ]),
+    );
+
+    for (const forecast of forecasts) {
+      if (forecast.ACTUAL_DEMAND !== null && forecast.ACTUAL_DEMAND !== undefined) {
+        actualByMonth.set(
+          new Date(forecast.FORECAST_MONTH).toISOString().slice(0, 7),
+          Number(forecast.ACTUAL_DEMAND),
+        );
+      }
+    }
+
+    const months = [
+      ...new Set([
+        ...actualByMonth.keys(),
+        ...forecasts.map((forecast) => new Date(forecast.FORECAST_MONTH).toISOString().slice(0, 7)),
+      ]),
+    ]
+      .sort()
+      .slice(-12);
+    const models = [...new Set(forecasts.map((forecast) => forecast.MODEL_NAME))];
+
+    if (!months.length) {
+      return (
+        <div className="empty-state">No historical demand or saved forecasts are available.</div>
+      );
+    }
+
+    return (
+      <div className="chart-body">
+        <Line
+          aria-label="Historical demand and saved forecasts"
+          options={{
+            ...options,
+            plugins: { legend: { display: true, position: "bottom" } },
+          }}
+          data={{
+            labels: months,
+            datasets: [
+              {
+                label: "Actual demand (units)",
+                data: months.map((month) => actualByMonth.get(month) ?? null),
+                borderColor: theme.blue,
+                backgroundColor: theme.fill,
+                fill: false,
+                borderWidth: 2,
+                pointRadius: 2,
+                tension: 0.2,
+              },
+              ...models.map((model, index) => {
+                const modelForecasts = new Map(
+                  forecasts
+                    .filter((forecast) => forecast.MODEL_NAME === model)
+                    .map((forecast) => [
+                      new Date(forecast.FORECAST_MONTH).toISOString().slice(0, 7),
+                      Number(forecast.FORECAST_VALUE),
+                    ]),
+                );
+
+                return {
+                  label: `${model.replaceAll("_", " ")} (predicted)`,
+                  data: months.map((month) => modelForecasts.get(month) ?? null),
+                  borderColor: [theme.teal, theme.amber, theme.purple][index % 3],
+                  backgroundColor: "transparent",
+                  borderDash: [5, 4],
+                  fill: false,
+                  borderWidth: 2,
+                  pointRadius: 3,
+                  spanGaps: false,
+                };
+              }),
+            ],
+          }}
+        />
+      </div>
+    );
+  }
   if (type === "category") {
-    const values = categories.map((category) =>
-      products.filter((p) => p.category === category).reduce((sum, p) => sum + p.quantity, 0),
+    if (!products.some((product) => product.quantity !== null)) {
+      return (
+        <div className="empty-state">
+          No product/store balance records are available to chart.
+        </div>
+      );
+    }
+
+    const values = selectedCategories.map((category) =>
+      products
+        .filter((p) => p.category === category && p.quantity !== null)
+        .reduce((sum, p) => sum + p.quantity, 0),
     );
     const total = values.reduce((sum, n) => sum + n, 0);
     return (
@@ -90,11 +190,14 @@ export function ChartPanel({ type, products = [], period = "month" }) {
           <Doughnut
             aria-label="Stock units by category"
             data={{
-              labels: categories,
+              labels: selectedCategories,
               datasets: [
                 {
                   data: values,
-                  backgroundColor: [theme.blue, theme.teal, theme.amber, theme.purple, theme.gray],
+                  backgroundColor: selectedCategories.map(
+                    (_, index) =>
+                      [theme.blue, theme.teal, theme.amber, theme.purple, theme.gray][index % 5],
+                  ),
                   borderWidth: 0,
                   spacing: 3,
                   borderRadius: 3,
@@ -114,7 +217,7 @@ export function ChartPanel({ type, products = [], period = "month" }) {
           </div>
         </div>
         <div className="category-legend">
-          {categories.map((category, i) => (
+          {selectedCategories.map((category, i) => (
             <div key={category}>
               <span className={`legend-dot category-${i + 1}`} />
               <span>{category}</span>
@@ -140,23 +243,27 @@ export function ChartPanel({ type, products = [], period = "month" }) {
         </div>
       )}
       <div className="chart-body">
-        {type === "stock" ? (
+        {type === "stock" && !movementDates.length ? (
+          <div className="empty-state">No stock movement records are available.</div>
+        ) : type === "sales" && !salesRows.length ? (
+          <div className="empty-state">No monthly sales records are available.</div>
+        ) : type === "stock" ? (
           <Bar
-            aria-label="Demo stock in versus stock out chart"
+            aria-label="Recorded stock in versus stock out chart"
             options={options}
             data={{
-              labels: series.labels,
+              labels: movementDates,
               datasets: [
                 {
                   label: "Stock In",
-                  data: series.incoming,
+                  data: movementDates.map((date) => movementGroups.get(date).incoming),
                   backgroundColor: theme.blue,
                   borderRadius: 3,
                   maxBarThickness: 13,
                 },
                 {
                   label: "Stock Out",
-                  data: series.outgoing,
+                  data: movementDates.map((date) => movementGroups.get(date).outgoing),
                   backgroundColor: theme.teal,
                   borderRadius: 3,
                   maxBarThickness: 13,
@@ -166,26 +273,16 @@ export function ChartPanel({ type, products = [], period = "month" }) {
           />
         ) : (
           <Line
-            aria-label="Demo sales trend chart"
+            aria-label="Recorded monthly sales trend chart"
             options={{
               ...options,
-              scales: {
-                ...options.scales,
-                y: {
-                  ...options.scales.y,
-                  ticks: {
-                    ...options.scales.y.ticks,
-                    callback: (value) => (value >= 1000 ? `$${value / 1000}k` : `$${value}`),
-                  },
-                },
-              },
             }}
             data={{
-              labels: series.labels,
+              labels: salesRows.map((row) => row.label),
               datasets: [
                 {
-                  label: "Sales (USD)",
-                  data: series.sales,
+                  label: "Net sales amount",
+                  data: salesRows.map((row) => row.netSales),
                   borderColor: theme.blue,
                   backgroundColor: theme.fill,
                   fill: true,

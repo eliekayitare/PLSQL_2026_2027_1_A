@@ -1,0 +1,44 @@
+
+SET LINESIZE 220;
+SET PAGESIZE 100;
+
+PROMPT ==========================================
+PROMPT EVOLUA CLEANED DATABASE VERIFICATION
+PROMPT ==========================================
+
+-- 1. Inventory snapshots
+SELECT COUNT(*) AS INVENTORY_SNAPSHOT_RECORDS
+FROM INVENTORY_SNAPSHOTS;
+
+-- 2. Sales records
+SELECT COUNT(*) AS SALES_RECORDS
+FROM SALES;
+
+-- 3. Opening stock balances
+SELECT COUNT(*) AS OPENING_BALANCE_RECORDS
+FROM STOCK_BALANCES;
+
+-- 4. Returns preserved in sales
+SELECT COUNT(*) AS PRESERVED_RETURN_RECORDS
+FROM SALES
+WHERE IS_RETURN = 1;
+
+-- 5. Open-ended dates preserved in inventory
+SELECT COUNT(*) AS OPEN_ENDED_DATE_RECORDS
+FROM INVENTORY_SNAPSHOTS
+WHERE END_DATE = DATE '9999-12-31';
+
+-- 6. Negative inventory records preserved
+SELECT COUNT(*) AS NEGATIVE_STOCK_SNAPSHOTS
+FROM INVENTORY_SNAPSHOTS
+WHERE QTY_ON_HAND < 0;
+
+-- 7. Stock balance summary
+SELECT
+    COUNT(*) AS TOTAL_BALANCE_RECORDS,
+    SUM(QTY_ON_HAND) AS TOTAL_QUANTITY
+FROM STOCK_BALANCES;
+
+PROMPT ==========================================
+PROMPT VERIFICATION COMPLETED
+PROMPT ==========================================

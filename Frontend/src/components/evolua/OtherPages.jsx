@@ -1,45 +1,74 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useInventory } from "./InventoryProvider";
 import { Button, Icon } from "./Button";
 import { PageHeading, StatusBadge } from "./Shared";
-import { ChartPanel, demoTrends } from "./Charts";
-import { inventorySummary, money, exportCsv } from "../../services/inventory";
+import { ChartPanel } from "./Charts";
+import { exportCsv } from "../../services/inventory";
+import { LiveDataStatus } from "./Shared";
+import { apiRequest, askInventoryQuestion, readApiData } from "../../services/api";
+import { useAuth } from "./AuthProvider";
 export function AnalyticsPage() {
-  const { products, movements } = useInventory();
-  const [period, setPeriod] = useState("month");
-  const summary = inventorySummary(products);
+  const { liveData, liveDataLoading, liveDataErrors, refreshLiveData } = useInventory();
+  const [period, setPeriod] = useState("12");
+  const failedResource = [
+    "products",
+    "movements",
+    "monthlySales",
+    "storePerformance",
+    "topProducts",
+  ].find((resource) => liveDataErrors[resource]);
+  const error = failedResource ? `${failedResource}: ${liveDataErrors[failedResource]}` : null;
+
+  if (liveDataLoading || error) {
+    return (
+      <>
+        <PageHeading
+          title="Analytics & Reports"
+          subtitle="Analysis of recorded EVOLUA sales and inventory data."
+          dataSource="Oracle"
+        />
+        <LiveDataStatus loading={liveDataLoading} error={error} onRetry={refreshLiveData} />
+      </>
+    );
+  }
+
+  const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
   return (
     <>
       <PageHeading
         title="Analytics & Reports"
-        subtitle="Turn inventory data into a clearer view of your business."
+        subtitle="Analysis of recorded EVOLUA sales and inventory data."
+        dataSource="Oracle"
       >
-        <Button variant="outline" onClick={() => exportCsv("evolua-report.csv", products)}>
+        <Button
+          variant="outline"
+          onClick={() => exportCsv("evolua-report.csv", liveData.monthlySales)}
+        >
           <Icon name="download" />
-          Download inventory report
+          Download sales report
         </Button>
       </PageHeading>
       <div className="summary-band">
         <div>
-          <small>Inventory value</small>
-          <strong>{money(summary.value)}</strong>
+          <small>Net sales amount</small>
+          <strong>{numberFormat.format(liveData.metrics.netSalesTotal)}</strong>
         </div>
         <div>
-          <small>Stock movements</small>
-          <strong>{movements.length}</strong>
+          <small>Sales records</small>
+          <strong>{numberFormat.format(liveData.metrics.salesRecordCount)}</strong>
         </div>
         <div>
-          <small>Available units</small>
-          <strong>{summary.quantity}</strong>
+          <small>Store performance records</small>
+          <strong>{liveData.storePerformance.length}</strong>
         </div>
         <select
-          aria-label="Analytics period"
+          aria-label="Sales history period"
           className="form-select w-auto ms-auto align-self-center"
           value={period}
           onChange={(e) => setPeriod(e.target.value)}
         >
-          <option value="month">This month</option>
-          <option value="week">This week</option>
+          <option value="12">Last 12 months</option>
+          <option value="24">Last 24 months</option>
         </select>
       </div>
       <div className="charts-grid">
@@ -47,87 +76,322 @@ export function AnalyticsPage() {
           <div className="panel-heading">
             <h2>Stock Movement Analysis</h2>
           </div>
-          <ChartPanel type="stock" period={period} />
+          <ChartPanel type="stock" movements={liveData.movements} period={period} />
         </section>
         <section className="panel">
           <div className="panel-heading">
             <h2>Sales Report</h2>
           </div>
-          <ChartPanel type="sales" period={period} />
+          <ChartPanel type="sales" monthlySales={liveData.monthlySales} period={period} />
         </section>
         <section className="panel category-panel">
           <div className="panel-heading">
             <h2>Inventory by Category</h2>
           </div>
-          <ChartPanel type="category" products={products} />
+          <ChartPanel
+            type="category"
+            products={liveData.products}
+            categories={liveData.categories}
+          />
         </section>
       </div>
-      <p className="forecast-note">
-        Trend charts use a separate illustrative demo dataset. Inventory totals reflect current demo
-        product records.
-      </p>
+      <div className="content-grid mt-4">
+        <section className="panel">
+          <div className="panel-heading">
+            <h2>Top Products by Net Sales</h2>
+          </div>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Net sales amount</th>
+                  <th>Net quantity</th>
+                  <th>Sales records</th>
+                </tr>
+              </thead>
+              <tbody>
+                {liveData.topProducts.map((product) => (
+                  <tr key={product.PRODUCT_ID}>
+                    <td>
+                      {product.PRODUCT_NO} · {product.PRODUCT_DESCRIPTION}
+                    </td>
+                    <td>{numberFormat.format(Number(product.NET_SALES) || 0)}</td>
+                    <td>{numberFormat.format(Number(product.NET_QUANTITY) || 0)}</td>
+                    <td>{numberFormat.format(Number(product.SALES_RECORDS) || 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!liveData.topProducts.length && (
+              <div className="empty-state">No product sales records are available.</div>
+            )}
+          </div>
+        </section>
+        <section className="panel">
+          <div className="panel-heading">
+            <h2>Store Performance</h2>
+          </div>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Store</th>
+                  <th>Net sales amount</th>
+                  <th>Net quantity</th>
+                </tr>
+              </thead>
+              <tbody>
+                {liveData.storePerformance.map((store) => (
+                  <tr key={store.STORE_ID}>
+                    <td>{store.STORE_CODE}</td>
+                    <td>{numberFormat.format(Number(store.NET_SALES) || 0)}</td>
+                    <td>{numberFormat.format(Number(store.NET_QUANTITY) || 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!liveData.storePerformance.length && (
+              <div className="empty-state">No store sales records are available.</div>
+            )}
+          </div>
+        </section>
+      </div>
     </>
   );
 }
 export function ForecastingPage() {
-  const [windowSize, setWindowSize] = useState(3);
-  const values = demoTrends.week.outgoing;
-  const prediction = Math.round(values.slice(-windowSize).reduce((s, n) => s + n, 0) / windowSize);
+  const { user } = useAuth();
+  const [forecastData, setForecastData] = useState(null);
+  const [accuracy, setAccuracy] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState("");
+  const [actionMessage, setActionMessage] = useState("");
+  const canGenerate = ["ADMIN", "ANALYST"].includes(String(user?.role).toUpperCase());
+  const loadForecastData = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const [forecastResponse, accuracyResponse] = await Promise.all([
+        readApiData("forecast"),
+        readApiData("forecast/accuracy"),
+      ]);
+      setForecastData(forecastResponse);
+      setAccuracy(accuracyResponse);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Unable to load forecast data.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadForecastData();
+  }, [loadForecastData]);
+
+  async function generateForecast() {
+    setGenerating(true);
+    setError("");
+    setActionMessage("");
+
+    try {
+      await apiRequest("/forecast/generate", {
+        method: "POST",
+        body: JSON.stringify({ alpha: 0.3 }),
+      });
+      setActionMessage("Forecasts were generated and saved from recorded sales history.");
+      await loadForecastData();
+    } catch (generateError) {
+      setError(
+        generateError instanceof Error ? generateError.message : "Unable to generate forecasts.",
+      );
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  const forecasts = forecastData?.forecasts || [];
+  const historicalDemand = forecastData?.historicalDemand || [];
+  const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
   return (
     <>
       <PageHeading
         title="Demand Forecasting"
-        subtitle="Plan ahead with transparent predictions and clear data sources."
-      />
-      <div className="settings-section">
-        <h2>Moving Average</h2>
-        <label htmlFor="forecast-window" className="form-label">
-          Forecast window
-        </label>
-        <select
-          id="forecast-window"
-          className="form-select w-auto"
-          value={windowSize}
-          onChange={(e) => setWindowSize(Number(e.target.value))}
-        >
-          <option value="3">Last 3 days</option>
-          <option value="5">Last 5 days</option>
-          <option value="7">Last 7 days</option>
-        </select>
-        <p className="forecast-note">
-          Source: 7-day illustrative stock-out series. This is not a trained production forecast.
-        </p>
-      </div>
-      <div className="forecast-tiles">
-        <section className="forecast-tile">
-          <h2>Next-day aggregate demand</h2>
-          <div className="metric-value">{prediction} units</div>
-          <p>
-            Simple average of the last {windowSize} demo days. No confidence interval is available.
-          </p>
-          <p>Recent observations: {values.join(", ")} units</p>
-        </section>
-        <section className="forecast-tile">
-          <h2>Random Forest</h2>
-          <span className="stock-badge warning">Not connected</span>
-          <p className="mt-3">
-            Prediction results are unavailable. A trained Python model and historical dataset are
-            required.
-          </p>
-          <p>No prediction has been inferred.</p>
-        </section>
-      </div>
+        subtitle="Recorded monthly unit sales and saved demand predictions."
+        dataSource="Oracle"
+      >
+        {canGenerate && (
+          <Button onClick={generateForecast} disabled={generating || loading}>
+            <Icon name="graph-up-arrow" />
+            {generating ? "Generating..." : "Generate forecast"}
+          </Button>
+        )}
+      </PageHeading>
+      {(loading || error) && (
+        <LiveDataStatus loading={loading} error={error} onRetry={loadForecastData} />
+      )}
+      {actionMessage && (
+        <div className="app-notice" role="status">
+          {actionMessage}
+        </div>
+      )}
+      {!loading && !error && (
+        <>
+          <div className="settings-section">
+            <h2>Forecast scope</h2>
+            <p>
+              Forecasts use aggregate recorded sales quantity across all products and stores.
+              Product/store selection is unavailable because the existing forecast table stores no
+              product or store identifiers.
+            </p>
+          </div>
+          <section className="panel">
+            <div className="panel-heading">
+              <div>
+                <h2>Historical demand and predictions</h2>
+                <p className="panel-subtitle">
+                  Actual completed-month unit sales versus saved predictions
+                </p>
+              </div>
+            </div>
+            <ChartPanel type="forecast" historicalDemand={historicalDemand} forecasts={forecasts} />
+          </section>
+          <div className="content-grid mt-4">
+            {forecasts.slice(0, 2).map((forecast) => (
+              <section
+                className="forecast-tile"
+                key={`${forecast.FORECAST_MONTH}-${forecast.MODEL_NAME}`}
+              >
+                <h2>{forecast.MODEL_NAME.replaceAll("_", " ")}</h2>
+                <div className="metric-value">
+                  {numberFormat.format(Number(forecast.FORECAST_VALUE))}
+                  <small> units predicted</small>
+                </div>
+                <p>Forecast period: {new Date(forecast.FORECAST_MONTH).toLocaleDateString()}</p>
+                <p>Trained through: {new Date(forecast.TRAINING_END_MONTH).toLocaleDateString()}</p>
+                {forecast.ACTUAL_DEMAND !== null && forecast.ACTUAL_DEMAND !== undefined ? (
+                  <p>
+                    Recorded actual demand: {numberFormat.format(Number(forecast.ACTUAL_DEMAND))}{" "}
+                    units
+                  </p>
+                ) : (
+                  <p>Actual demand for this forecast period is not available yet.</p>
+                )}
+              </section>
+            ))}
+          </div>
+          <section className="panel mt-4">
+            <div className="panel-heading">
+              <h2>Saved forecasts</h2>
+            </div>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Forecast month</th>
+                    <th>Model</th>
+                    <th>Predicted demand</th>
+                    <th>Actual demand</th>
+                    <th>Backtest MAE</th>
+                    <th>Backtest RMSE</th>
+                    <th>Training through</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {forecasts.map((forecast) => (
+                    <tr key={forecast.FORECAST_ID}>
+                      <td>{new Date(forecast.FORECAST_MONTH).toLocaleDateString()}</td>
+                      <td>{forecast.MODEL_NAME.replaceAll("_", " ")}</td>
+                      <td>{numberFormat.format(Number(forecast.FORECAST_VALUE))} units</td>
+                      <td>
+                        {forecast.ACTUAL_DEMAND === null || forecast.ACTUAL_DEMAND === undefined
+                          ? "Not available"
+                          : `${numberFormat.format(Number(forecast.ACTUAL_DEMAND))} units`}
+                      </td>
+                      <td>
+                        {forecast.MAE === null ? "—" : numberFormat.format(Number(forecast.MAE))}
+                      </td>
+                      <td>
+                        {forecast.RMSE === null ? "—" : numberFormat.format(Number(forecast.RMSE))}
+                      </td>
+                      <td>{new Date(forecast.TRAINING_END_MONTH).toLocaleDateString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!forecasts.length && (
+                <div className="empty-state">
+                  <h2>No saved forecasts</h2>
+                  <p>
+                    Generate one when there are at least four consecutive completed sales months.
+                  </p>
+                </div>
+              )}
+            </div>
+          </section>
+          <section className="panel mt-4">
+            <div className="panel-heading">
+              <h2>Out-of-sample accuracy</h2>
+            </div>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Actual forecast periods</th>
+                    <th>MAE</th>
+                    <th>RMSE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {accuracy.map((row) => (
+                    <tr key={row.MODEL_NAME}>
+                      <td>{row.MODEL_NAME.replaceAll("_", " ")}</td>
+                      <td>{row.EVALUATION_PERIODS}</td>
+                      <td>{numberFormat.format(Number(row.MAE))}</td>
+                      <td>{numberFormat.format(Number(row.RMSE))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!accuracy.length && (
+                <div className="empty-state">
+                  Accuracy will appear only after a saved forecast month has matching actual sales
+                  data.
+                </div>
+              )}
+            </div>
+          </section>
+          <div className="settings-section">
+            <h2>Method and limitations</h2>
+            <p>
+              Three-month moving average and simple exponential smoothing (alpha 0.3) use completed
+              monthly positive sales quantities, excluding return rows. Backtest errors use up to
+              the latest three observations with prior history; accuracy is separately calculated
+              only where actual sales exist for a saved forecast month.
+            </p>
+            <p>
+              A forecast requires at least four consecutive observed months. Missing months are not
+              treated as zero sales. These aggregate models do not account for product/store-level
+              variation, seasonality or confidence intervals.
+            </p>
+          </div>
+        </>
+      )}
     </>
   );
 }
 export function UsersPage() {
-  const { role } = useInventory();
+  const { user } = useAuth();
   const users = [
     { name: "Alex Morgan", email: "alex@example.com", role: "Administrator" },
     { name: "Sarah Chen", email: "sarah@example.com", role: "Inventory Manager" },
     { name: "James Wilson", email: "james@example.com", role: "Stock Clerk" },
   ];
-  if (role !== "Administrator") return <RestrictedPage />;
+  if (user?.role !== "ADMIN") return <RestrictedPage />;
   return (
     <>
       <PageHeading title="User Management" subtitle="Workspace members and their demo roles." />
@@ -156,7 +420,9 @@ export function UsersPage() {
             </tbody>
           </table>
         </div>
-        <div className="table-footer">Demo members only · no authentication service connected</div>
+        <div className="table-footer">
+          Demo member records only · account sign-in is authenticated by the backend
+        </div>
       </section>
       <div className="settings-section">
         <h2>Role permissions</h2>
@@ -166,8 +432,8 @@ export function UsersPage() {
           Stock Clerk: view products, record stock movements and sales, view alerts and reports.
         </p>
         <p>
-          These are interface previews only. Real access control and private user histories must be
-          enforced by your future backend.
+          These directory records are presentation-only. Access to this page is restricted by the
+          authenticated backend role.
         </p>
       </div>
     </>
@@ -177,14 +443,15 @@ function RestrictedPage() {
   return (
     <div className="empty-state">
       <Icon name="shield-lock" />
-      <h2>Administrator view</h2>
-      <p>This page is not available for the selected demo role.</p>
+      <h2>Administrator access required</h2>
+      <p>Your authenticated account does not have permission to open this page.</p>
     </div>
   );
 }
 export function AuditPage() {
-  const { audit, role } = useInventory();
-  if (role !== "Administrator") return <RestrictedPage />;
+  const { audit } = useInventory();
+  const { user } = useAuth();
+  if (user?.role !== "ADMIN") return <RestrictedPage />;
   return (
     <>
       <PageHeading title="Audit Logs" subtitle="A record of changes made in this demo session.">
@@ -221,10 +488,11 @@ export function AuditPage() {
   );
 }
 export function SettingsPage() {
-  const { role, setNotice } = useInventory();
+  const { setNotice } = useInventory();
+  const { user } = useAuth();
   const [workspace, setWorkspace] = useState("EVOLUA Workspace");
   const [alerts, setAlerts] = useState(true);
-  if (role !== "Administrator") return <RestrictedPage />;
+  if (user?.role !== "ADMIN") return <RestrictedPage />;
   return (
     <>
       <PageHeading title="Settings" subtitle="Workspace preferences and connection status." />
@@ -283,11 +551,11 @@ export function SettingsPage() {
         </section>
         <section className="settings-section">
           <h2>Data connection</h2>
-          <span className="stock-badge warning">Demo mode · not connected</span>
-          <p className="mt-3">Python FastAPI / Oracle Database</p>
+          <span className="stock-badge warning">Oracle reads · demo-only writes</span>
+          <p className="mt-3">Express / Oracle Database</p>
           <p>
-            No live database or authentication connection is configured. Database credentials belong
-            only on your future server.
+            Read-only inventory, sales, analytics, forecast and chatbot endpoints use the backend.
+            Product, movement and preference writes are not connected to Oracle.
           </p>
         </section>
         <Button type="submit" className="mt-4">
@@ -299,22 +567,122 @@ export function SettingsPage() {
   );
 }
 export function ChatPendingPage() {
+  const [messages, setMessages] = useState([
+    {
+      id: 0,
+      role: "assistant",
+      content:
+        "Ask about recorded stock balances, products, low-stock alerts, movements, sales history, top products, store inventory or saved forecasts. I only report database results.",
+    },
+  ]);
+  const [question, setQuestion] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const nextId = useRef(1);
+  const messageList = useRef(null);
+
+  useEffect(() => {
+    if (messageList.current) {
+      messageList.current.scrollTop = messageList.current.scrollHeight;
+    }
+  }, [messages, sending]);
+
+  async function sendQuestion(event) {
+    event.preventDefault();
+    const submittedQuestion = question.trim();
+
+    if (!submittedQuestion || sending) return;
+
+    setQuestion("");
+    setError("");
+    setMessages((previous) => [
+      ...previous,
+      { id: nextId.current++, role: "user", content: submittedQuestion },
+    ]);
+    setSending(true);
+
+    try {
+      const response = await askInventoryQuestion(submittedQuestion);
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: nextId.current++,
+          role: "assistant",
+          content: response.answer,
+          source: response.source,
+        },
+      ]);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "The assistant could not complete the request.",
+      );
+    } finally {
+      setSending(false);
+    }
+  }
+
   return (
     <>
-      <PageHeading title="AI Inventory Chatbot" subtitle="Your read-only inventory assistant." />
-      <div className="empty-state">
-        <Icon name="database-lock" />
-        <h2>Conversation setup pending</h2>
-        <p>
-          Separate user conversations are planned. Choose how chat history should be saved to
-          complete the interface.
+      <PageHeading
+        title="AI Inventory Chatbot"
+        subtitle="Read-only answers grounded in authenticated Oracle records."
+        dataSource="Ollama + Oracle"
+      />
+      <section className="panel chatbot-panel">
+        <div
+          className="chatbot-messages"
+          aria-live="polite"
+          aria-label="Conversation"
+          ref={messageList}
+        >
+          {messages.map((message) => (
+            <article
+              className={`chatbot-message ${message.role === "user" ? "chatbot-message-user" : ""}`}
+              key={message.id}
+            >
+              <strong>{message.role === "user" ? "You" : "EVOLUA assistant"}</strong>
+              <p>{message.content}</p>
+              {message.source && <small>Source: {message.source}</small>}
+            </article>
+          ))}
+          {sending && (
+            <div className="chatbot-message" role="status">
+              <strong>EVOLUA assistant</strong>
+              <p>Checking Oracle records…</p>
+            </div>
+          )}
+        </div>
+        {error && (
+          <div className="alert alert-danger m-3 mb-0" role="alert">
+            {error}
+          </div>
+        )}
+        <form className="chatbot-form" onSubmit={sendQuestion}>
+          <label className="visually-hidden" htmlFor="chatbot-question">
+            Ask about EVOLUA data
+          </label>
+          <input
+            id="chatbot-question"
+            className="form-control"
+            value={question}
+            maxLength={500}
+            onChange={(event) => setQuestion(event.target.value)}
+            placeholder="Ask about actual stock, sales or forecasts..."
+            disabled={sending}
+          />
+          <Button type="submit" disabled={sending || !question.trim()}>
+            <Icon name="send" />
+            Send
+          </Button>
+        </form>
+        <p className="chatbot-disclaimer">
+          Ollama classifies the request; approved backend queries retrieve the facts. The model
+          cannot execute SQL or create the answer’s data values. Conversation history stays in this
+          browser session only.
         </p>
-        <span className="stock-badge warning">Database not connected</span>
-        <p>
-          Live answers and private user histories need your future FastAPI and sign-in service. No
-          inventory records will be changed by the assistant.
-        </p>
-      </div>
+      </section>
     </>
   );
 }

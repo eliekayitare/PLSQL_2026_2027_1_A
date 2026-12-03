@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest --runInBand tests/chatbot.service.test.js tests/chatbot.routes.test.js tests/forecast.service.test.js",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js"
   },

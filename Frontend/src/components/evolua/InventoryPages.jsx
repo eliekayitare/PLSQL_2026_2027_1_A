@@ -2,142 +2,92 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useInventory } from "./InventoryProvider";
 import { Button, Icon } from "./Button";
-import { PageHeading, ProductCell, StatusBadge, MovementTable } from "./Shared";
-import { ProductForm, MovementForm } from "./Forms";
-import {
-  categories,
-  stockStatus,
-  inventorySummary,
-  money,
-  exportCsv,
-} from "../../services/inventory";
+import { PageHeading, ProductCell, MovementTable, LiveDataStatus } from "./Shared";
+import { exportCsv } from "../../services/inventory";
+
+const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
 export function ProductsPage({ inventory = false }) {
-  const { products, role } = useInventory();
+  const { liveData, liveDataLoading, liveDataErrors, refreshLiveData } = useInventory();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All categories");
-  const [status, setStatus] = useState("All statuses");
+  const [storeId, setStoreId] = useState("All stores");
   const [tab, setTab] = useState("products");
-  const [modal, setModal] = useState(null);
-  const filtered = products.filter(
-    (p) =>
-      `${p.name} ${p.sku}`.toLowerCase().includes(search.toLowerCase()) &&
-      (category === "All categories" || p.category === category) &&
-      (status === "All statuses" || stockStatus(p) === status),
+  const resource = inventory ? "balances" : "products";
+  const error = liveDataErrors[resource] || (!inventory && liveDataErrors.balances);
+
+  if (liveDataLoading || error) {
+    return (
+      <>
+        <PageHeading
+          title={inventory ? "Inventory Management" : "Products & Categories"}
+          subtitle="Browse product and stock records from the EVOLUA database."
+          dataSource="Oracle"
+        />
+        <LiveDataStatus loading={liveDataLoading} error={error} onRetry={refreshLiveData} />
+      </>
+    );
+  }
+
+  const filteredProducts = liveData.products.filter(
+    (product) =>
+      `${product.name} ${product.sku}`.toLowerCase().includes(search.toLowerCase()) &&
+      (category === "All categories" || product.category === category),
   );
-  const summary = inventorySummary(products);
+  const filteredBalances = liveData.balances.filter((balance) => {
+    const matchesText = `${balance.PRODUCT_NO} ${balance.PRODUCT_DESCRIPTION}`
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    const matchesStore = storeId === "All stores" || String(balance.STORE_ID) === storeId;
+    return matchesText && matchesStore;
+  });
+
   return (
     <>
       <PageHeading
         title={inventory ? "Inventory Management" : "Products & Categories"}
         subtitle={
           inventory
-            ? "Keep every stock level in check, from incoming units to outgoing orders."
-            : "Your product catalog, organized and up to date."
+            ? "Current recorded stock balances by product and store."
+            : "Product catalogue from the connected EVOLUA database."
         }
+        dataSource="Oracle"
       >
-        <Button variant="outline" onClick={() => exportCsv("evolua-products.csv", filtered)}>
+        <Button
+          variant="outline"
+          onClick={() =>
+            exportCsv(
+              inventory ? "evolua-stock-balances.csv" : "evolua-products.csv",
+              inventory ? filteredBalances : filteredProducts,
+            )
+          }
+        >
           <Icon name="download" />
           Export
         </Button>
-        {inventory ? (
-          <Button onClick={() => setModal({ type: "movement" })}>
-            <Icon name="arrow-left-right" />
-            Record movement
-          </Button>
-        ) : (
-          role !== "Stock Clerk" && (
-            <Button onClick={() => setModal({ type: "product" })}>
-              <Icon name="plus-lg" />
-              Add Product
-            </Button>
-          )
-        )}
       </PageHeading>
-      {!inventory && (
-        <div className="overview-toolbar">
-          <div className="overview-tabs">
-            <Button
-              variant="plain"
-              onClick={() => setTab("products")}
-              className={tab === "products" ? "panel-link" : ""}
-            >
-              Products ({products.length})
-            </Button>
-            <Button variant="plain" onClick={() => setTab("categories")}>
-              Categories ({categories.length})
-            </Button>
-          </div>
-        </div>
-      )}
-      {inventory && (
-        <div className="summary-band">
-          <div>
-            <small>Total units</small>
-            <strong>{summary.quantity.toLocaleString()}</strong>
-          </div>
-          <div>
-            <small>Inventory value</small>
-            <strong>{money(summary.value)}</strong>
-          </div>
-          <div>
-            <small>Needs attention</small>
-            <strong>{summary.low + summary.out} products</strong>
-          </div>
-        </div>
-      )}
-      {tab === "categories" ? (
-        <div className="content-grid">
-          {categories.map((c) => (
-            <section className="panel supplier-card" key={c}>
-              <Icon name="collection" />
-              <h2>{c}</h2>
-              <p>
-                {products.filter((p) => p.category === c).length} products ·{" "}
-                {products.filter((p) => p.category === c).reduce((s, p) => s + p.quantity, 0)} units
-              </p>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setCategory(c);
-                  setTab("products");
-                }}
-              >
-                View products
-                <Icon name="arrow-right" />
-              </Button>
-            </section>
-          ))}
-        </div>
-      ) : (
+      {inventory ? (
         <section className="panel">
           <div className="list-toolbar">
             <div className="list-filters">
               <input
                 className="form-control"
-                aria-label="Filter products"
-                placeholder="Search product name or SKU..."
+                aria-label="Filter inventory balances"
+                placeholder="Search product or SKU..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(event) => setSearch(event.target.value)}
               />
               <select
-                aria-label="Filter category"
+                aria-label="Filter by store"
                 className="form-select"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                value={storeId}
+                onChange={(event) => setStoreId(event.target.value)}
               >
-                <option>All categories</option>
-                {categories.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-              <select
-                className="form-select"
-                aria-label="Filter stock status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-              >
-                {["All statuses", "In stock", "Low stock", "Out of stock"].map((s) => (
-                  <option key={s}>{s}</option>
+                <option>All stores</option>
+                {liveData.stores.map((store) => (
+                  <option key={store.STORE_ID} value={String(store.STORE_ID)}>
+                    {store.STORE_CODE}
+                  </option>
                 ))}
               </select>
             </div>
@@ -147,93 +97,202 @@ export function ProductsPage({ inventory = false }) {
               <thead>
                 <tr>
                   <th>Product</th>
-                  <th>Category</th>
-                  <th>Quantity</th>
-                  <th>Reorder level</th>
-                  <th>Unit price</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>Store</th>
+                  <th>Quantity on hand</th>
+                  <th>Baseline date</th>
+                  <th>Last updated</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((p) => (
-                  <tr key={p.id}>
+                {filteredBalances.map((balance) => (
+                  <tr key={balance.BALANCE_ID}>
                     <td>
-                      <ProductCell product={p} />
+                      <ProductCell
+                        product={{
+                          name: balance.PRODUCT_DESCRIPTION,
+                          sku: balance.PRODUCT_NO,
+                        }}
+                      />
                     </td>
-                    <td>{p.category}</td>
-                    <td>{p.quantity}</td>
-                    <td>{p.reorder}</td>
-                    <td>{money(p.price)}</td>
+                    <td>{balance.STORE_CODE}</td>
+                    <td>{numberFormat.format(Number(balance.QUANTITY_ON_HAND))}</td>
                     <td>
-                      <StatusBadge product={p} />
+                      {balance.BASELINE_DATE
+                        ? new Date(balance.BASELINE_DATE).toLocaleDateString()
+                        : "Not recorded"}
                     </td>
                     <td>
-                      {inventory ? (
-                        <Button
-                          variant="icon"
-                          title="Record movement"
-                          aria-label={`Record movement for ${p.name}`}
-                          onClick={() => setModal({ type: "movement", product: p })}
-                        >
-                          <Icon name="arrow-left-right" />
-                        </Button>
-                      ) : (
-                        role !== "Stock Clerk" && (
-                          <Button
-                            variant="icon"
-                            title="Edit product"
-                            aria-label={`Edit ${p.name}`}
-                            onClick={() => setModal({ type: "product", product: p })}
-                          >
-                            <Icon name="pencil" />
-                          </Button>
-                        )
-                      )}
+                      {balance.LAST_UPDATED
+                        ? new Date(balance.LAST_UPDATED).toLocaleString()
+                        : "Not recorded"}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {!filtered.length && <div className="empty-state">No matching products.</div>}
+            {!filteredBalances.length && (
+              <div className="empty-state">No matching stock balance records were returned.</div>
+            )}
           </div>
           <div className="table-footer">
-            Showing {filtered.length} of {products.length} products<span>Demo catalog</span>
+            Showing {filteredBalances.length} of {liveData.balances.length} returned balances
           </div>
         </section>
-      )}
-      {modal?.type === "product" && (
-        <ProductForm product={modal.product} onClose={() => setModal(null)} />
-      )}{" "}
-      {modal?.type === "movement" && (
-        <MovementForm initialProductId={modal.product?.id} onClose={() => setModal(null)} />
+      ) : (
+        <>
+          <div className="overview-toolbar">
+            <div className="overview-tabs">
+              <Button
+                variant="plain"
+                onClick={() => setTab("products")}
+                className={tab === "products" ? "panel-link" : ""}
+              >
+                Products ({liveData.products.length})
+              </Button>
+              <Button variant="plain" onClick={() => setTab("categories")}>
+                Categories ({liveData.categories.length})
+              </Button>
+            </div>
+          </div>
+          {tab === "categories" ? (
+            <div className="content-grid">
+              {liveData.categories.map((value) => {
+                const categoryProducts = liveData.products.filter(
+                  (product) => product.category === value,
+                );
+                const reportedUnits = categoryProducts.reduce(
+                  (total, product) => total + (product.quantity ?? 0),
+                  0,
+                );
+
+                return (
+                  <section className="panel supplier-card" key={value}>
+                    <Icon name="collection" />
+                    <h2>{value}</h2>
+                    <p>
+                      {categoryProducts.length} products · {numberFormat.format(reportedUnits)}{" "}
+                      reported units
+                    </p>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setCategory(value);
+                        setTab("products");
+                      }}
+                    >
+                      View products <Icon name="arrow-right" />
+                    </Button>
+                  </section>
+                );
+              })}
+              {!liveData.categories.length && (
+                <div className="empty-state">No product categories were returned.</div>
+              )}
+            </div>
+          ) : (
+            <section className="panel">
+              <div className="list-toolbar">
+                <div className="list-filters">
+                  <input
+                    className="form-control"
+                    aria-label="Filter products"
+                    placeholder="Search product name or SKU..."
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                  />
+                  <select
+                    aria-label="Filter category"
+                    className="form-select"
+                    value={category}
+                    onChange={(event) => setCategory(event.target.value)}
+                  >
+                    <option>All categories</option>
+                    {liveData.categories.map((value) => (
+                      <option key={value}>{value}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="table-wrap mt-0">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Reported stock across stores</th>
+                      <th>Supplier code</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredProducts.map((product) => (
+                      <tr key={product.id}>
+                        <td>
+                          <ProductCell product={product} />
+                        </td>
+                        <td>{product.category}</td>
+                        <td>
+                          {product.quantity === null
+                            ? "No balance record"
+                            : `${numberFormat.format(product.quantity)} units`}
+                        </td>
+                        <td>{product.supplier}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {!filteredProducts.length && (
+                  <div className="empty-state">No matching products were returned.</div>
+                )}
+              </div>
+              <div className="table-footer">
+                Showing {filteredProducts.length} of {liveData.products.length} products
+                <span>Price and reorder-level fields are not provided by the current API.</span>
+              </div>
+            </section>
+          )}
+        </>
       )}
     </>
   );
 }
+
 export function MovementsPage() {
-  const { movements } = useInventory();
+  const { liveData, liveDataLoading, liveDataErrors, refreshLiveData } = useInventory();
   const [type, setType] = useState("All movements");
   const [search, setSearch] = useState("");
-  const [open, setOpen] = useState(false);
-  const filtered = movements.filter(
-    (m) =>
-      (type === "All movements" || m.type === type) &&
-      `${m.product} ${m.sku}`.toLowerCase().includes(search.toLowerCase()),
+  const error = liveDataErrors.movements;
+
+  if (liveDataLoading || error) {
+    return (
+      <>
+        <PageHeading
+          title="Stock Movements"
+          subtitle="A record of stock changes returned by the EVOLUA backend."
+          dataSource="Oracle"
+        />
+        <LiveDataStatus loading={liveDataLoading} error={error} onRetry={refreshLiveData} />
+      </>
+    );
+  }
+
+  const filtered = liveData.movements.filter(
+    (movement) =>
+      (type === "All movements" || movement.type === type) &&
+      `${movement.product} ${movement.sku} ${movement.store}`
+        .toLowerCase()
+        .includes(search.toLowerCase()),
   );
+
   return (
     <>
       <PageHeading
         title="Stock Movements"
-        subtitle="A clear record of every stock-in and stock-out transaction."
+        subtitle="A record of stock changes returned by the EVOLUA backend."
+        dataSource="Oracle"
       >
         <Button variant="outline" onClick={() => exportCsv("evolua-movements.csv", filtered)}>
           <Icon name="download" />
           Export
-        </Button>
-        <Button onClick={() => setOpen(true)}>
-          <Icon name="plus-lg" />
-          Record movement
         </Button>
       </PageHeading>
       <section className="panel">
@@ -242,15 +301,15 @@ export function MovementsPage() {
             <input
               aria-label="Filter movements"
               className="form-control"
-              placeholder="Search product or SKU..."
+              placeholder="Search product, SKU or store..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
             />
             <select
               aria-label="Movement filter"
               className="form-select"
               value={type}
-              onChange={(e) => setType(e.target.value)}
+              onChange={(event) => setType(event.target.value)}
             >
               <option>All movements</option>
               <option>Stock In</option>
@@ -259,24 +318,42 @@ export function MovementsPage() {
           </div>
         </div>
         <MovementTable movements={filtered} />
-        <div className="table-footer">{filtered.length} movements · demo records</div>
+        <div className="table-footer">
+          {filtered.length} matching records · API returns up to 500 movements
+        </div>
       </section>
-      {open && <MovementForm onClose={() => setOpen(false)} />}
     </>
   );
 }
+
 export function AlertsPage() {
-  const { products } = useInventory();
-  const [filter, setFilter] = useState("All alerts");
-  const [product, setProduct] = useState(null);
-  const alerts = products.filter(
-    (p) => p.quantity <= p.reorder && (filter === "All alerts" || stockStatus(p) === filter),
+  const { liveData, liveDataLoading, liveDataErrors, refreshLiveData } = useInventory();
+  const [filter, setFilter] = useState("All severities");
+  const error = liveDataErrors.alerts;
+
+  if (liveDataLoading || error) {
+    return (
+      <>
+        <PageHeading
+          title="Stock Alerts"
+          subtitle="Open and acknowledged alert records from the database."
+          dataSource="Oracle"
+        />
+        <LiveDataStatus loading={liveDataLoading} error={error} onRetry={refreshLiveData} />
+      </>
+    );
+  }
+
+  const alerts = liveData.alerts.filter(
+    (alert) => filter === "All severities" || alert.severity === filter,
   );
+
   return (
     <>
       <PageHeading
         title="Stock Alerts"
-        subtitle="Know what needs replenishing before your next order."
+        subtitle="Open and acknowledged alert records from the database."
+        dataSource="Oracle"
       >
         <Link to="/purchase-orders" className="btn btn-outline">
           <Icon name="clipboard-check" />
@@ -285,16 +362,19 @@ export function AlertsPage() {
       </PageHeading>
       <section className="panel">
         <div className="list-toolbar">
-          <strong>{alerts.length} products need attention</strong>
+          <strong>{alerts.length} matching alert records</strong>
           <select
-            aria-label="Alert filter"
+            aria-label="Alert severity filter"
             className="form-select w-auto"
             value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            onChange={(event) => setFilter(event.target.value)}
           >
-            <option>All alerts</option>
-            <option>Low stock</option>
-            <option>Out of stock</option>
+            <option>All severities</option>
+            {[...new Set(liveData.alerts.map((alert) => alert.severity).filter(Boolean))].map(
+              (severity) => (
+                <option key={severity}>{severity}</option>
+              ),
+            )}
           </select>
         </div>
         <div className="table-wrap">
@@ -302,30 +382,25 @@ export function AlertsPage() {
             <thead>
               <tr>
                 <th>Product</th>
-                <th>Available</th>
-                <th>Reorder level</th>
-                <th>Supplier</th>
+                <th>Store</th>
+                <th>Alert</th>
+                <th>Severity</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th>Created</th>
               </tr>
             </thead>
             <tbody>
-              {alerts.map((p) => (
-                <tr key={p.id}>
+              {alerts.map((alert) => (
+                <tr key={alert.id}>
                   <td>
-                    <ProductCell product={p} />
+                    <ProductCell product={{ name: alert.product, sku: alert.sku }} />
                   </td>
-                  <td>{p.quantity} units</td>
-                  <td>{p.reorder} units</td>
-                  <td>{p.supplier}</td>
+                  <td>{alert.store}</td>
+                  <td>{alert.message}</td>
+                  <td>{alert.severity}</td>
+                  <td>{alert.status}</td>
                   <td>
-                    <StatusBadge product={p} />
-                  </td>
-                  <td>
-                    <Button variant="outline" onClick={() => setProduct(p)}>
-                      <Icon name="plus-lg" />
-                      Restock
-                    </Button>
+                    {alert.createdAt ? new Date(alert.createdAt).toLocaleString() : "Not recorded"}
                   </td>
                 </tr>
               ))}
@@ -334,13 +409,12 @@ export function AlertsPage() {
           {!alerts.length && (
             <div className="empty-state">
               <Icon name="check-circle" />
-              <h2>No stock alerts</h2>
-              <p>All matching stock levels are above their reorder levels.</p>
+              <h2>No matching alerts</h2>
+              <p>The backend returned no open or acknowledged alerts matching this filter.</p>
             </div>
           )}
         </div>
       </section>
-      {product && <MovementForm initialProductId={product.id} onClose={() => setProduct(null)} />}
     </>
   );
 }

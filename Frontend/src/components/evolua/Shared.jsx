@@ -1,18 +1,43 @@
 import { Button, Icon } from "./Button";
 import { stockStatus } from "../../services/inventory";
-export function PageHeading({ title, subtitle, children }) {
+export function PageHeading({ title, subtitle, children, dataSource }) {
   return (
     <div className="page-heading">
       <div>
         <h1>
           {title}
-          <span className="demo-tag">DEMO DATA</span>
+          <span className="demo-tag">{dataSource ? `LIVE · ${dataSource}` : "DEMO DATA"}</span>
         </h1>
         <p className="page-subtitle">{subtitle}</p>
       </div>
       <div className="page-heading-actions">{children}</div>
     </div>
   );
+}
+export function LiveDataStatus({ loading, error, onRetry }) {
+  if (loading) {
+    return (
+      <div className="empty-state" role="status">
+        <p>Loading live EVOLUA data…</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="empty-state" role="alert">
+        <h2>Live data unavailable</h2>
+        <p>{error}</p>
+        {onRetry && (
+          <Button variant="outline" onClick={onRetry}>
+            Retry
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  return null;
 }
 export function ProductCell({ product }) {
   return (

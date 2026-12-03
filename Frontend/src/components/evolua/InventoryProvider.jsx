@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import {
   initialProducts,
   initialMovements,
@@ -7,6 +7,8 @@ import {
   purchaseOrders,
 } from "../../services/inventory";
 import { canManageCatalog } from "../../services/permissions";
+import { readApiData } from "../../services/api";
+import { createLiveData } from "../../services/live-data";
 const InventoryContext = createContext(null);
 export function InventoryProvider({ children }) {
   const [products, setProducts] = useState(initialProducts);
@@ -15,6 +17,9 @@ export function InventoryProvider({ children }) {
   const [orders, setOrders] = useState(purchaseOrders);
   const [role, setRole] = useState("Administrator");
   const [notice, setNotice] = useState("");
+  const [liveData, setLiveData] = useState(() => createLiveData({}));
+  const [liveDataLoading, setLiveDataLoading] = useState(true);
+  const [liveDataErrors, setLiveDataErrors] = useState({});
   const [audit, setAudit] = useState([
     {
       action: "Demo workspace opened",
@@ -23,6 +28,51 @@ export function InventoryProvider({ children }) {
       detail: "Administrator demo session",
     },
   ]);
+  const refreshLiveData = useCallback(async () => {
+    setLiveDataLoading(true);
+
+    const resources = {
+      products: "inventory/products",
+      stores: "inventory/stores",
+      balances: "inventory/balances",
+      movements: "inventory/movements?limit=500",
+      alerts: "inventory/alerts",
+      monthlySales: "analytics/monthly-sales",
+      kpis: "analytics/kpis",
+      topProducts: "analytics/top-products?limit=10",
+      storePerformance: "analytics/stores",
+    };
+    const outcomes = await Promise.all(
+      Object.entries(resources).map(async ([key, endpoint]) => {
+        try {
+          return { key, value: await readApiData(endpoint) };
+        } catch (error) {
+          return {
+            key,
+            error: error instanceof Error ? error.message : "Unable to load this data.",
+          };
+        }
+      }),
+    );
+    const data = {};
+    const errors = {};
+
+    for (const outcome of outcomes) {
+      if ("error" in outcome) {
+        errors[outcome.key] = outcome.error;
+      } else {
+        data[outcome.key] = outcome.value;
+      }
+    }
+
+    setLiveData(createLiveData(data));
+    setLiveDataErrors(errors);
+    setLiveDataLoading(false);
+  }, []);
+
+  useEffect(() => {
+    refreshLiveData();
+  }, [refreshLiveData]);
   function recordMovement(productId, type, quantity) {
     const next = applyStockMovement(products, productId, type, Number(quantity));
     const product = products.find((p) => p.id === Number(productId));
@@ -93,6 +143,10 @@ export function InventoryProvider({ children }) {
         recordMovement,
         saveProduct,
         audit,
+        liveData,
+        liveDataLoading,
+        liveDataErrors,
+        refreshLiveData,
       }}
     >
       {children}

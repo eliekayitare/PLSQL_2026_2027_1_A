@@ -1,39 +1,77 @@
 # EVOLUA project guide
 
-## Run in VS Code
+## Run locally
 
-Install Bun, open this project folder, run `bun install`, then `bun run dev`. The terminal shows the local address. Run `bun run test` for the stock safety tests.
+Start the backend and frontend in separate terminals from the repository root.
 
-## Where to change features
+Backend:
 
-- `src/components/evolua/`: plain JavaScript React components for the dashboard, forms, navigation, inventory, sales, purchase orders and reports.
-- `src/services/inventory.js`: labelled demo records, stock validation, summaries and CSV exports.
-- `src/services/api.js`: simple future FastAPI service functions. They are not connected or called yet.
-- `src/styles.css`: Bootstrap imports and EVOLUA design tokens and styles.
-- `src/routes/`: small platform-required TanStack navigation wrappers. The application features use JavaScript; the platform bootstrap and route wrappers remain TypeScript. React Router cannot replace this platform's router.
-- `src/test/inventory.test.js`: tests for preventing negative stock, zero stock, reorder levels and inventory totals.
+```powershell
+cd .\backend
+npm run dev
+```
 
-## Demo boundaries
+Frontend:
 
-Inventory, sales, orders and audit changes are stored in React state and survive page navigation, but reset on a browser refresh. No Supabase, Firebase or paid backend has been enabled. Role selection previews interface permissions only; it is not secure authentication.
+```powershell
+cd .\Frontend
+bun run dev
+```
 
-Chart trends are an illustrative dataset, separately labelled from current inventory totals. Moving Average uses that demo stock-out series. Random Forest is an unavailable integration slot, not a fabricated prediction.
+The backend uses the existing Oracle connection settings from its local `.env` file. Do not commit
+that file or database credentials. The frontend API base URL can be set with
+`VITE_API_BASE_URL`; by default it uses `http://localhost:5000/api`.
 
-Chat conversations and storage are waiting for the history choices to be finalized. Private user histories and actual grounded database answers require the future FastAPI backend and user sign-in system.
+## Live Oracle views
 
-## Future FastAPI / Oracle integration
+The authenticated frontend sends its JWT through `src/services/api.js`. The dashboard, analytics,
+product catalogue, inventory balances, stock movements, alerts and forecasting pages read data from
+the Express API. These screens are read-only because the connected API currently exposes read
+endpoints for those records, not product or movement write endpoints.
 
-Keep database credentials only in the Python server environment. Replace demo reads and writes with authenticated FastAPI calls. Authorize every request on the server; do not trust the demo role selector.
+The current inventory API does not provide product price or reorder thresholds. The interface does
+not calculate those values or infer a low-stock state from quantity alone. Stock alerts are shown
+from the database alert records.
 
-The chatbot endpoint must be read-only. Use pre-approved query functions or an allowlisted query plan against actual Oracle results; never execute arbitrary AI-generated SQL. Return a clear unavailable state when a dataset cannot be queried, and a zero only when an executed query actually returns zero. Isolate conversation records by authenticated user ID, not a role or browser-selected username.
+Sales, suppliers, purchase orders, audit logs and workspace preference workflows that lack
+corresponding API endpoints remain labelled demo-only.
 
-## Presentation flow
+## Demand forecasting
 
-1. Open the dashboard and discuss the demo-data labels.
-2. Add a product and find it in Products & Categories.
-3. Record stock-out greater than available stock to demonstrate validation.
-4. Record a valid movement and verify the new quantity and movement log.
-5. Receive a purchase order and verify inventory increases.
-6. Record a sale and verify the dashboard total changes.
-7. Show stock alerts, category charts and the Moving Average calculation.
-8. Preview the three interface roles and explain the backend security boundary.
+The backend forecasts aggregate monthly positive `SALES.QTY_SOLD`, excluding return rows and
+excluding the current partial month. It saves three-month moving-average and simple-exponential-
+smoothing predictions in the existing `EVOLUA_SALES_FORECAST` table. Backtests use up to the latest
+three observations with preceding history; actual-versus-predicted accuracy is reported only when
+closed-month actual sales exist for a saved forecast month.
+
+At least four consecutive months with recorded sales are required. A missing month is not treated
+as zero demand. The current forecast table has no product or store identifiers, so forecasts are
+aggregate across products and stores. The models do not account for seasonality and do not provide
+confidence intervals.
+
+## EVOLUA chatbot
+
+The authenticated `POST /api/chatbot/questions` endpoint uses the configured local Ollama model to
+classify a question into a fixed set of read-only intents. The model does not generate SQL or answer
+with data. Backend services retrieve results through approved Oracle queries, and the API formats
+the response from those records. Unsupported or unmatched questions receive an explicit
+insufficient-data answer.
+
+The chatbot supports inventory balances, product details, low-stock alerts, movements, monthly
+sales, top products, store inventory, saved forecasts and active alerts. Conversation history stays
+in the current browser session and is not stored in Oracle. Configure `OLLAMA_MODEL` to the exact
+name of an installed local model. `OLLAMA_HOST` defaults to `http://127.0.0.1:11434`.
+
+## Validation commands
+
+```powershell
+cd .\backend
+npm test
+```
+
+```powershell
+cd .\Frontend
+npm run test
+npm run lint
+npm run build
+```
