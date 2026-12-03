@@ -1,103 +1,86 @@
-# Assignment 6: Database Triggers & Business Rule Automation
+# INSY 8311 — Assignment 6: Guarding the Registrar Data (Database Triggers)
 
-- **Student Name:** Kelly Tuyisenge
-- **Student ID:** 28417
-- **Course:** Oracle PL/SQL Database Programming
-- **Schema:** `Lecturer`
-- **Repository Folder:** `Assignment6/`
-
----
-
-## 1. Overview & Architecture
-
-This project implements an event-driven business rule, validation, cascading update, and audit logging layer on top of the University Course Registration schema (`STUDENTS`, `COURSES`, `ENROLLMENTS`, and `ENROLLMENT_AUDIT`). All eight triggers coordinate through a shared support package (`TRG_SUPPORT_PKG`) and reuse the grading/rounding utilities built in `REG_UTIL_PKG`.
-
-### Scripts Delivered
-
-| Script | Phase | Purpose |
-| :--- | :--- | :--- |
-| `01_setup_and_baseline.sql` | Phase 0 | Creates `ENROLLMENT_AUDIT` and `ENROLLMENT_AUDIT_SEQ` (idempotently) and captures baseline data anomalies before triggers are installed. |
-| `02_trg_support_pkg.sql` | Phase 1 | Creates `TRG_SUPPORT_PKG` with standardized `-20101` to `-20109` error constants, `raise_error`, and session-level maintenance-mode state. |
-| `03_validation_triggers.sql` | Phase 2 | Creates the four row-level `BEFORE` validation and normalization triggers (`R1`, `R2`, `R3`, `R5`, `R6`, `R9`, `R11`). |
-| `04_audit_cascade_triggers.sql` | Phase 3 | Creates the row-level `AFTER` audit trail (`R7`), student status cascade (`R8`), and statement-level maintenance guard (`R10`). |
-| `05_capacity_compound_trg.sql` | Phase 4 | Creates the compound trigger `TRG_ENROLLMENTS_CAPACITY` (`R4`) to enforce course capacity on multi-row DML without `ORA-04091`. |
-| `06_trigger_test_suite.sql` | Phase 5 | Automated PL/SQL test harness verifying all 11 business rules (`R1`�`R11`) with rollback isolation (`12/12` passing). |
-| `07_trigger_management.sql` | Phase 5 | Demonstrates controlled trigger `DISABLE`/`ENABLE` during data maintenance, verifies all 8 triggers `ENABLED`, and confirms `0` baseline anomalies remain. |
+**Student:** Kelly Tuyisenge  
+**Student ID:** 28417  
+**Branch:** `28417_kelly_tuyisenge_assignment6`  
+**Course:** INSY 8311 — Database Development with PL/SQL (AUCA)  
+**Target Schema:** `LECTURER` (`XEPDB1`)  
 
 ---
 
-## 2. Trigger Inventory & Business Rule Coverage
+## 1. Repository Structure
 
-| Trigger Name | Table | Timing & Level | Events | Rules | Error Codes Raised |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `TRG_STUDENTS_VALIDATE` | `STUDENTS` | `BEFORE` / `ROW` | `INSERT OR UPDATE` | R1 | `-20101` |
-| `TRG_ENROLLMENTS_BEFORE_INSERT` | `ENROLLMENTS` | `BEFORE` / `ROW` | `INSERT` | R2, R3, R11 | `-20102`, `-20109` |
-| `TRG_ENROLLMENTS_SCORE` | `ENROLLMENTS` | `BEFORE` / `ROW` | `INSERT OR UPDATE OF score, grade` | R5, R6 | `-20104`, `-20105` |
-| `TRG_COURSES_PROTECT` | `COURSES` | `BEFORE` / `ROW` | `DELETE OR UPDATE OF max_students` | R9 | `-20106`, `-20107` |
-| `TRG_ENROLLMENTS_AUDIT` | `ENROLLMENTS` | `AFTER` / `ROW` | `INSERT OR UPDATE OR DELETE` | R7 | � |
-| `TRG_STUDENTS_STATUS_CASCADE` | `STUDENTS` | `AFTER` / `ROW` | `UPDATE OF status` | R8 | � |
-| `TRG_ENROLLMENTS_MAINTENANCE` | `ENROLLMENTS` | `BEFORE` / `STATEMENT` | `INSERT OR UPDATE OR DELETE` | R10 | `-20108` |
-| `TRG_ENROLLMENTS_CAPACITY` | `ENROLLMENTS` | `COMPOUND` (`AFTER ROW` + `AFTER STMT`) | `INSERT OR UPDATE OF course_id, status` | R4 | `-20103` |
-
----
-
-## 3. Solving the Mutating-Table Problem (`ORA-04091`)
-
-A naive `AFTER INSERT OR UPDATE` row-level trigger on `ENROLLMENTS` that runs `SELECT COUNT(*) FROM enrollments WHERE course_id = :new.course_id` fails with **`ORA-04091: table LECTURER.ENROLLMENTS is mutating, trigger/function may not see it`** whenever a multi-row `INSERT` or `UPDATE` touches `ENROLLMENTS`.
-
-`TRG_ENROLLMENTS_CAPACITY` resolves this using a **compound trigger**:
-1. **`AFTER EACH ROW`:** Records `:new.course_id` (and `:old.course_id` on updates) in a statement-scoped associative array (`g_affected_courses`) without querying `ENROLLMENTS`.
-2. **`AFTER STATEMENT`:** Once all rows in the statement have settled, iterates over each affected `course_id`, compares `COUNT(*)` of `'Active'` enrollments against `COURSES.max_students`, raises `-20103` (`c_err_course_full`) if any course exceeds capacity, and clears `g_affected_courses` in both normal and exception handlers so state never leaks across statements.
+```text
+Assignment6/
+├── 01_setup_and_baseline.sql                  # Phase 0: ENROLLMENT_AUDIT table, sequence & 3 baseline queries
+├── 02_trg_support_pkg.sql                     # Phase 1: trg_support_pkg spec, body & verification block
+├── 03_validation_triggers.sql                 # Phase 2: Row-level BEFORE validation triggers (R1–R3, R5–R6, R9, R11)
+├── 04_audit_cascade_triggers.sql              # Phase 3: Audit, cascade & statement-level triggers (R4, R7, R8, R10)
+├── 05_report_pkg_audit.sql                    # Phase 4: Updated report_pkg with audit_report procedure
+├── 06_go_live_test.sql                        # Phase 5: Plain-SQL Go-Live test suite (G1–G18) + ROLLBACK
+├── 07_trigger_management.sql                  # Phase 5: DBA trigger management, disable/enable test & final checks
+├── README.md                                  # Architecture, firing order, baseline counts & README answers
+└── 28417_kelly_tuyisenge_assignment6.pdf      # Complete technical report, source code, outputs & Go-Live table
+```
 
 ---
 
-## 4. Cascading Trigger Execution & Execution Order
+## 2. Phase 0.2 — SQL Baseline Row Counts
 
-When a student's status transitions from `'Active'` to `'Inactive'`, `'Suspended'`, or `'Graduated'`, the following chain executes automatically:
-1. `TRG_STUDENTS_VALIDATE` (`BEFORE UPDATE` on `STUDENTS`) normalizes fields and validates the new status.
-2. `TRG_STUDENTS_STATUS_CASCADE` (`AFTER UPDATE OF status` on `STUDENTS`) updates all `'Active'` rows for that `student_id` in `ENROLLMENTS` to `'Dropped'`.
-3. That internal `UPDATE` on `ENROLLMENTS` fires `TRG_ENROLLMENTS_MAINTENANCE` (`BEFORE STATEMENT`), `TRG_ENROLLMENTS_AUDIT` (`AFTER EACH ROW`, logging `'U'` rows with `old_status = 'Active'` and `new_status = 'Dropped'`), and `TRG_ENROLLMENTS_CAPACITY` (`COMPOUND`, confirming active seat counts remain valid).
+Before creating any triggers, three plain-SQL baseline queries were executed on the `LECTURER` schema to measure existing data quality:
+
+| Baseline Check | Query Purpose | Rows Returned | Notes |
+| :--- | :--- | :---: | :--- |
+| **Query 1: Grade Mismatches** | Graded enrollments whose stored letter grade disagrees with Rule R5 (`score` rounding & grade scale) | **13 rows** | Out of **70** total enrollment rows (**66** with non-null scores) |
+| **Query 2: Capacity Check** | Courses whose active enrollment count exceeds `max_students` | **0 rows** | Empty result confirmed: all courses were within capacity at baseline |
+| **Query 3: Formatting Check** | Students with non-lowercase emails or non-`INITCAP` first/last names | **0 rows** | All 50 baseline student records already matched the required case format |
 
 ---
 
-## 5. Phase-by-Phase Execution Evidence
+## 3. How the Triggers Work Together & Firing Order for `INSERT` on `ENROLLMENTS`
 
-### Phase 0: Audit Infrastructure & Baseline Diagnostics (`01_setup_and_baseline.sql`)
-- Verified `ENROLLMENT_AUDIT` table and `ENROLLMENT_AUDIT_SEQ` sequence creation.
-- Baseline 1 identified **13 legacy grade mismatches** prior to trigger enforcement; Baseline 2 and Baseline 3 returned 0 rows.
+The solution combines **trg_support_pkg** (error constants `-20101` to `-20109`, centralized `raise_error`, and the private maintenance-mode flag), **reg_util_pkg** (`round_score` and `letter_grade` from Assignment 5), and **eight triggers** enforcing Rules **R1–R11**:
 
-![Audit Table](screenshots/phase0_01_audit_table.png)
-![Audit Sequence](screenshots/phase0_02_audit_seq.png)
-![Baseline Grade Mismatches](screenshots/phase0_03_grade_mismatches.png)
-![Baseline Capacity Check](screenshots/phase0_04_capacity_check.png)
-![Baseline Student Formatting](screenshots/phase0_05_student_format.png)
+1. **Before any row is processed (`BEFORE STATEMENT`):**  
+   **`trg_enrollments_maintenance`** checks `trg_support_pkg.is_maintenance_mode`. If `TRUE`, the entire DML statement is immediately blocked with `-20108` (`c_err_maintenance_mode`) before any row-level validation runs.
+2. **For each inserted row (`BEFORE EACH ROW`):**  
+   - **`trg_enrollments_before_insert`** fills in missing `enrollment_date` (`SYSDATE`) and `status` (`'Active'`) per **R2**, then queries `STUDENTS` and `COURSES` to ensure the student's status is `'Active'` (**R3**, `-20102`) and that 500-level courses require `GPA >= 3.0` (**R11**, `-20109`).
+   - **`trg_enrollments_score`** validates that any supplied score lies within `0..100` (**R5**, `-20104`), rounds it via `reg_util_pkg.round_score`, and derives `:NEW.grade` via `reg_util_pkg.letter_grade` (or keeps `grade` `NULL` when `score` is `NULL`).
+3. **After each row is inserted (`AFTER EACH ROW`):**  
+   - **`trg_enrollments_audit`** writes an `'I'` record into `ENROLLMENT_AUDIT` with `NULL` old values and the new `status`, `score`, and `grade` (**R7**).
+4. **After the full statement completes (`AFTER STATEMENT`):**  
+   - **`trg_enrollments_capacity`** runs a single `GROUP BY / HAVING` query across `ENROLLMENTS` and `COURSES` to verify that no course's `'Active'` enrollment count exceeds `max_students` (**R4**). If any course is over capacity, `trg_support_pkg.raise_error(c_err_course_full, ...)` (`-20103`) is raised, rolling back the entire statement.
 
-### Phase 1: Support Package (`02_trg_support_pkg.sql`)
-- Compiled `TRG_SUPPORT_PKG` specification and body (`VALID`) and verified `-20103`, `-20109`, maintenance mode toggles, and `REG_UTIL_PKG` integration.
+*(Note: Because Oracle does not guarantee firing order between two `BEFORE EACH ROW` triggers on the same table unless a `FOLLOWS` clause is used, `trg_enrollments_before_insert` and `trg_enrollments_score` operate on disjoint columns—metadata/eligibility vs. score/grade—so neither depends on the other's mutations.)*
 
-![Support Package Valid](screenshots/phase1_01_pkg_valid.png)
-![Support Package Verification](screenshots/phase1_02_pkg_tests.png)
+---
 
-### Phase 2: Row-Level `BEFORE` Validation Triggers (`03_validation_triggers.sql`)
-- Compiled and enabled `TRG_STUDENTS_VALIDATE`, `TRG_ENROLLMENTS_BEFORE_INSERT`, `TRG_ENROLLMENTS_SCORE`, and `TRG_COURSES_PROTECT`.
+## 4. Design Decisions, Challenges & Lessons Learned
 
-![Phase 2 Triggers](screenshots/phase2_01_before_triggers.png)
+- **Centralized Error & State Management (`trg_support_pkg`):** Keeping all error codes as package constants (`c_err_*`) and routing every failure through `trg_support_pkg.raise_error` prevented hardcoded error numbers inside triggers and ensured consistent `ORA-2010x` formatting. Storing `g_maintenance_mode` as a private package body variable initialized to `FALSE` guarantees callers can only toggle it via `set_maintenance_mode`.
+- **Preventing `ORA-02292` with Friendly Domain Errors (`trg_courses_protect`):** Handling `DELETE` in a `BEFORE EACH ROW` trigger on `COURSES` lets the database raise `-20106` (`c_err_course_in_use`) before Oracle's foreign-key constraint throws a raw `ORA-02292` integrity violation.
+- **Schema Baseline Difference:** My `LECTURER` schema instance contained **70** baseline enrollment rows (**66** with non-null scores) rather than the **75** rows (**71** scored) shown in the assignment's sample table. Consequently, `G1` updated **66** rows and `G17` recorded `U=68` (66 from `G1` + 1 cascade drop in `G7` + 1 score update in `G12`), while all 18 tests passed every rule check cleanly.
+- **Challenge — Mutating Table (`ORA-04091`):** Attempting to count active enrollments inside a row-level `ENROLLMENTS` trigger failed on multi-row `INSERT ... SELECT` statements; moving R4 to an `AFTER STATEMENT` trigger resolved the issue cleanly.
 
-### Phase 3: Audit, Cascade & Statement-Level Triggers (`04_audit_cascade_triggers.sql`)
-- Compiled and enabled `TRG_ENROLLMENTS_AUDIT`, `TRG_STUDENTS_STATUS_CASCADE`, and `TRG_ENROLLMENTS_MAINTENANCE`.
+---
 
-![Phase 3 Triggers](screenshots/phase3_01_after_stmt_triggers.png)
+## 5. Answers to README Questions (Phases 3 & 5)
 
-### Phase 4: Compound Trigger for Capacity Enforcement (`05_capacity_compound_trg.sql`)
-- Verified `TRG_ENROLLMENTS_CAPACITY` (`COMPOUND`, `ENABLED`) inserted 26 rows in a single statement up to `CS101`'s capacity of 35 without `ORA-04091`, and rejected the 36th row with `SQLCODE = -20103`.
+### Question 1 (Phase 3.3): Why does putting Rule R4 inside `trg_enrollments_before_insert` fail on `INSERT ... SELECT`, and how does a statement-level trigger solve it?
+When a row-level trigger on `ENROLLMENTS` queries `ENROLLMENTS` (`SELECT COUNT(*) FROM enrollments WHERE course_id = :NEW.course_id ...`) while a multi-row `INSERT ... SELECT` is mid-execution, Oracle raises **`ORA-04091: table LECTURER.ENROLLMENTS is mutating, trigger/function may not see it`**. Because rows are being inserted one by one inside an incomplete statement, reading the table mid-flight would yield inconsistent counts depending on row processing order.
 
-![Compound Trigger Status](screenshots/phase4_01_compound_trigger.png)
-![Multi-Row Capacity Verification](screenshots/phase4_02_no_mutating_error.png)
+Moving Rule **R4** into **`trg_enrollments_capacity` (`AFTER INSERT OR UPDATE OF status ON enrollments` — statement level)** solves this because all row-level changes from the statement have already been applied to the table buffer before the `AFTER STATEMENT` trigger executes. The trigger can safely run one aggregate `GROUP BY / HAVING` query across `ENROLLMENTS` and `COURSES`, and if any course exceeds `max_students`, raising `-20103` automatically undoes the entire statement.
 
-### Phase 5: Automated Test Suite & Trigger Management (`06_trigger_test_suite.sql`, `07_trigger_management.sql`)
-- All 12 test assertions across rules `R1`�`R11` passed (`PASSED = 12 | FAILED = 0`).
-- Confirmed all 8 triggers are `ENABLED` and post-cleanup baseline queries return `0 rows`.
+### Question 2 (Phase 5.2): What does `ALTER TRIGGER` (DDL) do to uncommitted session changes, and why is trigger management kept out of `06_go_live_test.sql`?
+`ALTER TRIGGER ... DISABLE` and `ALTER TRIGGER ... ENABLE` are **DDL (Data Definition Language)** statements. In Oracle, every DDL statement issues an **implicit `COMMIT` immediately before and immediately after** it executes.
 
-![Automated Test Suite](screenshots/phase5_01_test_suite.png)
-![All 8 Triggers Enabled](screenshots/phase5_02_all_8_triggers.png)
-![After Cleanup Baseline Check](screenshots/phase5_03_after_cleanup_baselines.png)
+If trigger management commands were placed inside `06_go_live_test.sql`, disabling or re-enabling a trigger would permanently commit all prior test inserts, updates, and deletes in the session—making the final `ROLLBACK` in `G18` unable to restore the database to its original baseline state. Keeping `07_trigger_management.sql` in its own separate script preserves transactional isolation during the Go-Live test run.
+
+### Question 3 (Phase 5.2): Which checks inside Assignment 5's `registrar_pkg` became redundant once triggers enforce R3, R4, and R11, and should they be kept or removed?
+In Assignment 5's `registrar_pkg` (specifically the student registration/enrollment procedure), the pre-insert validation checks for **student `'Active'` status (R3)**, **course seat capacity (`active_count < max_students`, R4)**, and **500-level course `GPA >= 3.0` prerequisite (R11)** are now duplicated by `trg_enrollments_before_insert` and `trg_enrollments_capacity`.
+
+**Recommendation — Keep them in `registrar_pkg` (Defense in Depth):**  
+Even though the database triggers now guarantee data integrity regardless of entry point, keeping the checks inside `registrar_pkg` is better practice for three reasons:
+1. **Faster failure & clearer application-level flow:** Validating inputs in the PL/SQL API before executing DML avoids unnecessary trigger overhead and partial statement rollbacks.
+2. **Consistent error contract:** Both the package API and the triggers raise the exact same standardized `trg_support_pkg` error codes (`-20102`, `-20103`, `-20109`), so callers receive uniform error handling whether they call the package or run direct SQL.
+3. **Safety net if triggers are temporarily disabled:** During administrative maintenance or bulk data loads where triggers might be disabled, the package layer still protects business rules for normal application users.
