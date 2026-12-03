@@ -2,9 +2,6 @@
 -- FILE   : 06_integration_test.sql   (Phase 5)
 -- Project: INSY 8311 - Assignment 5 - Registrar Module 2.0
 -- Author : Keza NTIRIVAMUNDA Belyse | ID: 28953
--- One transaction: snapshot -> prepare -> P1..P12 -> ROLLBACK -> proof -> P13
--- Everything runs in ONE block, so no variables are needed outside it.
--- Run the whole file with F5.
 -- =====================================================================
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET LINESIZE 200
@@ -146,8 +143,6 @@ FROM   dual;
 
 -- ---------------------------------------------------------------------
 -- P14 : a private routine cannot be called from outside the package.
--- Uncomment the block, run it ONCE for the screenshot (expect PLS-00302),
--- then comment it out again so the script runs without errors.
 -- ---------------------------------------------------------------------
  DECLARE
    v_result VARCHAR2(50);
