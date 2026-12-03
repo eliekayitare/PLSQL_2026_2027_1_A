@@ -25,12 +25,9 @@ with left:
         submitted = st.form_submit_button("Register")
 
 if submitted:
-    if selected_id is None:
+    if selected_id is None or name.strip()=="" or email.strip()=="" or password.strip()=="" or role is None :
         with right:
-            st.error("Please select your ID")
-    if name.strip()=="" or email.strip()=="" or password.strip()=="" or role is None :
-        with right:
-            st.error("Please fill all filieds")
+            st.error("Please select your ID and fill all filieds")
             
     else:
         ph = PasswordHasher()
