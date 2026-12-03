@@ -1,0 +1,71 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="5E301B9E-D6CB-0F0F-5B12-92341F297CDB" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="NON_PRODUCT_CODE">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>NON_PRODUCT_CODE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:38 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="STOCK_CODE" id="BC858A58-4E0F-E4EA-0D96-7B072247523F">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>NON_PRODUCT_CODE</sourceObjSchema>
+<sourceObjName>STOCK_CODE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>20 BYTE</dataTypeSize>
+<ownDataTypeParameters>20 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="REASON" id="7152745F-F52C-89AB-BA36-6490C7E902A7">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>NON_PRODUCT_CODE</sourceObjSchema>
+<sourceObjName>REASON</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>100 BYTE</dataTypeSize>
+<ownDataTypeParameters>100 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="519FA32B-4193-3140-CD57-6D9DADE42F36" name="PK_NON_PRODUCT_CODE">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>PK_NON_PRODUCT_CODE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:58 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="BC858A58-4E0F-E4EA-0D96-7B072247523F"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="68F7F676-D378-E7E2-764E-E83401429F04" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="PK_NON_PRODUCT_CODE">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>PK_NON_PRODUCT_CODE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="BC858A58-4E0F-E4EA-0D96-7B072247523F"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

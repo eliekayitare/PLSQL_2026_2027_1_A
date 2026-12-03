@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="1016BF7C-F8F1-B4ED-8813-392E94F0CDD5" containerWithKeyObject="B406382D-B3CE-DD8A-A43F-576AEFA29148" localFKIndex="28586BA3-2676-795D-DB56-BEB1125D976A" name="FK_PRODUCT_CATEGORY">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>FK_PRODUCT_CATEGORY</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<referredTableLongName>RETAIL_APP.CATEGORY</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>7A0B3C2D-2C67-327F-E978-5EE4D118919D</referredTableID>
+<keyObject>585D6D6F-8477-253F-F346-F28FC3955B1E</keyObject>
+<referredKeyID>585D6D6F-8477-253F-F346-F28FC3955B1E</referredKeyID>
+<mandatory>false</mandatory>
+<refColNames>CATEGORY_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

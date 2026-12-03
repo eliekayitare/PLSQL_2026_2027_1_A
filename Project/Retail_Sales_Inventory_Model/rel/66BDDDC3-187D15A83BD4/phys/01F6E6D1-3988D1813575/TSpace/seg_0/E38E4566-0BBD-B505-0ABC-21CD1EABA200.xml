@@ -1,0 +1,11 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<TableSpaceOraclev10g class="oracle.dbtools.crest.model.design.storage.oracle.v10g.TableSpaceOraclev10g" name="USERS" directorySegmentName="seg_0" id="E38E4566-0BBD-B505-0ABC-21CD1EABA200">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>USERS</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:38 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<emUniformSize>0</emUniformSize>
+<extentManagement>LOCAL</extentManagement>
+</TableSpaceOraclev10g>

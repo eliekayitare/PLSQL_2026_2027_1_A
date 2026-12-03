@@ -1,0 +1,153 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="39BC2F2A-EDD7-BA99-87EE-0817A43A2CD6" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="STG_ONLINE_RETAIL">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>STG_ONLINE_RETAIL</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:38 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="SRC_ROW_ID" id="C46BE374-B66A-BAA8-CBB3-8C4FED1F38C0">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STG_ONLINE_RETAIL</sourceObjSchema>
+<sourceObjName>SRC_ROW_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementColumn>true</autoIncrementColumn>
+<identityColumn>true</identityColumn>
+<autoIncrementGenerateAlways>true</autoIncrementGenerateAlways>
+<autoIncrementCycle>false</autoIncrementCycle>
+<autoIncrementDisableCache>false</autoIncrementDisableCache>
+<autoIncrementCache>20</autoIncrementCache>
+<autoIncrementOrder>false</autoIncrementOrder>
+</Column>
+<Column name="INVOICE_NO" id="ECCD0D96-BCC4-D77B-50C8-AD1F05763CB9">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STG_ONLINE_RETAIL</sourceObjSchema>
+<sourceObjName>INVOICE_NO</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>50 BYTE</dataTypeSize>
+<ownDataTypeParameters>50 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="STOCK_CODE" id="8A7FF70B-2BAF-2E5C-7842-F51EA9EFBC5C">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STG_ONLINE_RETAIL</sourceObjSchema>
+<sourceObjName>STOCK_CODE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>50 BYTE</dataTypeSize>
+<ownDataTypeParameters>50 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="DESCRIPTION" id="1AFCBDB0-2D86-A4E4-5DF3-58A4FAC6F612">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STG_ONLINE_RETAIL</sourceObjSchema>
+<sourceObjName>DESCRIPTION</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>500 BYTE</dataTypeSize>
+<ownDataTypeParameters>500 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="QUANTITY" id="9C27A4E7-5742-D130-0270-E5BD16F7BB1F">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STG_ONLINE_RETAIL</sourceObjSchema>
+<sourceObjName>QUANTITY</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>50 BYTE</dataTypeSize>
+<ownDataTypeParameters>50 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="INVOICE_DATE" id="1B8510DA-3028-FC66-E1B1-AB3B3464D23E">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STG_ONLINE_RETAIL</sourceObjSchema>
+<sourceObjName>INVOICE_DATE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>50 BYTE</dataTypeSize>
+<ownDataTypeParameters>50 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="UNIT_PRICE" id="85F0B764-BCFA-B5BC-E9D9-084B4CE9B902">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STG_ONLINE_RETAIL</sourceObjSchema>
+<sourceObjName>UNIT_PRICE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>50 BYTE</dataTypeSize>
+<ownDataTypeParameters>50 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="CUSTOMER_ID" id="A2BE62AC-66B1-14D2-790E-64D93D23D93F">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STG_ONLINE_RETAIL</sourceObjSchema>
+<sourceObjName>CUSTOMER_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>50 BYTE</dataTypeSize>
+<ownDataTypeParameters>50 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="COUNTRY" id="1C3005EC-EEE6-C2CA-B593-D7A1E48A2D63">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STG_ONLINE_RETAIL</sourceObjSchema>
+<sourceObjName>COUNTRY</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>100 BYTE</dataTypeSize>
+<ownDataTypeParameters>100 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+</Table>

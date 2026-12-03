@@ -1,0 +1,250 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="9E4FA6B0-F5E8-50A9-C0B3-73E7594E26BA" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="STOCK_MOVEMENT">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>STOCK_MOVEMENT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:38 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="MOVEMENT_ID" id="8D5037C4-B390-E741-D41E-581B750E2F6E">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STOCK_MOVEMENT</sourceObjSchema>
+<sourceObjName>MOVEMENT_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementColumn>true</autoIncrementColumn>
+<identityColumn>true</identityColumn>
+<autoIncrementGenerateAlways>true</autoIncrementGenerateAlways>
+<autoIncrementCycle>false</autoIncrementCycle>
+<autoIncrementDisableCache>false</autoIncrementDisableCache>
+<autoIncrementCache>20</autoIncrementCache>
+<autoIncrementOrder>false</autoIncrementOrder>
+</Column>
+<Column name="PRODUCT_ID" id="E780D909-19D2-DC82-068C-23D0836F9854">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STOCK_MOVEMENT</sourceObjSchema>
+<sourceObjName>PRODUCT_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="6F169555-8D3D-8131-52FA-A43432EDF458" referredColumn="EB47BE38-2DC3-2154-6BAF-8806C4644F08"/>
+</associations>
+</Column>
+<Column name="MOVEMENT_TYPE" id="197903DE-02F2-E411-937F-768D480385E7">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STOCK_MOVEMENT</sourceObjSchema>
+<sourceObjName>MOVEMENT_TYPE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<constraintName>CK_MOVE_TYPE</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>10 BYTE</dataTypeSize>
+<listOfValues>
+<valueDef value="&apos;ADJUST&apos;" description=""/>
+<valueDef value="&apos;DELIVERY&apos;" description=""/>
+<valueDef value="&apos;RETURN&apos;" description=""/>
+<valueDef value="&apos;SALE&apos;" description=""/>
+</listOfValues>
+<ownDataTypeParameters>10 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="QUANTITY" id="21E9A549-F996-C537-EDAC-93B8477686C3">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STOCK_MOVEMENT</sourceObjSchema>
+<sourceObjName>QUANTITY</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<constraintName>CK_MOVE_QTY</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="quantity &gt; 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="quantity &gt; 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="MOVEMENT_DATE" id="1E94B5B8-F770-B6B3-4FA9-E7CE31A91FBA">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STOCK_MOVEMENT</sourceObjSchema>
+<sourceObjName>MOVEMENT_DATE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT007</logicalDatatype>
+<dataTypeSize>7</dataTypeSize>
+<defaultValue>SYSDATE</defaultValue>
+<ownDataTypeParameters>7,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="INVOICE_LINE_ID" id="596524F8-DCE6-0235-B49A-5C8C19BD8C75">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STOCK_MOVEMENT</sourceObjSchema>
+<sourceObjName>INVOICE_LINE_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="C755AD97-32EF-2B0C-C6B1-4DE4FFA99468" referredColumn="33F7FE9F-99C2-2C75-EC03-7118332A29D8"/>
+</associations>
+</Column>
+<Column name="RETURN_ID" id="5E14A960-8624-DD2D-40AF-BAADA0C2931D">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STOCK_MOVEMENT</sourceObjSchema>
+<sourceObjName>RETURN_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="72BE5D71-679B-1089-1702-1B9F4F32234D" referredColumn="20763FE4-DFE5-8CE4-3D00-CAD37E315B17"/>
+</associations>
+</Column>
+<Column name="PO_ID" id="EDA2F38D-B285-B9DF-4BDC-F0F9C32B922E">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>STOCK_MOVEMENT</sourceObjSchema>
+<sourceObjName>PO_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="D66C52EB-20B0-7E45-3FED-7F85D83C2D95" referredColumn="2AB4EB59-6495-7AA1-1E6E-3F97DD46CD85"/>
+</associations>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="3F378245-7856-C7C6-8708-DDF4BB5BD3C7" name="PK_STOCK_MOVEMENT">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>PK_STOCK_MOVEMENT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:58 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="8D5037C4-B390-E741-D41E-581B750E2F6E"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="72311C57-02BD-3988-C9BD-EE5FDCCA729B" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="IX_MOVE_PRODUCT">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>IX_MOVE_PRODUCT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="E780D909-19D2-DC82-068C-23D0836F9854"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="AB544600-FD82-318B-8A4A-66774463AA12" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="PK_STOCK_MOVEMENT">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>PK_STOCK_MOVEMENT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="8D5037C4-B390-E741-D41E-581B750E2F6E"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="F288068F-1F9A-4F8A-CFFB-8F2AB9085C5B" name="FK_MOVE_LINE">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="596524F8-DCE6-0235-B49A-5C8C19BD8C75"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="C4A35C0A-84ED-F29A-77BC-0AD63663CA60" name="FK_MOVE_PO">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="EDA2F38D-B285-B9DF-4BDC-F0F9C32B922E"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="851A31AC-A057-9E29-765D-55047910E756" name="FK_MOVE_PRODUCT">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="E780D909-19D2-DC82-068C-23D0836F9854"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="4CE36F64-B9F5-C825-6942-4EBD1C2FF548" name="FK_MOVE_RETURN">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="5E14A960-8624-DD2D-40AF-BAADA0C2931D"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+<tableCheckConstraints itemClass="oracle.dbtools.crest.model.design.constraint.TableLevelConstraint">
+<tableCheckConstraint name="CK_MOVE_REF" directorySegmentName="seg_0" id="F88291C8-4741-8E79-5A27-A9FC1688CCD2">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>CK_MOVE_REF</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:03 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<rule><![CDATA[
+       (movement_type = 'SALE'     AND invoice_line_id IS NOT NULL AND return_id IS NULL     AND po_id IS NULL)
+    OR (movement_type = 'RETURN'   AND return_id       IS NOT NULL AND invoice_line_id IS NULL AND po_id IS NULL)
+    OR (movement_type = 'DELIVERY' AND po_id           IS NOT NULL AND invoice_line_id IS NULL AND return_id IS NULL)
+    OR (movement_type = 'ADJUST'   AND invoice_line_id IS NULL     AND return_id IS NULL     AND po_id IS NULL) ]]></rule>
+</tableCheckConstraint>
+</tableCheckConstraints>
+</Table>

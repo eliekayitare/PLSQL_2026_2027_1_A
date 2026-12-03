@@ -1,0 +1,77 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<TableProxyOraclev20c class="oracle.dbtools.crest.model.design.storage.oracle.v20c.TableProxyOraclev20c" name="SUPPLIER" directorySegmentName="seg_0" id="C91AA781-D8C0-BA9B-7019-12DB0ADC5111">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:38 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<logging>YES</logging>
+<partitionedRowMovement>DISABLE</partitionedRowMovement>
+<segment>AA0A00AD-BC39-0E0F-05BF-5655B2096169</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+<temporaryChanged>false</temporaryChanged>
+<accessDriverType>oracle_loader</accessDriverType>
+<rejectLimit></rejectLimit>
+<inMemory>NO</inMemory>
+<columnProxies itemClass="oracle.dbtools.crest.model.design.storage.oracle.v12c.ColumnProxyOraclev12c">
+<ColumnProxy name="SUPPLIER_NAME" id="1F20CA7E-3D45-473C-07F2-D23AA987867B">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="SUPPLIER_ID" id="5F61613B-977F-CA8F-DF87-229AED756E3D">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<autoIncrementDDL>IDENTITY_CLAUSE</autoIncrementDDL>
+</ColumnProxy>
+<ColumnProxy name="CONTACT_EMAIL" id="6415E205-4505-F201-E64C-B4A4165EB959">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+</columnProxies>
+<indexProxies>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="UQ_SUPPLIER_NAME" id="5A5F5B7F-B787-26C3-3E99-60574E0E784C">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+</IndexProxy>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="PK_SUPPLIER" id="C204396C-39F4-3B6F-3E4B-14D609A641AF">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+</IndexProxy>
+</indexProxies>
+<primaryKeys>
+<PrimaryKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.PKProxyOraclev10g" name="PK_SUPPLIER" id="A9DAD346-59BE-1A08-2B07-B9306819D254">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:58 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+<existingIndex>C204396C-39F4-3B6F-3E4B-14D609A641AF</existingIndex>
+<indexSegment>75FEEFC4-A483-389E-42EC-AFBE3E732926</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</PrimaryKey>
+</primaryKeys>
+<uniqueKeys>
+<UniqueKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.UniqueOraclev10g" name="UQ_SUPPLIER_NAME" id="F02011F8-F1C0-615D-9B52-56DA651FFCF0">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:58 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+<existingIndex>5A5F5B7F-B787-26C3-3E99-60574E0E784C</existingIndex>
+<indexSegment>75FEEFC4-A483-389E-42EC-AFBE3E732926</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</UniqueKey>
+</uniqueKeys>
+</TableProxyOraclev20c>

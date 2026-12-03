@@ -1,0 +1,193 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="64E3E178-4969-F7DD-7CD3-2AC44FE043DA" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="INVOICE_LINE">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>INVOICE_LINE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:38 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="LINE_ID" id="33F7FE9F-99C2-2C75-EC03-7118332A29D8">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>INVOICE_LINE</sourceObjSchema>
+<sourceObjName>LINE_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementColumn>true</autoIncrementColumn>
+<identityColumn>true</identityColumn>
+<autoIncrementGenerateAlways>true</autoIncrementGenerateAlways>
+<autoIncrementCycle>false</autoIncrementCycle>
+<autoIncrementDisableCache>false</autoIncrementDisableCache>
+<autoIncrementCache>20</autoIncrementCache>
+<autoIncrementOrder>false</autoIncrementOrder>
+</Column>
+<Column name="INVOICE_ID" id="A6BBBE56-67CB-0F11-860A-308621ED895A">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>INVOICE_LINE</sourceObjSchema>
+<sourceObjName>INVOICE_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="74B15FC3-1BDD-9A14-BDC4-D78367C9A198" referredColumn="944AEAB6-7BB2-43AE-BF2D-4CD2BA59D4DD"/>
+</associations>
+</Column>
+<Column name="PRODUCT_ID" id="C9426AC7-0737-B2EA-482B-CCF6FFC4B166">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>INVOICE_LINE</sourceObjSchema>
+<sourceObjName>PRODUCT_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="DFFD7663-90A7-7250-C640-BA2DBD230735" referredColumn="EB47BE38-2DC3-2154-6BAF-8806C4644F08"/>
+</associations>
+</Column>
+<Column name="QUANTITY" id="ED1E2833-699F-04EC-A504-91B4A742BC94">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>INVOICE_LINE</sourceObjSchema>
+<sourceObjName>QUANTITY</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<constraintName>CK_LINE_QTY</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="quantity &gt; 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="quantity &gt; 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="UNIT_PRICE" id="9CE0A4A0-7A01-A9C7-9DA5-BB301FD3AE5B">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>INVOICE_LINE</sourceObjSchema>
+<sourceObjName>UNIT_PRICE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<constraintName>CK_LINE_PRICE</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<dataTypePrecision>10</dataTypePrecision>
+<dataTypeScale>2</dataTypeScale>
+<checkConstraint>
+<implementationDef dbType="Generic Constraint" definition="unit_price &gt; 0"/>
+<implementationDef dbType="Oracle Database 21c" definition="unit_price &gt; 0"/>
+</checkConstraint>
+<ownDataTypeParameters>,10,2</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="LINE_TOTAL" id="8D67CC18-EFD8-0023-081C-EC94E4115409">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>INVOICE_LINE</sourceObjSchema>
+<sourceObjName>LINE_TOTAL</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<formulaDesc>&quot;QUANTITY&quot;*&quot;UNIT_PRICE&quot;</formulaDesc>
+<nullsAllowed>true</nullsAllowed>
+<sourceType>Derived</sourceType>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<computed>true</computed>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="6CEACDCD-AE23-9C07-5333-76E71C417941" name="PK_INVOICE_LINE">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>PK_INVOICE_LINE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:58 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="33F7FE9F-99C2-2C75-EC03-7118332A29D8"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="18B545CC-4264-8ED1-42F7-946A52CDB665" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="IX_LINE_INVOICE">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>IX_LINE_INVOICE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="A6BBBE56-67CB-0F11-860A-308621ED895A"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="D4B9740D-2C16-C2A9-AA05-FD76C7B4826F" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="IX_LINE_PRODUCT">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>IX_LINE_PRODUCT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="C9426AC7-0737-B2EA-482B-CCF6FFC4B166"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="08633EA8-CFA0-696F-24D6-D28BC91BD070" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="PK_INVOICE_LINE">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>PK_INVOICE_LINE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="33F7FE9F-99C2-2C75-EC03-7118332A29D8"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="B14C2906-4374-A944-A63B-288D84707423" name="FK_LINE_INVOICE">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="A6BBBE56-67CB-0F11-860A-308621ED895A"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="1B900A01-F53C-4CCA-7D78-A7713DBD777F" name="FK_LINE_PRODUCT">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="C9426AC7-0737-B2EA-482B-CCF6FFC4B166"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="D8AA0487-5756-E8FB-B0BB-9F114A1BF656" containerWithKeyObject="CB165299-CB76-9E2E-921F-44B3293E4257" localFKIndex="C4142289-5A71-299B-9EEB-F9C644281FD6" name="FK_RETURN_LINE">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>FK_RETURN_LINE</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<referredTableLongName>RETAIL_APP.INVOICE_LINE</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>64E3E178-4969-F7DD-7CD3-2AC44FE043DA</referredTableID>
+<keyObject>6CEACDCD-AE23-9C07-5333-76E71C417941</keyObject>
+<referredKeyID>6CEACDCD-AE23-9C07-5333-76E71C417941</referredKeyID>
+<mandatory>false</mandatory>
+<refColNames>LINE_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

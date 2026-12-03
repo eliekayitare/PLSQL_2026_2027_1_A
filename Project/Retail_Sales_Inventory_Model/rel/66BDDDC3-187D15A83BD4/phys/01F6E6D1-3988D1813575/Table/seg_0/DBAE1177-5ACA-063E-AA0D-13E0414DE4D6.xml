@@ -1,0 +1,83 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<TableProxyOraclev20c class="oracle.dbtools.crest.model.design.storage.oracle.v20c.TableProxyOraclev20c" name="AUDIT_LOG" directorySegmentName="seg_0" id="DBAE1177-5ACA-063E-AA0D-13E0414DE4D6">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:38 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<logging>YES</logging>
+<partitionedRowMovement>DISABLE</partitionedRowMovement>
+<segment>AA0A00AD-BC39-0E0F-05BF-5655B2096169</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+<temporaryChanged>false</temporaryChanged>
+<accessDriverType>oracle_loader</accessDriverType>
+<rejectLimit></rejectLimit>
+<inMemory>NO</inMemory>
+<columnProxies itemClass="oracle.dbtools.crest.model.design.storage.oracle.v12c.ColumnProxyOraclev12c">
+<ColumnProxy name="CHANGED_BY" id="08E6E47D-26AC-BBD3-C94A-44BA1711699E">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<defaultValue>USER</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="ACTION" id="149AE16B-A37F-06E9-30A2-34585F0D0213">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="TABLE_NAME" id="1A27D854-04EF-0EF8-F3DA-E8A3841CDE78">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="RECORD_ID" id="1D4FA5EA-E38D-B1C0-6B65-74B2EB3BD67E">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="NEW_VALUE" id="271CDC1E-FEC7-D017-B166-404363E3FB48">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="AUDIT_ID" id="394516A1-7EF2-744F-F86B-A4C58C275038">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<autoIncrementDDL>IDENTITY_CLAUSE</autoIncrementDDL>
+</ColumnProxy>
+<ColumnProxy name="OLD_VALUE" id="7353BFE9-988B-A2D8-2F77-F801E2506066">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="CHANGED_AT" id="E23ECA11-6315-7859-EB3B-0D130E44D66B">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<defaultValue>SYSTIMESTAMP</defaultValue>
+</ColumnProxy>
+</columnProxies>
+<indexProxies>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="PK_AUDIT_LOG" id="AB8FE0E0-0450-8D6C-4A6F-00BBD2E9934A">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+</IndexProxy>
+</indexProxies>
+<primaryKeys>
+<PrimaryKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.PKProxyOraclev10g" name="PK_AUDIT_LOG" id="24F0E9C6-E74E-6097-FDC9-3AD2E05F616F">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:58 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+<existingIndex>AB8FE0E0-0450-8D6C-4A6F-00BBD2E9934A</existingIndex>
+<indexSegment>75FEEFC4-A483-389E-42EC-AFBE3E732926</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</PrimaryKey>
+</primaryKeys>
+</TableProxyOraclev20c>

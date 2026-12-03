@@ -1,0 +1,94 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<TableProxyOraclev20c class="oracle.dbtools.crest.model.design.storage.oracle.v20c.TableProxyOraclev20c" name="APP_USER" directorySegmentName="seg_0" id="1C723419-4E4A-EE07-7BEA-F035FFC3E541">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:38 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<logging>YES</logging>
+<partitionedRowMovement>DISABLE</partitionedRowMovement>
+<segment>AA0A00AD-BC39-0E0F-05BF-5655B2096169</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+<temporaryChanged>false</temporaryChanged>
+<accessDriverType>oracle_loader</accessDriverType>
+<rejectLimit></rejectLimit>
+<inMemory>NO</inMemory>
+<columnProxies itemClass="oracle.dbtools.crest.model.design.storage.oracle.v12c.ColumnProxyOraclev12c">
+<ColumnProxy name="USERNAME" id="0D089FD6-86B6-68EE-6A8E-C2EF12C16213">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="ROLE_NAME" id="4BE82686-7699-3FFC-E558-9D9093C653AD">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="CREATED_AT" id="BFA92AD5-2991-9437-8DB7-53C19FDD18A0">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<defaultValue>SYSDATE</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="IS_ACTIVE" id="C3E596AE-97FD-7620-6A1E-C836BD93A106">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<defaultValue>&apos;Y&apos;</defaultValue>
+</ColumnProxy>
+<ColumnProxy name="USER_ID" id="F6CDE8A1-3BD2-B682-1CC4-3E14232981C5">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<autoIncrementDDL>IDENTITY_CLAUSE</autoIncrementDDL>
+</ColumnProxy>
+<ColumnProxy name="FULL_NAME" id="FEB72B9F-5403-1274-D0AB-4CC87296F16C">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+</columnProxies>
+<indexProxies>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="UQ_APP_USERNAME" id="1B2781C5-BFFA-AF47-FD0F-158710B889D4">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:48 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+</IndexProxy>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="PK_APP_USER" id="DE822156-84DA-80C4-8481-26AE7D28FAF7">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:48 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+</IndexProxy>
+</indexProxies>
+<primaryKeys>
+<PrimaryKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.PKProxyOraclev10g" name="PK_APP_USER" id="EE959575-237B-2461-7AAE-955D8A5FF6C6">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:58 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+<existingIndex>DE822156-84DA-80C4-8481-26AE7D28FAF7</existingIndex>
+<indexSegment>75FEEFC4-A483-389E-42EC-AFBE3E732926</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</PrimaryKey>
+</primaryKeys>
+<uniqueKeys>
+<UniqueKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.UniqueOraclev10g" name="UQ_APP_USERNAME" id="E89CFCA0-A0AA-4380-334A-DD3616EBF9FB">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:58 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+<existingIndex>1B2781C5-BFFA-AF47-FD0F-158710B889D4</existingIndex>
+<indexSegment>75FEEFC4-A483-389E-42EC-AFBE3E732926</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</UniqueKey>
+</uniqueKeys>
+</TableProxyOraclev20c>

@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="FB0E1FB1-5AE5-0B03-ADC0-95547DCCC52E" containerWithKeyObject="592FA4B8-4358-DDBD-9319-EF2D2C5AFD4F" localFKIndex="FBBA228E-D872-704A-33BA-7395945D51A1" name="FK_ALERT_PRODUCT">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>FK_ALERT_PRODUCT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:03 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<referredTableLongName>RETAIL_APP.PRODUCT</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>B406382D-B3CE-DD8A-A43F-576AEFA29148</referredTableID>
+<keyObject>B9802171-F9FE-D22D-A48B-1752658ED694</keyObject>
+<referredKeyID>B9802171-F9FE-D22D-A48B-1752658ED694</referredKeyID>
+<mandatory>true</mandatory>
+<refColNames>PRODUCT_ID</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

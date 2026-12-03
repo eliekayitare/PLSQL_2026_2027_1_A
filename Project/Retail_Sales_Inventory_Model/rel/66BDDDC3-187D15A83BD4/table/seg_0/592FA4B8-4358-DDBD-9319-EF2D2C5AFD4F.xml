@@ -1,0 +1,164 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="592FA4B8-4358-DDBD-9319-EF2D2C5AFD4F" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="REORDER_ALERT">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>REORDER_ALERT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:38 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="ALERT_ID" id="FAE80C50-4C3A-9831-4221-F1D6EDCE5BA2">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>REORDER_ALERT</sourceObjSchema>
+<sourceObjName>ALERT_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementColumn>true</autoIncrementColumn>
+<identityColumn>true</identityColumn>
+<autoIncrementGenerateAlways>true</autoIncrementGenerateAlways>
+<autoIncrementCycle>false</autoIncrementCycle>
+<autoIncrementDisableCache>false</autoIncrementDisableCache>
+<autoIncrementCache>20</autoIncrementCache>
+<autoIncrementOrder>false</autoIncrementOrder>
+</Column>
+<Column name="PRODUCT_ID" id="E9C1C86B-AA26-381D-3FED-3559C7CDF712">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>REORDER_ALERT</sourceObjSchema>
+<sourceObjName>PRODUCT_ID</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="FB0E1FB1-5AE5-0B03-ADC0-95547DCCC52E" referredColumn="EB47BE38-2DC3-2154-6BAF-8806C4644F08"/>
+</associations>
+</Column>
+<Column name="STOCK_AT_ALERT" id="89611DFF-2736-6485-88B5-79FA44C939DB">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>REORDER_ALERT</sourceObjSchema>
+<sourceObjName>STOCK_AT_ALERT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="REORDER_LEVEL" id="3A762ACC-FE68-44D8-E944-9924E95267C0">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>REORDER_ALERT</sourceObjSchema>
+<sourceObjName>REORDER_LEVEL</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="STATUS" id="BC9B2D67-24B4-F701-B698-41CB3925A9E4">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>REORDER_ALERT</sourceObjSchema>
+<sourceObjName>STATUS</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<constraintName>CK_ALERT_STATUS</constraintName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<dataTypeSize>10 BYTE</dataTypeSize>
+<listOfValues>
+<valueDef value="&apos;CLOSED&apos;" description=""/>
+<valueDef value="&apos;OPEN&apos;" description=""/>
+</listOfValues>
+<defaultValue>&apos;OPEN&apos;</defaultValue>
+<ownDataTypeParameters>10 BYTE,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="CREATED_AT" id="33D97C97-00D3-D883-78BE-3958B89FA6EE">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>REORDER_ALERT</sourceObjSchema>
+<sourceObjName>CREATED_AT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT007</logicalDatatype>
+<dataTypeSize>7</dataTypeSize>
+<defaultValue>SYSDATE</defaultValue>
+<ownDataTypeParameters>7,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="CLOSED_AT" id="DF96F2E2-08AA-D319-C202-AF08DBEDBDC1">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>REORDER_ALERT</sourceObjSchema>
+<sourceObjName>CLOSED_AT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:42 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT007</logicalDatatype>
+<dataTypeSize>7</dataTypeSize>
+<ownDataTypeParameters>7,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="EAD06235-035C-7782-0920-C43EDF8351B8" name="PK_REORDER_ALERT">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>PK_REORDER_ALERT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:58 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="FAE80C50-4C3A-9831-4221-F1D6EDCE5BA2"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="13925D3C-5466-27F7-5153-C461CBDCAB83" schemaObject="2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D" name="PK_REORDER_ALERT">
+<sourceConnName>retail_app</sourceConnName>
+<sourceObjSchema>RETAIL_APP</sourceObjSchema>
+<sourceObjName>PK_REORDER_ALERT</sourceObjName>
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="FAE80C50-4C3A-9831-4221-F1D6EDCE5BA2"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="FBBA228E-D872-704A-33BA-7395945D51A1" name="FK_ALERT_PRODUCT">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="E9C1C86B-AA26-381D-3FED-3559C7CDF712"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

@@ -1,0 +1,8 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<SegmentOraclev10g class="oracle.dbtools.crest.model.design.storage.oracle.v10g.SegmentOraclev10g" name="Storage20" directorySegmentName="seg_0" id="75FEEFC4-A483-389E-42EC-AFBE3E732926">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:48 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<initrans>2</initrans>
+<maxTrans>255</maxTrans>
+</SegmentOraclev10g>

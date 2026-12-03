@@ -1,0 +1,100 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<TableProxyOraclev20c class="oracle.dbtools.crest.model.design.storage.oracle.v20c.TableProxyOraclev20c" name="INVOICE_LINE" directorySegmentName="seg_0" id="64E3E178-4969-F7DD-7CD3-2AC44FE043DA">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:38 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<logging>YES</logging>
+<partitionedRowMovement>DISABLE</partitionedRowMovement>
+<segment>AA0A00AD-BC39-0E0F-05BF-5655B2096169</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+<temporaryChanged>false</temporaryChanged>
+<accessDriverType>oracle_loader</accessDriverType>
+<rejectLimit></rejectLimit>
+<inMemory>NO</inMemory>
+<columnProxies itemClass="oracle.dbtools.crest.model.design.storage.oracle.v12c.ColumnProxyOraclev12c">
+<ColumnProxy name="LINE_ID" id="33F7FE9F-99C2-2C75-EC03-7118332A29D8">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<autoIncrementDDL>IDENTITY_CLAUSE</autoIncrementDDL>
+</ColumnProxy>
+<ColumnProxy name="LINE_TOTAL" id="8D67CC18-EFD8-0023-081C-EC94E4115409">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<columnExpression>&quot;QUANTITY&quot;*&quot;UNIT_PRICE&quot;</columnExpression>
+</ColumnProxy>
+<ColumnProxy name="UNIT_PRICE" id="9CE0A4A0-7A01-A9C7-9DA5-BB301FD3AE5B">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="INVOICE_ID" id="A6BBBE56-67CB-0F11-860A-308621ED895A">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="PRODUCT_ID" id="C9426AC7-0737-B2EA-482B-CCF6FFC4B166">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="QUANTITY" id="ED1E2833-699F-04EC-A504-91B4A742BC94">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:41 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ColumnProxy>
+</columnProxies>
+<indexProxies>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="PK_INVOICE_LINE" id="08633EA8-CFA0-696F-24D6-D28BC91BD070">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+</IndexProxy>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="IX_LINE_INVOICE" id="18B545CC-4264-8ED1-42F7-946A52CDB665">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+</IndexProxy>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="IX_LINE_PRODUCT" id="D4B9740D-2C16-C2A9-AA05-FD76C7B4826F">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:52 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<schemaObject>2E8128B6-7EC1-DC6B-D24D-4E73E0E5528D</schemaObject>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+</IndexProxy>
+</indexProxies>
+<foreignKeys>
+<ForeignKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.FKProxyOraclev10g" name="FK_LINE_PRODUCT" id="1B900A01-F53C-4CCA-7D78-A7713DBD777F">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ForeignKey>
+<ForeignKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.FKProxyOraclev10g" name="FK_LINE_INVOICE" id="B14C2906-4374-A944-A63B-288D84707423">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:04:04 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+</ForeignKey>
+</foreignKeys>
+<primaryKeys>
+<PrimaryKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.PKProxyOraclev10g" name="PK_INVOICE_LINE" id="6CEACDCD-AE23-9C07-5333-76E71C417941">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 15:03:58 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<segment>75FEEFC4-A483-389E-42EC-AFBE3E732926</segment>
+<tableSpace>E38E4566-0BBD-B505-0ABC-21CD1EABA200</tableSpace>
+<existingIndex>08633EA8-CFA0-696F-24D6-D28BC91BD070</existingIndex>
+<indexSegment>75FEEFC4-A483-389E-42EC-AFBE3E732926</indexSegment>
+<indexSort>SORTED</indexSort>
+<usingIndex>BY INDEX NAME</usingIndex>
+</PrimaryKey>
+</primaryKeys>
+</TableProxyOraclev20c>

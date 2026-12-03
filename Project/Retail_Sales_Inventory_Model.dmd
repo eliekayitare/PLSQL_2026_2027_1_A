@@ -1,0 +1,8 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<OSDM_Design class="oracle.dbtools.crest.model.design.Design" name="Retail_Sales_Inventory_Model" id="88CC2E44-594D-BFC6-AF6B-99659744C2DC" version="3.5">
+<createdBy>_ARNOLD_</createdBy>
+<createdTime>2026-12-03 14:46:28 UTC</createdTime>
+<ownerDesignName>Retail_Sales_Inventory_Model</ownerDesignName>
+<capitalNames>false</capitalNames>
+<designId>88CC2E44-594D-BFC6-AF6B-99659744C2DC</designId>
+</OSDM_Design>
