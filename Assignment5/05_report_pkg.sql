@@ -41,13 +41,7 @@ END report_pkg;
 -- ── Body ────────────────────────────────────────
 CREATE OR REPLACE PACKAGE BODY report_pkg AS
 
-    -- -------------------------------------------
-    -- FUNCTION: tuition_for_credits
-    -- Purpose : applies the rate constant to credits
-    -- Params  : p_credits IN NUMBER
-    -- Returns : NUMBER (credits * rate)
-    -- Rules   : R10
-    -- -------------------------------------------
+    -- tuition_for_credits: applies the rate constant to credits (R10)
     FUNCTION tuition_for_credits(p_credits IN NUMBER) RETURN NUMBER IS
     BEGIN
         RETURN NVL(p_credits, 0) * reg_constants_pkg.c_tuition_per_credit;

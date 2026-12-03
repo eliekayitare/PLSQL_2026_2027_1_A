@@ -1,30 +1,8 @@
 -- ===========================================
 -- PACKAGE : reg_constants_pkg
--- Purpose : Holds every fixed value used by the
---           Registrar Module as named constants.
---           Specification only - no body needed
---           because constants require no code.
--- Public  : All constants (all names start c_)
+-- Purpose : All fixed values as named constants
+-- Public  : All constants (names start with c_)
 -- Author  : Melissa | ID: 28478
--- ===========================================
--- README ANSWER 1:
--- This package has no body because it contains
--- only constants declared in the specification.
--- A package body is only required when the spec
--- declares cursors, variables or subprograms that
--- need an implementation. Constants are fully
--- defined by their value in the spec, so there is
--- nothing left for a body to implement.
---
--- If the tuition rate changed next year, only the
--- constant c_tuition_per_credit in this package
--- would need to be edited and recompiled. Because
--- reg_util_pkg, registrar_pkg and report_pkg all
--- reference reg_constants_pkg, Oracle would mark
--- their bodies as INVALID and recompile them
--- automatically the next time they are called.
--- No code inside those packages would need to
--- change at all.
 -- ===========================================
 
 CREATE OR REPLACE PACKAGE reg_constants_pkg AS

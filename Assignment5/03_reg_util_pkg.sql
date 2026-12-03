@@ -1,30 +1,20 @@
--- ===========================================
+﻿-- ===========================================
 -- PACKAGE : reg_util_pkg
 -- Purpose : Shared read-only helper functions
---           used by registrar_pkg and report_pkg.
---           All functions are callable from SQL.
+--           callable from SQL
 -- Public  : letter_grade, round_score,
---           student_name (overloaded x2),
---           seats_left (overloaded x2),
+--           student_name (x2), seats_left (x2),
 --           student_average, format_rwf,
 --           can_enroll
 -- Author  : Melissa | ID: 28478
 -- ===========================================
--- NOTE ON OVERLOADING:
--- Oracle resolves which version of student_name
--- or seats_left to call by looking at the data
--- type of the argument passed.
---   student_name(NUMBER)  → looks up by student_id
---   student_name(VARCHAR2) → looks up by first+last name pattern
---   seats_left(NUMBER)    → uses course_id
---   seats_left(VARCHAR2)  → uses course_code
--- Two versions that BOTH take a single NUMBER
--- would not work because Oracle cannot distinguish
--- them at compile time — the parameter types are
--- identical, so the call is ambiguous.
--- ===========================================
+-- Overloading note: student_name(NUMBER) looks up
+-- by ID; student_name(VARCHAR2) looks up by name
+-- pattern. Same logic applies to seats_left.
+-- Two versions with the same parameter type would
+-- be ambiguous and would not compile.
 
--- ── Specification ───────────────────────────────
+-- â”€â”€ Specification â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE OR REPLACE PACKAGE reg_util_pkg AS
 
     -- Converts a numeric score to a letter grade (R6)
@@ -73,16 +63,10 @@ END reg_util_pkg;
 /
 
 
--- ── Body ────────────────────────────────────────
+-- â”€â”€ Body â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
 
-    -- -------------------------------------------
-    -- FUNCTION: letter_grade
-    -- Purpose : converts score to letter grade
-    -- Params  : p_score IN NUMBER
-    -- Returns : VARCHAR2 (A/B/C/D/F) or NULL
-    -- Rules   : R6
-    -- -------------------------------------------
+    -- letter_grade: score to A/B/C/D/F (R6), NULL when score is NULL
     FUNCTION letter_grade(p_score IN NUMBER) RETURN VARCHAR2 IS
     BEGIN
         IF p_score IS NULL THEN
@@ -96,13 +80,7 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
     END;
 
 
-    -- -------------------------------------------
-    -- FUNCTION: round_score
-    -- Purpose : rounds to nearest 0.5
-    -- Params  : p_score IN NUMBER
-    -- Returns : NUMBER or NULL
-    -- Rules   : R5
-    -- -------------------------------------------
+    -- round_score: nearest 0.5 (R5), NULL when score is NULL
     FUNCTION round_score(p_score IN NUMBER) RETURN NUMBER IS
     BEGIN
         IF p_score IS NULL THEN RETURN NULL; END IF;
@@ -111,12 +89,7 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
     END;
 
 
-    -- -------------------------------------------
-    -- FUNCTION: student_name (by student_id)
-    -- Purpose : returns full name by ID
-    -- Params  : p_student_id IN NUMBER
-    -- Returns : VARCHAR2 or 'Unknown student'
-    -- -------------------------------------------
+    -- student_name(NUMBER): full name by student_id, 'Unknown student' if not found
     FUNCTION student_name(p_student_id IN students.student_id%TYPE)
         RETURN VARCHAR2 IS
         v_name VARCHAR2(100);
@@ -198,12 +171,7 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
     END;
 
 
-    -- -------------------------------------------
-    -- FUNCTION: student_average
-    -- Purpose : average of graded scores, 2 dp
-    -- Params  : p_student_id IN NUMBER
-    -- Returns : NUMBER or NULL
-    -- -------------------------------------------
+    -- student_average: average of graded scores, 2 dp
     FUNCTION student_average(p_student_id IN students.student_id%TYPE)
         RETURN NUMBER IS
         v_avg NUMBER;
@@ -219,12 +187,7 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
     END;
 
 
-    -- -------------------------------------------
-    -- FUNCTION: format_rwf
-    -- Purpose : formats a number as 'RWF 999,999'
-    -- Params  : p_amount IN NUMBER
-    -- Returns : VARCHAR2
-    -- -------------------------------------------
+    -- format_rwf: formats a number as 'RWF 999,999'
     FUNCTION format_rwf(p_amount IN NUMBER) RETURN VARCHAR2 IS
     BEGIN
         RETURN 'RWF ' || TO_CHAR(p_amount, '999,999,999');
@@ -296,7 +259,7 @@ END reg_util_pkg;
 /
 
 
--- ── Prove every function works in a SELECT ──────
+-- â”€â”€ Prove every function works in a SELECT â”€â”€â”€â”€â”€â”€
 PROMPT === reg_util_pkg: letter_grade test ===
 SELECT reg_util_pkg.letter_grade(92)   AS grade_92,
        reg_util_pkg.letter_grade(78)   AS grade_78,
@@ -336,3 +299,4 @@ SELECT reg_util_pkg.can_enroll(1010, 103) AS result_1010_103,
        reg_util_pkg.can_enroll(1001, 101) AS result_already,
        reg_util_pkg.can_enroll(9999, 101) AS result_no_student
 FROM dual;
+
