@@ -72,12 +72,12 @@ Callers depend on the specification, which defines the interface they compile ag
 Changing the specification can break callers, for example by renaming a routine or changing its parameters, so dependents become INVALID and need recompiling.
 ## 6. Test results that differ from the handout
 
-| Test | Handout | My result | Reason |
+| Test | Handout | My result |
 |---|---|---|---|
-| P7 | both 14 | both 15 | **[WRITE]** |
-| P10 | 2.80 -> 3.05 | 2.80 -> 3.50 | **[WRITE]** |
-| P11 (1010) | RWF 1,500,000 | RWF 450,000 | **[WRITE]** |
-| P15 | 75 enrollments | 70 before and after | **[WRITE]** |
+| P7 | both 14 | both 15 | 
+| P10 | 2.80 -> 3.05 | 2.80 -> 3.50 | 
+| P11 (1010) | RWF 1,500,000 | RWF 450,000 | 
+| P15 | 75 enrollments | 70 before and after | 
 
 Facts for the explanations: my dataset has 70 enrollments; student 1010's only graded course
 in the test is the one enrolled in P1 (87.5); the code gives the handout's values whenever the
