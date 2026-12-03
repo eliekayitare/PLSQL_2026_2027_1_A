@@ -1,0 +1,2 @@
+# Keep the CSV line endings as they are, so Oracle reads the same file on every machine
+*.csv -text
