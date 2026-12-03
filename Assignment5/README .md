@@ -2,7 +2,7 @@
 
 **Student:** KEZA NTIRIVAMUNDA Belyse | **ID:** 28953
 **Course:** INSY 8311 - Database Development with PL/SQL
-**Branch:** 28953_belyse_keza_ntirivamunda_assignment5
+
 
 ## 1. Folder contents
 
