@@ -5,7 +5,12 @@ import { PageHeading, StatusBadge } from "./Shared";
 import { ChartPanel } from "./Charts";
 import { exportCsv } from "../../services/inventory";
 import { LiveDataStatus } from "./Shared";
-import { apiRequest, askInventoryQuestion, readApiData } from "../../services/api";
+import {
+  apiRequest,
+  askInventoryQuestion,
+  clearInventoryConversation,
+  readApiData,
+} from "../../services/api";
 import { useAuth } from "./AuthProvider";
 export function AnalyticsPage() {
   const { liveData, liveDataLoading, liveDataErrors, refreshLiveData } = useInventory();
@@ -567,16 +572,21 @@ export function SettingsPage() {
   );
 }
 export function ChatPendingPage() {
+  const { user } = useAuth();
+  const conversationStorageKey = user?.userId
+    ? `evolua_chat_conversation_${user.userId}`
+    : null;
   const [messages, setMessages] = useState([
     {
       id: 0,
       role: "assistant",
       content:
-        "Ask about recorded stock balances, products, low-stock alerts, movements, sales history, top products, store inventory or saved forecasts. I only report database results.",
+        "Ask about recorded stock balances, products, low-stock alerts, movements, sales history, top products, store inventory or saved forecasts. I report database results for supported data questions and ask when something needs clarification.",
     },
   ]);
   const [question, setQuestion] = useState("");
   const [sending, setSending] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const [error, setError] = useState("");
   const nextId = useRef(1);
   const messageList = useRef(null);
@@ -602,14 +612,23 @@ export function ChatPendingPage() {
     setSending(true);
 
     try {
-      const response = await askInventoryQuestion(submittedQuestion);
+      const conversationId = conversationStorageKey
+        ? sessionStorage.getItem(conversationStorageKey)
+        : null;
+      const response = await askInventoryQuestion(
+        submittedQuestion,
+        conversationId || undefined,
+      );
+      if (conversationStorageKey && response.conversationId) {
+        sessionStorage.setItem(conversationStorageKey, response.conversationId);
+      }
       setMessages((previous) => [
         ...previous,
         {
           id: nextId.current++,
           role: "assistant",
-          content: response.answer,
-          source: response.source,
+          content: response.message,
+          records: response.records,
         },
       ]);
     } catch (requestError) {
@@ -623,14 +642,61 @@ export function ChatPendingPage() {
     }
   }
 
+  async function startNewConversation() {
+    if (sending || clearing) return;
+
+    const conversationId = conversationStorageKey
+      ? sessionStorage.getItem(conversationStorageKey)
+      : null;
+
+    setError("");
+    setClearing(true);
+
+    try {
+      if (conversationId) {
+        await clearInventoryConversation(conversationId);
+        sessionStorage.removeItem(conversationStorageKey);
+      }
+
+      setMessages([
+        {
+          id: 0,
+          role: "assistant",
+          content:
+            "Ask about recorded stock balances, products, low-stock alerts, movements, sales history, top products, store inventory or saved forecasts. I report database results for supported data questions and ask when something needs clarification.",
+        },
+      ]);
+      nextId.current = 1;
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "The conversation could not be cleared.",
+      );
+    } finally {
+      setClearing(false);
+    }
+  }
+
   return (
     <>
       <PageHeading
         title="AI Inventory Chatbot"
-        subtitle="Read-only answers grounded in authenticated Oracle records."
-        dataSource="Ollama + Oracle"
+        subtitle="Read-only Oracle data answers, with clarification when a request is ambiguous or unsupported."
+        dataSource="Intent matching + Gemini + Oracle"
       />
       <section className="panel chatbot-panel">
+        <div className="d-flex justify-content-end px-3 pt-3">
+          <Button
+            type="button"
+            variant="outline-secondary"
+            onClick={startNewConversation}
+            disabled={sending || clearing}
+          >
+            <Icon name="plus-circle" />
+            New conversation
+          </Button>
+        </div>
         <div
           className="chatbot-messages"
           aria-live="polite"
@@ -644,7 +710,7 @@ export function ChatPendingPage() {
             >
               <strong>{message.role === "user" ? "You" : "EVOLUA assistant"}</strong>
               <p>{message.content}</p>
-              {message.source && <small>Source: {message.source}</small>}
+              {message.records?.length > 0 && <ChatbotRecords records={message.records} />}
             </article>
           ))}
           {sending && (
@@ -678,11 +744,48 @@ export function ChatPendingPage() {
           </Button>
         </form>
         <p className="chatbot-disclaimer">
-          Ollama classifies the request; approved backend queries retrieve the facts. The model
-          cannot execute SQL or create the answer’s data values. Conversation history stays in this
-          browser session only.
+          Gemini classifies questions and follow-ups only. Supported data queries use the
+          allowlisted Oracle package, which creates the response message and records. Clarification
+          prompts are used when an operation is unsupported or ambiguous.
         </p>
       </section>
     </>
+  );
+}
+
+function ChatbotRecords({ records }) {
+  if (!Array.isArray(records) || records.length === 0) return null;
+
+  const columns = Object.keys(records[0]);
+
+  function displayValue(value) {
+    if (value === null || value === undefined) return "-";
+    if (typeof value === "object") return JSON.stringify(value);
+    return String(value);
+  }
+
+  return (
+    <div className="table-wrap chatbot-records">
+      <table className="table" aria-label="Oracle records">
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column} scope="col">
+                {column.replace(/_/g, " ")}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {records.map((record, rowIndex) => (
+            <tr key={rowIndex}>
+              {columns.map((column) => (
+                <td key={column}>{displayValue(record[column])}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

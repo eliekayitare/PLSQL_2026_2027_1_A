@@ -2,14 +2,14 @@ const chatbotService = require("../services/chatbot.service");
 
 async function askQuestion(req, res, next) {
     try {
-        const data = await chatbotService.answerQuestion(
+        const data = await chatbotService.askQuestion(
             req.body?.question,
-            req.user.userId
+            req.user.userId,
+            req.body?.conversationId
         );
 
         return res.status(200).json({
             success: true,
-            message: "EVOLUA assistant response generated from database records.",
             data
         });
     } catch (error) {
@@ -17,4 +17,20 @@ async function askQuestion(req, res, next) {
     }
 }
 
-module.exports = { askQuestion };
+async function clearConversation(req, res, next) {
+    try {
+        chatbotService.clearConversation(
+            req.user.userId,
+            req.params.conversationId
+        );
+
+        return res.status(200).json({
+            success: true,
+            data: { cleared: true }
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+module.exports = { askQuestion, clearConversation };

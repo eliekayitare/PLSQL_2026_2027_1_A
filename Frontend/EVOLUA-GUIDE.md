@@ -51,16 +51,19 @@ confidence intervals.
 
 ## EVOLUA chatbot
 
-The authenticated `POST /api/chatbot/questions` endpoint uses the configured local Ollama model to
-classify a question into a fixed set of read-only intents. The model does not generate SQL or answer
-with data. Backend services retrieve results through approved Oracle queries, and the API formats
-the response from those records. Unsupported or unmatched questions receive an explicit
-insufficient-data answer.
+The authenticated `POST /api/chatbot/questions` endpoint sends the question from React to Gemini for
+strictly structured intent classification. Configure `GEMINI_API_KEY` and
+`GEMINI_MODEL=gemini-3.5-flash-lite` in `backend/.env`; the API key must never be exposed to the
+frontend. The backend validates the JSON intent and parameters, then calls the fixed
+`PKG_EVOLUA_CHATBOT.ASK_QUESTION` procedure. Gemini does not generate SQL or answer with database
+facts. React displays the exact response message and actual records returned by PL/SQL.
 
-The chatbot supports inventory balances, product details, low-stock alerts, movements, monthly
-sales, top products, store inventory, saved forecasts and active alerts. Conversation history stays
-in the current browser session and is not stored in Oracle. Configure `OLLAMA_MODEL` to the exact
-name of an installed local model. `OLLAMA_HOST` defaults to `http://127.0.0.1:11434`.
+The chatbot supports recorded stock, product details, threshold-based low stock, movements, monthly
+sales, top products, store inventory, saved unit-demand forecasts and active alerts. Unfiltered
+monthly sales and top-products requests reuse `PKG_DASHBOARD_ANALYTICS`; other read operations use
+the new read-only chatbot package. Conversation history stays in the current browser session and is
+not stored in Oracle. Install `backend/database/packages/03_evolua_chatbot_package.sql` in the
+`STOCK` schema before using the endpoint.
 
 ## Validation commands
 

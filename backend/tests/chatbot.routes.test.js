@@ -11,4 +11,13 @@ describe("chatbot route authentication", () => {
         expect(response.body.success).toBe(false);
         expect(response.body.message).toBe("Authentication token is required.");
     });
+
+    test("requires authentication before clearing conversation context", async () => {
+        const response = await request(app).delete(
+            "/api/chatbot/conversations/2eb1df25-cc7a-43ad-bf9e-23a65d1eac94"
+        );
+
+        expect(response.status).toBe(401);
+        expect(response.body.success).toBe(false);
+    });
 });

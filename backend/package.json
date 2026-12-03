@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "jest --runInBand tests/chatbot.service.test.js tests/chatbot.routes.test.js tests/forecast.service.test.js",
+    "test": "jest --runInBand tests/chatbot.service.test.js tests/chatbot.controller.test.js tests/chatbot.routes.test.js tests/forecast.service.test.js",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js"
   },
@@ -25,7 +25,6 @@
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
-    "ollama": "^0.6.4",
     "oracledb": "^26.0.0",
     "simple-statistics": "^8.0.0",
     "swagger-jsdoc": "^6.3.0",

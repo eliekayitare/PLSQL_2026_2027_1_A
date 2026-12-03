@@ -37,16 +37,21 @@ PROMPT ========================================
 @packages/02_all_package_bodies.sql
 
 PROMPT ========================================
-PROMPT 7. CREATING STANDALONE PROCEDURES
+PROMPT 7. CREATING CHATBOT PACKAGE
+PROMPT ========================================
+@packages/03_evolua_chatbot_package.sql
+
+PROMPT ========================================
+PROMPT 8. CREATING STANDALONE PROCEDURES
 PROMPT ========================================
 @procedures/01_loading_procedures.sql
 
 PROMPT ========================================
-PROMPT 8. CREATING TRIGGERS
+PROMPT 9. CREATING TRIGGERS
 PROMPT ========================================
 @triggers/01_all_triggers.sql
 
 PROMPT ========================================
-PROMPT 4. CREATING ADDITIONAL INDEXES
+PROMPT 10. CREATING ADDITIONAL INDEXES
 PROMPT ========================================
 @indexes/01_additional_indexes.sql

@@ -43,13 +43,38 @@ revenue-based procedure are not included in the unit-demand API.
 
 ## Chatbot configuration
 
-The chatbot uses the locally installed Ollama server. Set `OLLAMA_MODEL` to the exact installed
-model name. `OLLAMA_HOST` is optional and defaults to `http://127.0.0.1:11434`; `OLLAMA_TIMEOUT_MS`
-defaults to 20000.
+Set `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` in the backend's local `.env`, using
+`.env.example` as a template. Keep the key server-side; do not add it to frontend environment
+variables. The backend calls Gemini's `generateContent` endpoint with JSON-constrained intent output
+and validates the returned structure, allowlisted intent, parameter types, lengths, dates and
+limits before accessing Oracle.
 
-Ollama classifies the request into an allowlisted intent only. Backend code calls fixed Oracle
-services, never model-generated SQL, and formats the answer from returned database rows. No user
-credentials, access tokens or database connection information are sent to Ollama.
+Deterministic matching handles common stock and sales wording; Gemini classifies unfamiliar wording
+and contextual follow-ups into validated structured intents. Neither generates SQL or the chatbot's
+data answer. The backend calls the fixed `PKG_EVOLUA_CHATBOT.ASK_QUESTION` procedure, which returns a
+status, its own message and a `SYS_REFCURSOR` of actual records. The API preserves that message and
+record set for React.
+
+The package supports distinct in-stock product counts, available-unit totals, zero-stock product
+counts and zero-stock product/store lists in addition to the existing read operations. These
+operations are allowlisted in Node.js and implemented as fixed package queries.
+
+Conversation context is held in bounded Node.js process memory: at most 8 interpreted turns per
+conversation, 500 active conversations, and a 30-minute idle lifetime. Context is keyed to the
+authenticated user and contains validated interpretation, parameters, and product/store identifiers,
+not stock or sales values. Follow-up data questions execute Oracle again. The conversation ID is
+kept in browser session storage per user; `DELETE /api/chatbot/conversations/:conversationId` clears
+the server-side context. Context is lost on backend restart and is not shared across backend
+instances.
+
+For unfiltered monthly sales and top-products requests, the new package reuses
+`PKG_DASHBOARD_ANALYTICS.GET_MONTHLY_SALES` and `GET_TOP_PRODUCTS`. Other supported read operations
+use fixed queries in the chatbot package; no write procedures are called.
+
+Install `database/packages/03_evolua_chatbot_package.sql` in the `STOCK` schema after the existing
+access-control and dashboard analytics packages. It adds a package only; no tables or other schema
+objects are changed. Live package compilation and Oracle execution must be verified in the target
+database before deployment.
 
 ## Tests
 

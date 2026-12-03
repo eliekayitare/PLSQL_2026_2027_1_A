@@ -78,11 +78,22 @@ export async function readApiData(resource) {
   return result.data;
 }
 
-export async function askInventoryQuestion(question) {
+export async function askInventoryQuestion(question, conversationId) {
   const result = await apiRequest("/chatbot/questions", {
     method: "POST",
-    body: JSON.stringify({ question }),
+    body: JSON.stringify(
+      conversationId ? { question, conversationId } : { question },
+    ),
   });
+
+  return result.data;
+}
+
+export async function clearInventoryConversation(conversationId) {
+  const result = await apiRequest(
+    `/chatbot/conversations/${encodeURIComponent(conversationId)}`,
+    { method: "DELETE" },
+  );
 
   return result.data;
 }

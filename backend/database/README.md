@@ -13,7 +13,8 @@ This folder contains the Oracle SQL scripts required to create the EVOLUA databa
 
 - `tables/` – Table definitions.
 - `constraints/` – Primary keys, unique constraints, check constraints and foreign keys.
-- `packages/` – Package specifications and package bodies.
+- `packages/` – Package specifications and package bodies, including the read-only chatbot
+  response package.
 - `procedures/` – Standalone procedures.
 - `triggers/` – Database triggers.
 - `seed/` – Initial application roles and reference data.
