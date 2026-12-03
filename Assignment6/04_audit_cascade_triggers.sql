@@ -1,0 +1,125 @@
+File: 04_audit_cascade_triggers.sql
+-- Phase 3: Audit, cascade, and statement-level triggers
+-- ============================================================================
+
+-- TRIGGER: trg_enrollments_audit
+-- Table  : ENROLLMENTS
+-- Timing : AFTER  Level: ROW
+-- Events : INSERT OR UPDATE OR DELETE
+-- Rules  : R7
+-- Author : MUREKATETE Joyce
+CREATE OR REPLACE TRIGGER trg_enrollments_audit
+AFTER INSERT OR UPDATE OR DELETE ON enrollments
+FOR EACH ROW
+DECLARE
+    v_action CHAR(1);
+    v_enr_id enrollments.enrollment_id%TYPE;
+    v_stu_id enrollments.student_id%TYPE;
+    v_crs_id enrollments.course_id%TYPE;
+BEGIN
+    IF INSERTING THEN
+        v_action := 'I';
+        v_enr_id := :NEW.enrollment_id;
+        v_stu_id := :NEW.student_id;
+        v_crs_id := :NEW.course_id;
+    ELSIF UPDATING THEN
+        v_action := 'U';
+        v_enr_id := :NEW.enrollment_id;
+        v_stu_id := :NEW.student_id;
+        v_crs_id := :NEW.course_id;
+    ELSE
+        v_action := 'D';
+        v_enr_id := :OLD.enrollment_id;
+        v_stu_id := :OLD.student_id;
+        v_crs_id := :OLD.course_id;
+    END IF;
+
+    INSERT INTO enrollment_audit (
+        audit_id, enrollment_id, student_id, course_id, action,
+        old_status, new_status, old_score, new_score, old_grade, new_grade,
+        changed_by, changed_at
+    ) VALUES (
+        enrollment_audit_seq.NEXTVAL, v_enr_id, v_stu_id, v_crs_id, v_action,
+        :OLD.status, :NEW.status, :OLD.score, :NEW.score, :OLD.grade, :NEW.grade,
+        USER, SYSTIMESTAMP
+    );
+END;
+/
+
+-- TRIGGER: trg_students_status_cascade
+-- Table  : STUDENTS
+-- Timing : AFTER  Level: ROW
+-- Events : UPDATE OF status
+-- Rules  : R8
+-- Author : MUREKATETE Joyce
+CREATE OR REPLACE TRIGGER trg_students_status_cascade
+AFTER UPDATE OF status ON students
+FOR EACH ROW
+WHEN (OLD.status = 'Active' AND NEW.status <> 'Active')
+BEGIN
+    UPDATE enrollments
+    SET status = 'Dropped'
+    WHERE student_id = :NEW.student_id
+      AND status = 'Active';
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Cascade: ' || SQL%ROWCOUNT || ' Active enrollment(s) set to Dropped for student ' || :NEW.student_id
+    );
+END;
+/
+
+-- TRIGGER: trg_enrollments_capacity
+-- Table  : ENROLLMENTS
+-- Timing : AFTER  Level: STATEMENT
+-- Events : INSERT OR UPDATE OF status
+-- Rules  : R4
+-- Author : MUREKATETE Joyce
+CREATE OR REPLACE TRIGGER trg_enrollments_capacity
+AFTER INSERT OR UPDATE OF status ON enrollments
+DECLARE
+    v_course_code courses.course_code%TYPE;
+    v_active_cnt  NUMBER;
+    v_max_stu     NUMBER;
+BEGIN
+    SELECT c.course_code, cnt.active_cnt, c.max_students
+    INTO v_course_code, v_active_cnt, v_max_stu
+    FROM (
+        SELECT course_id, COUNT(*) AS active_cnt
+        FROM enrollments
+        WHERE status = 'Active'
+        GROUP BY course_id
+    ) cnt
+    JOIN courses c ON c.course_id = cnt.course_id
+    WHERE cnt.active_cnt > c.max_students
+      AND ROWNUM = 1;
+
+    trg_support_pkg.raise_error(
+        trg_support_pkg.c_err_course_full,
+        v_course_code || ' has ' || v_active_cnt || ' active of ' || v_max_stu
+    );
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        NULL;
+END;
+/
+
+-- TRIGGER: trg_enrollments_maintenance
+-- Table  : ENROLLMENTS
+-- Timing : BEFORE  Level: STATEMENT
+-- Events : INSERT OR UPDATE OR DELETE
+-- Rules  : R10
+-- Author : MUREKATETE Joyce
+-- Note: Statement-level is right here so we check maintenance mode once per
+--       statement before scanning/modifying rows, avoiding per-row overhead.
+CREATE OR REPLACE TRIGGER trg_enrollments_maintenance
+BEFORE INSERT OR UPDATE OR DELETE ON enrollments
+BEGIN
+    IF trg_support_pkg.is_maintenance_mode THEN
+        trg_support_pkg.raise_error(
+            trg_support_pkg.c_err_maintenance_mode,
+            'Statement blocked while maintenance mode is ON'
+        );
+    END IF;
+END;
+/
+
