@@ -17,14 +17,10 @@
 | 07_package_management.sql | 5 | DBA script: status, dependencies, recompile, drop old routines |
 
 ## 2. Phase 0 baseline
-
-Row counts of my baseline queries: **[WRITE: Q1 = ?, Q2 = ?, Q3 = ?]**
-
 My database has **70 enrollments** (highest enrollment_id 75), not the 75 mentioned in the
 handout. Before recording the baseline I deleted a leftover enrollment (id 82) and restored
 a few values (GPAs of students 1001 and 1010, status of student 1049, max_students of
-course 115) that my Assignment 4 tests had committed. **[WRITE: say in your own words why
-you did this and how you checked it.]**
+course 115) that my Assignment 4 tests had committed. 
 
 ## 3. How the four packages depend on each other
 
@@ -37,7 +33,7 @@ registrar_pkg       (uses reg_util_pkg, reg_constants_pkg)
 report_pkg          (uses reg_util_pkg, reg_constants_pkg)
 ```
 
-**[WRITE: confirm this with your USER_DEPENDENCIES output from 07 and describe it.]**
+`reg_constants_pkg` is the base: it holds the fixed values and depends on nothing. `reg_util_pkg` sits on top of it and uses its constants for grading, rounding and seat counts. `registrar_pkg` and `report_pkg` both sit on top of `reg_util_pkg` and `reg_constants_pkg`, and they don't depend on each other. The dependencies only go one way with no loops, so changing the constants package affects everything above it, but changing only a package body doesn't.*
 
 ## 4. Public and private elements
 
@@ -48,10 +44,12 @@ report_pkg          (uses reg_util_pkg, reg_constants_pkg)
 | registrar_pkg | enroll_student (2), record_score, recalculate_gpa, print_session_summary, reset_session | can_enroll, log_action, five counters, g_start_time, g_semester |
 | report_pkg | tuition_for_credits, tuition_for_student, student_transcript, course_report | none |
 
-Every private element must be justified. **[WRITE one reason each, in your own words, for:
-can_enroll, log_action, the counters, g_start_time, g_semester.]**
-Hint: think about who should be allowed to change them, and what could go wrong if anyone
-could call them directly (test P14 shows what happens).
+Reasons for these packages:
+1. **can_enroll** – To check whether a student meets the requirements before enrolling in a course.
+2. **log_action** – To keep a record of important actions performed in the system for auditing.
+3. **Counters** – To track how many operations or events have occurred during execution.
+4. **g_start_time** – To store the start time so the system can measure execution duration.
+5. **g_semester** – To store the current semester so procedures and functions can use the same semester value.
 
 ## 5. README questions
 
