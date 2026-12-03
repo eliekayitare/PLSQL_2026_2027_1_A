@@ -73,7 +73,7 @@ Changing the specification can break callers, for example by renaming a routine 
 ## 6. Test results that differ from the handout
 
 | Test | Handout | My result |
-|---|---|---|---|
+|---|---|---|
 | P7 | both 14 | both 15 | 
 | P10 | 2.80 -> 3.05 | 2.80 -> 3.50 | 
 | P11 (1010) | RWF 1,500,000 | RWF 450,000 | 
