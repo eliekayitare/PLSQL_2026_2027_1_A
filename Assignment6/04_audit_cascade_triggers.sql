@@ -130,24 +130,27 @@ DECLARE
     v_active      NUMBER;
     v_max         NUMBER;
 BEGIN
-    -- One query finds any overcrowded course
     BEGIN
-        SELECT c.course_code, COUNT(e.enrollment_id), c.max_students
+        SELECT course_code, active_count, max_students
           INTO v_course_code, v_active, v_max
-          FROM enrollments e
-          JOIN courses c ON c.course_id = e.course_id
-         WHERE e.status = reg_constants_pkg.c_status_active
-         GROUP BY c.course_code, c.max_students
-        HAVING COUNT(e.enrollment_id) > c.max_students
-           AND ROWNUM = 1;
+          FROM (
+              SELECT c.course_code,
+                     COUNT(e.enrollment_id) AS active_count,
+                     c.max_students
+                FROM enrollments e
+                JOIN courses c ON c.course_id = e.course_id
+               WHERE e.status = reg_constants_pkg.c_status_active
+               GROUP BY c.course_code, c.max_students
+              HAVING COUNT(e.enrollment_id) > c.max_students
+          )
+         WHERE ROWNUM = 1;
 
-        -- If we get here a violation was found
         trg_support_pkg.raise_error(
             trg_support_pkg.c_err_course_full,
             v_course_code || ' has ' || v_active
             || ' of ' || v_max || ' seats taken');
     EXCEPTION
-        WHEN NO_DATA_FOUND THEN NULL; -- no violation, all good
+        WHEN NO_DATA_FOUND THEN NULL;
     END;
 END;
 /

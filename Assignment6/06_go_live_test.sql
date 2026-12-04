@@ -26,16 +26,14 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('  Assignment 6 - Trigger Validation');
     DBMS_OUTPUT.PUT_LINE('========================================');
 
-    -- ── G1: Valid INSERT into ENROLLMENTS ────────
-    -- Expected: succeeds; trg_enrollments_before_insert
-    -- fills defaults and audit trigger fires
-    DBMS_OUTPUT.PUT_LINE('');
+    -- G1: Valid INSERT into ENROLLMENTS
     DBMS_OUTPUT.PUT_LINE('G1: Valid enrollment INSERT');
     BEGIN
+        -- Use student 1030 in course 104 - not already enrolled
         INSERT INTO enrollments
             (enrollment_id, student_id, course_id, status)
         VALUES
-            (enrollment_seq.NEXTVAL, 1010, 103, 'Active');
+            (enrollment_seq.NEXTVAL, 1030, 104, 'Active');
         DBMS_OUTPUT.PUT_LINE('PASS: row inserted');
     EXCEPTION
         WHEN OTHERS THEN
@@ -101,16 +99,15 @@ BEGIN
             END IF;
     END;
 
-    -- ── G5: Valid score, grade auto-set (R5, R6) ──
-    -- Expected: succeeds; score rounded, grade computed
+    -- G5: Valid score, grade auto-set (R5, R6)
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('G5: Valid score 87.3 (expect round to 87.5, grade B)');
     BEGIN
-        -- Use the new enrollment from G1
+        -- Find the enrollment just created in G1
         SELECT enrollment_id INTO v_enr_id
           FROM enrollments
-         WHERE student_id = 1010
-           AND course_id  = 103
+         WHERE student_id = 1030
+           AND course_id  = 104
            AND enrollment_date >= TRUNC(SYSDATE);
 
         UPDATE enrollments SET score = 87.3
