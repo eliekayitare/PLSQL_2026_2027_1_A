@@ -1,15 +1,14 @@
 -- ===========================================
--- FILE    : 05_report_pkg_audit.sql
--- Phase 4 : Add audit_report to report_pkg
--- Student : Melissa | ID: 28478
--- ===========================================
--- Re-creates report_pkg specification and body
--- with the new audit_report procedure added.
--- All existing procedures are preserved.
+-- PACKAGE : report_pkg
+-- Purpose : Tuition, transcript, course report
+--           and enrollment audit report
+-- Public  : tuition_for_student, tuition_for_credits,
+--           student_transcript, course_report,
+--           audit_report
+-- Author  : Melissa | ID: 28478
 -- ===========================================
 
 SET SERVEROUTPUT ON
-
 
 -- ── Specification (re-created with new procedure)
 CREATE OR REPLACE PACKAGE report_pkg AS

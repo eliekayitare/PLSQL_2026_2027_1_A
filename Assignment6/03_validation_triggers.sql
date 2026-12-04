@@ -270,12 +270,14 @@ END;
 
 -- Test trg_students_validate: name normalisation
 PROMPT === Test: name normalised to INITCAP ===
+DECLARE
+    v_name VARCHAR2(100);
 BEGIN
     UPDATE students SET first_name = 'alice', last_name = 'JOHNSON'
      WHERE student_id = 1001;
-    SELECT first_name || ' ' || last_name INTO :b1
+    SELECT first_name || ' ' || last_name INTO v_name
       FROM students WHERE student_id = 1001;
-    DBMS_OUTPUT.PUT_LINE('Name after update: ' || :b1);
+    DBMS_OUTPUT.PUT_LINE('Name after update: ' || v_name);
     ROLLBACK;
 EXCEPTION WHEN OTHERS THEN
     ROLLBACK;
