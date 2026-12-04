@@ -40,3 +40,59 @@ BEGIN
 END;
 /
 
+
+-- ===========================================
+-- PHASE 0.2 (a): Tuition baseline
+-- Purpose : Active enrollments, credits and tuition (R10) of students 1001 to 1010
+-- Rules   : R10
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Both joins are LEFT joins and the Active condition sits in the ON clause, so a student
+-- without Active enrollments still appears, with 0 enrollments, 0 credits and 0 tuition.
+SELECT s.student_id,
+       s.first_name || ' ' || s.last_name AS full_name,
+       COUNT(e.enrollment_id)             AS active_enrollments,
+       NVL(SUM(c.credits), 0)             AS total_credits,
+       NVL(SUM(c.credits), 0) * 150000    AS tuition_rwf
+FROM   students s
+LEFT JOIN enrollments e
+       ON e.student_id = s.student_id
+      AND e.status = 'Active'
+LEFT JOIN courses c
+       ON c.course_id = e.course_id
+WHERE  s.student_id BETWEEN 1001 AND 1010
+GROUP BY s.student_id, s.first_name, s.last_name
+ORDER BY s.student_id;
+
+-- ===========================================
+-- PHASE 0.2 (b): Grade distribution of the Computer Science courses
+-- Purpose : number of A, B, C, D, F scores (R6) and ungraded enrollments per course
+-- Rules   : R6
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- The letter is worked out from the score with CASE, never read from the stored grade.
+-- Each SUM(CASE ...) counts one band; the ungraded count needs the enrollment to exist
+-- (e.enrollment_id IS NOT NULL) so that a course with no enrollments shows 0.
+SELECT c.course_code,
+       SUM(CASE WHEN e.score >= 90                   THEN 1 ELSE 0 END) AS a_count,
+       SUM(CASE WHEN e.score >= 80 AND e.score < 90  THEN 1 ELSE 0 END) AS b_count,
+       SUM(CASE WHEN e.score >= 70 AND e.score < 80  THEN 1 ELSE 0 END) AS c_count,
+       SUM(CASE WHEN e.score >= 60 AND e.score < 70  THEN 1 ELSE 0 END) AS d_count,
+       SUM(CASE WHEN e.score < 60                    THEN 1 ELSE 0 END) AS f_count,
+       SUM(CASE WHEN e.score IS NULL AND e.enrollment_id IS NOT NULL THEN 1 ELSE 0 END) AS ungraded
+FROM   courses c
+LEFT JOIN enrollments e ON e.course_id = c.course_id
+WHERE  c.department = 'Computer Science'
+GROUP BY c.course_id, c.course_code
+ORDER BY c.course_code;
+
+-- ===========================================
+-- PHASE 0.2 (c): Current objects
+-- Purpose : the standalone functions and procedures that the packages will replace
+-- Rules   : none (information only)
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+SELECT object_name, object_type, status
+FROM   user_objects
+WHERE  object_type IN ('FUNCTION', 'PROCEDURE')
+ORDER BY object_type, object_name;
