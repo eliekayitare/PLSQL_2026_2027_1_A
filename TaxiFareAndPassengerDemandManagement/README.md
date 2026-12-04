@@ -4,13 +4,13 @@
 **Student:** Cedrick Rukundo  
 **Student ID:** 27946  
 **Project branch:** `27946_cedrick_rukundo_project`  
-**Status:** In development (1 December 2026)
+**Status:** In development (4 December 2026)
 
 ## 1. Project Overview
 
 I am developing a Taxi Fare and Passenger Demand Management System using Oracle Database and PL/SQL. The system is designed to organize New York City taxi trip records and help users understand passenger demand, busy pickup locations and periods, fare patterns, and trip distances.
 
-The finished system will include data cleaning, business rules, role-based access control, audit history, reports, demand forecasting, and a read-only AI question-answering feature. These features are planned and will be implemented and tested in later stages.
+The database structure, initial staging import, and first PL/SQL data-cleaning workflow are implemented and tested. The wider system will also include role-based access control, audit history, reports, demand forecasting, and a read-only AI question-answering feature. Those remaining features are planned for later implementation and testing.
 
 ## 2. Dataset and Python Preparation
 
@@ -63,7 +63,7 @@ I used **Python and Jupyter Notebook** to understand and prepare the data before
 
 **Figure 7: Comparing the converted CSV with the original Parquet dataset.** I reopened the CSV using Python, counted its data records, checked its column names, and compared the row count against the Parquet metadata. The output confirmed **3,475,226 records, 20 columns, and matching record counts**. This verifies the expected structure and record count, but not every field value individually.
 
-**Outcome:** The original trip data and taxi zone information were explored and prepared for Oracle. The main record-cleaning and rejection-handling process will be implemented using PL/SQL, as required by the project.
+**Outcome:** The original trip data and taxi zone information were explored and prepared for Oracle. The first PL/SQL cleaning and rejection-handling process was subsequently implemented and tested on an initial batch of 1,000 records.
 
 ## 3. Oracle Database Creation and Design
 
@@ -202,66 +202,72 @@ An **external table** allows Oracle to query records stored in the CSV without f
 
 **SQL script:** [`sql/03_create_external_table.sql`](sql/03_create_external_table.sql)
 
-**Current limitation:** At this stage, `TAXI_TRIPS_EXT` can read the CSV, but the taxi trip records have **not yet been loaded into `STG_TAXI_TRIPS` or processed into `TAXI_TRIPS`**.
+**Current implementation:** `TAXI_TRIPS_EXT` can read all 3,475,226 CSV records. The first 1,000 source records have also been imported into `STG_TAXI_TRIPS` and processed through the PL/SQL cleaning procedure; the remaining source records have not yet been staged.
 
-## 7. Preparing Import Batch and Staging Identifiers
+## 7. Preparing Import, Staging, Trip, and Rejection Identifiers
 
-I created two Oracle sequences to generate unique identifiers during future data imports:
+I created and verified four Oracle sequences to generate unique identifiers for batch registration, staging, accepted trips, and rejection-log entries.
 
 | Sequence | Purpose | Setting |
 |---|---|---|
-| `SEQ_IMPORT_BATCHES` | Generate IDs for records in `IMPORT_BATCHES` | `START WITH 1`, `INCREMENT BY 1`, `NOCACHE` |
-| `SEQ_STG_TAXI_TRIPS` | Generate IDs for individual staging records | `START WITH 1`, `INCREMENT BY 1`, `CACHE 1000` |
+| `SEQ_IMPORT_BATCHES` | Generate IDs in `IMPORT_BATCHES` | `START WITH 1`, `INCREMENT BY 1`, `NOCACHE` |
+| `SEQ_STG_TAXI_TRIPS` | Generate IDs in `STG_TAXI_TRIPS` | `START WITH 1`, `INCREMENT BY 1`, `CACHE 1000` |
+| `SEQ_DATA_REJECTION_LOG` | Generate IDs in `DATA_REJECTION_LOG` | `START WITH 1`, `INCREMENT BY 1`, `NOCACHE` |
+| `SEQ_TAXI_TRIPS` | Generate IDs in `TAXI_TRIPS` | `START WITH 1`, `INCREMENT BY 1`, `CACHE 1000` |
 
 ![Verifying the import batch sequence](screenshots/29_import_batch_sequence.png)
 
-**Figure 25: Verifying the sequence for import batch identifiers.** Oracle confirmed that `SEQ_IMPORT_BATCHES` exists.
+**Figure 25: Verifying the import batch sequence.** Oracle confirmed that `SEQ_IMPORT_BATCHES` exists.
 
 ![Verifying the staging record sequence](screenshots/30_staging_sequence_verification.png)
 
 **Figure 26: Verifying the staging sequence.** Oracle confirmed that `SEQ_STG_TAXI_TRIPS` exists with a cache size of 1,000.
 
-**SQL script:** [`sql/07_sequences_and_triggers.sql`](sql/07_sequences_and_triggers.sql) (currently contains the two completed sequence definitions; triggers will be implemented later).
+![Verifying rejection log and import sequences](screenshots/40_sequence_verification.png)
 
-No import batch has been registered yet. The next step is to create a test import batch, load an initial sample of 1,000 raw taxi records into staging, and develop the PL/SQL processing and rejection report.
+**Figure 27: Verifying the rejection-log sequence and previously created import sequences.** SQL Developer confirmed the configured identifier generators. The `SEQ_TAXI_TRIPS` sequence was separately verified with increment 1 and cache size 1,000.
+
+**SQL script:** [`sql/07_sequences_and_triggers.sql`](sql/07_sequences_and_triggers.sql). The identifier sequences are implemented; trigger logic remains for a later stage.
 
 ## 8. Initial Taxi Data Import and Quality Assessment
 
-After configuring the Oracle external table and creating the import batch, I successfully loaded the first **1,000 taxi trip records** from `TAXI_TRIPS_EXT` into `STG_TAXI_TRIPS`.
+After configuring the Oracle external table and creating Import Batch 1, I loaded the first **1,000 taxi trip records** from `TAXI_TRIPS_EXT` into `STG_TAXI_TRIPS`.
 
-The records were imported in batches of 250 using PL/SQL `BULK COLLECT` and `FORALL`. Each record received a unique staging identifier and was associated with Import Batch 1.
+The records were imported in groups of 250 using a PL/SQL cursor, `BULK COLLECT`, and `FORALL`. Each record received a unique staging identifier and was associated with Import Batch 1. The raw values were preserved in staging before validation.
 
 ### 8.1 Staging Import Verification
 
 ![Successful staging import](screenshots/35_staging_import_1000_records.png)
 
-**Figure 27: Successful import of 1,000 raw taxi records into the staging table.**
+**Figure 28: Successful staging import of 1,000 raw taxi records.** The loading block fetched and inserted the data in groups of 250.
 
 ![Staging record verification](screenshots/36_staging_import_verification.png)
 
-**Figure 28: Verification of the imported staging records.** Oracle confirmed 1,000 records, 1,000 unique source row numbers, and source row numbers ranging from 1 to 1,000.
+**Figure 29: Verification of imported staging records.** Oracle confirmed 1,000 records, 1,000 unique source row numbers, and a source row range of 1 to 1,000.
 
-### 8.2 Import Batch Tracking
+### 8.2 Initial Import Batch Tracking
 
-I updated the `IMPORT_BATCHES` table to record the first import operation. The batch currently contains 1,000 total records, while processing, accepted, and rejected counts remain zero because data validation has not yet been performed.
+Before cleaning, I registered the import in `IMPORT_BATCHES` and updated its total record count to 1,000. At that point, all records were still pending, and the batch status was `RUNNING`.
 
-![Import batch statistics](screenshots/37_import_batch_statistics.png)
+![Initial import batch statistics](screenshots/37_import_batch_statistics.png)
 
-**Figure 29: Import batch statistics after the initial staging import.** The batch remains in RUNNING status while the data-cleaning process is being developed.
+**Figure 30: Import Batch 1 before cleaning.** This historical screenshot shows the initial import statistics; the batch was subsequently completed by the cleaning procedure.
 
-### 8.3 Initial Data Quality Assessment
+### 8.3 Data Quality Assessment Before Cleaning
 
-I used SQL queries to examine the first 1,000 staged records before implementing the PL/SQL cleaning rules.
+I used SQL queries to examine the staged records and identify potential problems before defining the PL/SQL validation rules.
 
 ![Staging data quality profile](screenshots/38_staging_data_quality_profile.png)
 
-**Figure 30: Initial data-quality profile of the 1,000 staged records.** The investigation identified 13 records with negative fare amounts and 6 records with zero or negative trip distances. The checked date and location fields had no missing or invalid values in this sample.
+**Figure 31: Initial data-quality profile.** The investigation found 13 records with negative fares and 6 records with zero or negative trip distances. No missing or invalid pickup/drop-off timestamps or location IDs were found in the initial checks.
 
 ![Detailed data quality investigation](screenshots/39_data_quality_issue_details.png)
 
-**Figure 31: Detailed inspection of records with negative fares and zero or negative distances.** The query returned 19 records requiring further investigation.
+**Figure 32: Detailed inspection of potentially invalid taxi records.** The query identified 19 distinct records requiring investigation.
 
-These findings will guide the implementation of the PL/SQL validation rules. The identified records have not yet been rejected or deleted. The next stage will implement validation, record rejection reasons in `DATA_REJECTION_LOG`, and transfer accepted records into `TAXI_TRIPS`.
+Additional checks found zero invalid vendor, rate-code, payment-type, pickup-zone, and drop-off-zone references; no negative passenger counts; and no invalid store-and-forward flags. There were 14 records with zero passengers, which were treated as possible unknown values rather than automatically rejected. One trip had identical pickup and drop-off timestamps. No candidate duplicates were found using the seven fields compared, and no trips exceeded the three-hour review threshold; the longest measured duration was 95.33 minutes.
+
+These checks guided the rules used by the cleaning procedure. Negative fare transactions were excluded from the normal trip-analysis table under the project's defined cleaning policy, while their original staging values and rejection reasons were retained.
 
 **SQL scripts:**
 - [`sql/02_import_staging_tables.sql`](sql/02_import_staging_tables.sql)
@@ -269,27 +275,95 @@ These findings will guide the implementation of the PL/SQL validation rules. The
 - [`sql/12_update_import_batch.sql`](sql/12_update_import_batch.sql)
 - [`sql/13_profile_staging_data_quality.sql`](sql/13_profile_staging_data_quality.sql)
 
+## 9. PL/SQL Data Cleaning, Rejection Logging, and Verification
 
-## 9. Current Progress and Remaining Work
+I implemented and successfully tested the reusable `PRC_CLEAN_TAXI_BATCH(p_batch_id)` procedure in [`sql/08_packages_and_procedures.sql`](sql/08_packages_and_procedures.sql). It processes pending staging records for a specified import batch using an explicit cursor and `BULK COLLECT` with a fetch limit of 200.
+
+For each staged record, the procedure validates the raw values, inserts accepted trips into `TAXI_TRIPS`, and marks rejected records in `STG_TAXI_TRIPS`. Each applicable problem is written separately to `DATA_REJECTION_LOG`, allowing one record to have more than one rejection reason. Original raw staging values are retained. Once the processing finishes, it updates `IMPORT_BATCHES` and commits; an unexpected error triggers a rollback of that run.
+
+### 9.1 Validation Rules Implemented
+
+| Validation area | Processing rule |
+|---|---|
+| Pickup and drop-off timestamps | Require parseable timestamps and reject missing or invalid required values |
+| Trip chronology | Reject drop-off before pickup or identical pickup and drop-off timestamps |
+| Trip distance | Require a positive numeric distance |
+| Fare amount | Require a numeric fare and reject negative fares under the trip-analysis policy |
+| Total amount | Require a present, numeric total amount |
+| Passenger count | If provided, require a nonnegative integer within the database field range; zero is allowed |
+| Reference IDs | Check vendor, rate code, payment type, pickup zone, and drop-off zone against their lookup tables when applicable; pickup and drop-off zones are required |
+| Store-and-forward flag | Allow `Y` or `N` when provided |
+| Numeric conversion | Log invalid numeric values before attempting to load them |
+| Duplicate processing | Select only `PENDING` staging records and prevent a completed batch from being processed again |
+
+A rate code of `99`, payment type of `5`, and location IDs `264` and `265` are not automatically rejected solely because they represent unknown or special reference values: they exist in the lookup tables. Unusual fares, passenger counts, and trip durations can be reviewed separately from hard rejection rules.
+
+### 9.2 Batch 1 Cleaning Results
+
+![Cleaning procedure execution and summary](screenshots/41_cleaning_procedure_execution.png)
+
+**Figure 33: Successful execution of the taxi cleaning procedure.** SQL Developer reported the processing of 1,000 staged records, with 981 accepted trips, 19 rejected records, and 20 recorded rejection reasons.
+
+| Metric | Verified result |
+|---|---:|
+| Raw staged records processed | 1,000 |
+| Accepted trips inserted into `TAXI_TRIPS` | 981 |
+| Rejected staged records | 19 |
+| Rejection-log entries | 20 |
+| Remaining pending records | 0 |
+| Acceptance rate | 98.1% |
+| Rejection rate | 1.9% |
+| Final import batch status | `COMPLETED` |
+
+![Verification of accepted trips, rejected records and log entries](screenshots/42_cleaning_results_verification.png)
+
+**Figure 34: Database verification after cleaning.** The staging status totals, Import Batch 1 statistics, rejection reasons, and accepted trip count were checked with independent SQL queries.
+
+| Rejection error code | Log entries | Distinct affected records |
+|---|---:|---:|
+| `NEGATIVE_FARE` | 13 | 13 |
+| `INVALID_DISTANCE` | 6 | 6 |
+| `ZERO_DURATION` | 1 | 1 |
+| **Total** | **20** | **19 unique rejected records across categories** |
+
+The 20 reasons affect 19 distinct taxi records because one zero-duration record also has an invalid distance. This verifies the multiple-rejection-reasons design.
+
+### 9.3 Duplicate-Prevention Verification
+
+I executed `PRC_CLEAN_TAXI_BATCH(1)` a second time after the batch had been completed. The procedure returned `No pending records in batch 1` without loading any additional trips or creating new rejection logs.
+
+![Duplicate prevention test output](screenshots/43_duplicate_prevention_verification.png)
+
+**Figure 35: Re-running a completed batch without duplicating data.** Oracle confirmed that the accepted trip count remained at 981 and the rejection reason count remained at 20.
+
+| Verification | Result |
+|---|---|
+| Second procedure execution | Successful |
+| Pending records in Batch 1 | 0 |
+| Accepted trips after second execution | 981 (unchanged) |
+| Rejection-log entries after second execution | 20 (unchanged) |
+
+**Implementation outcome:** The first complete staging-to-cleaned-data workflow is operational and verified. The same procedure will be used on additional import batches as the project is expanded beyond the initial 1,000 records.
+
+## 10. Current Progress and Remaining Work
 
 | Completed and verified | Remaining implementation |
 | :--- | :--- |
-| Approved project topic and public dataset selection | Complete the full dataset import and batch-processing workflow |
-| Python data exploration, zone mapping, CSV conversion, and record-count verification | Complete PL/SQL data cleaning and validation |
-| Creation of 16 related database tables and ER diagram | Implement at least six business rules with clear rejection reasons |
-| Verification of 16 primary keys, 20 foreign keys, 120 CHECK/NOT NULL constraints, and 7 unique constraints | Transfer accepted records into TAXI_TRIPS and retain rejected records in DATA_REJECTION_LOG |
-| Population of 283 reference records | Enforce at least three user roles using PL/SQL |
-| External table successfully reading all 3,475,226 taxi trip records | Implement four trigger-driven actions and audit history |
-| Creation and verification of two import/staging ID sequences | Produce analytics, reports, charts, three findings, and demand predictions |
-| Registration of the first import batch and loading of 1,000 raw records into staging using BULK COLLECT and FORALL | Build read-only AI question answering and a usable interface |
-| Verification of 1,000 unique staged records and their source row numbers | Complete full testing, reporting, demonstration, and GitHub documentation |
-| Initial data-quality assessment identifying 13 negative fares and 6 zero or negative distances | Complete validation, rejection analysis, and import statistics for the full dataset |
+| Approved project topic and selection of the January 2025 NYC TLC public dataset | Stage and clean more records, targeting at least 10,000 processed source records |
+| Python exploration, location mapping, Parquet-to-CSV conversion, and record-count verification | Complete performance and data-quality testing on larger import batches |
+| Creation of 16 related tables and relational ER diagram | Implement at least three application roles with enforced PL/SQL permissions and inactive-user checks |
+| Verification of 16 primary keys, 20 foreign keys, 120 CHECK/NOT NULL constraints, and 7 unique constraints | Implement at least four distinct trigger-driven actions and audit tracking |
+| Population of 283 reference records | Build demand, peak-time, zone, fare, distance, and revenue analytics |
+| External table access to all 3,475,226 source trip records | Produce reports, charts, and at least three findings |
+| Creation of four identifier sequences | Implement and compare two demand-prediction methods |
+| Import of the first 1,000 records using `BULK COLLECT` and `FORALL` | Add the read-only AI question-answering feature and user interface |
+| Implemented and tested PL/SQL validation and multi-reason rejection logging | Complete packages/functions, other course requirements, final report, and demonstration |
+| Verified Batch 1: 981 accepted, 19 rejected, 20 rejection reasons, status `COMPLETED` | Continue regular GitHub commits and complete submission documentation |
+| Verified repeat execution does not duplicate accepted trips or rejection logs |  |
 
-The project is **still under development**. The database structure, reference data, external table access, initial staging import, and preliminary data-quality investigation have been completed and verified. The main PL/SQL cleaning procedures, security implementation, analytics, prediction features, and AI functionality remain to be developed and tested.
+The project is **still under development**. Dataset preparation, database structure, reference data, external table access, initial staging import, and the first PL/SQL cleaning and rejection process are complete and verified. Security, triggers, analytics, predictions, AI question answering, the usable interface, and final documentation remain to be implemented.
 
-
-
-## 10. Tools and Repository Organization
+## 11. Tools and Repository Organization
 
 I am using the following tools to develop and manage the project:
 
@@ -309,4 +383,4 @@ The project is organized as follows:
 - `reports/` – Final project report and related outputs when completed.
 - `data/` – Data-related project documentation; large raw dataset files remain stored locally.
 
-I will continue implementing the remaining system features, documenting completed activities, testing the results, and pushing verified changes to my personal project branch on GitHub.
+I will continue expanding and testing the dataset, implementing the remaining system features, documenting verified results, and pushing tested milestones to my personal project branch on GitHub.
