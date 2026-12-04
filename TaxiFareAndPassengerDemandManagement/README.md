@@ -10,7 +10,7 @@
 
 I am developing a Taxi Fare and Passenger Demand Management System using Oracle Database and PL/SQL. The system is designed to organize New York City taxi trip records and help users understand passenger demand, busy pickup locations and periods, fare patterns, and trip distances.
 
-The database structure, initial staging import, and first PL/SQL data-cleaning workflow are implemented and tested. The wider system will also include role-based access control, audit history, reports, demand forecasting, and a read-only AI question-answering feature. Those remaining features are planned for later implementation and testing.
+The database structure, two staging imports, and PL/SQL data-cleaning workflow are implemented and tested on 10,000 source records. The wider system will also include role-based access control, audit history, reports, demand forecasting, and a read-only AI question-answering feature. I have selected a website as the user interface; its implementation and the other remaining features are planned for later development and testing.
 
 ## 2. Dataset and Python Preparation
 
@@ -63,7 +63,7 @@ I used **Python and Jupyter Notebook** to understand and prepare the data before
 
 **Figure 7: Comparing the converted CSV with the original Parquet dataset.** I reopened the CSV using Python, counted its data records, checked its column names, and compared the row count against the Parquet metadata. The output confirmed **3,475,226 records, 20 columns, and matching record counts**. This verifies the expected structure and record count, but not every field value individually.
 
-**Outcome:** The original trip data and taxi zone information were explored and prepared for Oracle. The first PL/SQL cleaning and rejection-handling process was subsequently implemented and tested on an initial batch of 1,000 records.
+**Outcome:** The original trip data and taxi zone information were explored and prepared for Oracle. The PL/SQL cleaning and rejection-handling process was implemented and tested across two import batches containing 10,000 source records.
 
 ## 3. Oracle Database Creation and Design
 
@@ -202,7 +202,7 @@ An **external table** allows Oracle to query records stored in the CSV without f
 
 **SQL script:** [`sql/03_create_external_table.sql`](sql/03_create_external_table.sql)
 
-**Current implementation:** `TAXI_TRIPS_EXT` can read all 3,475,226 CSV records. The first 1,000 source records have also been imported into `STG_TAXI_TRIPS` and processed through the PL/SQL cleaning procedure; the remaining source records have not yet been staged.
+**Current implementation:** `TAXI_TRIPS_EXT` can read all 3,475,226 CSV records. The first 10,000 source records have been imported into `STG_TAXI_TRIPS` across two batches and processed through the PL/SQL cleaning procedure. The remaining source records have not yet been staged.
 
 ## 7. Preparing Import, Staging, Trip, and Rejection Identifiers
 
@@ -274,6 +274,8 @@ These checks guided the rules used by the cleaning procedure. Negative fare tran
 - [`sql/11_load_staging_data.sql`](sql/11_load_staging_data.sql)
 - [`sql/12_update_import_batch.sql`](sql/12_update_import_batch.sql)
 - [`sql/13_profile_staging_data_quality.sql`](sql/13_profile_staging_data_quality.sql)
+- [`sql/14_load_batch_2.sql`](sql/14_load_batch_2.sql)
+- [`sql/15_process_batch_2.sql`](sql/15_process_batch_2.sql)
 
 ## 9. PL/SQL Data Cleaning, Rejection Logging, and Verification
 
@@ -343,27 +345,86 @@ I executed `PRC_CLEAN_TAXI_BATCH(1)` a second time after the batch had been comp
 | Accepted trips after second execution | 981 (unchanged) |
 | Rejection-log entries after second execution | 20 (unchanged) |
 
-**Implementation outcome:** The first complete staging-to-cleaned-data workflow is operational and verified. The same procedure will be used on additional import batches as the project is expanded beyond the initial 1,000 records.
+### 9.4 Batch 2 Import and Cleaning Results
 
-## 10. Current Progress and Remaining Work
+After verifying Batch 1, I registered Import Batch 2 and imported the next **9,000 source records**, covering source rows **1,001 to 10,000**. The import used a PL/SQL cursor with `BULK COLLECT` and `FORALL`, fetching and inserting records in groups of 250. Oracle confirmed 9,000 staged records, 9,000 unique source row numbers, and the expected first and last source rows.
+
+![Batch 2 import execution](screenshots/44_batch_2_import_execution.png)
+
+**Figure 36: Batch 2 import execution.** The import script completed successfully after inserting 9,000 records and left Batch 2 in `RUNNING` status while the records awaited cleaning.
+
+![Batch 2 import verification](screenshots/45_batch_2_import_verification.png)
+
+**Figure 37: Batch 2 staging verification.** Oracle confirmed 9,000 staged records, 9,000 unique source rows, and a source-row range from 1,001 to 10,000.
+
+I then reused `PRC_CLEAN_TAXI_BATCH(2)` to validate the second batch. The procedure processed all 9,000 records and updated the staging statuses and import-batch statistics.
+
+![Batch 2 cleaning execution](screenshots/46_batch_2_cleaning_execution.png)
+
+**Figure 38: Batch 2 cleaning execution.** The procedure examined 9,000 records, accepted 8,670, rejected 330, and logged 344 rejection reasons.
+
+![Batch 2 processing status](screenshots/47_batch_2_processing_status.png)
+
+**Figure 39: Batch 2 processing-status and rejection verification.** The query results show 8,670 accepted records, 330 rejected records, and Batch 2 marked `COMPLETED`. The rejection categories recorded for this batch were 217 `NEGATIVE_FARE` entries and 127 `INVALID_DISTANCE` entries.
+
+### 9.5 Combined Results for 10,000 Source Records
+
+The final verification combined the results from both completed batches.
+
+![Overall 10,000-record summary](screenshots/48_dataset_10000_records_summary.png)
+
+**Figure 40: Combined 10,000-record processing summary.** Oracle confirmed that all 10,000 staged records were processed, with 9,651 accepted trips, 349 rejected records, and no pending records.
+
+| Metric | Batch 1 | Batch 2 | Combined total |
+|---|---:|---:|---:|
+| Staged records | 1,000 | 9,000 | **10,000** |
+| Accepted trips | 981 | 8,670 | **9,651** |
+| Rejected records | 19 | 330 | **349** |
+| Rejection-log entries | 20 | 344 | **364** |
+| Pending records | 0 | 0 | **0** |
+| Batch status | `COMPLETED` | `COMPLETED` | Both completed |
+
+The 364 rejection-log entries represent 349 rejected records because some records have more than one validation issue. The accepted-trip total is the number of records inserted into `TAXI_TRIPS`; the rejected records remain available in staging with their rejection reasons recorded in `DATA_REJECTION_LOG`.
+
+**Implementation outcome:** The staging-to-cleaned-data workflow is operational and verified across two batches. The reusable procedure processed 10,000 staged source records, inserted 9,651 accepted trips, and recorded 349 rejected records with 364 rejection-log entries.
+
+## 10. Required PL/SQL Programming Features and Website Plan
+
+The project will use all programming features specified for the course. The current implementation status is recorded below so that each requirement can be completed and tested explicitly.
+
+| Required feature | Planned use in this project | Current status |
+|---|---|---|
+| Procedures | Import and clean taxi batches, manage processing, and support reports | `PRC_CLEAN_TAXI_BATCH` implemented and tested |
+| Functions | Reusable calculations and analytical results, such as trip-duration and report calculations | To implement |
+| Cursors | Read staged records for controlled processing | Explicit cursor implemented in import and cleaning workflows |
+| Packages | Organize related data-processing, security, and reporting procedures and functions | To implement |
+| Triggers | Perform automatic database actions and support audit history | To implement and test |
+| Custom exceptions | Raise clear application-specific errors when business rules or operations fail | To implement |
+| `BULK COLLECT` and `FORALL` | Fetch and insert staging records in groups to reduce row-by-row processing | Implemented in staging import scripts |
+
+### Website Interface (Selected Option A)
+
+I have selected a **website** as the project's user interface. The website will provide access to the system's main features, including user login, dashboards, trip and data-quality summaries, reports, forecasts, and alerts. It will communicate with the Oracle database through the application backend and the project's PL/SQL operations. The specific web technology stack and implementation will be documented when that development phase begins.
+
+## 11. Current Progress and Remaining Work
 
 | Completed and verified | Remaining implementation |
 | :--- | :--- |
-| Approved project topic and selection of the January 2025 NYC TLC public dataset | Stage and clean more records, targeting at least 10,000 processed source records |
+| Approved project topic and selection of the January 2025 NYC TLC public dataset | Stage and clean additional records if required for the lecturer's final dataset-size expectation |
 | Python exploration, location mapping, Parquet-to-CSV conversion, and record-count verification | Complete performance and data-quality testing on larger import batches |
 | Creation of 16 related tables and relational ER diagram | Implement at least three application roles with enforced PL/SQL permissions and inactive-user checks |
 | Verification of 16 primary keys, 20 foreign keys, 120 CHECK/NOT NULL constraints, and 7 unique constraints | Implement at least four distinct trigger-driven actions and audit tracking |
 | Population of 283 reference records | Build demand, peak-time, zone, fare, distance, and revenue analytics |
 | External table access to all 3,475,226 source trip records | Produce reports, charts, and at least three findings |
-| Creation of four identifier sequences | Implement and compare two demand-prediction methods |
-| Import of the first 1,000 records using `BULK COLLECT` and `FORALL` | Add the read-only AI question-answering feature and user interface |
-| Implemented and tested PL/SQL validation and multi-reason rejection logging | Complete packages/functions, other course requirements, final report, and demonstration |
-| Verified Batch 1: 981 accepted, 19 rejected, 20 rejection reasons, status `COMPLETED` | Continue regular GitHub commits and complete submission documentation |
+| Creation and verification of four identifier sequences | Implement and compare two demand-prediction methods |
+| Import and cleaning of 10,000 source records across two batches; staging imports use `BULK COLLECT` and `FORALL` | Add the read-only AI question-answering feature and build the selected website interface |
+| Implemented and tested PL/SQL validation and multi-reason rejection logging across two batches | Complete packages/functions, custom exceptions, triggers, and other course requirements, final report, and demonstration |
+| Verified Batch 1 and Batch 2: 10,000 staged records, 9,651 accepted, 349 rejected, 364 rejection reasons, zero pending; both batches `COMPLETED` | Continue regular GitHub commits and complete submission documentation |
 | Verified repeat execution does not duplicate accepted trips or rejection logs |  |
 
-The project is **still under development**. Dataset preparation, database structure, reference data, external table access, initial staging import, and the first PL/SQL cleaning and rejection process are complete and verified. Security, triggers, analytics, predictions, AI question answering, the usable interface, and final documentation remain to be implemented.
+The project is **still under development**. Dataset preparation, database structure, reference data, external table access, two staging imports, and PL/SQL cleaning and rejection handling for 10,000 source records are complete and verified. Functions, packages, custom exceptions, triggers, application security, analytics, predictions, AI question answering, the website interface, and final documentation remain to be implemented and tested.
 
-## 11. Tools and Repository Organization
+## 12. Tools and Repository Organization
 
 I am using the following tools to develop and manage the project:
 
@@ -373,6 +434,7 @@ I am using the following tools to develop and manage the project:
 - **Python and Jupyter Notebook** – Dataset exploration, preparation, and conversion.
 - **VS Code** – Managing project files and source code.
 - **Git and GitHub** – To push and submit my work.
+- **Website interface (planned)** – The selected user interface will be a website connected to the Oracle database through the application's backend and PL/SQL operations.
 
 The project is organized as follows:
 
