@@ -7,6 +7,9 @@ CREATE OR REPLACE EDITIONABLE PACKAGE "STOCK"."PKG_EVOLUA_CHATBOT" AS
         P_COMPARE_STORE_CODE IN VARCHAR2 DEFAULT NULL,
         P_ALERT_STATUS IN VARCHAR2 DEFAULT NULL,
         P_SEVERITY     IN VARCHAR2 DEFAULT NULL,
+        P_SUPPLIER_TERM IN VARCHAR2 DEFAULT NULL,
+        P_CATEGORY_TERM IN VARCHAR2 DEFAULT NULL,
+        P_PURCHASE_STATUS IN VARCHAR2 DEFAULT NULL,
         P_START_DATE   IN DATE DEFAULT NULL,
         P_END_DATE     IN DATE DEFAULT NULL,
         P_LIMIT        IN NUMBER DEFAULT 10,
@@ -26,6 +29,9 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
         P_COMPARE_STORE_CODE IN VARCHAR2 DEFAULT NULL,
         P_ALERT_STATUS IN VARCHAR2 DEFAULT NULL,
         P_SEVERITY     IN VARCHAR2 DEFAULT NULL,
+        P_SUPPLIER_TERM IN VARCHAR2 DEFAULT NULL,
+        P_CATEGORY_TERM IN VARCHAR2 DEFAULT NULL,
+        P_PURCHASE_STATUS IN VARCHAR2 DEFAULT NULL,
         P_START_DATE   IN DATE DEFAULT NULL,
         P_END_DATE     IN DATE DEFAULT NULL,
         P_LIMIT        IN NUMBER DEFAULT 10,
@@ -69,7 +75,10 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
 
         IF LENGTH(TRIM(P_PRODUCT_TERM)) > 100
            OR LENGTH(TRIM(P_STORE_CODE)) > 50
-           OR LENGTH(TRIM(P_COMPARE_STORE_CODE)) > 50 THEN
+           OR LENGTH(TRIM(P_COMPARE_STORE_CODE)) > 50
+           OR LENGTH(TRIM(P_SUPPLIER_TERM)) > 100
+           OR LENGTH(TRIM(P_CATEGORY_TERM)) > 100
+           OR LENGTH(TRIM(P_PURCHASE_STATUS)) > 20 THEN
             RAISE_APPLICATION_ERROR(-20703, 'Invalid chatbot search parameter.');
         END IF;
 
@@ -809,6 +818,206 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
                 END || ' alert',
                 V_COUNT
             );
+
+        ELSIF UPPER(TRIM(P_INTENT)) = 'SUPPLIER_LIST' THEN
+            SELECT COUNT(*)
+            INTO V_COUNT
+            FROM SUPPLIERS S
+            WHERE P_SUPPLIER_TERM IS NULL
+               OR INSTR(LOWER(S.SUPPLIER_CODE), LOWER(P_SUPPLIER_TERM)) > 0;
+
+            OPEN P_RECORDS FOR
+                SELECT *
+                FROM (
+                    SELECT
+                        S.SUPPLIER_ID,
+                        S.SUPPLIER_CODE,
+                        COUNT(P.PRODUCT_ID) AS PRODUCT_COUNT
+                    FROM SUPPLIERS S
+                    LEFT JOIN PRODUCTS P ON P.SUPPLIER_ID = S.SUPPLIER_ID
+                    WHERE P_SUPPLIER_TERM IS NULL
+                       OR INSTR(LOWER(S.SUPPLIER_CODE), LOWER(P_SUPPLIER_TERM)) > 0
+                    GROUP BY S.SUPPLIER_ID, S.SUPPLIER_CODE
+                    ORDER BY S.SUPPLIER_CODE
+                )
+                WHERE ROWNUM <= P_LIMIT;
+
+            SET_RESPONSE_MESSAGE('supplier', V_COUNT);
+
+        ELSIF UPPER(TRIM(P_INTENT)) = 'SUPPLIER_COUNT' THEN
+            SELECT COUNT(*)
+            INTO V_COUNT
+            FROM SUPPLIERS S
+            WHERE P_SUPPLIER_TERM IS NULL
+               OR INSTR(LOWER(S.SUPPLIER_CODE), LOWER(P_SUPPLIER_TERM)) > 0;
+
+            OPEN P_RECORDS FOR
+                SELECT V_COUNT AS SUPPLIER_COUNT
+                FROM DUAL;
+
+            P_STATUS := 'OK';
+            P_MESSAGE := 'Found ' || TO_CHAR(V_COUNT) ||
+                ' registered supplier(s).';
+
+        ELSIF UPPER(TRIM(P_INTENT)) = 'PURCHASE_ORDER_LIST' THEN
+            SELECT COUNT(*)
+            INTO V_COUNT
+            FROM PURCHASE_ORDERS PO
+            JOIN SUPPLIERS S ON S.SUPPLIER_ID = PO.SUPPLIER_ID
+            JOIN STORES ST ON ST.STORE_ID = PO.STORE_ID
+            WHERE (P_SUPPLIER_TERM IS NULL
+                   OR INSTR(LOWER(S.SUPPLIER_CODE), LOWER(P_SUPPLIER_TERM)) > 0)
+              AND (P_STORE_CODE IS NULL
+                   OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE))
+              AND (P_PURCHASE_STATUS IS NULL
+                   OR UPPER(PO.ORDER_STATUS) = UPPER(P_PURCHASE_STATUS))
+              AND (P_START_DATE IS NULL OR PO.ORDER_DATE >= P_START_DATE)
+              AND (P_END_DATE IS NULL OR PO.ORDER_DATE < P_END_DATE + 1);
+
+            OPEN P_RECORDS FOR
+                SELECT *
+                FROM (
+                    SELECT
+                        PO.PURCHASE_ORDER_ID,
+                        PO.SUPPLIER_ID,
+                        S.SUPPLIER_CODE,
+                        PO.STORE_ID,
+                        ST.STORE_CODE,
+                        PO.ORDER_DATE,
+                        PO.EXPECTED_DATE,
+                        PO.ORDER_STATUS
+                    FROM PURCHASE_ORDERS PO
+                    JOIN SUPPLIERS S ON S.SUPPLIER_ID = PO.SUPPLIER_ID
+                    JOIN STORES ST ON ST.STORE_ID = PO.STORE_ID
+                    WHERE (P_SUPPLIER_TERM IS NULL
+                           OR INSTR(LOWER(S.SUPPLIER_CODE), LOWER(P_SUPPLIER_TERM)) > 0)
+                      AND (P_STORE_CODE IS NULL
+                           OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE))
+                      AND (P_PURCHASE_STATUS IS NULL
+                           OR UPPER(PO.ORDER_STATUS) = UPPER(P_PURCHASE_STATUS))
+                      AND (P_START_DATE IS NULL OR PO.ORDER_DATE >= P_START_DATE)
+                      AND (P_END_DATE IS NULL OR PO.ORDER_DATE < P_END_DATE + 1)
+                    ORDER BY PO.ORDER_DATE DESC, PO.PURCHASE_ORDER_ID DESC
+                )
+                WHERE ROWNUM <= P_LIMIT;
+
+            SET_RESPONSE_MESSAGE('purchase order', V_COUNT);
+
+        ELSIF UPPER(TRIM(P_INTENT)) = 'PURCHASE_ORDER_COUNT' THEN
+            SELECT COUNT(*)
+            INTO V_COUNT
+            FROM PURCHASE_ORDERS PO
+            JOIN SUPPLIERS S ON S.SUPPLIER_ID = PO.SUPPLIER_ID
+            JOIN STORES ST ON ST.STORE_ID = PO.STORE_ID
+            WHERE (P_SUPPLIER_TERM IS NULL
+                   OR INSTR(LOWER(S.SUPPLIER_CODE), LOWER(P_SUPPLIER_TERM)) > 0)
+              AND (P_STORE_CODE IS NULL
+                   OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE))
+              AND (P_PURCHASE_STATUS IS NULL
+                   OR UPPER(PO.ORDER_STATUS) = UPPER(P_PURCHASE_STATUS))
+              AND (P_START_DATE IS NULL OR PO.ORDER_DATE >= P_START_DATE)
+              AND (P_END_DATE IS NULL OR PO.ORDER_DATE < P_END_DATE + 1);
+
+            OPEN P_RECORDS FOR
+                SELECT V_COUNT AS PURCHASE_ORDER_COUNT
+                FROM DUAL;
+
+            P_STATUS := 'OK';
+            P_MESSAGE := 'Found ' || TO_CHAR(V_COUNT) ||
+                ' purchase order(s).';
+
+        ELSIF UPPER(TRIM(P_INTENT)) = 'THRESHOLD_LIST' THEN
+            SELECT COUNT(*)
+            INTO V_COUNT
+            FROM STOCK_THRESHOLDS T
+            JOIN PRODUCTS P ON P.PRODUCT_ID = T.PRODUCT_ID
+            JOIN STORES ST ON ST.STORE_ID = T.STORE_ID
+            WHERE T.IS_ACTIVE = 'Y'
+              AND (P_PRODUCT_TERM IS NULL
+                   OR INSTR(LOWER(P.PRODUCT_NO), LOWER(P_PRODUCT_TERM)) > 0
+                   OR INSTR(LOWER(P.PRODUCT_DESCRIPTION), LOWER(P_PRODUCT_TERM)) > 0)
+              AND (P_STORE_CODE IS NULL
+                   OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE));
+
+            OPEN P_RECORDS FOR
+                SELECT *
+                FROM (
+                    SELECT
+                        T.THRESHOLD_ID,
+                        T.PRODUCT_ID,
+                        P.PRODUCT_NO,
+                        P.PRODUCT_DESCRIPTION,
+                        T.STORE_ID,
+                        ST.STORE_CODE,
+                        T.MINIMUM_QUANTITY,
+                        T.REORDER_QUANTITY,
+                        T.IS_ACTIVE
+                    FROM STOCK_THRESHOLDS T
+                    JOIN PRODUCTS P ON P.PRODUCT_ID = T.PRODUCT_ID
+                    JOIN STORES ST ON ST.STORE_ID = T.STORE_ID
+                    WHERE T.IS_ACTIVE = 'Y'
+                      AND (P_PRODUCT_TERM IS NULL
+                           OR INSTR(LOWER(P.PRODUCT_NO), LOWER(P_PRODUCT_TERM)) > 0
+                           OR INSTR(LOWER(P.PRODUCT_DESCRIPTION), LOWER(P_PRODUCT_TERM)) > 0)
+                      AND (P_STORE_CODE IS NULL
+                           OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE))
+                    ORDER BY P.PRODUCT_NO, ST.STORE_CODE
+                )
+                WHERE ROWNUM <= P_LIMIT;
+
+            SET_RESPONSE_MESSAGE('active stock threshold', V_COUNT);
+
+        ELSIF UPPER(TRIM(P_INTENT)) = 'MOVEMENT_COUNT' THEN
+            SELECT COUNT(*)
+            INTO V_COUNT
+            FROM STOCK_MOVEMENTS M
+            JOIN PRODUCTS P ON P.PRODUCT_ID = M.PRODUCT_ID
+            JOIN STORES ST ON ST.STORE_ID = M.STORE_ID
+            WHERE (P_PRODUCT_TERM IS NULL
+                   OR INSTR(LOWER(P.PRODUCT_NO), LOWER(P_PRODUCT_TERM)) > 0
+                   OR INSTR(LOWER(P.PRODUCT_DESCRIPTION), LOWER(P_PRODUCT_TERM)) > 0)
+              AND (P_STORE_CODE IS NULL
+                   OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE))
+              AND (P_START_DATE IS NULL OR M.MOVEMENT_DATE >= P_START_DATE)
+              AND (P_END_DATE IS NULL OR M.MOVEMENT_DATE < P_END_DATE + 1);
+
+            OPEN P_RECORDS FOR
+                SELECT V_COUNT AS MOVEMENT_COUNT
+                FROM DUAL;
+
+            P_STATUS := 'OK';
+            P_MESSAGE := 'Found ' || TO_CHAR(V_COUNT) ||
+                ' stock movement record(s).';
+
+        ELSIF UPPER(TRIM(P_INTENT)) = 'DASHBOARD_SUMMARY' THEN
+            OPEN P_RECORDS FOR
+                SELECT
+                    (SELECT COUNT(*) FROM PRODUCTS) AS PRODUCT_COUNT,
+                    (SELECT NVL(SUM(QUANTITY_ON_HAND), 0) FROM STOCK_BALANCES) AS STOCK_UNIT_COUNT,
+                    (SELECT COUNT(*) FROM STOCK_ALERTS
+                     WHERE ALERT_STATUS IN ('OPEN', 'ACKNOWLEDGED')) AS ACTIVE_ALERT_COUNT,
+                    (SELECT COUNT(*) FROM PURCHASE_ORDERS
+                     WHERE ORDER_STATUS = 'PENDING') AS PENDING_PURCHASE_ORDER_COUNT
+                FROM DUAL;
+
+            P_STATUS := 'OK';
+            P_MESSAGE := 'EVOLUA database dashboard summary returned.';
+
+        ELSIF UPPER(TRIM(P_INTENT)) = 'CURRENT_USER' THEN
+            OPEN P_RECORDS FOR
+                SELECT
+                    U.USER_ID,
+                    U.USERNAME,
+                    U.FULL_NAME,
+                    U.EMAIL,
+                    U.IS_ACTIVE,
+                    R.ROLE_NAME
+                FROM APP_USERS U
+                JOIN APP_ROLES R ON R.ROLE_ID = U.ROLE_ID
+                WHERE U.USER_ID = P_USER_ID;
+
+            P_STATUS := 'OK';
+            P_MESSAGE := 'The active authenticated EVOLUA user record was returned.';
 
         ELSIF UPPER(TRIM(P_INTENT)) = 'FORECASTS' THEN
             SELECT COUNT(*)

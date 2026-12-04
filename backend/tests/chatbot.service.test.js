@@ -105,6 +105,13 @@ describe("Gemini-classified Oracle chatbot", () => {
         expect(requestBody.generationConfig.responseSchema.required).toContain(
             "intent"
         );
+        const schema = requestBody.generationConfig.responseSchema;
+        expect(schema.required.every((key) => key in schema.properties)).toBe(true);
+        expect(schema.properties.alertStatus.enum).toBeUndefined();
+        expect(schema.properties.severity.enum).toBeUndefined();
+        expect(
+            schema.properties.filters.properties.severity.enum
+        ).toBeUndefined();
     });
 
     test("rejects malformed Gemini JSON before connecting to Oracle", async () => {
@@ -136,6 +143,70 @@ describe("Gemini-classified Oracle chatbot", () => {
         );
 
         const result = await askQuestion("Tell me a joke", 17);
+        expect(result.status).toBe("CLARIFICATION");
+        expect(getConnection).not.toHaveBeenCalled();
+    });
+
+    test("maps an open-ended supplier query plan to an approved Oracle intent", async () => {
+        mockGeminiResult(intentResult({
+            intent: "query_plan",
+            subject: "supplier",
+            operation: "list",
+            filters: {
+                supplierSearchTerm: "Acme",
+                limit: 10
+            },
+            productSearchTerm: "",
+            storeCode: "",
+            compareStoreCode: "",
+            alertStatus: "",
+            severity: "",
+            startDate: "",
+            endDate: "",
+            limit: 10,
+            usesContext: false
+        }));
+        const { connection } = mockOracleResult({
+            message: "Found registered suppliers.",
+            records: [{ SUPPLIER_CODE: "ACME" }]
+        });
+
+        const result = await askQuestion(
+            "Which suppliers provide products in the electronics category?",
+            17
+        );
+
+        expect(result.status).toBe("OK");
+        expect(connection.execute.mock.calls[0][1].intent.val).toBe(
+            "supplier_list"
+        );
+        expect(connection.execute.mock.calls[0][1].supplierTerm.val).toBe(
+            "Acme"
+        );
+    });
+
+    test("rejects an unsupported query plan without Oracle access", async () => {
+        mockGeminiResult(intentResult({
+            intent: "query_plan",
+            subject: "unknown",
+            operation: "unknown",
+            filters: {},
+            productSearchTerm: "",
+            storeCode: "",
+            compareStoreCode: "",
+            alertStatus: "",
+            severity: "",
+            startDate: "",
+            endDate: "",
+            limit: 10,
+            usesContext: false
+        }));
+
+        const result = await askQuestion(
+            "What is the weather in my city?",
+            17
+        );
+
         expect(result.status).toBe("CLARIFICATION");
         expect(getConnection).not.toHaveBeenCalled();
     });
