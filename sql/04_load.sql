@@ -15,15 +15,17 @@ CREATE OR REPLACE PROCEDURE run_load (p_user_id IN NUMBER) IS
            s.year_text, s.unit, s.value_text, s.flag,
            i.item_id, i.item_type,
            e.element_id, e.unit AS expected_unit, e.target_column, e.to_standard_factor,
-           TO_NUMBER(s.value_text DEFAULT NULL ON CONVERSION ERROR,
+           TO_NUMBER(TRIM(s.value_text) DEFAULT NULL ON CONVERSION ERROR,
                      '999999999999999D9999999999', 'NLS_NUMERIC_CHARACTERS=''.,''') AS num_value,
-           TO_NUMBER(s.year_text DEFAULT NULL ON CONVERSION ERROR, '9999') AS num_year,
-           TO_NUMBER(MAX(CASE WHEN s.element_code = '5312' THEN s.value_text END)
+           TO_NUMBER(TRIM(s.year_text) DEFAULT NULL ON CONVERSION ERROR, '9999') AS num_year,
+           TO_NUMBER(MAX(CASE WHEN s.element_code = '5312' THEN TRIM(s.value_text) END)
                        OVER (PARTITION BY s.item_code, s.year_text)
                      DEFAULT NULL ON CONVERSION ERROR,
                      '999999999999999D9999999999', 'NLS_NUMERIC_CHARACTERS=''.,''') AS area_value,
            ROW_NUMBER() OVER (PARTITION BY s.item_code, s.element_code, s.year_text
-                              ORDER BY s.stg_id) AS copy_no
+                              ORDER BY CASE s.flag WHEN 'A' THEN 1 WHEN 'X' THEN 2 WHEN 'I' THEN 3
+                                                   WHEN 'E' THEN 4 ELSE 5 END,
+                                       s.stg_id) AS copy_no
     FROM   stg_fao_raw s
     LEFT JOIN items    i ON i.item_code    = s.item_code
     LEFT JOIN elements e ON e.element_code = s.element_code
@@ -63,6 +65,8 @@ CREATE OR REPLACE PROCEDURE run_load (p_user_id IN NUMBER) IS
 
   v_allowed  PLS_INTEGER;
   v_run_id   load_runs.run_id%TYPE;
+  v_started  load_runs.started_at%TYPE;
+  v_finished load_runs.finished_at%TYPE;
   v_read     PLS_INTEGER := 0;
   v_loaded   PLS_INTEGER := 0;
   v_rejected PLS_INTEGER := 0;
@@ -197,15 +201,15 @@ BEGIN
       ELSIF l_rows(i).num_value < 0 THEN
         v_reason := 'NEGATIVE_VALUE';
         v_text   := 'Value cannot be negative (rule 1)';
-      ELSIF l_rows(i).element_id IS NULL THEN
-        v_reason := 'ELEMENT_NOT_USED';
-        v_text   := 'Measure ' || l_rows(i).element_code || ' is not used by Almanac';
-      ELSIF l_rows(i).unit <> l_rows(i).expected_unit THEN
-        v_reason := 'UNIT_MISMATCH';
-        v_text   := 'Unit ' || l_rows(i).unit || ' does not match ' || l_rows(i).expected_unit;
       ELSIF l_rows(i).copy_no > 1 OR already_loaded(i) THEN
         v_reason := 'DUPLICATE_ROW';
         v_text   := 'This item, measure and year is already loaded';
+      ELSIF l_rows(i).unit <> l_rows(i).expected_unit THEN
+        v_reason := 'UNIT_MISMATCH';
+        v_text   := 'Unit ' || l_rows(i).unit || ' does not match ' || l_rows(i).expected_unit;
+      ELSIF l_rows(i).element_id IS NULL THEN
+        v_reason := 'ELEMENT_NOT_USED';
+        v_text   := 'Measure ' || l_rows(i).element_code || ' is not used by Almanac';
       ELSIF l_rows(i).target_column = 'PRODUCTION' AND l_rows(i).item_type = 'CROP'
             AND l_rows(i).area_value IS NULL THEN
         v_reason := 'NO_AREA';
@@ -294,10 +298,24 @@ BEGIN
   WHERE  run_id = v_run_id;
   COMMIT;
 
-  DBMS_OUTPUT.PUT_LINE('Load run ' || v_run_id || ' finished');
+  SELECT started_at, finished_at INTO v_started, v_finished FROM load_runs WHERE run_id = v_run_id;
+
+  DBMS_OUTPUT.PUT_LINE('Load report');
+  DBMS_OUTPUT.PUT_LINE('Run number:    ' || v_run_id);
+  DBMS_OUTPUT.PUT_LINE('Started at:    ' || TO_CHAR(v_started, 'YYYY-MM-DD HH24:MI:SS'));
   DBMS_OUTPUT.PUT_LINE('Rows read:     ' || v_read);
   DBMS_OUTPUT.PUT_LINE('Rows loaded:   ' || v_loaded);
   DBMS_OUTPUT.PUT_LINE('Rows rejected: ' || v_rejected);
+  FOR r IN (SELECT reason_code, COUNT(*) AS rows_rejected
+            FROM   rejected_records
+            WHERE  run_id = v_run_id
+            GROUP BY reason_code
+            ORDER BY rows_rejected DESC) LOOP
+    DBMS_OUTPUT.PUT_LINE('  ' || RPAD(r.reason_code, 18) || r.rows_rejected);
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Time taken:    '
+    || ROUND(EXTRACT(MINUTE FROM (v_finished - v_started)) * 60
+             + EXTRACT(SECOND FROM (v_finished - v_started)), 2) || ' seconds');
 
 EXCEPTION
   WHEN e_no_permission THEN
