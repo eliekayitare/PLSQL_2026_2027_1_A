@@ -204,9 +204,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_records IS
            area_harvested  = p_area,
            production      = p_production,
            stocks          = p_stocks,
-           status          = 'PENDING_REVIEW',
-           approved_by     = NULL,
-           approved_at     = NULL,
            updated_by      = p_user_id,
            updated_at      = SYSTIMESTAMP
     WHERE  record_id = p_record_id;
@@ -384,10 +381,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_alerts IS
     END IF;
 
     UPDATE alerts
-    SET    status      = 'CLOSED',
-           action_note = TRIM(p_note),
-           closed_by   = p_user_id,
-           closed_at   = SYSTIMESTAMP
+    SET    action_note = TRIM(p_note),
+           closed_by   = p_user_id
     WHERE  alert_id = p_alert_id;
   END close_alert;
 

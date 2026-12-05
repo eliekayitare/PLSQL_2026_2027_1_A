@@ -1,4 +1,63 @@
--- Creates the triggers that calculate yield, create drop alerts after a record changes, and write every important change to change_history.
+-- Creates the triggers that block bad changes, set statuses, calculate yield, create drop alerts and write every important change to change_history.
+
+CREATE OR REPLACE TRIGGER trg_prod_block
+BEFORE INSERT OR UPDATE ON production_records
+FOR EACH ROW
+DECLARE
+  v_values_changed BOOLEAN;
+BEGIN
+  IF :NEW.area_harvested < 0 OR :NEW.production < 0 OR :NEW.stocks < 0 THEN
+    RAISE_APPLICATION_ERROR(pkg_rules.c_err_rule1, 'Rule 1: area, production and stocks cannot be negative');
+  END IF;
+
+  IF INSERTING THEN
+    pkg_rules.check_access(:NEW.created_by, 'ADD_RECORD');
+  ELSE
+    v_values_changed := NVL(:NEW.area_harvested, -1) <> NVL(:OLD.area_harvested, -1)
+                     OR NVL(:NEW.production, -1)     <> NVL(:OLD.production, -1)
+                     OR NVL(:NEW.stocks, -1)         <> NVL(:OLD.stocks, -1);
+
+    IF :NEW.status = 'APPROVED' AND :OLD.status <> 'APPROVED' THEN
+      pkg_rules.check_access(:NEW.approved_by, 'APPROVE_RECORD');
+    ELSIF v_values_changed AND :NEW.updated_by IS NOT NULL THEN
+      pkg_rules.check_access(:NEW.updated_by, 'UPDATE_RECORD');
+    ELSIF v_values_changed THEN
+      pkg_rules.check_access(:NEW.created_by, 'ADD_RECORD');
+    END IF;
+  END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_prod_status
+BEFORE INSERT OR UPDATE ON production_records
+FOR EACH ROW
+BEGIN
+  IF INSERTING THEN
+    :NEW.status      := 'PENDING_REVIEW';
+    :NEW.approved_by := NULL;
+    :NEW.approved_at := NULL;
+  ELSIF NVL(:NEW.area_harvested, -1) <> NVL(:OLD.area_harvested, -1)
+     OR NVL(:NEW.production, -1)     <> NVL(:OLD.production, -1)
+     OR NVL(:NEW.stocks, -1)         <> NVL(:OLD.stocks, -1) THEN
+    :NEW.status      := 'PENDING_REVIEW';
+    :NEW.approved_by := NULL;
+    :NEW.approved_at := NULL;
+  ELSIF :NEW.status = 'APPROVED' AND :OLD.status <> 'APPROVED' THEN
+    :NEW.approved_at := SYSTIMESTAMP;
+  END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_alerts_status
+BEFORE UPDATE OF action_note, closed_by ON alerts
+FOR EACH ROW
+BEGIN
+  IF :OLD.status = 'OPEN' AND :NEW.action_note IS NOT NULL AND :NEW.closed_by IS NOT NULL THEN
+    :NEW.status    := 'CLOSED';
+    :NEW.closed_at := SYSTIMESTAMP;
+  END IF;
+END;
+/
 
 CREATE OR REPLACE TRIGGER trg_prod_yield
 BEFORE INSERT OR UPDATE OF area_harvested, production ON production_records
