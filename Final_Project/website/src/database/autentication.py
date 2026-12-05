@@ -1,39 +1,48 @@
+import streamlit as st
 from src.database.oracle import (get_registration_connection)
 import oracledb
-def check_email(email):
-     connection = None
-     try:
-          connection=get_registration_connection()
-          cursor=connection.cursor()
-          message=cursor.callfunc("fn_check_email",oracledb.DB_TYPE_VARCHAR,[email])
-          cursor.close()
-          return message
-     except oracledb.Error as e:
-          return e
-     finally:
-          if connection:
-               connection.close()
+import time
+
+from argon2.exceptions import (VerificationError, VerifyMismatchError)
 
 
-def verify_password(ph, VerificationError, email, password):
-     connection =None
-     message=check_email(email)
-     try:
-          connection = get_registration_connection()
-          cursor=connection.cursor()
-          if message =='ok':
-               hashed_password=cursor.callfunc("fn_get_hashed_password",oracledb.DB_TYPE_VARCHAR, [email])
-               cursor.close()
-               try:
-                    ph.verify(hashed_password, password)
-                    return 'ok'
-               except VerificationError:
-                    return 'Invalid password'
-          else:
-               return message
-     except oracledb.Error as e:
-          return e
-     finally:
-          if connection:
-               connection.close()
-          
+def verify_password(ph, email, password):
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_registration_connection()
+        cursor = connection.cursor()
+
+        hashed_password = cursor.callfunc(
+            "PKG_AUTHENTICATION.FN_GET_HASHED_PASSWORD",
+            oracledb.DB_TYPE_VARCHAR,
+            [email]
+        )
+
+        if not hashed_password:
+            return 'Invalid email or password'
+
+        try:
+            ph.verify(hashed_password, password)
+            return 'ok'
+
+        except VerifyMismatchError:
+            return 'Invalid email or password'
+
+        except VerificationError:
+            return 'Unable to verify credentials'
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
+
+def require_login():
+    if not st.session_state.get("logged_in", False):
+        st.warning("Please log in first.")
+     
+        time.sleep(1)
+        st.switch_page("pages/4_Login.py")

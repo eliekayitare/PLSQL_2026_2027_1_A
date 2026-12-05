@@ -6,8 +6,8 @@ def staff_register(user_id, name,email,password,role):
     try:
         connection = get_registration_connection()
         cursor=connection.cursor()
-        out_message=cursor.var(str)
-        cursor.callproc("PKG_USER_MANAGEMENT.PR_REGISTER_STAFF",[user_id, name,email,password,role, out_message])
+        out_message=cursor.var(oracledb.DB_TYPE_VARCHAR)
+        cursor.callproc("PKG_REGISTRATION.PR_REGISTER_STAFF",[user_id, name,email,password,role, out_message])
         connection.commit();
         return out_message.getvalue()
     
@@ -19,29 +19,78 @@ def staff_register(user_id, name,email,password,role):
         if connection:
             connection.close()
 
-def get_admin_ids():
-     connection=None
+#Pedestrian location
+def get_pedestrian_location():
+     connetcion = None
      try:
-          connection=get_registration_connection()
-          cursor=connection.cursor()
-          cursor.execute("""select id from users where role='ADMIN' """)
-          return (row[0] for row in cursor.fetchall())
-     
+          connetcion=get_registration_connection()
+          cursor = connetcion.cursor()
+          query="""
+          select location_name from pedestrian_locations order by location_name
+          """
+          cursor.execute(query)
+          result=[name for name in cursor.fetchall()]
+          cursor.close()
+          return (name for name in result)
      except oracledb.Error as e:
-          return f"Error: {e}"
+          return e
      finally:
-          if connection:
-               connection.close()
+          if connetcion:
+               connetcion.close()
 
 
-def get_analyst_ids():
-     connection=None
+#Pedestrian movement
+def get_pedestrian_movement():
+     connetcion = None
      try:
-          connection=get_registration_connection()
-          cursor = connection.cursor()
-          return cursor.fetchall()
+          connetcion=get_registration_connection()
+          cursor = connetcion.cursor()
+          query="""
+          select movement_name from pedestrian_movements order by movement_name
+          """
+          cursor.execute(query)
+          result=[name for name in cursor.fetchall()]
+          cursor.close()
+          return (name for name in result)
      except oracledb.Error as e:
-          return f"Error: {e}"
+          return e
      finally:
-          if connection:
-               connection.close()
+          if connetcion:
+               connetcion.close()
+
+
+# Get details for logged-in user
+def get_user_details(email):
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_registration_connection()
+        cursor = connection.cursor()
+
+        user_details = []
+        out_id = cursor.var(oracledb.DB_TYPE_NUMBER)
+        out_name = cursor.var(oracledb.DB_TYPE_VARCHAR)
+        out_role = cursor.var(oracledb.DB_TYPE_VARCHAR)
+        out_status = cursor.var(oracledb.DB_TYPE_VARCHAR)
+
+        cursor.callproc(
+            "PKG_USER_MANAGEMENT.PR_GET_USER_DETAILS",
+            [email,out_id, out_name, out_role, out_status]
+        )
+
+        user_details.append(out_id.getvalue())
+        user_details.append(out_name.getvalue())
+        user_details.append(out_role.getvalue())
+        user_details.append(out_status.getvalue())
+
+        return user_details
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
+
+
