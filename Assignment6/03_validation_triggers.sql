@@ -174,3 +174,49 @@ BEGIN
     END IF;
 END trg_courses_protect;
 /
+
+-- ===========================================
+-- SMOKE TEST (Phase 2): quick check of the four triggers, ends with ROLLBACK
+-- ===========================================
+DECLARE
+    v_first  students.first_name%TYPE;
+    v_last   students.last_name%TYPE;
+    v_email  students.email%TYPE;
+    v_status students.status%TYPE;
+    v_score  enrollments.score%TYPE;
+    v_grade  enrollments.grade%TYPE;
+BEGIN
+    INSERT INTO students (student_id, first_name, last_name, email)
+    VALUES (student_seq.NEXTVAL, ' jane ', ' DOE', 'Jane.Doe@Email.com');
+    SELECT first_name, last_name, email, status
+    INTO   v_first, v_last, v_email, v_status
+    FROM   students
+    WHERE  email = 'jane.doe@email.com';
+    DBMS_OUTPUT.PUT_LINE('student stored as: ' || v_first || ' / ' || v_last || ' / ' || v_email || ' / ' || v_status);
+
+    UPDATE enrollments SET score = 87.3 WHERE enrollment_id = 16;
+    SELECT score, grade INTO v_score, v_grade FROM enrollments WHERE enrollment_id = 16;
+    DBMS_OUTPUT.PUT_LINE('enrollment 16 now: score ' || v_score || ', grade ' || v_grade);
+
+    BEGIN
+        UPDATE enrollments SET grade = 'A' WHERE enrollment_id = 5;
+    EXCEPTION
+        WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('grade only   : ' || SQLERRM);
+    END;
+
+    BEGIN
+        DELETE FROM courses WHERE course_id = 101;
+    EXCEPTION
+        WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('delete course : ' || SQLERRM);
+    END;
+
+    BEGIN
+        INSERT INTO enrollments (enrollment_id, student_id, course_id)
+        VALUES (enrollment_seq.NEXTVAL, 1016, 110);
+    EXCEPTION
+        WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('low GPA      : ' || SQLERRM);
+    END;
+
+    ROLLBACK;
+END;
+/
