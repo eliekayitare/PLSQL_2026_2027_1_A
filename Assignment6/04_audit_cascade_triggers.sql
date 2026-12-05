@@ -40,3 +40,30 @@ BEGIN
 END trg_enrollments_audit;
 /
 
+-- ===========================================
+-- TRIGGER : trg_students_status_cascade
+-- Table   : STUDENTS
+-- Timing  : AFTER | Level: ROW (with WHEN clause)
+-- Events  : UPDATE OF status
+-- Rules   : R8
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- The WHEN clause makes the body run only when a student goes from 'Active' to another status.
+-- A WHEN clause cannot use PL/SQL expressions such as package constants, so 'Active' is typed
+-- there as a literal; inside the body the constant is used. The updates of ENROLLMENTS made
+-- here fire the ENROLLMENTS triggers themselves (maintenance, audit and capacity).
+-- SQL%ROWCOUNT is read straight after the UPDATE, before any other statement can change it.
+CREATE OR REPLACE TRIGGER trg_students_status_cascade
+AFTER UPDATE OF status ON students
+FOR EACH ROW
+WHEN (OLD.status = 'Active' AND NEW.status <> 'Active')
+BEGIN
+    UPDATE enrollments
+    SET    status = 'Dropped'
+    WHERE  student_id = :NEW.student_id
+    AND    status = reg_constants_pkg.c_enrollment_active;
+
+    DBMS_OUTPUT.PUT_LINE('Student ' || :NEW.student_id || ': ' || SQL%ROWCOUNT
+                         || ' enrollment(s) set to Dropped');
+END trg_students_status_cascade;
+/
