@@ -99,3 +99,55 @@ BEGIN
     END LOOP;
 END trg_enrollments_capacity;
 /
+
+
+-- ===========================================
+-- TRIGGER : trg_enrollments_maintenance
+-- Table   : ENROLLMENTS
+-- Timing  : BEFORE | Level: STATEMENT
+-- Events  : INSERT OR UPDATE OR DELETE
+-- Rules   : R10
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- Statement level is the right level because the rule concerns the whole statement, not its
+-- rows: the check runs once, before any row is touched, and it also blocks a statement that
+-- would have matched no rows at all (a row-level trigger would never fire for it).
+CREATE OR REPLACE TRIGGER trg_enrollments_maintenance
+BEFORE INSERT OR UPDATE OR DELETE ON enrollments
+BEGIN
+    IF trg_support_pkg.is_maintenance_mode THEN
+        trg_support_pkg.raise_error(trg_support_pkg.c_err_maintenance_mode);
+    END IF;
+END trg_enrollments_maintenance;
+/
+
+-- ===========================================
+-- SMOKE TEST (Phase 3): quick check of the four triggers, ends with ROLLBACK
+-- ===========================================
+BEGIN
+    UPDATE enrollments SET score = score WHERE enrollment_id = 16;
+    FOR a IN (SELECT action, old_grade, new_grade FROM enrollment_audit WHERE enrollment_id = 16) LOOP
+        DBMS_OUTPUT.PUT_LINE('audit row: ' || a.action || ' | grade ' || a.old_grade || ' -> ' || a.new_grade);
+    END LOOP;
+
+    UPDATE students SET status = 'Suspended' WHERE student_id = 1049;
+
+    trg_support_pkg.set_maintenance_mode(TRUE);
+    BEGIN
+        DELETE FROM enrollments WHERE enrollment_id = 75;
+    EXCEPTION
+        WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('maintenance : ' || SQLERRM);
+    END;
+    trg_support_pkg.set_maintenance_mode(FALSE);
+
+    UPDATE courses SET max_students = 3 WHERE course_id = 115;
+    BEGIN
+        INSERT INTO enrollments (enrollment_id, student_id, course_id)
+        VALUES (enrollment_seq.NEXTVAL, 1020, 115);
+    EXCEPTION
+        WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('capacity    : ' || SQLERRM);
+    END;
+
+    ROLLBACK;
+END;
+/
