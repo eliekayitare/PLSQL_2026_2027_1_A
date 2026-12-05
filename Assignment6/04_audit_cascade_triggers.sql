@@ -67,3 +67,35 @@ BEGIN
                          || ' enrollment(s) set to Dropped');
 END trg_students_status_cascade;
 /
+
+
+-- ===========================================
+-- TRIGGER : trg_enrollments_capacity
+-- Table   : ENROLLMENTS
+-- Timing  : AFTER | Level: STATEMENT
+-- Events  : INSERT OR UPDATE OF status
+-- Rules   : R4
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- A statement-level trigger runs once, after all the rows of the statement are in place, and
+-- may read ENROLLMENTS freely. One GROUP BY / HAVING query finds any course whose Active
+-- enrollments exceed max_students and the first one found raises -20103. The error undoes the
+-- whole INSERT or UPDATE statement, including the audit rows its row triggers wrote.
+CREATE OR REPLACE TRIGGER trg_enrollments_capacity
+AFTER INSERT OR UPDATE OF status ON enrollments
+BEGIN
+    FOR rec IN (SELECT c.course_code,
+                       c.max_students,
+                       COUNT(*) AS active_count
+                FROM   enrollments e
+                JOIN   courses c ON c.course_id = e.course_id
+                WHERE  e.status = reg_constants_pkg.c_enrollment_active
+                GROUP BY c.course_id, c.course_code, c.max_students
+                HAVING COUNT(*) > c.max_students
+                ORDER BY c.course_code) LOOP
+        trg_support_pkg.raise_error(trg_support_pkg.c_err_course_full,
+                                    rec.course_code || ' has ' || rec.active_count
+                                    || ' of ' || rec.max_students || ' seats taken');
+    END LOOP;
+END trg_enrollments_capacity;
+/
