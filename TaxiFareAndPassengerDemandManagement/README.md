@@ -4,7 +4,7 @@
 **Student:** Cedrick Rukundo  
 **Student ID:** 27946  
 **Project branch:** `27946_cedrick_rukundo_project`  
-**Status:** In development (4 December 2026)
+**Status:** In development (5 December 2026)
 
 ## 1. Project Overview
 
@@ -395,18 +395,62 @@ The project will use all programming features specified for the course. The curr
 | Required feature | Planned use in this project | Current status |
 |---|---|---|
 | Procedures | Import and clean taxi batches, manage processing, and support reports | `PRC_CLEAN_TAXI_BATCH` implemented and tested |
-| Functions | Reusable calculations and analytical results, such as trip-duration and report calculations | To implement |
+| Functions | Reusable calculations and validation operations | Three functions implemented and tested in `PKG_TAXI_PROCESSING`; further analytical functions remain planned |
 | Cursors | Read staged records for controlled processing | Explicit cursor implemented in import and cleaning workflows |
-| Packages | Organize related data-processing, security, and reporting procedures and functions | To implement |
+| Packages | Organize related data-processing, security, and reporting procedures and functions | `PKG_TAXI_PROCESSING` specification and body compiled and verified as `VALID`; additional packages remain planned |
 | Triggers | Perform automatic database actions and support audit history | To implement and test |
-| Custom exceptions | Raise clear application-specific errors when business rules or operations fail | To implement |
+| Custom exceptions | Raise clear application-specific errors when business rules or operations fail | Two package exceptions declared; invalid-trip-time exception tested successfully; further exception tests remain |
 | `BULK COLLECT` and `FORALL` | Fetch and insert staging records in groups to reduce row-by-row processing | Implemented in staging import scripts |
 
 ### Website Interface (Selected Option A)
 
 I have selected a **website** as the project's user interface. The website will provide access to the system's main features, including user login, dashboards, trip and data-quality summaries, reports, forecasts, and alerts. It will communicate with the Oracle database through the application backend and the project's PL/SQL operations. The specific web technology stack and implementation will be documented when that development phase begins.
 
-## 11. Current Progress and Remaining Work
+
+## 11. Taxi Processing Package, Functions, and Custom Exception Tests
+
+I created the `PKG_TAXI_PROCESSING` package to organize reusable taxi-processing functions and a batch-processing entry point. The package specification and package body were compiled successfully in Oracle Database 21c XE and both objects were verified with status `VALID`.
+
+**SQL scripts:**
+- [`sql/16_create_taxi_processing_package.sql`](sql/16_create_taxi_processing_package.sql)
+- [`sql/17_test_taxi_processing_package.sql`](sql/17_test_taxi_processing_package.sql)
+
+### 11.1 Functions Implemented
+
+| Function | Purpose |
+|---|---|
+| `CALCULATE_TRIP_DURATION` | Calculates the duration between pickup and drop-off timestamps in minutes. It raises an application-specific error when either timestamp is missing or drop-off is not later than pickup. |
+| `IS_VALID_STORE_FLAG` | Checks whether a store-and-forward value is `Y` or `N`; a missing value is treated as allowed by this function. |
+| `IS_VALID_PASSENGER_COUNT` | Checks whether a supplied passenger count is a nonnegative integer within the database field range. A missing value is treated as allowed by this function. |
+
+### 11.2 Package Procedure
+
+The package also exposes `PROCESS_BATCH(p_batch_id)`. It checks that the supplied batch ID is positive and exists in `IMPORT_BATCHES`, then calls the existing `PRC_CLEAN_TAXI_BATCH` procedure. This reuses the tested cleaning implementation instead of maintaining a second copy of the cleaning logic.
+
+The package procedure compiled as part of the package body. Its runtime behavior will be included in the subsequent package integration tests.
+
+### 11.3 Custom Exceptions
+
+The package declares two application-specific exceptions:
+
+- `e_invalid_batch_id` (`-20010`) for an invalid or nonexistent import batch.
+- `e_invalid_trip_time` (`-20011`) for missing timestamps or a drop-off time that is not later than pickup.
+
+The invalid-trip-time exception was exercised in the package test script and produced the message `ORA-20011: Drop-off must occur after pickup.` Additional tests for the invalid-batch exception remain part of the next testing stage.
+
+### 11.4 Package Compilation and Test Results
+
+![Taxi processing package compilation](screenshots/49_taxi_processing_package_compilation.png)
+
+**Figure 41: Successful compilation of the `PKG_TAXI_PROCESSING` package specification and body.** Oracle verified both package objects with status `VALID`.
+
+![Taxi processing package tests](screenshots/50_taxi_processing_package_tests.png)
+
+**Figure 42: Function and custom-exception test results.** The tests returned a 30-minute trip duration, accepted `Y` and `N` flags, identified `X` as invalid, accepted passenger counts of 4 and 0, rejected a passenger count of -2, and raised the expected invalid-trip-time exception. All eight test outputs completed successfully.
+
+The package provides the first reusable function and package implementation for the system. Further packages will organize analytics, reporting, and user-security operations as those features are developed.
+
+## 12. Current Progress and Remaining Work
 
 | Completed and verified | Remaining implementation |
 | :--- | :--- |
@@ -418,13 +462,14 @@ I have selected a **website** as the project's user interface. The website will 
 | External table access to all 3,475,226 source trip records | Produce reports, charts, and at least three findings |
 | Creation and verification of four identifier sequences | Implement and compare two demand-prediction methods |
 | Import and cleaning of 10,000 source records across two batches; staging imports use `BULK COLLECT` and `FORALL` | Add the read-only AI question-answering feature and build the selected website interface |
-| Implemented and tested PL/SQL validation and multi-reason rejection logging across two batches | Complete packages/functions, custom exceptions, triggers, and other course requirements, final report, and demonstration |
+| Implemented and tested PL/SQL validation and multi-reason rejection logging across two batches | Complete additional packages/functions, test all package procedures and custom exceptions, implement triggers, and finish other course requirements, final report, and demonstration |
 | Verified Batch 1 and Batch 2: 10,000 staged records, 9,651 accepted, 349 rejected, 364 rejection reasons, zero pending; both batches `COMPLETED` | Continue regular GitHub commits and complete submission documentation |
 | Verified repeat execution does not duplicate accepted trips or rejection logs |  |
+| Created and tested `PKG_TAXI_PROCESSING` with three functions and a batch-processing procedure; package and body are `VALID`, and eight function/exception tests passed | Implement additional analytics, security, and reporting packages and test all package procedures and custom exceptions |
 
-The project is **still under development**. Dataset preparation, database structure, reference data, external table access, two staging imports, and PL/SQL cleaning and rejection handling for 10,000 source records are complete and verified. Functions, packages, custom exceptions, triggers, application security, analytics, predictions, AI question answering, the website interface, and final documentation remain to be implemented and tested.
+The project is **still under development**. Dataset preparation, database structure, reference data, external table access, two staging imports, and PL/SQL cleaning and rejection handling for 10,000 source records are complete and verified. The first processing package and its three functions have been implemented and tested, and the package specification and body are valid. Further packages and analytical functions, complete custom-exception testing, triggers, application security, analytics, predictions, AI question answering, the website interface, and final documentation remain to be implemented and tested.
 
-## 12. Tools and Repository Organization
+## 13. Tools and Repository Organization
 
 I am using the following tools to develop and manage the project:
 
