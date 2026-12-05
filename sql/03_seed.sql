@@ -1,4 +1,4 @@
--- Fills the starting data: roles, their permissions, one user per role, alert thresholds, and the elements and items read from the staging table.
+-- Fills the starting data: roles, their permissions, one user per role plus an inactive one, alert thresholds, and the elements and items read from the staging table.
 
 INSERT INTO roles (role_name, description) VALUES ('ADMIN', 'MINAGRI staff: manage users, records and alert thresholds');
 INSERT INTO roles (role_name, description) VALUES ('ANALYST', 'RAB staff: load, clean and approve records, manage alerts and forecasts');
@@ -36,6 +36,11 @@ INSERT INTO users (username, full_name, organisation, role_id, created_by)
 SELECT 'leader', 'Cooperative Leader', 'NAICO', r.role_id, u.user_id
 FROM   roles r, users u
 WHERE  r.role_name = 'COOPERATIVE_LEADER' AND u.username = 'admin';
+
+INSERT INTO users (username, full_name, organisation, role_id, status, created_by)
+SELECT 'former_analyst', 'Former Analyst', 'RAB', r.role_id, 'INACTIVE', u.user_id
+FROM   roles r, users u
+WHERE  r.role_name = 'ANALYST' AND u.username = 'admin';
 
 INSERT INTO alert_settings (drop_threshold_pct, forecast_gap_pct, updated_by)
 SELECT 20, 10, user_id FROM users WHERE username = 'admin';
