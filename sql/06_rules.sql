@@ -36,18 +36,25 @@ CREATE OR REPLACE PACKAGE BODY pkg_rules IS
 
   PROCEDURE check_access (p_user_id IN NUMBER, p_action IN VARCHAR2) IS
     v_status  users.status%TYPE;
+    v_role    roles.role_name%TYPE;
     v_allowed PLS_INTEGER;
+    v_denied  VARCHAR2(100);
   BEGIN
     BEGIN
-      SELECT status INTO v_status FROM users WHERE user_id = p_user_id;
+      SELECT u.status, r.role_name INTO v_status, v_role
+      FROM   users u
+      JOIN   roles r ON r.role_id = u.role_id
+      WHERE  u.user_id = p_user_id;
     EXCEPTION
       WHEN NO_DATA_FOUND THEN
         RAISE_APPLICATION_ERROR(c_err_inactive, 'User ' || p_user_id || ' does not exist');
     END;
 
     IF v_status <> 'ACTIVE' THEN
-      RAISE_APPLICATION_ERROR(c_err_inactive, 'User ' || p_user_id || ' is inactive and cannot perform actions');
+      RAISE_APPLICATION_ERROR(c_err_inactive, 'Rule 4: your account is inactive. Contact the admin.');
     END IF;
+
+    v_denied := 'Role ' || v_role || ' cannot ' || p_action || '. ';
 
     SELECT COUNT(*) INTO v_allowed
     FROM   users u
@@ -58,14 +65,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_rules IS
     IF v_allowed = 0 THEN
       CASE p_action
         WHEN 'MANAGE_USERS' THEN
-          RAISE_APPLICATION_ERROR(c_err_rule4, 'Rule 4: only Admin users can create or deactivate accounts');
+          RAISE_APPLICATION_ERROR(c_err_rule4, 'Rule 4: ' || v_denied || 'Only an admin can manage user accounts.');
         WHEN 'SET_THRESHOLD' THEN
-          RAISE_APPLICATION_ERROR(c_err_rule5, 'Rule 5: only Admin users can change the alert threshold');
+          RAISE_APPLICATION_ERROR(c_err_rule5, 'Rule 5: ' || v_denied || 'Only an admin can change the alert threshold.');
         WHEN 'APPROVE_RECORD' THEN
-          RAISE_APPLICATION_ERROR(c_err_rule6, 'Rule 6: only Admin and Analyst users can approve records');
+          RAISE_APPLICATION_ERROR(c_err_rule6, 'Rule 6: ' || v_denied || 'Only admins and analysts can approve records.');
         ELSE
-          RAISE_APPLICATION_ERROR(c_err_no_access,
-            'Your role is not allowed to ' || LOWER(REPLACE(p_action, '_', ' ')));
+          RAISE_APPLICATION_ERROR(c_err_no_access, RTRIM(v_denied));
       END CASE;
     END IF;
 
