@@ -7,6 +7,7 @@ DECLARE
   v_analyst  users.user_id%TYPE;
   v_leader   users.user_id%TYPE;
   v_new_user users.user_id%TYPE;
+  v_inactive users.user_id%TYPE;
   v_crop     items.item_id%TYPE;
   v_rec_2025 production_records.record_id%TYPE;
   v_rec_2026 production_records.record_id%TYPE;
@@ -32,6 +33,7 @@ BEGIN
   SELECT user_id INTO v_admin   FROM users WHERE username = 'admin';
   SELECT user_id INTO v_analyst FROM users WHERE username = 'analyst';
   SELECT user_id INTO v_leader  FROM users WHERE username = 'leader';
+  SELECT user_id INTO v_inactive FROM users WHERE username = 'former_analyst';
   SELECT MIN(item_id) INTO v_crop FROM items WHERE item_type = 'CROP';
 
   BEGIN
@@ -84,9 +86,9 @@ BEGIN
   result('Rule 4: admin creates and deactivates an account', 1, CASE v_text WHEN 'INACTIVE' THEN 1 ELSE 0 END);
 
   BEGIN
-    pkg_records.add_record(v_new_user, v_crop, 2027, 100, 100, NULL, v_dummy);
-    result('Roles: inactive user cannot perform actions', -20009, 0);
-  EXCEPTION WHEN OTHERS THEN result('Roles: inactive user cannot perform actions', -20009, SQLCODE);
+    pkg_records.add_record(v_inactive, v_crop, 2027, 100, 100, NULL, v_dummy);
+    result('Rule 4: inactive user cannot perform actions', -20009, 0);
+  EXCEPTION WHEN OTHERS THEN result('Rule 4: inactive user cannot perform actions', -20009, SQLCODE);
   END;
 
   BEGIN
@@ -113,6 +115,30 @@ BEGIN
   pkg_records.approve_record(v_analyst, v_rec_2025);
   SELECT status INTO v_text FROM production_records WHERE record_id = v_rec_2025;
   result('Rule 6: analyst approves a record', 1, CASE v_text WHEN 'APPROVED' THEN 1 ELSE 0 END);
+
+  SELECT COUNT(*) INTO v_value
+  FROM   change_history
+  WHERE  table_name = 'PRODUCTION_RECORDS' AND record_id = v_rec_2025
+  AND    action = 'APPROVE' AND changed_by = v_analyst;
+  result('Rule 8: history names the app user who approved', 1, v_value);
+
+  pkg_records.update_record(v_analyst, v_rec_2025, 100, 260, NULL);
+  SELECT status INTO v_text FROM production_records WHERE record_id = v_rec_2025;
+  result('Trigger: editing an approved record sends it back to review', 1,
+         CASE WHEN v_text <> 'APPROVED' THEN 1 ELSE 0 END);
+
+  BEGIN
+    INSERT INTO production_records (item_id, year, area_harvested, production, created_by)
+    VALUES (v_crop, 2028, 10, 20, v_leader);
+    result('Trigger: direct insert by a cooperative leader is blocked', -20010, 0);
+  EXCEPTION WHEN OTHERS THEN result('Trigger: direct insert by a cooperative leader is blocked', -20010, SQLCODE);
+  END;
+
+  BEGIN
+    UPDATE production_records SET production = -1, updated_by = v_analyst WHERE record_id = v_rec_2025;
+    result('Trigger: direct update to a negative value is blocked', -20001, 0);
+  EXCEPTION WHEN OTHERS THEN result('Trigger: direct update to a negative value is blocked', -20001, SQLCODE);
+  END;
 
   SELECT MIN(alert_id) INTO v_alert FROM alerts WHERE record_id = v_rec_2026;
 

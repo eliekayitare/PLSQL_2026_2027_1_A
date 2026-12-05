@@ -1,4 +1,4 @@
--- Shows each table's keys and checks, and which table links to which.
+-- Shows each table's keys and checks, which table links to which, and every trigger with its event and table.
 
 SET LINESIZE 200 PAGESIZE 100
 COLUMN table_name      FORMAT A20
@@ -25,3 +25,11 @@ FROM   user_constraints c
 JOIN   user_constraints p ON p.constraint_name = c.r_constraint_name
 WHERE  c.constraint_type = 'R'
 ORDER BY c.table_name, p.table_name;
+
+COLUMN trigger_name     FORMAT A22
+COLUMN trigger_type     FORMAT A16
+COLUMN triggering_event FORMAT A26
+
+SELECT trigger_name, trigger_type, triggering_event, table_name, status
+FROM   user_triggers
+ORDER BY table_name, trigger_name;
