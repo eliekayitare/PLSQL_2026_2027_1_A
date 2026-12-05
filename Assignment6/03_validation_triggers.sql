@@ -91,3 +91,86 @@ EXCEPTION
         NULL;  -- unknown student or course: the foreign key reports it
 END trg_enrollments_before_insert;
 /
+
+
+-- ===========================================
+-- TRIGGER : trg_enrollments_score
+-- Table   : ENROLLMENTS
+-- Timing  : BEFORE | Level: ROW
+-- Events  : INSERT OR UPDATE OF score, grade
+-- Rules   : R5, R6
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- UPDATING('GRADE') without UPDATING('SCORE') means someone tries to change the grade on its
+-- own (R6). A score outside the range is rejected; otherwise the score is rounded and the
+-- grade is always derived from it, so the stored grade can never disagree with the score.
+-- FOLLOWS makes this trigger run after trg_enrollments_before_insert on an INSERT, so the
+-- order of the two BEFORE row triggers is fixed instead of left to Oracle.
+CREATE OR REPLACE TRIGGER trg_enrollments_score
+BEFORE INSERT OR UPDATE OF score, grade ON enrollments
+FOR EACH ROW
+FOLLOWS trg_enrollments_before_insert
+BEGIN
+    IF UPDATING('GRADE') AND NOT UPDATING('SCORE') THEN
+        trg_support_pkg.raise_error(trg_support_pkg.c_err_grade_change,
+                                    'enrollment ' || :OLD.enrollment_id || ': change the score and the grade follows');
+    END IF;
+
+    IF :NEW.score IS NOT NULL
+       AND (:NEW.score < reg_constants_pkg.c_min_score
+            OR :NEW.score > reg_constants_pkg.c_max_score) THEN
+        trg_support_pkg.raise_error(trg_support_pkg.c_err_invalid_score,
+                                    'score ' || :NEW.score || ' is outside '
+                                    || reg_constants_pkg.c_min_score || '-' || reg_constants_pkg.c_max_score);
+    END IF;
+
+    :NEW.score := reg_util_pkg.round_score(:NEW.score);
+    :NEW.grade := reg_util_pkg.letter_grade(:NEW.score);
+END trg_enrollments_score;
+/
+
+-- ===========================================
+-- TRIGGER : trg_courses_protect
+-- Table   : COURSES
+-- Timing  : BEFORE | Level: ROW
+-- Events  : DELETE OR UPDATE OF max_students
+-- Rules   : R9
+-- Author  : Yves Rene Ishimwe Murasira | ID: 26656
+-- ===========================================
+-- DELETING and UPDATING tell the two events apart. Deleting a course that has any enrollment
+-- gives a clear -20106 instead of the foreign-key error ORA-02292. A new max_students lower
+-- than the current Active enrollments gives -20107. ENROLLMENTS is another table, so reading
+-- it from this row trigger is safe.
+CREATE OR REPLACE TRIGGER trg_courses_protect
+BEFORE DELETE OR UPDATE OF max_students ON courses
+FOR EACH ROW
+DECLARE
+    v_total  NUMBER;
+    v_active NUMBER;
+BEGIN
+    IF DELETING THEN
+        SELECT COUNT(*)
+        INTO   v_total
+        FROM   enrollments
+        WHERE  course_id = :OLD.course_id;
+
+        IF v_total > 0 THEN
+            trg_support_pkg.raise_error(trg_support_pkg.c_err_course_in_use,
+                                        :OLD.course_code || ' still has ' || v_total || ' enrollment(s)');
+        END IF;
+
+    ELSIF UPDATING('MAX_STUDENTS') THEN
+        SELECT COUNT(*)
+        INTO   v_active
+        FROM   enrollments
+        WHERE  course_id = :OLD.course_id
+        AND    status = reg_constants_pkg.c_enrollment_active;
+
+        IF :NEW.max_students < v_active THEN
+            trg_support_pkg.raise_error(trg_support_pkg.c_err_capacity_too_low,
+                                        :OLD.course_code || ' has ' || v_active || ' Active enrollments, new limit is '
+                                        || :NEW.max_students);
+        END IF;
+    END IF;
+END trg_courses_protect;
+/
