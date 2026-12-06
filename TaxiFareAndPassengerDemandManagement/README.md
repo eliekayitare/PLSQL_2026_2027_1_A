@@ -450,7 +450,66 @@ The invalid-trip-time exception was exercised in the package test script and pro
 
 The package provides the first reusable function and package implementation for the system. Further packages will organize analytics, reporting, and user-security operations as those features are developed.
 
-## 12. Current Progress and Remaining Work
+
+## 12. Taxi Analytics Package
+
+I implemented the `PKG_TAXI_ANALYTICS` package to provide
+reusable calculations and analytical results for the
+Taxi Fare and Passenger Demand Management System.
+
+### Functions Implemented
+
+- `GET_TOTAL_TRIPS`: Counts accepted taxi trips.
+- `GET_TOTAL_REVENUE`: Calculates total recorded trip revenue.
+- `GET_AVERAGE_FARE`: Calculates the average taxi fare.
+- `GET_AVERAGE_DISTANCE`: Calculates the average trip distance.
+
+### Procedure Implemented
+
+- `GET_TOP_PICKUP_ZONES`: Retrieves the busiest pickup
+  locations and their trip counts using a SYS_REFCURSOR.
+
+The procedure validates its requested result limit and
+raises a meaningful application error for invalid values.
+
+### Analytics Test Results
+
+The package was tested against the 9,651 accepted taxi trips.
+
+| Metric | Result |
+|---|---:|
+| Accepted taxi trips | 9,651 |
+| Total recorded revenue | 257,551.79 |
+| Average fare | 18.09 |
+| Average trip distance | 2.98 miles |
+| Busiest pickup location | East Village |
+| East Village pickup trips | 533 |
+
+The top ten pickup locations were also successfully retrieved.
+
+The invalid result-limit test returned the expected
+ORA-20021 application error.
+
+Both the package specification and package body
+compiled successfully.
+
+![Analytics package compilation](screenshots/51_taxi_analytics_package_compilation.png)
+
+**Figure 43: Successful compilation of the taxi analytics package.**
+
+![Analytics package test results](screenshots/52_taxi_analytics_package_test_results.png)
+
+**Figure 44: Execution results of taxi analytics functions and busiest-location analysis.**
+
+### SQL Scripts
+
+- `sql/18_create_taxi_analytics_package.sql`
+- `sql/19_test_taxi_analytics_package.sql`
+
+These analytics operations will provide data for the
+website dashboard and its visualizations.
+
+## 13. Current Progress and Remaining Work
 
 | Completed and verified | Remaining implementation |
 | :--- | :--- |
@@ -458,18 +517,26 @@ The package provides the first reusable function and package implementation for 
 | Python exploration, location mapping, Parquet-to-CSV conversion, and record-count verification | Complete performance and data-quality testing on larger import batches |
 | Creation of 16 related tables and relational ER diagram | Implement at least three application roles with enforced PL/SQL permissions and inactive-user checks |
 | Verification of 16 primary keys, 20 foreign keys, 120 CHECK/NOT NULL constraints, and 7 unique constraints | Implement at least four distinct trigger-driven actions and audit tracking |
-| Population of 283 reference records | Build demand, peak-time, zone, fare, distance, and revenue analytics |
-| External table access to all 3,475,226 source trip records | Produce reports, charts, and at least three findings |
+| Population of 283 reference records | Expand analytics to include peak hours, daily demand trends, fare and revenue comparisons, and distance analysis by location |
+| External table access to all 3,475,226 source trip records | Produce analytical reports, interactive charts, and at least three findings |
 | Creation and verification of four identifier sequences | Implement and compare two demand-prediction methods |
-| Import and cleaning of 10,000 source records across two batches; staging imports use `BULK COLLECT` and `FORALL` | Add the read-only AI question-answering feature and build the selected website interface |
-| Implemented and tested PL/SQL validation and multi-reason rejection logging across two batches | Complete additional packages/functions, test all package procedures and custom exceptions, implement triggers, and finish other course requirements, final report, and demonstration |
+| Import and cleaning of 10,000 source records across two batches using `BULK COLLECT` and `FORALL` | Add the read-only AI question-answering feature and build the selected website interface |
+| Implemented and tested PL/SQL validation and multi-reason rejection logging across two batches | Complete additional security and reporting packages, further exception testing, and remaining course requirements |
 | Verified Batch 1 and Batch 2: 10,000 staged records, 9,651 accepted, 349 rejected, 364 rejection reasons, zero pending; both batches `COMPLETED` | Continue regular GitHub commits and complete submission documentation |
-| Verified repeat execution does not duplicate accepted trips or rejection logs |  |
-| Created and tested `PKG_TAXI_PROCESSING` with three functions and a batch-processing procedure; package and body are `VALID`, and eight function/exception tests passed | Implement additional analytics, security, and reporting packages and test all package procedures and custom exceptions |
+| Verified repeat execution does not duplicate accepted trips or rejection logs | Complete additional integration, performance, and security testing |
+| Created and tested `PKG_TAXI_PROCESSING` with three functions and a batch-processing procedure; both package specification and body are `VALID`, and eight function/exception tests passed | Test the remaining package operations and expand the use of custom exceptions |
+| Created and successfully compiled `PKG_TAXI_ANALYTICS` with four analytical functions and a procedure for retrieving the busiest pickup zones | Extend the analytics package to support time-based demand, location comparisons, and dashboard reporting |
+| Verified analytics results for 9,651 accepted trips: total recorded revenue of 257,551.79, average fare of 18.09, and average trip distance of 2.98 miles | Develop SQL views and visualizations that display analytical results on the website |
+| Successfully retrieved the ten busiest pickup locations, with East Village ranked first at 533 trips, and verified the custom error message for an invalid result limit | Integrate analytical procedures and functions with the website dashboard |
+| Implemented and tested seven reusable functions across two PL/SQL packages | Develop additional functions for forecasting, user security, and reporting |
 
-The project is **still under development**. Dataset preparation, database structure, reference data, external table access, two staging imports, and PL/SQL cleaning and rejection handling for 10,000 source records are complete and verified. The first processing package and its three functions have been implemented and tested, and the package specification and body are valid. Further packages and analytical functions, complete custom-exception testing, triggers, application security, analytics, predictions, AI question answering, the website interface, and final documentation remain to be implemented and tested.
+The project is **still under development**. Dataset preparation, database structure, reference data, external table access, two staging imports, and PL/SQL cleaning and rejection handling for 10,000 source records are complete and verified. A total of **9,651 accepted taxi trips** are available for analysis.
 
-## 13. Tools and Repository Organization
+Two PL/SQL packages have now been implemented and tested. `PKG_TAXI_PROCESSING` provides reusable validation functions and batch-processing operations, while `PKG_TAXI_ANALYTICS` provides calculations for total trips, recorded revenue, average fare, average trip distance, and busiest pickup locations. Both packages have compiled successfully, and their tested operations produced the expected results.
+
+The remaining development work includes additional analytical operations, custom-exception and integration testing, database triggers, audit history, role-based access control, demand forecasting, interactive dashboards and visualizations, read-only AI question answering, the selected website interface, and final project documentation and testing.
+
+## 14. Tools and Repository Organization
 
 I am using the following tools to develop and manage the project:
 
