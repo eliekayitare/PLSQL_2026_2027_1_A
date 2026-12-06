@@ -621,56 +621,286 @@ authentication and access control remain to be implemented.
 
 
 
-## 14. Current Progress and Remaining Work
+## 14. Database Triggers and Audit History
+
+Four database triggers were implemented and tested
+to automate important operations in the Taxi Fare
+and Passenger Demand Management System.
+
+These triggers support user security auditing,
+data consistency, automatic trip-duration calculations,
+and staging record processing.
+
+### 14.1 Account Status Audit Trigger
+
+**Trigger:** `TRG_AUDIT_ACCOUNT_STATUS`
+
+This trigger automatically records changes to user
+account statuses in the `AUDIT_LOG` table.
+
+It captures account activation and deactivation,
+including the previous status, new status, database
+username, affected record, and action timestamp.
+
+The trigger ignores updates where the account
+status remains unchanged.
+
+The trigger compiled successfully and passed five tests.
+
+![Account audit trigger compilation](screenshots/56_account_audit_trigger_compilation.png)
+
+**Figure 48: Successful compilation and verification of the account status audit trigger.**
+
+![Account audit trigger tests](screenshots/57_account_audit_trigger_tests.png)
+
+**Figure 49: Account activation and deactivation audit records verified during testing.**
+
+### 14.2 User Role Assignment Audit Trigger
+
+**Trigger:** `TRG_AUDIT_ROLE_ASSIGNMENT`
+
+This trigger tracks changes to application role
+assignments.
+
+It automatically records three important actions:
+
+- ROLE_ASSIGNED
+- ROLE_REVOKED
+- ROLE_REACTIVATED
+
+The audit records identify the affected user-role
+assignment, action type, previous status, new status,
+and database username.
+
+Repeating an already-active role assignment does not
+create an unnecessary audit record.
+
+The trigger compiled successfully and passed six tests.
+
+![Role audit trigger compilation](screenshots/58_role_audit_trigger_compilation.png)
+
+**Figure 50: Successful compilation and verification of the role assignment audit trigger.**
+
+![Role audit trigger tests](screenshots/59_role_audit_trigger_tests.png)
+
+**Figure 51: Verification of role assignment, revocation, reactivation, and automatic audit history.**
+
+### 14.3 Automatic Trip Duration Trigger
+
+**Trigger:** `TRG_SET_TRIP_DURATION`
+
+This trigger automatically calculates trip duration
+using pickup and drop-off timestamps.
+
+The result is stored in the
+`TRIP_DURATION_MINUTES` column of `TAXI_TRIPS`.
+
+The calculation considers days, hours, minutes,
+and seconds, converting the total duration into minutes.
+
+The trigger also rejects trips where the drop-off
+time is earlier than or equal to the pickup time.
+
+The trigger was tested using an existing accepted trip.
+All temporary changes were rolled back successfully.
+
+The trigger compiled successfully and passed eight tests.
+
+![Trip duration trigger compilation](screenshots/60_trip_duration_trigger_compilation.png)
+
+**Figure 52: Successful compilation of the automatic taxi trip duration trigger.**
+
+![Trip duration trigger tests](screenshots/61_trip_duration_trigger_tests.png)
+
+**Figure 53: Successful verification of duration calculations, invalid time rejection, and restoration of the original trip.**
+
+### 14.4 Automatic Staging Processing Timestamp Trigger
+
+**Trigger:** `TRG_SET_STAGING_PROCESSED_AT`
+
+This trigger automatically maintains the
+`PROCESSED_AT` timestamp in `STG_TAXI_TRIPS`.
+
+Its behavior depends on the processing status:
+
+| Processing Status | Automatic Action |
+|---|---|
+| PENDING | Clears the processing timestamp |
+| ACCEPTED | Records the processing timestamp |
+| REJECTED | Records the processing timestamp |
+| Repeated status | Preserves the existing timestamp |
+
+This ensures that processing timestamps are
+maintained consistently whenever staging records
+change their processing status.
+
+The trigger compiled successfully and passed
+seven tests.
+
+All temporary test records were rolled back.
+
+![Staging timestamp trigger compilation](screenshots/62_staging_timestamp_trigger_compilation.png)
+
+**Figure 54: Successful compilation and verification of the staging processing timestamp trigger.**
+
+![Staging timestamp trigger tests](screenshots/63_staging_timestamp_trigger_tests.png)
+
+**Figure 55: Verification of seven staging timestamp tests, temporary record cleanup, and unchanged dataset counts.**
+
+### 14.5 Trigger Testing Summary
+
+| Trigger | Tests Passed | Compilation |
+|---|---:|---|
+| TRG_AUDIT_ACCOUNT_STATUS | 5/5 | VALID |
+| TRG_AUDIT_ROLE_ASSIGNMENT | 6/6 | VALID |
+| TRG_SET_TRIP_DURATION | 8/8 | VALID |
+| TRG_SET_STAGING_PROCESSED_AT | 7/7 | VALID |
+| **Total** | **26/26** | **All VALID** |
+
+All four triggers compiled successfully and were
+verified as ENABLED.
+
+The tests confirmed that the automatic actions
+worked correctly without leaving temporary test data.
+
+After testing, the database still contained:
+
+- 10,000 processed staging records.
+- 9,651 accepted staging records.
+- 349 rejected staging records.
+- 9,651 accepted records in `TAXI_TRIPS`.
+
+### 14.6 Audit History Implementation
+
+The `AUDIT_LOG` table records account-status changes
+and role-assignment activities automatically.
+
+The `SEQ_AUDIT_LOG` sequence generates unique audit IDs.
+
+Audit records include the affected record, action
+type, database username, previous value, new value,
+and timestamp.
+
+The current implementation identifies the database
+connection responsible for each change.
+
+Authenticated application-user attribution and
+end-to-end audit testing remain part of the
+planned website security integration.
+
+### 14.7 SQL Scripts
+
+The implementation and testing scripts are:
+
+- `sql/23_create_account_audit_trigger.sql`
+- `sql/24_test_account_audit_trigger.sql`
+- `sql/25_create_role_assignment_audit_trigger.sql`
+- `sql/26_test_role_assignment_audit_trigger.sql`
+- `sql/27_create_trip_duration_trigger.sql`
+- `sql/28_test_trip_duration_trigger.sql`
+- `sql/29_create_staging_timestamp_trigger.sql`
+- `sql/30_test_staging_timestamp_trigger.sql`
+
+
+## 15. Current Progress and Remaining Work
 
 | Completed and verified | Remaining implementation |
 | :--- | :--- |
-| Approved project topic and selection of the January 2025 NYC TLC public dataset | Stage and clean additional records if required for the lecturer's final dataset-size expectation |
-| Python exploration, location mapping, Parquet-to-CSV conversion, and record-count verification | Complete additional performance and data-quality testing where necessary |
-| Creation of 16 related database tables and relational ER diagram | Review and finalize database integration with the website |
-| Verification of 16 primary keys, 20 foreign keys, 120 CHECK/NOT NULL constraints, and 7 unique constraints | Implement at least four distinct trigger-driven actions and audit history |
-| Population of 283 reference records | Extend analytical reporting and comparisons |
-| External table access to all 3,475,226 source trip records | Produce comprehensive reports, visualizations, and at least three analytical findings |
-| Creation and verification of four import and processing identifier sequences | Implement sequences and supporting objects required for remaining features |
-| Import and cleaning of 10,000 source records across two batches using `BULK COLLECT` and `FORALL` | Expand the dataset if additional valid records are required |
-| Implemented and tested PL/SQL validation and multi-reason rejection logging across two batches | Complete additional data-processing integration and exception testing |
-| Verified Batch 1 and Batch 2: 10,000 staged records, 9,651 accepted, 349 rejected, 364 rejection reasons, zero pending; both batches `COMPLETED` | Continue performance testing and validate reporting accuracy |
-| Verified repeat execution does not duplicate accepted trips or rejection logs | Complete further integration and reliability testing |
-| Created and tested `PKG_TAXI_PROCESSING` with three functions and a batch-processing procedure; package specification and body are `VALID`, and eight tests passed | Perform additional package integration and custom-exception tests |
+| Approved project topic and selected the January 2025 NYC TLC public dataset | Stage and clean additional records if required for the lecturer's final dataset-size expectation |
+| Completed Python exploration, taxi location mapping, Parquet-to-CSV conversion, and record-count verification | Perform additional performance and data-quality testing on larger datasets |
+| Created 16 related database tables and a relational ER diagram | Review and finalize database integration with the website |
+| Verified 16 primary keys, 20 foreign keys, 120 CHECK/NOT NULL constraints, and 7 unique constraints | Complete additional database integration and reliability testing |
+| Populated 283 reference records for taxi zones, vendors, rate codes, and payment types | Extend analytical reporting and comparisons |
+| Configured external table access to all 3,475,226 source taxi trip records | Produce comprehensive reports, interactive visualizations, and at least three analytical findings |
+| Created six sequences for import batches, staging records, rejection logs, taxi trips, application users, and audit records | Create additional supporting database objects where required |
+| Imported and processed 10,000 source records across two batches using `BULK COLLECT` and `FORALL` | Expand the dataset if additional valid records are required |
+| Implemented and tested PL/SQL data validation, cleaning, and multi-reason rejection logging | Complete additional data-processing integration and exception testing |
+| Verified Batch 1 and Batch 2: 10,000 processed records, 9,651 accepted, 349 rejected, 364 rejection reasons, zero pending; both batches `COMPLETED` | Continue performance testing and validate reporting accuracy |
+| Verified that repeated batch processing does not duplicate accepted trips or rejection logs | Complete further integration and reliability testing |
+| Created and tested `PKG_TAXI_PROCESSING` with three functions and a batch-processing procedure; both package components are `VALID`, and eight tests passed | Perform additional package integration and custom-exception tests |
 | Created and tested `PKG_TAXI_ANALYTICS` with four analytical functions and a procedure for retrieving the busiest pickup locations | Expand analytics to include peak hours, daily demand trends, fare comparisons, revenue analysis, and location-based summaries |
 | Verified analytics results for 9,651 accepted trips: total recorded revenue of 257,551.79, average fare of 18.09, and average trip distance of 2.98 miles | Develop SQL views and interactive visualizations for the website dashboard |
-| Retrieved the ten busiest pickup locations, with East Village ranked first at 533 trips, and verified the invalid result-limit error | Integrate analytical results with the website dashboard and reporting interface |
+| Retrieved the ten busiest pickup locations, with East Village ranked first at 533 trips, and verified the invalid result-limit exception | Integrate analytical results with the website dashboard and reporting interface |
 | Created and verified three application roles: `ADMINISTRATOR`, `OPERATOR`, and `ANALYST` | Integrate these roles with authenticated website sessions and protected operations |
-| Verified the structures and constraints of `USER_ACCOUNTS`, `ROLES`, `USER_ROLE_ASSIGNMENTS`, and `AUDIT_LOG` | Implement automatic auditing of important database activities |
-| Created `SEQ_USER_ACCOUNTS` to generate unique identifiers for application users | Create additional identifier sequences as required for auditing and other features |
-| Implemented and successfully compiled `PKG_USER_SECURITY`, including procedures for account creation, account activation/deactivation, role assignment, role revocation, and permission checking | Integrate security checks into protected business operations and website endpoints |
-| Implemented two security functions, `IS_USER_ACTIVE` and `HAS_ACTIVE_ROLE`, for account and role validation | Implement secure password hashing, authentication, and session management through the website backend |
-| Verified inactive-user restrictions, unauthorized-role denial, role revocation, and account deactivation through nine successful security tests | Perform end-to-end security testing with authenticated users and different role permissions |
-| Verified that both the `PKG_USER_SECURITY` specification and package body are `VALID`, with no compilation errors | Complete additional security integration and authorization testing |
-| Verified that temporary security test records were successfully rolled back, leaving zero temporary test users | Implement audit triggers and verify recorded user activities |
+| Verified the structures and constraints of `USER_ACCOUNTS`, `ROLES`, `USER_ROLE_ASSIGNMENTS`, and `AUDIT_LOG` | Complete integration of application-user identity with audit records |
+| Created `SEQ_USER_ACCOUNTS` to generate unique application-user identifiers | Implement secure password hashing, authentication, and session management through the website backend |
+| Implemented and successfully compiled `PKG_USER_SECURITY` for account creation, activation/deactivation, role assignment, role revocation, and permission checking | Integrate role-based security checks into protected business operations and website endpoints |
+| Implemented two security functions, `IS_USER_ACTIVE` and `HAS_ACTIVE_ROLE`, for user and role validation | Perform end-to-end security testing with authenticated users and different role permissions |
+| Verified inactive-user restrictions, unauthorized-role denial, role revocation, and account deactivation through nine successful security tests | Complete additional authorization and security integration testing |
+| Verified that both the `PKG_USER_SECURITY` specification and package body are `VALID`, with no compilation errors | Implement and verify secure backend access to Oracle |
+| Created `SEQ_AUDIT_LOG` to automatically generate unique audit record identifiers | Extend auditing where necessary for additional important business activities |
+| Implemented `TRG_AUDIT_ACCOUNT_STATUS` to record user account activation and deactivation automatically | Integrate authenticated application-user attribution into audit history |
+| Verified the account status audit trigger with five successful tests, including two audit records and prevention of unnecessary duplicate entries | Test committed audit records through the completed application |
+| Implemented `TRG_AUDIT_ROLE_ASSIGNMENT` to record role assignment, revocation, and reactivation | Complete end-to-end auditing of application permission changes |
+| Verified the role assignment audit trigger with six successful tests and three correctly generated audit records | Integrate role-change auditing with the website user-management interface |
+| Implemented `TRG_SET_TRIP_DURATION` to automatically calculate taxi trip duration and reject invalid pickup/drop-off time ranges | Verify integration with future taxi data imports and reporting operations |
+| Verified the trip duration trigger with eight successful tests, including automatic calculations, invalid-time rejection, and restoration of the original trip | Extend trip-duration analysis in reports and dashboard visualizations |
+| Implemented `TRG_SET_STAGING_PROCESSED_AT` to automatically maintain staging processing timestamps according to record status | Test the timestamp trigger during additional real import and cleaning operations |
+| Verified the staging timestamp trigger with seven successful tests, including status transitions, timestamp preservation, and temporary record cleanup | Complete additional staging and batch-processing integration testing |
+| Successfully compiled and enabled all four database triggers, with no compilation errors and 26 successful tests | Continue auditing, integration, and performance testing as the application expands |
+| Implemented automatic audit history for account-status and role-assignment changes using the existing `AUDIT_LOG` table | Complete application-level actor identification and audit-reporting functionality |
+| Confirmed that trigger tests did not leave permanent temporary records or alter the existing dataset totals | Validate database consistency during future system operations |
 | Implemented and tested nine reusable functions across three PL/SQL packages | Develop additional functions for forecasting, reporting, and advanced analytics |
 | Completed the initial database foundation for the planned website and interactive dashboard | Build the website, dashboard charts, demand visualizations, reports, and user-management pages |
-| Completed and documented the verified development milestones with SQL scripts and screenshots | Implement and compare two demand-prediction methods, add read-only AI question answering, and complete final documentation |
+| Completed and documented verified development milestones with SQL scripts and screenshots | Implement and compare two demand-prediction methods, add read-only AI question answering, and complete final documentation |
 | Regularly committed and pushed completed project milestones to the personal GitHub branch | Continue GitHub commits, complete full-system testing, prepare the final report, and demonstrate the completed application |
 
-The project is **still under development**. Dataset preparation, database design, reference data, external table configuration, and the PL/SQL import and cleaning workflow have been successfully implemented and verified. A total of **10,000 taxi records** have been processed across two batches, resulting in **9,651 accepted trips**, **349 rejected records**, and **364 recorded rejection reasons**.
+The project is **still under development**, but several important database implementation milestones have been successfully completed. Dataset preparation, database design, reference data population, external table configuration, data import, cleaning, validation, security management, and the required database triggers have been implemented and tested.
 
-Three PL/SQL packages have now been implemented and tested:
+A total of **10,000 taxi records** have been processed across two import batches, resulting in **9,651 accepted trips**, **349 rejected records**, and **364 recorded rejection reasons**. All processed staging records have a final status, and both import batches are marked `COMPLETED`. The accepted records are available for analytical processing.
+
+### PL/SQL Packages
+
+Three PL/SQL packages have been implemented and successfully tested:
 
 - `PKG_TAXI_PROCESSING` provides reusable validation functions, trip-duration calculations, and batch-processing operations.
-- `PKG_TAXI_ANALYTICS` provides calculations for total trips, recorded revenue, average fares, average trip distances, and busiest pickup locations.
+- `PKG_TAXI_ANALYTICS` provides calculations for total trips, recorded revenue, average fare, average trip distance, and busiest pickup locations.
 - `PKG_USER_SECURITY` provides account-management procedures, role assignment and revocation, account-status validation, and permission checking.
 
 Across these packages, **nine reusable functions** have been implemented. All three package specifications and bodies have compiled successfully. The processing package passed eight function and exception tests, the analytics package produced verified results, and the security package passed nine authorization tests.
 
-The system now has three defined application roles: **Administrator, Operator, and Analyst**. The security tests confirmed that inactive users are denied access, unauthorized roles are rejected, valid roles are recognized, and revoked permissions are no longer active. However, full website authentication and enforcement of these checks across existing business operations still need to be implemented.
+### User Security and Role-Based Access Control
 
-The remaining work includes **database triggers and audit history, additional analytical operations, advanced SQL reports, demand forecasting using two methods, interactive charts and dashboards, the website interface, secure authentication, read-only AI question answering, comprehensive system testing, and final project documentation**.
+The system now has three application roles: **Administrator, Operator, and Analyst**.
 
-The next development milestone will focus on implementing and testing the required **database triggers and audit mechanisms**, followed by continued integration of the system's security, analytics, and visualization features.
+The security tests confirmed that inactive users are denied access, unauthorized roles are rejected, active role assignments are recognized, and revoked permissions are no longer active.
+
+The current PL/SQL package provides the foundation for application security. However, secure website authentication, session management, and enforcement of these permissions across protected business operations still need to be implemented.
+
+### Database Triggers and Audit History
+
+Four database triggers have been implemented and verified:
+
+1. **`TRG_AUDIT_ACCOUNT_STATUS`** automatically records account activation and deactivation in the audit log.
+2. **`TRG_AUDIT_ROLE_ASSIGNMENT`** records user role assignments, revocations, and reactivations.
+3. **`TRG_SET_TRIP_DURATION`** automatically calculates taxi trip duration from pickup and drop-off timestamps and rejects invalid time ranges.
+4. **`TRG_SET_STAGING_PROCESSED_AT`** automatically maintains processing timestamps when staging records change status.
+
+All four triggers compiled successfully and are **ENABLED and VALID**. A total of **26 trigger tests passed**, covering automatic calculations, audit-record creation, status changes, exception handling, and data restoration.
+
+The `SEQ_AUDIT_LOG` sequence was created to generate unique audit identifiers. The two audit triggers successfully demonstrated automatic recording of security-related changes. Their tests used temporary records that were rolled back after verification.
+
+The auditing implementation currently records the database username and affected records. Linking audit activity to authenticated website users, and testing persistent audit history through the finished application, remain part of the integration work.
+
+After all trigger tests, the database still contained **9,651 accepted taxi trips**, with **9,651 accepted and 349 rejected staging records**. No permanent testing records were left behind.
+
+### Remaining Development Work
+
+The remaining work focuses on expanding the analytical capabilities and integrating the completed database functionality into a working application.
+
+The next development stage will include **peak-hour analysis, daily demand trends, location-based demand comparisons, fare and revenue reports, and additional SQL analytical views**.
+
+The project will then continue with **two demand-prediction methods and their comparison, interactive charts and dashboards, secure website authentication, a read-only AI question-answering feature, comprehensive system testing, and final project documentation**.
+
+### Next Development Milestone
+
+The next milestone is **Advanced Taxi Analytics and Reporting**.
+
+This stage will extend `PKG_TAXI_ANALYTICS` with time-based and location-based analytical operations. The results will later support the interactive dashboard, reporting interface, and demand-prediction features of the selected website.
 
 
-## 15. Tools and Repository Organization
+
+## 16. Tools and Repository Organization
 
 I am using the following tools to develop and manage the project:
 
