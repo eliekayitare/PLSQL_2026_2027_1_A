@@ -1,6 +1,6 @@
 import streamlit as st
 import time
-from test_argon2 import PasswordHasher
+from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from src.database.autentication import(verify_password)
 from src.database.register_repostory import(get_user_details)

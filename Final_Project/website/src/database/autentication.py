@@ -40,6 +40,7 @@ def verify_password(ph, email, password):
         if connection:
             connection.close()
 
+
 def require_login():
     if not st.session_state.get("logged_in", False):
         st.warning("Please log in first.")
