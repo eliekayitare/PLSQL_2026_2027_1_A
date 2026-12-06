@@ -49,11 +49,13 @@ def get_severity_summary():
                 "total_collisions": row[1]
             })
 
-        cursor.close()
+        
 
         return severity_data
 
     finally:
+        if cursor:
+            cursor.close()
         if connection:
             connection.close()
 
@@ -82,12 +84,13 @@ def get_hotspots():
         cursor.execute(query)
         columns = [column[0].lower() for column in cursor.description]
         results = [dict(zip(columns, row)) for row in cursor.fetchall()]
-        cursor.close()
-        connection.close()
+        
         return results
     except oracledb.Error as e:
             return f"{e}"
     finally:
+        if cursor:
+            cursor.close()
         if connection:
             connection.close()
 
@@ -107,11 +110,13 @@ def get_collision_summary():
         cursor.execute(query)
         columns =[column[0].lower() for column in cursor.description]
         results =[dict(zip(columns, row)) for row in cursor.fetchall()]
-        cursor.close()
+
         return results
     except oracledb.Error as e:
         return f"{e}"
     finally:
+        if cursor:
+            cursor.close()
         if connection:
             connection.close()
         

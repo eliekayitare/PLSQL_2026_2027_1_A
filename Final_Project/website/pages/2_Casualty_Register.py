@@ -4,6 +4,12 @@ from src.database.register_repostory import(get_pedestrian_location,
                                             registerCasualty
                                             )
 from src.database.autentication import require_login
+from src.database.context_repository import (
+    set_user_context,
+    clear_user_context
+)
+from src.database.oracle import get_registration_connection
+
 import time
 
 st.set_page_config(page_title="Casualty Registration", page_icon="🚦", layout="wide")
@@ -113,10 +119,22 @@ if submitted:
             st.warning("Please fill in all required fields.")
         else:
             user_id=st.session_state.get("user_id")
-            feedback=registerCasualty(user_id,collision_idx,casualty_ref,vehicle_ref,casualty_class,severity,sex,age,ped_loc,ped_movement,road_work)
-            if "saved successful" in feedback:
-                st.success(feedback)
-            else:
-                st.warning(feedback)
-    
+            user_name=st.session_state.get("user_name")
+            connection=get_registration_connection()
+            try:
+                context_message=set_user_context(connection, st.session_state["user_id"])
+
+                if context_message == "User context established successfully.":
+
+                    feedback=registerCasualty(connection,user_id,collision_idx,casualty_ref,vehicle_ref,casualty_class,severity,sex,age,ped_loc,ped_movement,road_work)
+                    if "saved successful" in feedback:
+                        st.success(feedback)
+                    else:
+                        st.warning(feedback)
+            finally:
+                try:
+                    clear_user_context(connection)
+                finally:
+                    connection.close()
+
         

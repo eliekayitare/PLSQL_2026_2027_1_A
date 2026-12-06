@@ -5,7 +5,6 @@ from argon2.exceptions import VerificationError
 from src.database.autentication import(verify_password)
 from src.database.register_repostory import(get_user_details)
 
-
 st.set_page_config(page_title="Login", page_icon="🚦", layout="centered")
 st.header("RSHMS")
 left, right = st.columns([2,1])
@@ -36,7 +35,6 @@ if submitted:
             st.session_state["user_role"]=user_details[2]
             st.session_state["user_status"]=user_details[3]
             st.session_state["logged_in"]=True
-            
             if st.session_state.get("user_role") =="ADMIN":
                 with right:
                     st.success(f"Welcome {st.session_state['user_name']}")

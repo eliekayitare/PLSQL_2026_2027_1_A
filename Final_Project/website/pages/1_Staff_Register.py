@@ -2,12 +2,20 @@ import streamlit as st
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from src.database.register_repostory import (staff_register)
+from src.database.context_repository import (
+    set_user_context,
+    clear_user_context
+)
+from src.database.oracle import get_registration_connection
+
 from src.database.autentication  import require_login
 import time
+
 
 st.set_page_config(page_title="Staff Registration", page_icon="🚦", layout="centered")
 
 require_login()
+
 
 left, right = st.columns([3, 1.5])
 
@@ -55,12 +63,28 @@ if submitted:
             ph = PasswordHasher()
             hashed_p = ph.hash(password)
             user_id = st.session_state.user_id
-            feedback = staff_register(user_id,name,email,hashed_p,role)
-            if "saved" in feedback.lower():
-                
-                st.success(feedback)
-            else:
-                st.warning(feedback)
+            user_name= st.session_state["user_name"]
+            connection = get_registration_connection()
+            try:
+                context_message = set_user_context(connection, user_id)
+
+                if context_message == "User context established successfully.":
+                    feedback = staff_register(
+                        connection, user_id, name, email, hashed_p, role
+                    )
+
+                    if "saved" in feedback.lower():
+                        st.success(feedback)
+                    else:
+                        st.warning(feedback)
+                else:
+                    st.error(context_message)
+
+            finally:
+                try:
+                    clear_user_context(connection)
+                finally:
+                    connection.close()
 
 
 

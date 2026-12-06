@@ -13,7 +13,6 @@ CREATE OR REPLACE PACKAGE PKG_REGISTRATION AS
         p_role IN VARCHAR2,
         p_message OUT VARCHAR2
     );
-
     --
 
     --Register a new casualty
@@ -59,6 +58,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_REGISTRATION AS
 -- Registers a new staff member after verifying administrator access.
     PROCEDURE PR_REGISTER_STAFF(
         p_admin_id IN NUMBER,
+        
         p_name IN VARCHAR2,
         p_email IN VARCHAR2,
         p_password IN VARCHAR2,
@@ -71,7 +71,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_REGISTRATION AS
         v_message := PKG_USER_MANAGEMENT.FN_IS_ACTIVE_ADMIN(p_admin_id);
 
         IF v_message = 'OK' THEN
-
+            
             INSERT INTO users(full_name, email, password, role)
             VALUES(p_name, p_email, p_password, p_role);
 
@@ -91,6 +91,7 @@ CREATE OR REPLACE PACKAGE BODY PKG_REGISTRATION AS
         V_MESSAGE VARCHAR(200);
         BEGIN
         V_MESSAGE :=PKG_USER_MANAGEMENT.FN_IS_ACTIVE_ANALYST(P_ID);
+        
         IF V_MESSAGE = 'OK' THEN
             SELECT COUNT(*) INTO V_COUNT FROM COLLISIONS WHERE COLLISION_INDEX = P_COLLISION_INDEX;
 
@@ -154,9 +155,11 @@ CREATE OR REPLACE PACKAGE BODY PKG_REGISTRATION AS
        
     ) AS
         V_MESSAGE VARCHAR2(250);
-    BEGIN 
+    BEGIN
+         
         V_MESSAGE :=FN_CHECK_CASUALTY(P_ID,P_COLLISION_INDEX,P_CASUALTY_REF,P_VEHICLE_REF);
         IF V_MESSAGE = 'OK' THEN
+           
             INSERT INTO CASUALTIES VALUES(
                 P_COLLISION_INDEX,
                 P_CASUALTY_REF ,
