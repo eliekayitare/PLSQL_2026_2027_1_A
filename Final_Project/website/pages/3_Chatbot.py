@@ -14,7 +14,7 @@ def main():
     )
     
     try:
-        st.title("🚦 RSHMS AI Assistant")
+        st.subheader("🚦 RSHMS AI Assistant")
         st.divider()
         if "messages" not in st.session_state:
             st.session_state.messages = []

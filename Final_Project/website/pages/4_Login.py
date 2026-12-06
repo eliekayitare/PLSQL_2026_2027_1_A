@@ -37,7 +37,6 @@ if submitted:
             st.session_state["user_status"]=user_details[3]
             st.session_state["logged_in"]=True
             
-            st.balloons()
             if st.session_state.get("user_role") =="ADMIN":
                 with right:
                     st.success(f"Welcome {st.session_state['user_name']}")
@@ -49,6 +48,12 @@ if submitted:
                     st.success(f"Welcome {st.session_state['user_name']}")
                 time.sleep(1.5)
                 st.switch_page("pages/2_Casualty_Register.py")
+            else:
+                with right:
+                    st.success(f"Welcome {st.session_state['user_name']}")
+                    time.sleep(1.5)
+                    st.switch_page("0_Home.py")
+
 
         else:
             with right:
