@@ -1,19 +1,9 @@
--- =====================================================================
--- 05_report_pkg.sql  (Phase 4)
--- =====================================================================
 set serveroutput on size unlimited
 
--- =====================================================================
 -- PACKAGE : report_pkg
--- Purpose : read-only reporting for the registrar: tuition amounts,
---           a student transcript and a course report with seats left
---           and grade distribution. Changes no data.
--- Public  : tuition_for_student(p_student_id) RETURN NUMBER
---           tuition_for_credits(p_credits)    RETURN NUMBER
---           student_transcript(p_student_id)
---           course_report(p_department DEFAULT NULL)
+-- Purpose : tuition amounts, student transcripts and course reports (read only)
+-- Public  : tuition_for_student, tuition_for_credits, student_transcript, course_report
 -- Author  : Benitha Uwituze Rutagengwa | ID: 20253SEN054
--- =====================================================================
 create or replace package report_pkg is
 
   function tuition_for_student (p_student_id in number) return number;
@@ -29,25 +19,17 @@ end report_pkg;
 
 create or replace package body report_pkg is
 
-  -- -------------------------------------------------------------------
-  -- tuition_for_credits
-  -- Purpose : tuition for a number of credits
-  -- Params  : p_credits IN NUMBER
-  -- Returns : p_credits x tuition rate (NULL credits count as 0)
-  -- Rules   : R10
-  -- -------------------------------------------------------------------
+  -- Purpose: tuition for a number of credits
+  -- Params : p_credits
+  -- Rules  : R10
   function tuition_for_credits (p_credits in number) return number is
   begin
     return nvl(p_credits, 0) * reg_constants_pkg.c_tuition_per_credit;
   end tuition_for_credits;
 
-  -- -------------------------------------------------------------------
-  -- tuition_for_student
-  -- Purpose : tuition for one student over their Active enrollments
-  -- Params  : p_student_id IN NUMBER
-  -- Returns : tuition in RWF (0 when there is no Active enrollment)
-  -- Rules   : R10 (calls tuition_for_credits for the rate)
-  -- -------------------------------------------------------------------
+  -- Purpose: tuition for a student's Active courses (uses tuition_for_credits)
+  -- Params : p_student_id
+  -- Rules  : R10
   function tuition_for_student (p_student_id in number) return number is
     v_credits number;
   begin
@@ -61,14 +43,9 @@ create or replace package body report_pkg is
     return tuition_for_credits(v_credits);
   end tuition_for_student;
 
-  -- -------------------------------------------------------------------
-  -- student_transcript
-  -- Purpose : prints one line per course for a student, then GPA,
-  --           Active credits and tuition
-  -- Params  : p_student_id IN NUMBER
-  -- Rules   : R6 (grade from score), R10 (tuition, formatted with
-  --           reg_util_pkg.format_rwf)
-  -- -------------------------------------------------------------------
+  -- Purpose: prints each course of the student, then GPA, credits and tuition
+  -- Params : p_student_id
+  -- Rules  : R6, R10
   procedure student_transcript (p_student_id in number) is
     v_gpa     students.gpa%type;
     v_credits number := 0;
@@ -120,17 +97,9 @@ create or replace package body report_pkg is
                          || reg_util_pkg.format_rwf(tuition_for_credits(v_credits)));
   end student_transcript;
 
-  -- -------------------------------------------------------------------
-  -- course_report
-  -- Purpose : for each course of a department (all departments when
-  --           NULL) prints seats left and the grade distribution
-  -- Params  : p_department IN VARCHAR2 DEFAULT NULL
-  -- Rules   : R3 (seats via reg_util_pkg.seats_left),
-  --           R6 (grades via reg_util_pkg.letter_grade)
-  -- Note    : explicit outer cursor (OPEN/FETCH/CLOSE) and an inner
-  --           cursor with a parameter. Counts every enrollment, like
-  --           the Phase 0 grade distribution query.
-  -- -------------------------------------------------------------------
+  -- Purpose: prints seats left and grade counts for each course of a department (all if NULL)
+  -- Params : p_department
+  -- Rules  : R3, R6
   procedure course_report (p_department in varchar2 default null) is
     cursor c_courses is
       select course_id, course_code, course_name, department
@@ -171,7 +140,7 @@ create or replace package body report_pkg is
           when reg_constants_pkg.c_grade_c then v_c := v_c + 1;
           when reg_constants_pkg.c_grade_d then v_d := v_d + 1;
           when reg_constants_pkg.c_grade_f then v_f := v_f + 1;
-          else v_ungraded := v_ungraded + 1;   -- NULL score
+          else v_ungraded := v_ungraded + 1;
         end case;
       end loop;
 
@@ -200,10 +169,6 @@ end report_pkg;
 
 show errors package body report_pkg
 
--- ---------------------------------------------------------------------
--- 4.1 tuition_for_student in a SELECT, side by side with the
---     Phase 0 baseline calculation (difference must be 0)
--- ---------------------------------------------------------------------
 select s.student_id,
        reg_util_pkg.student_name(s.student_id)            as full_name,
        report_pkg.tuition_for_student(s.student_id)       as pkg_tuition,
@@ -223,9 +188,6 @@ select s.student_id,
  where s.student_id between 1001 and 1010
  order by s.student_id;
 
--- ---------------------------------------------------------------------
--- 4.2 transcripts (one with grades, one unknown ID)
--- ---------------------------------------------------------------------
 begin
   report_pkg.student_transcript(1001);
   report_pkg.student_transcript(1010);
@@ -233,10 +195,6 @@ begin
 end;
 /
 
--- ---------------------------------------------------------------------
--- 4.3 course report: Computer Science (compare with Phase 0), named
---     notation, and the default (all departments)
--- ---------------------------------------------------------------------
 begin
   report_pkg.course_report('Computer Science');
   report_pkg.course_report(p_department => 'English');

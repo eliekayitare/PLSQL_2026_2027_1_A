@@ -1,22 +1,10 @@
--- =====================================================================
--- 04_registrar_pkg.sql  (Phase 3)
--- =====================================================================
 set serveroutput on size unlimited
 
--- =====================================================================
 -- PACKAGE : registrar_pkg
--- Purpose : the registrar's write operations: enrolling students,
---           recording scores and recalculating GPAs, with logging and
---           a per-session activity summary. No COMMIT or ROLLBACK
---           inside (R9): the caller decides.
--- Public  : enroll_student(p_student_id, p_course_id, p_message)
---           enroll_student(p_student_id, p_course_code, p_message)
---           record_score(p_enrollment_id, p_score, p_message)
---           recalculate_gpa(p_student_id, p_old_gpa, p_new_gpa)
---           print_session_summary
---           reset_session
+-- Purpose : enrolls students, records scores and updates GPAs, with a session summary
+-- Public  : enroll_student (2 versions), record_score, recalculate_gpa,
+--           print_session_summary, reset_session
 -- Author  : Benitha Uwituze Rutagengwa | ID: 20253SEN054
--- =====================================================================
 create or replace package registrar_pkg is
 
   procedure enroll_student (p_student_id in  number,
@@ -44,23 +32,17 @@ end registrar_pkg;
 
 create or replace package body registrar_pkg is
 
-  -- -------------------------------------------------------------------
-  -- Private session state (lives for the whole database session)
-  -- -------------------------------------------------------------------
-  g_session_start   timestamp;                 -- set in the initialization section
-  g_semester        courses.semester%type;     -- current semester, used in messages
-  g_enrolled        pls_integer := 0;          -- successful enrollments
-  g_enroll_rejected pls_integer := 0;          -- rejected enrollments
-  g_scores_saved    pls_integer := 0;          -- scores saved
-  g_scores_rejected pls_integer := 0;          -- scores rejected
-  g_gpa_updates     pls_integer := 0;          -- GPAs that actually changed
+  g_session_start   timestamp;
+  g_semester        courses.semester%type;
+  g_enrolled        pls_integer := 0;
+  g_enroll_rejected pls_integer := 0;
+  g_scores_saved    pls_integer := 0;
+  g_scores_rejected pls_integer := 0;
+  g_gpa_updates     pls_integer := 0;
 
-  -- -------------------------------------------------------------------
-  -- log_action (private)
-  -- Purpose : writes one row to REGISTRAR_LOG
-  -- Params  : p_action IN, p_student_id IN, p_course_id IN, p_details IN
-  -- Rules   : R8 (log every action), R9 (no COMMIT)
-  -- -------------------------------------------------------------------
+  -- Purpose: saves one row in REGISTRAR_LOG (private)
+  -- Params : p_action, p_student_id, p_course_id, p_details
+  -- Rules  : R8, R9
   procedure log_action (p_action     in registrar_log.action%type,
                         p_student_id in registrar_log.student_id%type,
                         p_course_id  in registrar_log.course_id%type,
@@ -71,17 +53,9 @@ create or replace package body registrar_pkg is
             substr(p_details, 1, 400));
   end log_action;
 
-  -- -------------------------------------------------------------------
-  -- can_enroll (private)
-  -- Purpose : decides whether a student may enroll in a course
-  -- Params  : p_student_id IN NUMBER, p_course_id IN NUMBER
-  -- Returns : 'OK' or the first failing rule, checked in this order:
-  --           STUDENT NOT FOUND, STUDENT NOT ACTIVE, COURSE NOT FOUND,
-  --           ALREADY ENROLLED, COURSE FULL, GPA TOO LOW
-  -- Rules   : R1 (student exists and is Active), R2 (not enrolled twice),
-  --           R3 (seats left, via reg_util_pkg.seats_left),
-  --           R4 (GPA >= 3.0 for 500-level courses)
-  -- -------------------------------------------------------------------
+  -- Purpose: returns 'OK' or the first reason the student cannot enroll (private)
+  -- Params : p_student_id, p_course_id
+  -- Rules  : R1, R2, R3, R4
   function can_enroll (p_student_id in number,
                        p_course_id  in number) return varchar2 is
     v_status  students.status%type;
@@ -127,7 +101,6 @@ create or replace package body registrar_pkg is
       return reg_constants_pkg.c_err_course_full;
     end if;
 
-    -- the level is the first digit of the course number (CS501 -> 5)
     if to_number(substr(regexp_substr(v_code, '[0-9]+'), 1, 1))
          = reg_constants_pkg.c_restricted_level
        and (v_gpa is null or v_gpa < reg_constants_pkg.c_min_gpa_500) then
@@ -137,15 +110,9 @@ create or replace package body registrar_pkg is
     return reg_constants_pkg.c_ok;
   end can_enroll;
 
-  -- -------------------------------------------------------------------
-  -- enroll_student (by course ID)
-  -- Purpose : enrolls the student if can_enroll says OK, otherwise
-  --           rejects; logs either way and updates the counters
-  -- Params  : p_student_id IN, p_course_id IN, p_message OUT
-  --           'Enrolled: [name] in [code] ([semester])' or
-  --           'Rejected: [reason]'
-  -- Rules   : R1-R4 (through can_enroll), R8, R9
-  -- -------------------------------------------------------------------
+  -- Purpose: enrolls the student if allowed, otherwise rejects; logs and counts both
+  -- Params : p_student_id, p_course_id, p_message (OUT)
+  -- Rules  : R1-R4, R8, R9
   procedure enroll_student (p_student_id in  number,
                             p_course_id  in  number,
                             p_message    out varchar2) is
@@ -181,13 +148,9 @@ create or replace package body registrar_pkg is
     end if;
   end enroll_student;
 
-  -- -------------------------------------------------------------------
-  -- enroll_student (by course code)
-  -- Purpose : finds the course_id for the code, then calls the ID
-  --           version, so the enrollment logic exists only once
-  -- Params  : p_student_id IN, p_course_code IN, p_message OUT
-  -- Rules   : R1-R4 (through the ID version), R8, R9
-  -- -------------------------------------------------------------------
+  -- Purpose: finds the course ID from the code, then calls the ID version
+  -- Params : p_student_id, p_course_code, p_message (OUT)
+  -- Rules  : R1-R4, R8, R9
   procedure enroll_student (p_student_id  in  number,
                             p_course_code in  varchar2,
                             p_message     out varchar2) is
@@ -207,13 +170,9 @@ create or replace package body registrar_pkg is
       p_message := 'Rejected: ' || reg_constants_pkg.c_err_course_not_found;
   end enroll_student;
 
-  -- -------------------------------------------------------------------
-  -- record_score
-  -- Purpose : checks the range, rounds the score, saves score and grade
-  -- Params  : p_enrollment_id IN, p_score IN, p_message OUT
-  --           'Score saved: 87.5 (B)' or 'Rejected: [reason]'
-  -- Rules   : R5 (0-100, round to 0.5), R6 (grade), R8, R9
-  -- -------------------------------------------------------------------
+  -- Purpose: checks the score is 0-100, rounds it, saves score and grade
+  -- Params : p_enrollment_id, p_score, p_message (OUT)
+  -- Rules  : R5, R6, R8, R9
   procedure record_score (p_enrollment_id in  number,
                           p_score         in  number,
                           p_message       out varchar2) is
@@ -223,7 +182,6 @@ create or replace package body registrar_pkg is
     v_student enrollments.student_id%type;
     v_course  enrollments.course_id%type;
   begin
-    -- read the current row for the log (stays NULL if the ID is missing)
     begin
       select student_id, course_id, score
         into v_student, v_course, v_old
@@ -269,16 +227,9 @@ create or replace package body registrar_pkg is
     end if;
   end record_score;
 
-  -- -------------------------------------------------------------------
-  -- recalculate_gpa
-  -- Purpose : recalculates a student's GPA from the graded scores;
-  --           updates and logs only when it changes
-  -- Params  : p_student_id IN, p_old_gpa OUT, p_new_gpa OUT
-  --           (both NULL if the student does not exist; new = old when
-  --            nothing is graded yet)
-  -- Rules   : R7 (avg / 25, capped at 4.00, only with >= 1 graded
-  --           course), R8, R9
-  -- -------------------------------------------------------------------
+  -- Purpose: recalculates the GPA from graded scores (only if at least one is graded)
+  -- Params : p_student_id, p_old_gpa (OUT), p_new_gpa (OUT)
+  -- Rules  : R7, R8, R9
   procedure recalculate_gpa (p_student_id in  number,
                              p_old_gpa    out number,
                              p_new_gpa    out number) is
@@ -296,7 +247,7 @@ create or replace package body registrar_pkg is
      where student_id = p_student_id;
 
     if v_graded = 0 then
-      p_new_gpa := p_old_gpa;   -- R7: nothing graded, keep the GPA
+      p_new_gpa := p_old_gpa;
       return;
     end if;
 
@@ -320,12 +271,9 @@ create or replace package body registrar_pkg is
       p_new_gpa := null;
   end recalculate_gpa;
 
-  -- -------------------------------------------------------------------
-  -- print_session_summary
-  -- Purpose : prints the session start time and the five counters
-  -- Params  : none
-  -- Rules   : none (reads session state only)
-  -- -------------------------------------------------------------------
+  -- Purpose: prints the session start time and the five counters
+  -- Params : none
+  -- Rules  : none
   procedure print_session_summary is
   begin
     dbms_output.put_line('--- registrar_pkg session summary ---');
@@ -338,12 +286,9 @@ create or replace package body registrar_pkg is
     dbms_output.put_line('GPAs updated          : ' || g_gpa_updates);
   end print_session_summary;
 
-  -- -------------------------------------------------------------------
-  -- reset_session
-  -- Purpose : sets all five counters back to zero
-  -- Params  : none
-  -- Rules   : none (the start time is kept)
-  -- -------------------------------------------------------------------
+  -- Purpose: sets the five counters back to zero
+  -- Params : none
+  -- Rules  : none
   procedure reset_session is
   begin
     g_enrolled        := 0;
@@ -353,13 +298,6 @@ create or replace package body registrar_pkg is
     g_gpa_updates     := 0;
   end reset_session;
 
--- ---------------------------------------------------------------------
--- Initialization section: runs once per session, the first time
--- anything in the package is referenced.
---   1. records the start time with SYSTIMESTAMP
---   2. reads the current semester (the one most courses are in)
---   3. prints the load message
--- ---------------------------------------------------------------------
 begin
   g_session_start := systimestamp;
 
@@ -383,10 +321,6 @@ end registrar_pkg;
 
 show errors package body registrar_pkg
 
--- ---------------------------------------------------------------------
--- Quick check (rolled back): first call prints the load message,
--- second call in the same session does not.
--- ---------------------------------------------------------------------
 declare
   v_msg varchar2(200);
 begin

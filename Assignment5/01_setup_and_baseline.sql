@@ -1,18 +1,5 @@
--- =====================================================================
--- 01_setup_and_baseline.sql  (Phase 0)
--- Purpose : make sure REGISTRAR_LOG and REGISTRAR_LOG_SEQ exist, then
---           run the three baseline queries that the packages are
---           checked against later (tuition, CS grade distribution,
---           current standalone objects).
--- Author  : Benitha Uwituze Rutagengwa | ID: 20253SEN054
--- Note    : this script works on a fresh database and on one that
---           already has the log table from Assignment 4.
--- =====================================================================
 set serveroutput on size unlimited
 
--- ---------------------------------------------------------------------
--- 0.1 Log table and sequence (create only when missing)
--- ---------------------------------------------------------------------
 declare
   v_count number;
 begin
@@ -54,18 +41,11 @@ begin
 end;
 /
 
--- confirm the table and its columns
 select column_name, data_type, data_length, nullable, data_default
   from user_tab_columns
  where table_name = 'REGISTRAR_LOG'
  order by column_id;
 
--- ---------------------------------------------------------------------
--- 0.2 Baseline 1: tuition for students 1001 to 1010
---     Active enrollments only, credits x 150,000 (R10).
---     The status filter sits in the ON clause so students with no
---     Active enrollment still appear, with 0.
--- ---------------------------------------------------------------------
 select s.student_id,
        s.first_name || ' ' || s.last_name        as full_name,
        count(e.enrollment_id)                    as active_enrollments,
@@ -81,11 +61,6 @@ select s.student_id,
  group by s.student_id, s.first_name, s.last_name
  order by s.student_id;
 
--- ---------------------------------------------------------------------
--- 0.3 Baseline 2: grade distribution for every Computer Science course
---     The grade comes from the score with CASE (R6), not from the
---     stored grade column. Courses with no enrollments still show 0s.
--- ---------------------------------------------------------------------
 select c.course_code,
        count(case when e.score >= 90                    then 1 end) as a_count,
        count(case when e.score >= 80 and e.score < 90   then 1 end) as b_count,
@@ -101,9 +76,6 @@ select c.course_code,
  group by c.course_code
  order by c.course_code;
 
--- ---------------------------------------------------------------------
--- 0.4 Baseline 3: every standalone FUNCTION and PROCEDURE right now
--- ---------------------------------------------------------------------
 select object_name, object_type, status, last_ddl_time
   from user_objects
  where object_type in ('FUNCTION', 'PROCEDURE')

@@ -1,43 +1,19 @@
--- =====================================================================
--- 03_reg_util_pkg.sql  (Phase 2)
--- =====================================================================
 set serveroutput on size unlimited
 
--- =====================================================================
 -- PACKAGE : reg_util_pkg
--- Purpose : small read-only helper functions shared by registrar_pkg
---           and report_pkg. Every parameter is IN and no function
---           changes data, so all of them can be called inside SELECT.
--- Public  : letter_grade(p_score)
---           round_score(p_score)
---           student_name(p_student_id)
---           student_name(p_first_name, p_last_name)
---           seats_left(p_course_id)
---           seats_left(p_course_code)
---           format_rwf(p_amount)
+-- Purpose : small helper functions; they only read data, so they work in SELECT
+-- Public  : letter_grade, round_score, student_name (2 versions),
+--           seats_left (2 versions), format_rwf
 -- Author  : Benitha Uwituze Rutagengwa | ID: 20253SEN054
 --
--- How Oracle picks the right overloaded version:
---   When a call is compiled, Oracle looks at every subprogram with
---   that name in the package and compares the actual arguments with
---   each formal parameter list: first the number of arguments, then
---   their datatype family, (and with named notation, the parameter
---   names). The one version that matches is chosen at compile time.
---     student_name(1001)            -> one argument   -> ID version
---     student_name('ann', 'lee')    -> two arguments  -> name version
---     seats_left(103)               -> NUMBER family  -> ID version
---     seats_left('CS202')           -> CHAR family    -> code version
---
--- Why two versions that both take one NUMBER would not work:
---   Oracle can only tell overloads apart by the number, order or
---   datatype family of their parameters. Two functions such as
---   seats_left(p_course_id NUMBER) and seats_left(p_max NUMBER) look
---   the same to the compiler (NUMBER, INTEGER and PLS_INTEGER are all
---   the same family, and the return type does not count). The spec
---   itself may compile, but every call like seats_left(103) fails
---   with PLS-00307 "too many declarations of 'SEATS_LEFT' match this
---   call", because Oracle cannot decide which one is meant.
--- =====================================================================
+-- Overloading: Oracle picks the version by looking at the call:
+-- how many values are passed and what type they are.
+--   student_name(1001)        one number  -> ID version
+--   student_name('Ann','Lee') two texts   -> name version
+--   seats_left(103)           a number    -> ID version
+--   seats_left('CS202')       a text      -> code version
+-- Two versions that both take one NUMBER look the same to Oracle,
+-- so it cannot choose between them and the call fails (PLS-00307).
 create or replace package reg_util_pkg is
 
   function letter_grade (p_score in number) return varchar2;
@@ -60,13 +36,9 @@ end reg_util_pkg;
 
 create or replace package body reg_util_pkg is
 
-  -- -------------------------------------------------------------------
-  -- letter_grade
-  -- Purpose : converts a score to its letter grade
-  -- Params  : p_score IN NUMBER
-  -- Returns : 'A' to 'F', or NULL when p_score is NULL
-  -- Rules   : R6
-  -- -------------------------------------------------------------------
+  -- Purpose: turns a score into a letter grade (NULL score gives NULL)
+  -- Params : p_score
+  -- Rules  : R6
   function letter_grade (p_score in number) return varchar2 is
   begin
     return case
@@ -79,26 +51,18 @@ create or replace package body reg_util_pkg is
            end;
   end letter_grade;
 
-  -- -------------------------------------------------------------------
-  -- round_score
-  -- Purpose : rounds a score to the nearest step (0.5)
-  -- Params  : p_score IN NUMBER
-  -- Returns : the rounded score, NULL when p_score is NULL
-  -- Rules   : R5
-  -- -------------------------------------------------------------------
+  -- Purpose: rounds a score to the nearest 0.5
+  -- Params : p_score
+  -- Rules  : R5
   function round_score (p_score in number) return number is
   begin
     return round(p_score / reg_constants_pkg.c_round_step)
            * reg_constants_pkg.c_round_step;
   end round_score;
 
-  -- -------------------------------------------------------------------
-  -- student_name (by ID)
-  -- Purpose : looks up a student and returns the formatted full name
-  -- Params  : p_student_id IN NUMBER
-  -- Returns : 'First Last', or 'Unknown student' if the ID is missing
-  -- Rules   : none (reuses the name version for the formatting)
-  -- -------------------------------------------------------------------
+  -- Purpose: returns the student's full name, or 'Unknown student'
+  -- Params : p_student_id
+  -- Rules  : none
   function student_name (p_student_id in number) return varchar2 is
     v_first students.first_name%type;
     v_last  students.last_name%type;
@@ -114,27 +78,18 @@ create or replace package body reg_util_pkg is
       return reg_constants_pkg.c_unknown_student;
   end student_name;
 
-  -- -------------------------------------------------------------------
-  -- student_name (by first and last name)
-  -- Purpose : trims both names and puts them in proper case
-  -- Params  : p_first_name IN VARCHAR2, p_last_name IN VARCHAR2
-  -- Returns : 'First Last'
-  -- Rules   : none
-  -- -------------------------------------------------------------------
+  -- Purpose: trims the names and puts them in proper case
+  -- Params : p_first_name, p_last_name
+  -- Rules  : none
   function student_name (p_first_name in varchar2,
                          p_last_name  in varchar2) return varchar2 is
   begin
     return trim(initcap(trim(p_first_name)) || ' ' || initcap(trim(p_last_name)));
   end student_name;
 
-  -- -------------------------------------------------------------------
-  -- seats_left (by course ID)
-  -- Purpose : free seats in a course
-  -- Params  : p_course_id IN NUMBER
-  -- Returns : max_students minus Active enrollments,
-  --           NULL if the course does not exist
-  -- Rules   : R3
-  -- -------------------------------------------------------------------
+  -- Purpose: free seats in a course (NULL if the course does not exist)
+  -- Params : p_course_id
+  -- Rules  : R3
   function seats_left (p_course_id in number) return number is
     v_max    courses.max_students%type;
     v_active number;
@@ -156,14 +111,9 @@ create or replace package body reg_util_pkg is
       return null;
   end seats_left;
 
-  -- -------------------------------------------------------------------
-  -- seats_left (by course code)
-  -- Purpose : finds the course_id for a code, then calls the ID version
-  --           so the seat calculation exists only once
-  -- Params  : p_course_code IN VARCHAR2
-  -- Returns : free seats, NULL if the code does not exist
-  -- Rules   : R3
-  -- -------------------------------------------------------------------
+  -- Purpose: finds the course ID from the code, then calls the ID version
+  -- Params : p_course_code
+  -- Rules  : R3
   function seats_left (p_course_code in varchar2) return number is
     v_course_id courses.course_id%type;
   begin
@@ -178,13 +128,9 @@ create or replace package body reg_util_pkg is
       return null;
   end seats_left;
 
-  -- -------------------------------------------------------------------
-  -- format_rwf
-  -- Purpose : formats an amount as money text, e.g. 'RWF 1,500,000'
-  -- Params  : p_amount IN NUMBER
-  -- Returns : the text, NULL when p_amount is NULL
-  -- Rules   : R10 (display of tuition)
-  -- -------------------------------------------------------------------
+  -- Purpose: shows an amount as text, e.g. RWF 1,500,000
+  -- Params : p_amount
+  -- Rules  : R10
   function format_rwf (p_amount in number) return varchar2 is
   begin
     if p_amount is null then
@@ -202,11 +148,6 @@ end reg_util_pkg;
 
 show errors package body reg_util_pkg
 
--- ---------------------------------------------------------------------
--- Test: one query that calls every function on real rows.
--- (Package constants cannot be used directly in SQL on Oracle 21c,
---  so the tuition rate is written out here, in the test only.)
--- ---------------------------------------------------------------------
 select e.enrollment_id,
        reg_util_pkg.student_name(e.student_id)               as name_by_id,
        reg_util_pkg.student_name(s.first_name, s.last_name)  as name_by_names,
@@ -223,7 +164,6 @@ select e.enrollment_id,
  order by e.enrollment_id
  fetch first 15 rows only;
 
--- edge cases: unknown IDs, untidy names, NULL score
 select reg_util_pkg.student_name(9999)                 as unknown_student,
        reg_util_pkg.student_name('  aLICE ', ' smITH') as tidy_name,
        reg_util_pkg.seats_left(999)                    as no_course_id,
