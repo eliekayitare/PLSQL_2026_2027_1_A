@@ -509,34 +509,168 @@ compiled successfully.
 These analytics operations will provide data for the
 website dashboard and its visualizations.
 
-## 13. Current Progress and Remaining Work
+
+## 13. User Security and Role-Based Access Control
+
+I implemented the first user-security module to control
+application accounts, role assignments and access permissions.
+
+The security system uses four existing Oracle tables:
+`USER_ACCOUNTS`, `ROLES`, `USER_ROLE_ASSIGNMENTS`
+and `AUDIT_LOG`.
+
+### 13.1 System Roles
+
+Three application roles were created and verified:
+
+| Role | Responsibilities |
+|---|---|
+| ADMINISTRATOR | Manages users, roles and system operations |
+| OPERATOR | Imports, cleans and manages taxi data |
+| ANALYST | Views analytics, reports and demand predictions |
+
+![Security roles verification](screenshots/53_security_roles_verification.png)
+
+**Figure 45: Creation and verification of the three application security roles.**
+
+### 13.2 User Security Package
+
+I implemented `PKG_USER_SECURITY` with procedures
+and functions for managing application security.
+
+The package supports:
+
+- Creating user accounts.
+- Activating and deactivating accounts.
+- Assigning roles to users.
+- Revoking existing role assignments.
+- Checking whether an account is active.
+- Checking whether a user has an active role.
+- Denying access when required permissions are missing.
+
+New accounts are initially created as INACTIVE
+and require activation before accessing protected operations.
+
+The `SEQ_USER_ACCOUNTS` sequence was also created
+to generate unique user identifiers.
+
+### 13.3 Custom Security Exceptions
+
+The package raises application-specific errors when:
+
+- A user account is inactive.
+- A required role is missing or inactive.
+- A requested user or role does not exist.
+- An account status is invalid.
+- Duplicate usernames or emails are submitted.
+- An unauthorized database connection attempts
+  a restricted administrative operation.
+
+### 13.4 Security Testing
+
+Both the package specification and package body
+compiled successfully and were verified as VALID.
+
+![Security package compilation](screenshots/54_user_security_package_compilation.png)
+
+**Figure 46: Successful compilation and verification of the user security package.**
+
+The package was tested using a temporary application user.
+
+| Test | Result |
+|---|---|
+| Create an inactive account | PASS |
+| Verify initial inactive status | PASS |
+| Assign the ANALYST role | PASS |
+| Deny access to an inactive user | PASS |
+| Activate the account | PASS |
+| Permit access to the ANALYST role | PASS |
+| Deny access to an unauthorized role | PASS |
+| Revoke the assigned role | PASS |
+| Verify account deactivation | PASS |
+
+All nine security tests passed.
+
+The temporary test account and its role assignment
+were rolled back after testing. Oracle confirmed
+that zero temporary test users remained.
+
+![Security authorization tests](screenshots/55_user_security_authorization_tests.png)
+
+**Figure 47: Successful verification of nine security tests and cleanup of the temporary test account.**
+
+### 13.5 Website Security Integration
+
+The security package provides the database foundation
+for the planned website.
+
+The website will require backend authentication,
+secure password hashing, authenticated sessions,
+and permission enforcement before accessing
+protected PL/SQL operations.
+
+The current tests verify the database package's
+authorization logic. Full end-to-end website
+authentication and access control remain to be implemented.
+
+### SQL Scripts
+
+- `sql/20_setup_security_roles.sql`
+- `sql/21_create_user_security_package.sql`
+- `sql/22_test_user_security_package.sql`
+
+
+
+## 14. Current Progress and Remaining Work
 
 | Completed and verified | Remaining implementation |
 | :--- | :--- |
 | Approved project topic and selection of the January 2025 NYC TLC public dataset | Stage and clean additional records if required for the lecturer's final dataset-size expectation |
-| Python exploration, location mapping, Parquet-to-CSV conversion, and record-count verification | Complete performance and data-quality testing on larger import batches |
-| Creation of 16 related tables and relational ER diagram | Implement at least three application roles with enforced PL/SQL permissions and inactive-user checks |
-| Verification of 16 primary keys, 20 foreign keys, 120 CHECK/NOT NULL constraints, and 7 unique constraints | Implement at least four distinct trigger-driven actions and audit tracking |
-| Population of 283 reference records | Expand analytics to include peak hours, daily demand trends, fare and revenue comparisons, and distance analysis by location |
-| External table access to all 3,475,226 source trip records | Produce analytical reports, interactive charts, and at least three findings |
-| Creation and verification of four identifier sequences | Implement and compare two demand-prediction methods |
-| Import and cleaning of 10,000 source records across two batches using `BULK COLLECT` and `FORALL` | Add the read-only AI question-answering feature and build the selected website interface |
-| Implemented and tested PL/SQL validation and multi-reason rejection logging across two batches | Complete additional security and reporting packages, further exception testing, and remaining course requirements |
-| Verified Batch 1 and Batch 2: 10,000 staged records, 9,651 accepted, 349 rejected, 364 rejection reasons, zero pending; both batches `COMPLETED` | Continue regular GitHub commits and complete submission documentation |
-| Verified repeat execution does not duplicate accepted trips or rejection logs | Complete additional integration, performance, and security testing |
-| Created and tested `PKG_TAXI_PROCESSING` with three functions and a batch-processing procedure; both package specification and body are `VALID`, and eight function/exception tests passed | Test the remaining package operations and expand the use of custom exceptions |
-| Created and successfully compiled `PKG_TAXI_ANALYTICS` with four analytical functions and a procedure for retrieving the busiest pickup zones | Extend the analytics package to support time-based demand, location comparisons, and dashboard reporting |
-| Verified analytics results for 9,651 accepted trips: total recorded revenue of 257,551.79, average fare of 18.09, and average trip distance of 2.98 miles | Develop SQL views and visualizations that display analytical results on the website |
-| Successfully retrieved the ten busiest pickup locations, with East Village ranked first at 533 trips, and verified the custom error message for an invalid result limit | Integrate analytical procedures and functions with the website dashboard |
-| Implemented and tested seven reusable functions across two PL/SQL packages | Develop additional functions for forecasting, user security, and reporting |
+| Python exploration, location mapping, Parquet-to-CSV conversion, and record-count verification | Complete additional performance and data-quality testing where necessary |
+| Creation of 16 related database tables and relational ER diagram | Review and finalize database integration with the website |
+| Verification of 16 primary keys, 20 foreign keys, 120 CHECK/NOT NULL constraints, and 7 unique constraints | Implement at least four distinct trigger-driven actions and audit history |
+| Population of 283 reference records | Extend analytical reporting and comparisons |
+| External table access to all 3,475,226 source trip records | Produce comprehensive reports, visualizations, and at least three analytical findings |
+| Creation and verification of four import and processing identifier sequences | Implement sequences and supporting objects required for remaining features |
+| Import and cleaning of 10,000 source records across two batches using `BULK COLLECT` and `FORALL` | Expand the dataset if additional valid records are required |
+| Implemented and tested PL/SQL validation and multi-reason rejection logging across two batches | Complete additional data-processing integration and exception testing |
+| Verified Batch 1 and Batch 2: 10,000 staged records, 9,651 accepted, 349 rejected, 364 rejection reasons, zero pending; both batches `COMPLETED` | Continue performance testing and validate reporting accuracy |
+| Verified repeat execution does not duplicate accepted trips or rejection logs | Complete further integration and reliability testing |
+| Created and tested `PKG_TAXI_PROCESSING` with three functions and a batch-processing procedure; package specification and body are `VALID`, and eight tests passed | Perform additional package integration and custom-exception tests |
+| Created and tested `PKG_TAXI_ANALYTICS` with four analytical functions and a procedure for retrieving the busiest pickup locations | Expand analytics to include peak hours, daily demand trends, fare comparisons, revenue analysis, and location-based summaries |
+| Verified analytics results for 9,651 accepted trips: total recorded revenue of 257,551.79, average fare of 18.09, and average trip distance of 2.98 miles | Develop SQL views and interactive visualizations for the website dashboard |
+| Retrieved the ten busiest pickup locations, with East Village ranked first at 533 trips, and verified the invalid result-limit error | Integrate analytical results with the website dashboard and reporting interface |
+| Created and verified three application roles: `ADMINISTRATOR`, `OPERATOR`, and `ANALYST` | Integrate these roles with authenticated website sessions and protected operations |
+| Verified the structures and constraints of `USER_ACCOUNTS`, `ROLES`, `USER_ROLE_ASSIGNMENTS`, and `AUDIT_LOG` | Implement automatic auditing of important database activities |
+| Created `SEQ_USER_ACCOUNTS` to generate unique identifiers for application users | Create additional identifier sequences as required for auditing and other features |
+| Implemented and successfully compiled `PKG_USER_SECURITY`, including procedures for account creation, account activation/deactivation, role assignment, role revocation, and permission checking | Integrate security checks into protected business operations and website endpoints |
+| Implemented two security functions, `IS_USER_ACTIVE` and `HAS_ACTIVE_ROLE`, for account and role validation | Implement secure password hashing, authentication, and session management through the website backend |
+| Verified inactive-user restrictions, unauthorized-role denial, role revocation, and account deactivation through nine successful security tests | Perform end-to-end security testing with authenticated users and different role permissions |
+| Verified that both the `PKG_USER_SECURITY` specification and package body are `VALID`, with no compilation errors | Complete additional security integration and authorization testing |
+| Verified that temporary security test records were successfully rolled back, leaving zero temporary test users | Implement audit triggers and verify recorded user activities |
+| Implemented and tested nine reusable functions across three PL/SQL packages | Develop additional functions for forecasting, reporting, and advanced analytics |
+| Completed the initial database foundation for the planned website and interactive dashboard | Build the website, dashboard charts, demand visualizations, reports, and user-management pages |
+| Completed and documented the verified development milestones with SQL scripts and screenshots | Implement and compare two demand-prediction methods, add read-only AI question answering, and complete final documentation |
+| Regularly committed and pushed completed project milestones to the personal GitHub branch | Continue GitHub commits, complete full-system testing, prepare the final report, and demonstrate the completed application |
 
-The project is **still under development**. Dataset preparation, database structure, reference data, external table access, two staging imports, and PL/SQL cleaning and rejection handling for 10,000 source records are complete and verified. A total of **9,651 accepted taxi trips** are available for analysis.
+The project is **still under development**. Dataset preparation, database design, reference data, external table configuration, and the PL/SQL import and cleaning workflow have been successfully implemented and verified. A total of **10,000 taxi records** have been processed across two batches, resulting in **9,651 accepted trips**, **349 rejected records**, and **364 recorded rejection reasons**.
 
-Two PL/SQL packages have now been implemented and tested. `PKG_TAXI_PROCESSING` provides reusable validation functions and batch-processing operations, while `PKG_TAXI_ANALYTICS` provides calculations for total trips, recorded revenue, average fare, average trip distance, and busiest pickup locations. Both packages have compiled successfully, and their tested operations produced the expected results.
+Three PL/SQL packages have now been implemented and tested:
 
-The remaining development work includes additional analytical operations, custom-exception and integration testing, database triggers, audit history, role-based access control, demand forecasting, interactive dashboards and visualizations, read-only AI question answering, the selected website interface, and final project documentation and testing.
+- `PKG_TAXI_PROCESSING` provides reusable validation functions, trip-duration calculations, and batch-processing operations.
+- `PKG_TAXI_ANALYTICS` provides calculations for total trips, recorded revenue, average fares, average trip distances, and busiest pickup locations.
+- `PKG_USER_SECURITY` provides account-management procedures, role assignment and revocation, account-status validation, and permission checking.
 
-## 14. Tools and Repository Organization
+Across these packages, **nine reusable functions** have been implemented. All three package specifications and bodies have compiled successfully. The processing package passed eight function and exception tests, the analytics package produced verified results, and the security package passed nine authorization tests.
+
+The system now has three defined application roles: **Administrator, Operator, and Analyst**. The security tests confirmed that inactive users are denied access, unauthorized roles are rejected, valid roles are recognized, and revoked permissions are no longer active. However, full website authentication and enforcement of these checks across existing business operations still need to be implemented.
+
+The remaining work includes **database triggers and audit history, additional analytical operations, advanced SQL reports, demand forecasting using two methods, interactive charts and dashboards, the website interface, secure authentication, read-only AI question answering, comprehensive system testing, and final project documentation**.
+
+The next development milestone will focus on implementing and testing the required **database triggers and audit mechanisms**, followed by continued integration of the system's security, analytics, and visualization features.
+
+
+## 15. Tools and Repository Organization
 
 I am using the following tools to develop and manage the project:
 
