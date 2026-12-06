@@ -62,6 +62,12 @@ BEGIN
   SELECT COUNT(*) INTO v_value FROM alerts WHERE record_id = v_rec_2026 AND alert_type = 'YEARLY_DROP';
   result('Rule 3: a 60% yield drop creates an alert', 1, v_value);
 
+  INSERT INTO forecasts (item_id, forecast_year, measure, predicted_value, model_name, created_by)
+  VALUES (v_crop, 2030, 'YIELD', 5, 'LINEAR_REGRESSION', v_analyst);
+  pkg_records.add_record(v_analyst, v_crop, 2030, 100, 200, NULL, v_dummy);
+  SELECT COUNT(*) INTO v_value FROM alerts WHERE record_id = v_dummy AND alert_type = 'BELOW_FORECAST';
+  result('Trigger: a yield 60% below its forecast creates an alert', 1, v_value);
+
   BEGIN
     pkg_records.add_record(v_leader, v_crop, 2027, 100, 100, NULL, v_dummy);
     result('Roles: cooperative leader cannot add records', -20010, 0);

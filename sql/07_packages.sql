@@ -264,6 +264,8 @@ CREATE OR REPLACE PACKAGE pkg_alerts IS
 
   FUNCTION drop_threshold RETURN NUMBER;
 
+  FUNCTION forecast_gap RETURN NUMBER;
+
   PROCEDURE check_record (p_record_id IN NUMBER);
 
   PROCEDURE scan_alerts (p_user_id IN NUMBER, p_from_year IN NUMBER, p_created OUT NUMBER);
@@ -301,6 +303,16 @@ CREATE OR REPLACE PACKAGE BODY pkg_alerts IS
     RETURN v_pct;
   END drop_threshold;
 
+  FUNCTION forecast_gap RETURN NUMBER IS
+    v_pct alert_settings.forecast_gap_pct%TYPE;
+  BEGIN
+    SELECT forecast_gap_pct INTO v_pct
+    FROM   alert_settings
+    ORDER BY setting_id DESC
+    FETCH FIRST 1 ROW ONLY;
+    RETURN v_pct;
+  END forecast_gap;
+
   PROCEDURE check_record (p_record_id IN NUMBER) IS
     v_item_id  production_records.item_id%TYPE;
     v_year     production_records.year%TYPE;
@@ -308,6 +320,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_alerts IS
     v_current  NUMBER;
     v_previous NUMBER;
     v_drop     NUMBER;
+    v_forecast NUMBER;
+    v_gap      NUMBER;
   BEGIN
     SELECT cur.item_id,
            cur.year,
@@ -332,6 +346,25 @@ CREATE OR REPLACE PACKAGE BODY pkg_alerts IS
         WHERE  NOT EXISTS (SELECT 1 FROM alerts
                            WHERE  record_id = p_record_id
                            AND    alert_type = 'YEARLY_DROP'
+                           AND    status = 'OPEN');
+      END IF;
+    END IF;
+
+    SELECT MAX(predicted_value) INTO v_forecast
+    FROM   forecasts
+    WHERE  item_id = v_item_id AND forecast_year = v_year AND measure = v_measure;
+
+    IF v_forecast > 0 AND v_current IS NOT NULL THEN
+      v_gap := ROUND((v_forecast - v_current) / v_forecast * 100, 2);
+
+      IF v_gap >= forecast_gap THEN
+        INSERT INTO alerts (item_id, record_id, alert_year, alert_type, measure,
+                            compared_value, current_value, drop_pct)
+        SELECT v_item_id, p_record_id, v_year, 'BELOW_FORECAST', v_measure, v_forecast, v_current, v_gap
+        FROM   dual
+        WHERE  NOT EXISTS (SELECT 1 FROM alerts
+                           WHERE  record_id = p_record_id
+                           AND    alert_type = 'BELOW_FORECAST'
                            AND    status = 'OPEN');
       END IF;
     END IF;
