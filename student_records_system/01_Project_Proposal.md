@@ -17,7 +17,21 @@ Student: Views personal academic records and examination results.
 
 3. Real Data
 
-The project will use a real education-related dataset from Kaggle, as identified in the project proposal PDF. The dataset is described as containing approximately 100,000 student records and 32 fields. Its exact name, source URL, structure, and record count will be verified before importing it into the database.
+The project uses the Open University Learning Analytics Dataset (OULAD) obtained from the UCI Machine Learning Repository.
+
+Dataset source: https://archive.ics.uci.edu/dataset/349/open+university+learning+analytics+dataset
+
+The dataset originates from the Open University in the United Kingdom. Five CSV files were selected for this project:
+
+studentInfo.csv
+
+studentRegistration.csv
+
+courses.csv
+
+assessments.csv
+
+studentAssessment.csv
 
 4. Business Rules
 
