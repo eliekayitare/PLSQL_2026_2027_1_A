@@ -22,6 +22,16 @@ PROMPT ========================================
 @constraints/02_foreign_keys.sql
 
 PROMPT ========================================
+PROMPT 3A. APPLYING STOCK MOVEMENT IDEMPOTENCY MIGRATION
+PROMPT ========================================
+@migrations/001_stock_movement_request_key.sql
+
+PROMPT ========================================
+PROMPT 3B. APPLYING CASE-INSENSITIVE USER IDENTITY INDEXES
+PROMPT ========================================
+@migrations/002_case_insensitive_user_identity.sql
+
+PROMPT ========================================
 PROMPT 4. INSERTING REFERENCE AND ROLE DATA
 PROMPT ========================================
 @seed/01_reference_and_role_data.sql

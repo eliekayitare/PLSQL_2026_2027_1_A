@@ -166,24 +166,83 @@ export function ProductForm({ onClose, product }) {
     </Modal>
   );
 }
-export function MovementForm({ onClose, initialProductId, initialType = "Stock In" }) {
-  const { products, recordMovement } = useInventory();
+export function MovementForm({
+  onClose,
+  onSaved,
+  initialProductId,
+  initialType = "STOCK_IN",
+}) {
+  const { liveData, recordLiveMovement } = useInventory();
+  const products = liveData.products;
+  const stores = liveData.stores;
+  const normalizedType = initialType.toUpperCase().replaceAll(" ", "_");
   const [productId, setProductId] = useState(initialProductId || products[0]?.id || "");
-  const [type, setType] = useState(initialType);
+  const [type, setType] = useState(
+    ["STOCK_IN", "STOCK_OUT", "TRANSFER"].includes(normalizedType)
+      ? normalizedType
+      : "STOCK_IN",
+  );
+  const [storeId, setStoreId] = useState("");
+  const [destinationStoreId, setDestinationStoreId] = useState("");
   const [quantity, setQuantity] = useState("");
+  const [movementDate, setMovementDate] = useState(new Date().toISOString().slice(0, 10));
+  const [referenceType, setReferenceType] = useState("");
+  const [referenceId, setReferenceId] = useState("");
+  const [reason, setReason] = useState("");
+  const [notes, setNotes] = useState("");
+  const [requestKey, setRequestKey] = useState("");
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const product = products.find((p) => p.id === Number(productId));
-  function submit(e) {
-    e.preventDefault();
+
+  async function submit(event) {
+    event.preventDefault();
+    setError("");
+
+    if (!requestKey && typeof globalThis.crypto?.randomUUID !== "function") {
+      setError("This browser cannot securely create a movement request key.");
+      return;
+    }
+
+    const key = requestKey || globalThis.crypto.randomUUID();
+    setRequestKey(key);
+    setSaving(true);
+
     try {
-      recordMovement(productId, type, quantity);
+      await recordLiveMovement({
+        movementType: type,
+        productId: Number(productId),
+        quantity: Number(quantity),
+        movementDate,
+        requestKey: key,
+        ...(type === "TRANSFER"
+          ? {
+              sourceStoreId: Number(storeId),
+              destinationStoreId: Number(destinationStoreId),
+            }
+          : { storeId: Number(storeId) }),
+        ...(type === "STOCK_OUT" ? { reason } : {}),
+        ...(type !== "TRANSFER"
+          ? {
+              referenceType: referenceType.trim() || undefined,
+              referenceId: referenceId ? Number(referenceId) : undefined,
+            }
+          : {}),
+        notes: notes.trim() || undefined,
+      });
+      onSaved?.();
       onClose();
-    } catch (err) {
-      setError(err.message);
+    } catch (submitError) {
+      setError(submitError.message);
+    } finally {
+      setSaving(false);
     }
   }
+
   return (
-    <Modal title="Record stock movement" onClose={onClose}>
+    <Modal
+      title={type === "TRANSFER" ? "Transfer stock" : "Record stock movement"}
+      onClose={onClose}
+    >
       <form onSubmit={submit}>
         <label className="form-label" htmlFor="movement-product">
           Product
@@ -192,11 +251,13 @@ export function MovementForm({ onClose, initialProductId, initialType = "Stock I
           id="movement-product"
           className="form-select mb-3"
           value={productId}
-          onChange={(e) => setProductId(e.target.value)}
+          onChange={(event) => setProductId(event.target.value)}
+          required
         >
-          {products.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} · {p.sku}
+          <option value="">Select a product</option>
+          {products.map((product) => (
+            <option key={product.id} value={product.id}>
+              {product.name} · {product.sku}
             </option>
           ))}
         </select>
@@ -207,11 +268,72 @@ export function MovementForm({ onClose, initialProductId, initialType = "Stock I
           id="movement-type"
           className="form-select mb-3"
           value={type}
-          onChange={(e) => setType(e.target.value)}
+          onChange={(event) => setType(event.target.value)}
         >
-          <option>Stock In</option>
-          <option>Stock Out</option>
+          <option value="STOCK_IN">Stock In</option>
+          <option value="STOCK_OUT">Stock Out</option>
+          <option value="TRANSFER">Transfer</option>
         </select>
+        {type === "TRANSFER" ? (
+          <>
+            <label className="form-label" htmlFor="movement-source-store">
+              Source store
+            </label>
+            <select
+              id="movement-source-store"
+              className="form-select mb-3"
+              value={storeId}
+              onChange={(event) => setStoreId(event.target.value)}
+              required
+            >
+              <option value="">Select a source store</option>
+              {stores.map((store) => (
+                <option key={store.STORE_ID} value={store.STORE_ID}>
+                  {store.STORE_CODE}
+                </option>
+              ))}
+            </select>
+            <label className="form-label" htmlFor="movement-destination-store">
+              Destination store
+            </label>
+            <select
+              id="movement-destination-store"
+              className="form-select mb-3"
+              value={destinationStoreId}
+              onChange={(event) => setDestinationStoreId(event.target.value)}
+              required
+            >
+              <option value="">Select a destination store</option>
+              {stores
+                .filter((store) => String(store.STORE_ID) !== storeId)
+                .map((store) => (
+                  <option key={store.STORE_ID} value={store.STORE_ID}>
+                    {store.STORE_CODE}
+                  </option>
+                ))}
+            </select>
+          </>
+        ) : (
+          <>
+            <label className="form-label" htmlFor="movement-store">
+              {type === "STOCK_IN" ? "Destination store" : "Source store"}
+            </label>
+            <select
+              id="movement-store"
+              className="form-select mb-3"
+              value={storeId}
+              onChange={(event) => setStoreId(event.target.value)}
+              required
+            >
+              <option value="">Select a store</option>
+              {stores.map((store) => (
+                <option key={store.STORE_ID} value={store.STORE_ID}>
+                  {store.STORE_CODE}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <label className="form-label" htmlFor="movement-quantity">
           Quantity
         </label>
@@ -219,28 +341,87 @@ export function MovementForm({ onClose, initialProductId, initialType = "Stock I
           id="movement-quantity"
           autoFocus
           type="number"
-          min="1"
-          step="1"
+          min="0.01"
+          step="0.01"
           required
-          className="form-control"
+          className="form-control mb-3"
           value={quantity}
-          onChange={(e) => setQuantity(e.target.value)}
+          onChange={(event) => setQuantity(event.target.value)}
         />
-        <p className="form-hint">
-          Available stock: {product?.quantity || 0} units. Negative stock is not allowed.
-        </p>
+        <label className="form-label" htmlFor="movement-date">
+          Movement date
+        </label>
+        <input
+          id="movement-date"
+          type="date"
+          required
+          className="form-control mb-3"
+          value={movementDate}
+          onChange={(event) => setMovementDate(event.target.value)}
+        />
+        {type === "STOCK_OUT" && (
+          <>
+            <label className="form-label" htmlFor="movement-reason">
+              Reason
+            </label>
+            <input
+              id="movement-reason"
+              required
+              maxLength={200}
+              className="form-control mb-3"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+            />
+          </>
+        )}
+        {type !== "TRANSFER" && (
+          <>
+            <label className="form-label" htmlFor="movement-reference-type">
+              Source / reference type
+            </label>
+            <input
+              id="movement-reference-type"
+              maxLength={30}
+              className="form-control mb-3"
+              value={referenceType}
+              onChange={(event) => setReferenceType(event.target.value)}
+            />
+            <label className="form-label" htmlFor="movement-reference-id">
+              Reference ID
+            </label>
+            <input
+              id="movement-reference-id"
+              type="number"
+              min="1"
+              step="1"
+              className="form-control mb-3"
+              value={referenceId}
+              onChange={(event) => setReferenceId(event.target.value)}
+            />
+          </>
+        )}
+        <label className="form-label" htmlFor="movement-notes">
+          Explanation
+        </label>
+        <textarea
+          id="movement-notes"
+          maxLength={500}
+          className="form-control mb-3"
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+        />
         {error && (
           <div className="form-error" role="alert">
             {error}
           </div>
         )}
         <div className="modal-actions">
-          <Button variant="outline" type="button" onClick={onClose}>
+          <Button variant="outline" type="button" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button type="submit">
+          <Button type="submit" disabled={saving || !products.length || !stores.length}>
             <Icon name="check-lg" />
-            Record movement
+            {saving ? "Saving..." : "Record movement"}
           </Button>
         </div>
       </form>

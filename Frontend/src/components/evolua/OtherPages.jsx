@@ -9,7 +9,14 @@ import {
   apiRequest,
   askInventoryQuestion,
   clearInventoryConversation,
+  createUser,
+  listAuditLogs,
+  listStockThresholds,
+  listUserRoles,
+  listUsers,
   readApiData,
+  saveStockThreshold,
+  updateUser,
 } from "../../services/api";
 import { useAuth } from "./AuthProvider";
 export function AnalyticsPage() {
@@ -391,55 +398,283 @@ export function ForecastingPage() {
 }
 export function UsersPage() {
   const { user } = useAuth();
-  const users = [
-    { name: "Alex Morgan", email: "alex@example.com", role: "Administrator" },
-    { name: "Sarah Chen", email: "sarah@example.com", role: "Inventory Manager" },
-    { name: "James Wilson", email: "james@example.com", role: "Stock Clerk" },
-  ];
+  const [users, setUsers] = useState([]);
+  const [roles, setRoles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [newUser, setNewUser] = useState({
+    username: "",
+    fullName: "",
+    email: "",
+    password: "",
+    roleName: "",
+  });
+  async function refreshUsers() {
+    setLoading(true);
+    setError("");
+    try {
+      const [userRows, roleRows] = await Promise.all([
+        listUsers(),
+        listUserRoles(),
+      ]);
+      setUsers(userRows);
+      setRoles(roleRows);
+      setNewUser((previous) => ({
+        ...previous,
+        roleName: previous.roleName || roleRows[0]?.ROLE_NAME || "",
+      }));
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "User records could not be loaded from Oracle.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+  useEffect(() => {
+    if (user?.role === "ADMIN") refreshUsers();
+  }, [user?.role]);
+
+  async function submitNewUser(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      await createUser(newUser);
+      setNewUser({
+        username: "",
+        fullName: "",
+        email: "",
+        password: "",
+        roleName: roles[0]?.ROLE_NAME || "",
+      });
+      setNotice("User created and recorded in Oracle.");
+      await refreshUsers();
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "The user could not be created.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function changeUser(userId, field, value) {
+    setUsers((previous) =>
+      previous.map((entry) =>
+        entry.USER_ID === userId ? { ...entry, [field]: value } : entry,
+      ),
+    );
+  }
+
+  async function saveUser(entry) {
+    setSaving(true);
+    setError("");
+    setNotice("");
+    const changes = {
+      fullName: entry.FULL_NAME,
+      email: entry.EMAIL,
+    };
+    if (Number(entry.USER_ID) !== Number(user?.userId)) {
+      changes.roleName = entry.ROLE_NAME;
+      changes.isActive = entry.IS_ACTIVE === "Y";
+    }
+    try {
+      const saved = await updateUser(entry.USER_ID, changes);
+      setUsers((previous) =>
+        previous.map((current) =>
+          current.USER_ID === saved.USER_ID ? saved : current,
+        ),
+      );
+      setNotice("User changes saved and audited in Oracle.");
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "The user could not be updated.",
+      );
+      await refreshUsers();
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (user?.role !== "ADMIN") return <RestrictedPage />;
   return (
     <>
-      <PageHeading title="User Management" subtitle="Workspace members and their demo roles." />
+      <PageHeading
+        title="User Management"
+        subtitle="Manage authenticated Oracle accounts, roles, and active status."
+        dataSource="Oracle"
+      />
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {notice && <div className="alert alert-success" role="status">{notice}</div>}
+      <section className="panel mb-4">
+        <div className="panel-header">
+          <div>
+            <h2>Create user</h2>
+            <p className="form-hint">Passwords are hashed by the backend and never returned.</p>
+          </div>
+        </div>
+        <form className="p-3" onSubmit={submitNewUser}>
+          <div className="row g-3">
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="new-username">Username</label>
+              <input
+                id="new-username"
+                className="form-control"
+                value={newUser.username}
+                onChange={(event) => setNewUser({ ...newUser, username: event.target.value })}
+                required
+                maxLength={50}
+              />
+            </div>
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="new-full-name">Full name</label>
+              <input
+                id="new-full-name"
+                className="form-control"
+                value={newUser.fullName}
+                onChange={(event) => setNewUser({ ...newUser, fullName: event.target.value })}
+                required
+                maxLength={150}
+              />
+            </div>
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="new-email">Email</label>
+              <input
+                id="new-email"
+                type="email"
+                className="form-control"
+                value={newUser.email}
+                onChange={(event) => setNewUser({ ...newUser, email: event.target.value })}
+                required
+                maxLength={150}
+              />
+            </div>
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="new-password">Temporary password</label>
+              <input
+                id="new-password"
+                type="password"
+                className="form-control"
+                value={newUser.password}
+                onChange={(event) => setNewUser({ ...newUser, password: event.target.value })}
+                required
+                minLength={12}
+                maxLength={128}
+                autoComplete="new-password"
+              />
+            </div>
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="new-role">Role</label>
+              <select
+                id="new-role"
+                className="form-select"
+                value={newUser.roleName}
+                onChange={(event) => setNewUser({ ...newUser, roleName: event.target.value })}
+                required
+              >
+                {roles.map((role) => (
+                  <option key={role.ROLE_ID} value={role.ROLE_NAME}>{role.ROLE_NAME}</option>
+                ))}
+              </select>
+            </div>
+            <div className="col-12">
+              <Button type="submit" disabled={saving || loading || !roles.length}>
+                <Icon name="person-plus" />
+                Create account
+              </Button>
+            </div>
+          </div>
+        </form>
+      </section>
       <section className="panel">
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>User</th>
-                <th>Email (demo)</th>
+                <th>Username</th>
+                <th>Full name</th>
+                <th>Email</th>
                 <th>Role</th>
                 <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => (
-                <tr key={u.email}>
-                  <td>{u.name}</td>
-                  <td>{u.email}</td>
-                  <td>{u.role}</td>
+              {users.map((entry) => (
+                <tr key={entry.USER_ID}>
+                  <td>{entry.USERNAME}</td>
                   <td>
-                    <StatusBadge status="Active" />
+                    <input
+                      aria-label={`Full name for ${entry.USERNAME}`}
+                      className="form-control"
+                      value={entry.FULL_NAME}
+                      maxLength={150}
+                      onChange={(event) => changeUser(entry.USER_ID, "FULL_NAME", event.target.value)}
+                    />
                   </td>
+                  <td>
+                    <input
+                      aria-label={`Email for ${entry.USERNAME}`}
+                      className="form-control"
+                      type="email"
+                      value={entry.EMAIL}
+                      maxLength={150}
+                      onChange={(event) => changeUser(entry.USER_ID, "EMAIL", event.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <select
+                      aria-label={`Role for ${entry.USERNAME}`}
+                      className="form-select"
+                      value={entry.ROLE_NAME}
+                      disabled={Number(entry.USER_ID) === Number(user?.userId)}
+                      onChange={(event) => changeUser(entry.USER_ID, "ROLE_NAME", event.target.value)}
+                    >
+                      {roles.map((role) => (
+                        <option key={role.ROLE_ID} value={role.ROLE_NAME}>{role.ROLE_NAME}</option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>
+                    <label className="form-check">
+                      <input
+                        className="form-check-input"
+                        type="checkbox"
+                        aria-label={`Active status for ${entry.USERNAME}`}
+                        checked={entry.IS_ACTIVE === "Y"}
+                        disabled={Number(entry.USER_ID) === Number(user?.userId)}
+                        onChange={(event) => changeUser(entry.USER_ID, "IS_ACTIVE", event.target.checked ? "Y" : "N")}
+                      />
+                      <span className="form-check-label">{entry.IS_ACTIVE === "Y" ? "Active" : "Inactive"}</span>
+                    </label>
+                  </td>
+                  <td><Button type="button" variant="outline" disabled={saving} onClick={() => saveUser(entry)}>Save</Button></td>
                 </tr>
               ))}
+              {!loading && users.length === 0 && (
+                <tr><td colSpan={6}>No Oracle users were found.</td></tr>
+              )}
             </tbody>
           </table>
         </div>
-        <div className="table-footer">
-          Demo member records only · account sign-in is authenticated by the backend
-        </div>
+        <div className="table-footer">{loading ? "Loading Oracle users…" : `${users.length} account(s) from Oracle.`}</div>
       </section>
       <div className="settings-section">
         <h2>Role permissions</h2>
-        <p>Administrator: all pages and inventory actions.</p>
-        <p>Inventory Manager: inventory, sales, suppliers, purchase orders and reporting.</p>
-        <p>
-          Stock Clerk: view products, record stock movements and sales, view alerts and reports.
-        </p>
-        <p>
-          These directory records are presentation-only. Access to this page is restricted by the
-          authenticated backend role.
-        </p>
+        <p>ADMIN: manage user accounts, thresholds, audit logs, and permitted stock operations.</p>
+        <p>STOCK_MANAGER: manage permitted stock operations and stock thresholds.</p>
+        <p>STOCK_CLERK: record stock in and out; transfers require STOCK_MANAGER or ADMIN.</p>
+        <p>ANALYST: read-only access. Backend routes and PL/SQL enforce permissions.</p>
       </div>
     </>
   );
@@ -454,17 +689,46 @@ function RestrictedPage() {
   );
 }
 export function AuditPage() {
-  const { audit } = useInventory();
   const { user } = useAuth();
+  const [audit, setAudit] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  async function refreshAudit() {
+    setLoading(true);
+    setError("");
+    try {
+      setAudit(await listAuditLogs(500));
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Oracle audit records could not be loaded.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+  useEffect(() => {
+    if (user?.role === "ADMIN") refreshAudit();
+  }, [user?.role]);
   if (user?.role !== "ADMIN") return <RestrictedPage />;
+  const exportRows = audit.map((entry) => ({
+    action: entry.ACTION_TYPE,
+    detail: entry.ACTION_DETAILS,
+    table: entry.TABLE_NAME,
+    recordId: entry.RECORD_ID,
+    by: entry.FULL_NAME || entry.USERNAME || entry.USER_ID,
+    date: entry.ACTION_DATE,
+  }));
   return (
     <>
-      <PageHeading title="Audit Logs" subtitle="A record of changes made in this demo session.">
-        <Button variant="outline" onClick={() => exportCsv("evolua-audit.csv", audit)}>
+      <PageHeading title="Audit Logs" subtitle="Recorded actions from the Oracle audit log." dataSource="Oracle">
+        <Button variant="outline" onClick={() => exportCsv("evolua-audit.csv", exportRows)}>
           <Icon name="download" />
           Export
         </Button>
       </PageHeading>
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <section className="panel">
         <div className="table-wrap">
           <table className="table">
@@ -477,34 +741,211 @@ export function AuditPage() {
               </tr>
             </thead>
             <tbody>
-              {audit.map((a, i) => (
-                <tr key={i}>
-                  <td>{a.action}</td>
-                  <td>{a.detail}</td>
-                  <td>{a.by}</td>
-                  <td>{a.date}</td>
+              {audit.map((entry) => (
+                <tr key={entry.AUDIT_ID}>
+                  <td>{entry.ACTION_TYPE}</td>
+                  <td>{entry.ACTION_DETAILS}</td>
+                  <td>{entry.FULL_NAME || entry.USERNAME || entry.USER_ID || "System"}</td>
+                  <td>{entry.ACTION_DATE ? new Date(entry.ACTION_DATE).toLocaleString() : "—"}</td>
                 </tr>
               ))}
+              {!loading && audit.length === 0 && (
+                <tr><td colSpan={4}>No Oracle audit records were returned.</td></tr>
+              )}
             </tbody>
           </table>
         </div>
+        <div className="table-footer">{loading ? "Loading Oracle audit records…" : `Showing ${audit.length} most recent record(s).`}</div>
       </section>
     </>
   );
 }
 export function SettingsPage() {
-  const { setNotice } = useInventory();
+  const { setNotice, liveData } = useInventory();
   const { user } = useAuth();
   const [workspace, setWorkspace] = useState("EVOLUA Workspace");
   const [alerts, setAlerts] = useState(true);
-  if (user?.role !== "ADMIN") return <RestrictedPage />;
+  const [thresholds, setThresholds] = useState([]);
+  const [thresholdLoading, setThresholdLoading] = useState(true);
+  const [thresholdSaving, setThresholdSaving] = useState(false);
+  const [thresholdError, setThresholdError] = useState("");
+  const [thresholdForm, setThresholdForm] = useState({
+    productId: "",
+    storeId: "",
+    minimumQuantity: "",
+    reorderQuantity: "",
+  });
+  async function refreshThresholds() {
+    setThresholdLoading(true);
+    setThresholdError("");
+    try {
+      setThresholds(await listStockThresholds());
+    } catch (requestError) {
+      setThresholdError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Oracle stock thresholds could not be loaded.",
+      );
+    } finally {
+      setThresholdLoading(false);
+    }
+  }
+  useEffect(() => {
+    if (["ADMIN", "STOCK_MANAGER"].includes(user?.role)) refreshThresholds();
+  }, [user?.role]);
+  async function submitThreshold(event) {
+    event.preventDefault();
+    setThresholdSaving(true);
+    setThresholdError("");
+    try {
+      const saved = await saveStockThreshold({
+        productId: Number(thresholdForm.productId),
+        storeId: Number(thresholdForm.storeId),
+        minimumQuantity: Number(thresholdForm.minimumQuantity),
+        reorderQuantity: Number(thresholdForm.reorderQuantity),
+      });
+      setThresholds((previous) => {
+        const existing = previous.some(
+          (entry) =>
+            entry.PRODUCT_ID === saved.PRODUCT_ID &&
+            entry.STORE_ID === saved.STORE_ID,
+        );
+        return existing
+          ? previous.map((entry) =>
+              entry.PRODUCT_ID === saved.PRODUCT_ID &&
+              entry.STORE_ID === saved.STORE_ID
+                ? saved
+                : entry,
+            )
+          : [...previous, saved];
+      });
+      setNotice("Stock threshold saved to Oracle and audited.");
+    } catch (requestError) {
+      setThresholdError(
+        requestError instanceof Error
+          ? requestError.message
+          : "The stock threshold could not be saved.",
+      );
+    } finally {
+      setThresholdSaving(false);
+    }
+  }
+  if (!["ADMIN", "STOCK_MANAGER"].includes(user?.role)) return <RestrictedPage />;
   return (
     <>
-      <PageHeading title="Settings" subtitle="Workspace preferences and connection status." />
+      <PageHeading title="Settings" subtitle="Oracle-backed stock rules and workspace preferences." dataSource="Oracle" />
+      {thresholdError && <div className="alert alert-danger" role="alert">{thresholdError}</div>}
+      <section className="panel mb-4">
+        <div className="panel-header">
+          <div>
+            <h2>Stock thresholds</h2>
+            <p className="form-hint">Minimum and reorder quantities are persisted in Oracle and used by stock alerts.</p>
+          </div>
+        </div>
+        <form className="p-3" onSubmit={submitThreshold}>
+          <div className="row g-3">
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="threshold-product">Product</label>
+              <select
+                id="threshold-product"
+                className="form-select"
+                value={thresholdForm.productId}
+                onChange={(event) => setThresholdForm({ ...thresholdForm, productId: event.target.value })}
+                required
+              >
+                <option value="">Select a product</option>
+                {(liveData.products || []).map((product) => (
+                  <option key={product.id} value={product.id}>{product.sku} — {product.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="threshold-store">Store</label>
+              <select
+                id="threshold-store"
+                className="form-select"
+                value={thresholdForm.storeId}
+                onChange={(event) => setThresholdForm({ ...thresholdForm, storeId: event.target.value })}
+                required
+              >
+                <option value="">Select a store</option>
+                {(liveData.stores || []).map((store) => (
+                  <option key={store.STORE_ID} value={store.STORE_ID}>{store.STORE_CODE}</option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="minimum-quantity">Minimum quantity</label>
+              <input
+                id="minimum-quantity"
+                type="number"
+                min="0"
+                step="0.01"
+                className="form-control"
+                value={thresholdForm.minimumQuantity}
+                onChange={(event) => setThresholdForm({ ...thresholdForm, minimumQuantity: event.target.value })}
+                required
+              />
+            </div>
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="reorder-quantity">Reorder quantity</label>
+              <input
+                id="reorder-quantity"
+                type="number"
+                min="0"
+                step="0.01"
+                className="form-control"
+                value={thresholdForm.reorderQuantity}
+                onChange={(event) => setThresholdForm({ ...thresholdForm, reorderQuantity: event.target.value })}
+                required
+              />
+            </div>
+            <div className="col-12">
+              <Button type="submit" disabled={thresholdSaving}>
+                <Icon name="check-lg" />
+                Save threshold
+              </Button>
+            </div>
+          </div>
+        </form>
+        <div className="table-wrap">
+          <table className="table">
+            <thead><tr><th>Product</th><th>Store</th><th>Minimum</th><th>Reorder</th><th>Action</th></tr></thead>
+            <tbody>
+              {thresholds.map((entry) => (
+                <tr key={entry.THRESHOLD_ID}>
+                  <td>{entry.PRODUCT_NO} — {entry.PRODUCT_DESCRIPTION}</td>
+                  <td>{entry.STORE_CODE}</td>
+                  <td>{entry.MINIMUM_QUANTITY}</td>
+                  <td>{entry.REORDER_QUANTITY}</td>
+                  <td>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setThresholdForm({
+                        productId: String(entry.PRODUCT_ID),
+                        storeId: String(entry.STORE_ID),
+                        minimumQuantity: String(entry.MINIMUM_QUANTITY),
+                        reorderQuantity: String(entry.REORDER_QUANTITY),
+                      })}
+                    >
+                      Edit
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+              {!thresholdLoading && thresholds.length === 0 && (
+                <tr><td colSpan={5}>No active Oracle stock thresholds were found.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="table-footer">{thresholdLoading ? "Loading Oracle thresholds…" : `${thresholds.length} active threshold(s).`}</div>
+      </section>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          setNotice("Demo preferences saved for this session.");
+          setNotice("Workspace preferences are saved for this browser session only.");
         }}
       >
         <section className="settings-section">
@@ -556,16 +997,16 @@ export function SettingsPage() {
         </section>
         <section className="settings-section">
           <h2>Data connection</h2>
-          <span className="stock-badge warning">Oracle reads · demo-only writes</span>
+          <span className="stock-badge">Oracle-backed thresholds and stock movements</span>
           <p className="mt-3">Express / Oracle Database</p>
           <p>
-            Read-only inventory, sales, analytics, forecast and chatbot endpoints use the backend.
-            Product, movement and preference writes are not connected to Oracle.
+            Stock balances, movement history, audit records, user accounts and stock thresholds are served by authenticated Oracle-backed APIs.
+            Workspace name, currency, timezone and notification preference remain browser-session preferences.
           </p>
         </section>
         <Button type="submit" className="mt-4">
           <Icon name="check-lg" />
-          Save demo preferences
+          Save local preferences
         </Button>
       </form>
     </>
@@ -573,6 +1014,7 @@ export function SettingsPage() {
 }
 export function ChatPendingPage() {
   const { user } = useAuth();
+  const { refreshLiveData } = useInventory();
   const conversationStorageKey = user?.userId
     ? `evolua_chat_conversation_${user.userId}`
     : null;
@@ -581,7 +1023,7 @@ export function ChatPendingPage() {
       id: 0,
       role: "assistant",
       content:
-        "Ask about recorded stock balances, products, low-stock alerts, movements, sales history, top products, store inventory or saved forecasts. I report database results for supported data questions and ask when something needs clarification.",
+        "Ask about recorded stock balances, products, low-stock alerts, movements, sales history, store inventory or saved forecasts. You can also request a stock-out; Oracle validates it and asks for explicit confirmation before any stock changes.",
     },
   ]);
   const [question, setQuestion] = useState("");
@@ -621,6 +1063,12 @@ export function ChatPendingPage() {
       );
       if (conversationStorageKey && response.conversationId) {
         sessionStorage.setItem(conversationStorageKey, response.conversationId);
+      }
+      if (
+        response.status === "OK" &&
+        response.records?.some((record) => record.MOVEMENT_ID)
+      ) {
+        await refreshLiveData();
       }
       setMessages((previous) => [
         ...previous,
@@ -663,7 +1111,7 @@ export function ChatPendingPage() {
           id: 0,
           role: "assistant",
           content:
-            "Ask about recorded stock balances, products, low-stock alerts, movements, sales history, top products, store inventory or saved forecasts. I report database results for supported data questions and ask when something needs clarification.",
+            "Ask about recorded stock balances, products, low-stock alerts, movements, sales history, store inventory or saved forecasts. You can also request a stock-out; Oracle validates it and asks for explicit confirmation before any stock changes.",
         },
       ]);
       nextId.current = 1;
@@ -682,7 +1130,7 @@ export function ChatPendingPage() {
     <>
       <PageHeading
         title="AI Inventory Chatbot"
-        subtitle="Read-only Oracle data answers, with clarification when a request is ambiguous or unsupported."
+        subtitle="Gemini structures requests, Oracle validates them, and stock-outs require explicit confirmation."
         dataSource="Intent matching + Gemini + Oracle"
       />
       <section className="panel chatbot-panel">
@@ -735,7 +1183,7 @@ export function ChatPendingPage() {
             value={question}
             maxLength={500}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Ask about actual stock, sales or forecasts..."
+            placeholder="Ask about Oracle data or request a stock-out..."
             disabled={sending}
           />
           <Button type="submit" disabled={sending || !question.trim()}>
@@ -744,9 +1192,9 @@ export function ChatPendingPage() {
           </Button>
         </form>
         <p className="chatbot-disclaimer">
-          Gemini classifies questions and follow-ups only. Supported data queries use the
-          allowlisted Oracle package, which creates the response message and records. Clarification
-          prompts are used when an operation is unsupported or ambiguous.
+          Gemini interprets the request only; it does not generate answers or SQL. Read requests
+          use the allowlisted Oracle package. Stock-outs are checked against Oracle and require
+          explicit confirmation before the approved movement package is called.
         </p>
       </section>
     </>

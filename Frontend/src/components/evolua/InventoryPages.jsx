@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useInventory } from "./InventoryProvider";
 import { Button, Icon } from "./Button";
 import { PageHeading, ProductCell, MovementTable, LiveDataStatus } from "./Shared";
 import { exportCsv } from "../../services/inventory";
+import { listStockMovements } from "../../services/api";
+import { createLiveData } from "../../services/live-data";
+import { MovementForm } from "./Forms";
 
 const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
@@ -258,70 +261,206 @@ export function ProductsPage({ inventory = false }) {
 
 export function MovementsPage() {
   const { liveData, liveDataLoading, liveDataErrors, refreshLiveData } = useInventory();
-  const [type, setType] = useState("All movements");
-  const [search, setSearch] = useState("");
-  const error = liveDataErrors.movements;
+  const [filters, setFilters] = useState({
+    productTerm: "",
+    storeId: "",
+    movementType: "",
+    startDate: "",
+    endDate: "",
+    userId: "",
+    referenceTerm: "",
+  });
+  const [appliedFilters, setAppliedFilters] = useState({ limit: 500 });
+  const [movements, setMovements] = useState([]);
+  const [movementLoading, setMovementLoading] = useState(true);
+  const [movementError, setMovementError] = useState("");
+  const [showMovementForm, setShowMovementForm] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
-  if (liveDataLoading || error) {
+  useEffect(() => {
+    let active = true;
+    setMovementLoading(true);
+    setMovementError("");
+
+    listStockMovements(appliedFilters)
+      .then((rows) => {
+        if (active) {
+          setMovements(createLiveData({ movements: rows }).movements);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setMovementError(error.message);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setMovementLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [appliedFilters, refreshVersion]);
+
+  function updateFilter(field, value) {
+    setFilters((previous) => ({ ...previous, [field]: value }));
+  }
+
+  function applyFilters(event) {
+    event.preventDefault();
+    setAppliedFilters({
+      ...filters,
+      limit: 500,
+    });
+  }
+
+  function clearFilters() {
+    const emptyFilters = {
+      productTerm: "",
+      storeId: "",
+      movementType: "",
+      startDate: "",
+      endDate: "",
+      userId: "",
+      referenceTerm: "",
+    };
+    setFilters(emptyFilters);
+    setAppliedFilters({ limit: 500 });
+  }
+
+  const dataError = movementError || liveDataErrors.products || liveDataErrors.stores;
+
+  if (liveDataLoading || movementLoading || dataError) {
     return (
       <>
         <PageHeading
           title="Stock Movements"
-          subtitle="A record of stock changes returned by the EVOLUA backend."
+          subtitle="Search and manage recorded stock movements."
           dataSource="Oracle"
         />
-        <LiveDataStatus loading={liveDataLoading} error={error} onRetry={refreshLiveData} />
+        <LiveDataStatus
+          loading={liveDataLoading || movementLoading}
+          error={dataError}
+          onRetry={() => {
+            refreshLiveData();
+            setRefreshVersion((version) => version + 1);
+          }}
+        />
       </>
     );
   }
-
-  const filtered = liveData.movements.filter(
-    (movement) =>
-      (type === "All movements" || movement.type === type) &&
-      `${movement.product} ${movement.sku} ${movement.store}`
-        .toLowerCase()
-        .includes(search.toLowerCase()),
-  );
 
   return (
     <>
       <PageHeading
         title="Stock Movements"
-        subtitle="A record of stock changes returned by the EVOLUA backend."
+        subtitle="Search and manage recorded stock movements."
         dataSource="Oracle"
       >
-        <Button variant="outline" onClick={() => exportCsv("evolua-movements.csv", filtered)}>
+        <Button variant="outline" onClick={() => setShowMovementForm(true)}>
+          <Icon name="plus-lg" />
+          Record movement
+        </Button>
+        <Button variant="outline" onClick={() => exportCsv("evolua-movements.csv", movements)}>
           <Icon name="download" />
           Export
         </Button>
       </PageHeading>
       <section className="panel">
-        <div className="list-toolbar">
-          <div className="list-filters">
-            <input
-              aria-label="Filter movements"
-              className="form-control"
-              placeholder="Search product, SKU or store..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            <select
-              aria-label="Movement filter"
-              className="form-select"
-              value={type}
-              onChange={(event) => setType(event.target.value)}
-            >
-              <option>All movements</option>
-              <option>Stock In</option>
-              <option>Stock Out</option>
-            </select>
+        <form onSubmit={applyFilters}>
+          <div className="list-toolbar">
+            <div className="list-filters">
+              <input
+                aria-label="Filter by product or product number"
+                className="form-control"
+                placeholder="Product or product number"
+                value={filters.productTerm}
+                onChange={(event) => updateFilter("productTerm", event.target.value)}
+              />
+              <select
+                aria-label="Filter by store"
+                className="form-select"
+                value={filters.storeId}
+                onChange={(event) => updateFilter("storeId", event.target.value)}
+              >
+                <option value="">All stores</option>
+                {liveData.stores.map((store) => (
+                  <option key={store.STORE_ID} value={store.STORE_ID}>
+                    {store.STORE_CODE}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Filter by movement type"
+                className="form-select"
+                value={filters.movementType}
+                onChange={(event) => updateFilter("movementType", event.target.value)}
+              >
+                <option value="">All movements</option>
+                <option value="STOCK_IN">Stock In</option>
+                <option value="STOCK_OUT">Stock Out</option>
+                <option value="TRANSFER">Transfer</option>
+                <option value="ADJUSTMENT">Adjustment</option>
+                <option value="RETURN">Return</option>
+              </select>
+            </div>
           </div>
-        </div>
-        <MovementTable movements={filtered} />
+          <div className="list-toolbar">
+            <div className="list-filters">
+              <input
+                aria-label="Filter movement start date"
+                className="form-control"
+                type="date"
+                value={filters.startDate}
+                onChange={(event) => updateFilter("startDate", event.target.value)}
+              />
+              <input
+                aria-label="Filter movement end date"
+                className="form-control"
+                type="date"
+                value={filters.endDate}
+                onChange={(event) => updateFilter("endDate", event.target.value)}
+              />
+              <input
+                aria-label="Filter by user ID"
+                className="form-control"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="User ID"
+                value={filters.userId}
+                onChange={(event) => updateFilter("userId", event.target.value)}
+              />
+              <input
+                aria-label="Filter by reference or reason"
+                className="form-control"
+                placeholder="Reference or reason"
+                value={filters.referenceTerm}
+                onChange={(event) => updateFilter("referenceTerm", event.target.value)}
+              />
+              <Button type="submit">
+                <Icon name="search" />
+                Apply filters
+              </Button>
+              <Button variant="outline" type="button" onClick={clearFilters}>
+                Clear
+              </Button>
+            </div>
+          </div>
+        </form>
+        <MovementTable movements={movements} />
         <div className="table-footer">
-          {filtered.length} matching records · API returns up to 500 movements
+          Showing {movements.length} matching records · maximum 500 per search
         </div>
       </section>
+      {showMovementForm && (
+        <MovementForm
+          onClose={() => setShowMovementForm(false)}
+          onSaved={() => setRefreshVersion((version) => version + 1)}
+        />
+      )}
     </>
   );
 }

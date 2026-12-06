@@ -1,0 +1,59 @@
+SET DEFINE OFF;
+
+DECLARE
+    L_INDEX_COUNT NUMBER;
+    L_DUPLICATE_COUNT NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO L_DUPLICATE_COUNT
+    FROM (
+        SELECT UPPER(USERNAME)
+        FROM APP_USERS
+        GROUP BY UPPER(USERNAME)
+        HAVING COUNT(*) > 1
+    );
+
+    IF L_DUPLICATE_COUNT > 0 THEN
+        RAISE_APPLICATION_ERROR(
+            -20990,
+            'Duplicate usernames ignoring case must be resolved before migration.'
+        );
+    END IF;
+
+    SELECT COUNT(*)
+    INTO L_DUPLICATE_COUNT
+    FROM (
+        SELECT LOWER(EMAIL)
+        FROM APP_USERS
+        GROUP BY LOWER(EMAIL)
+        HAVING COUNT(*) > 1
+    );
+
+    IF L_DUPLICATE_COUNT > 0 THEN
+        RAISE_APPLICATION_ERROR(
+            -20991,
+            'Duplicate emails ignoring case must be resolved before migration.'
+        );
+    END IF;
+
+    SELECT COUNT(*)
+    INTO L_INDEX_COUNT
+    FROM USER_INDEXES
+    WHERE INDEX_NAME = 'UQ_APP_USERS_USERNAME_CI';
+
+    IF L_INDEX_COUNT = 0 THEN
+        EXECUTE IMMEDIATE
+            'CREATE UNIQUE INDEX UQ_APP_USERS_USERNAME_CI ON APP_USERS (UPPER(USERNAME))';
+    END IF;
+
+    SELECT COUNT(*)
+    INTO L_INDEX_COUNT
+    FROM USER_INDEXES
+    WHERE INDEX_NAME = 'UQ_APP_USERS_EMAIL_CI';
+
+    IF L_INDEX_COUNT = 0 THEN
+        EXECUTE IMMEDIATE
+            'CREATE UNIQUE INDEX UQ_APP_USERS_EMAIL_CI ON APP_USERS (LOWER(EMAIL))';
+    END IF;
+END;
+/

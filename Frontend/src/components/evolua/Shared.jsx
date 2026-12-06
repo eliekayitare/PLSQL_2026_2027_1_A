@@ -71,9 +71,15 @@ export function MovementTable({ movements, compact = false }) {
           <tr>
             <th>Product</th>
             <th>Type</th>
+            {!compact && <th>Store</th>}
             <th>Quantity</th>
             <th>Date & time</th>
-            {!compact && <th>Recorded by</th>}
+            {!compact && (
+              <>
+                <th>Reference / reason</th>
+                <th>Recorded by</th>
+              </>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -91,9 +97,10 @@ export function MovementTable({ movements, compact = false }) {
               <td>
                 <span className={`stock-badge ${m.type === "Stock Out" ? "info" : ""}`}>
                   <Icon name={m.type === "Stock In" ? "arrow-down-left" : "arrow-up-right"} />
-                  {m.type}
+                  {m.displayType || m.type}
                 </span>
               </td>
+              {!compact && <td>{m.store || "—"}</td>}
               <td className={m.type === "Stock In" ? "positive-quantity" : "negative-quantity"}>
                 {m.type === "Stock In" ? "+" : "−"}
                 {m.quantity}
@@ -102,7 +109,12 @@ export function MovementTable({ movements, compact = false }) {
                 {m.date}
                 <small>{m.time}</small>
               </td>
-              {!compact && <td>{m.by}</td>}
+              {!compact && (
+                <>
+                  <td>{m.reference || "—"}</td>
+                  <td>{m.by || "—"}</td>
+                </>
+              )}
             </tr>
           ))}
         </tbody>

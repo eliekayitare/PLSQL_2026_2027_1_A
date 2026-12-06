@@ -10,6 +10,7 @@ CREATE OR REPLACE EDITIONABLE PACKAGE "STOCK"."PKG_EVOLUA_CHATBOT" AS
         P_SUPPLIER_TERM IN VARCHAR2 DEFAULT NULL,
         P_CATEGORY_TERM IN VARCHAR2 DEFAULT NULL,
         P_PURCHASE_STATUS IN VARCHAR2 DEFAULT NULL,
+        P_MOVEMENT_TYPE IN VARCHAR2 DEFAULT NULL,
         P_START_DATE   IN DATE DEFAULT NULL,
         P_END_DATE     IN DATE DEFAULT NULL,
         P_LIMIT        IN NUMBER DEFAULT 10,
@@ -32,6 +33,7 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
         P_SUPPLIER_TERM IN VARCHAR2 DEFAULT NULL,
         P_CATEGORY_TERM IN VARCHAR2 DEFAULT NULL,
         P_PURCHASE_STATUS IN VARCHAR2 DEFAULT NULL,
+        P_MOVEMENT_TYPE IN VARCHAR2 DEFAULT NULL,
         P_START_DATE   IN DATE DEFAULT NULL,
         P_END_DATE     IN DATE DEFAULT NULL,
         P_LIMIT        IN NUMBER DEFAULT 10,
@@ -78,7 +80,8 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
            OR LENGTH(TRIM(P_COMPARE_STORE_CODE)) > 50
            OR LENGTH(TRIM(P_SUPPLIER_TERM)) > 100
            OR LENGTH(TRIM(P_CATEGORY_TERM)) > 100
-           OR LENGTH(TRIM(P_PURCHASE_STATUS)) > 20 THEN
+           OR LENGTH(TRIM(P_PURCHASE_STATUS)) > 20
+           OR LENGTH(TRIM(P_MOVEMENT_TYPE)) > 20 THEN
             RAISE_APPLICATION_ERROR(-20703, 'Invalid chatbot search parameter.');
         END IF;
 
@@ -94,6 +97,17 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
                'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'
            ) THEN
             RAISE_APPLICATION_ERROR(-20705, 'Invalid chatbot alert severity.');
+        END IF;
+
+        IF P_MOVEMENT_TYPE IS NOT NULL
+           AND UPPER(TRIM(P_MOVEMENT_TYPE)) NOT IN (
+               'STOCK_IN', 'STOCK_OUT', 'TRANSFER', 'ADJUSTMENT', 'RETURN'
+           ) THEN
+            RAISE_APPLICATION_ERROR(-20708, 'Invalid chatbot movement type.');
+        END IF;
+        IF P_MOVEMENT_TYPE IS NOT NULL
+           AND UPPER(TRIM(P_INTENT)) NOT IN ('MOVEMENTS', 'MOVEMENT_COUNT') THEN
+            RAISE_APPLICATION_ERROR(-20709, 'Movement type requires a movement query.');
         END IF;
 
         IF P_COMPARE_STORE_CODE IS NOT NULL
@@ -343,8 +357,14 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
                 FROM DUAL;
 
             P_STATUS := 'OK';
-            P_MESSAGE := 'Found ' || TO_CHAR(V_COUNT) ||
-                ' distinct out-of-stock product(s).';
+            IF P_STORE_CODE IS NULL THEN
+                P_MESSAGE := 'Found ' || TO_CHAR(V_COUNT) ||
+                    ' globally out-of-stock product(s) with zero quantity across all stores.';
+            ELSE
+                P_MESSAGE := 'Found ' || TO_CHAR(V_COUNT) ||
+                    ' product(s) with zero quantity at store ' ||
+                    UPPER(TRIM(P_STORE_CODE)) || '.';
+            END IF;
 
         ELSIF UPPER(TRIM(P_INTENT)) = 'PRODUCT_INFO' THEN
             SELECT COUNT(*)
@@ -499,7 +519,27 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
                 )
                 WHERE ROWNUM <= P_LIMIT;
 
-            SET_RESPONSE_MESSAGE('out-of-stock product/store', V_COUNT);
+            IF V_COUNT = 0 THEN
+                P_STATUS := 'NO_DATA';
+                IF P_STORE_CODE IS NULL THEN
+                    P_MESSAGE := 'No globally out-of-stock product/store records with zero quantity across all stores were found.';
+                ELSE
+                    P_MESSAGE := 'No product/store records with zero quantity at store ' ||
+                        UPPER(TRIM(P_STORE_CODE)) || ' were found.';
+                END IF;
+            ELSE
+                P_STATUS := 'OK';
+                IF P_STORE_CODE IS NULL THEN
+                    P_MESSAGE := 'Found ' || TO_CHAR(V_COUNT) ||
+                        ' globally out-of-stock product/store record(s); returned ' ||
+                        LEAST(V_COUNT, P_LIMIT) || '.';
+                ELSE
+                    P_MESSAGE := 'Found ' || TO_CHAR(V_COUNT) ||
+                        ' product/store record(s) with zero quantity at store ' ||
+                        UPPER(TRIM(P_STORE_CODE)) || '; returned ' ||
+                        LEAST(V_COUNT, P_LIMIT) || '.';
+                END IF;
+            END IF;
 
         ELSIF UPPER(TRIM(P_INTENT)) = 'MOVEMENTS' THEN
             SELECT COUNT(*)
@@ -512,6 +552,11 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
                    OR INSTR(LOWER(P.PRODUCT_DESCRIPTION), LOWER(P_PRODUCT_TERM)) > 0)
               AND (P_STORE_CODE IS NULL
                    OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE))
+              AND (P_MOVEMENT_TYPE IS NULL
+                   OR (UPPER(TRIM(P_MOVEMENT_TYPE)) = 'TRANSFER'
+                       AND UPPER(NVL(M.REFERENCE_TYPE, ' ')) = 'TRANSFER')
+                   OR (UPPER(TRIM(P_MOVEMENT_TYPE)) <> 'TRANSFER'
+                       AND UPPER(M.MOVEMENT_TYPE) = UPPER(TRIM(P_MOVEMENT_TYPE))))
               AND (P_START_DATE IS NULL OR M.MOVEMENT_DATE >= P_START_DATE)
               AND (P_END_DATE IS NULL OR M.MOVEMENT_DATE < P_END_DATE + 1);
 
@@ -540,6 +585,11 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
                            OR INSTR(LOWER(P.PRODUCT_DESCRIPTION), LOWER(P_PRODUCT_TERM)) > 0)
                       AND (P_STORE_CODE IS NULL
                            OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE))
+                      AND (P_MOVEMENT_TYPE IS NULL
+                           OR (UPPER(TRIM(P_MOVEMENT_TYPE)) = 'TRANSFER'
+                               AND UPPER(NVL(M.REFERENCE_TYPE, ' ')) = 'TRANSFER')
+                           OR (UPPER(TRIM(P_MOVEMENT_TYPE)) <> 'TRANSFER'
+                               AND UPPER(M.MOVEMENT_TYPE) = UPPER(TRIM(P_MOVEMENT_TYPE))))
                       AND (P_START_DATE IS NULL OR M.MOVEMENT_DATE >= P_START_DATE)
                       AND (P_END_DATE IS NULL OR M.MOVEMENT_DATE < P_END_DATE + 1)
                     ORDER BY M.MOVEMENT_DATE DESC, M.MOVEMENT_ID DESC
@@ -978,6 +1028,11 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
                    OR INSTR(LOWER(P.PRODUCT_DESCRIPTION), LOWER(P_PRODUCT_TERM)) > 0)
               AND (P_STORE_CODE IS NULL
                    OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE))
+              AND (P_MOVEMENT_TYPE IS NULL
+                   OR (UPPER(TRIM(P_MOVEMENT_TYPE)) = 'TRANSFER'
+                       AND UPPER(NVL(M.REFERENCE_TYPE, ' ')) = 'TRANSFER')
+                   OR (UPPER(TRIM(P_MOVEMENT_TYPE)) <> 'TRANSFER'
+                       AND UPPER(M.MOVEMENT_TYPE) = UPPER(TRIM(P_MOVEMENT_TYPE))))
               AND (P_START_DATE IS NULL OR M.MOVEMENT_DATE >= P_START_DATE)
               AND (P_END_DATE IS NULL OR M.MOVEMENT_DATE < P_END_DATE + 1);
 

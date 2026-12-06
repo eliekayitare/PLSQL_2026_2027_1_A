@@ -78,6 +78,28 @@ export async function readApiData(resource) {
   return result.data;
 }
 
+export async function listStockMovements(filters = {}) {
+  const search = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(key, String(value));
+    }
+  }
+
+  const query = search.toString();
+  return readApiData(`inventory/movements${query ? `?${query}` : ""}`);
+}
+
+export async function recordStockMovement(movement) {
+  const result = await apiRequest("/inventory/movements", {
+    method: "POST",
+    body: JSON.stringify(movement),
+  });
+
+  return result.data;
+}
+
 export async function askInventoryQuestion(question, conversationId) {
   const result = await apiRequest("/chatbot/questions", {
     method: "POST",
@@ -95,5 +117,49 @@ export async function clearInventoryConversation(conversationId) {
     { method: "DELETE" },
   );
 
+  return result.data;
+}
+
+export async function listUsers() {
+  const result = await apiRequest("/users");
+  return result.data;
+}
+
+export async function listUserRoles() {
+  const result = await apiRequest("/users/roles");
+  return result.data;
+}
+
+export async function createUser(user) {
+  const result = await apiRequest("/users", {
+    method: "POST",
+    body: JSON.stringify(user),
+  });
+  return result.data;
+}
+
+export async function updateUser(userId, changes) {
+  const result = await apiRequest(`/users/${encodeURIComponent(userId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(changes),
+  });
+  return result.data;
+}
+
+export async function listAuditLogs(limit = 500) {
+  const result = await apiRequest(`/audit-logs?limit=${encodeURIComponent(limit)}`);
+  return result.data;
+}
+
+export async function listStockThresholds() {
+  const result = await apiRequest("/settings/thresholds");
+  return result.data;
+}
+
+export async function saveStockThreshold(threshold) {
+  const result = await apiRequest("/settings/thresholds", {
+    method: "PUT",
+    body: JSON.stringify(threshold),
+  });
   return result.data;
 }

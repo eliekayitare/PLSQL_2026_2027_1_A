@@ -20,4 +20,13 @@ describe("chatbot route authentication", () => {
         expect(response.status).toBe(401);
         expect(response.body.success).toBe(false);
     });
+
+    test("rejects unauthenticated stock movement requests", async () => {
+        const response = await request(app)
+            .post("/api/inventory/movements")
+            .send({ movementType: "STOCK_IN" });
+
+        expect(response.status).toBe(401);
+        expect(response.body.success).toBe(false);
+    });
 });

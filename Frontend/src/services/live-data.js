@@ -22,6 +22,20 @@ function movementLabel(row) {
   return row.MOVEMENT_TYPE || "Movement";
 }
 
+function movementDisplayLabel(row, flowType) {
+  const movementType = String(row.MOVEMENT_TYPE || "").toUpperCase();
+
+  if (String(row.REFERENCE_TYPE || "").toUpperCase() === "TRANSFER") {
+    return flowType === "Stock In" ? "Transfer In" : "Transfer Out";
+  }
+
+  if (movementType === "ADJUSTMENT") {
+    return `Adjustment ${flowType === "Stock In" ? "In" : "Out"}`;
+  }
+
+  return flowType;
+}
+
 export function createLiveData({
   products = [],
   stores = [],
@@ -69,12 +83,21 @@ export function createLiveData({
 
   const movementRows = movements.map((movement) => {
     const date = movement.MOVEMENT_DATE ? new Date(movement.MOVEMENT_DATE) : null;
+    const flowType = movementLabel(movement);
+    const reference = [
+      movement.REFERENCE_TYPE,
+      movement.REFERENCE_ID ? `#${movement.REFERENCE_ID}` : null,
+      movement.NOTES,
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
     return {
       id: movement.MOVEMENT_ID,
       product: movement.PRODUCT_DESCRIPTION || movement.PRODUCT_NO,
       sku: movement.PRODUCT_NO,
-      type: movementLabel(movement),
+      type: flowType,
+      displayType: movementDisplayLabel(movement, flowType),
       movementType: movement.MOVEMENT_TYPE,
       quantity: numericValue(movement.QUANTITY),
       date:
@@ -85,8 +108,9 @@ export function createLiveData({
         date && !Number.isNaN(date.getTime())
           ? date.toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" })
           : "",
-      by: null,
+      by: movement.RECORDED_BY || null,
       store: movement.STORE_CODE,
+      reference: reference || "—",
     };
   });
 

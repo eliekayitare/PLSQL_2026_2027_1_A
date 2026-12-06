@@ -7,7 +7,7 @@ import {
   purchaseOrders,
 } from "../../services/inventory";
 import { canManageCatalog } from "../../services/permissions";
-import { readApiData } from "../../services/api";
+import { readApiData, recordStockMovement as sendStockMovement } from "../../services/api";
 import { createLiveData } from "../../services/live-data";
 const InventoryContext = createContext(null);
 export function InventoryProvider({ children }) {
@@ -20,14 +20,6 @@ export function InventoryProvider({ children }) {
   const [liveData, setLiveData] = useState(() => createLiveData({}));
   const [liveDataLoading, setLiveDataLoading] = useState(true);
   const [liveDataErrors, setLiveDataErrors] = useState({});
-  const [audit, setAudit] = useState([
-    {
-      action: "Demo workspace opened",
-      by: "Alex Morgan",
-      date: "2026-11-23",
-      detail: "Administrator demo session",
-    },
-  ]);
   const refreshLiveData = useCallback(async () => {
     setLiveDataLoading(true);
 
@@ -73,6 +65,17 @@ export function InventoryProvider({ children }) {
   useEffect(() => {
     refreshLiveData();
   }, [refreshLiveData]);
+  async function recordLiveMovement(movement) {
+    const result = await sendStockMovement(movement);
+    await refreshLiveData();
+    setNotice(
+      result.movementType === "TRANSFER"
+        ? "Stock transfer recorded successfully."
+        : "Stock movement recorded successfully.",
+    );
+    return result;
+  }
+
   function recordMovement(productId, type, quantity) {
     const next = applyStockMovement(products, productId, type, Number(quantity));
     const product = products.find((p) => p.id === Number(productId));
@@ -90,15 +93,6 @@ export function InventoryProvider({ children }) {
     };
     setProducts(next);
     setMovements((previous) => [entry, ...previous]);
-    setAudit((previous) => [
-      {
-        action: type,
-        by: "Alex Morgan",
-        date: entry.date,
-        detail: `${quantity} × ${product.name}`,
-      },
-      ...previous,
-    ]);
     setNotice(`${type} recorded for ${product.name}.`);
   }
   function saveProduct(product) {
@@ -116,15 +110,6 @@ export function InventoryProvider({ children }) {
         ? previous.map((p) => (p.id === product.id ? product : p))
         : [...previous, { ...product, id: Date.now(), icon: "box-seam" }],
     );
-    setAudit((previous) => [
-      {
-        action: product.id ? "Product updated" : "Product created",
-        by: "Alex Morgan",
-        date: new Date().toISOString().slice(0, 10),
-        detail: product.name,
-      },
-      ...previous,
-    ]);
     setNotice(product.id ? "Product updated." : "Product added to demo inventory.");
   }
   return (
@@ -141,8 +126,8 @@ export function InventoryProvider({ children }) {
         notice,
         setNotice,
         recordMovement,
+        recordLiveMovement,
         saveProduct,
-        audit,
         liveData,
         liveDataLoading,
         liveDataErrors,

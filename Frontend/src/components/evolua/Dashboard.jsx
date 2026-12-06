@@ -177,14 +177,20 @@ export function Dashboard() {
               View all <Icon name="arrow-right" />
             </Link>
           </div>
+          
           <div className="alert-list">
+            
             {liveData.alerts.slice(0, 5).map((alert) => (
+              
               <div className="alert-row" key={alert.id}>
+                
                 <ProductCell product={{ name: alert.product, sku: alert.sku }} />
                 <div className="alert-stock">
+                  <br />
                   <strong>{alert.store}</strong>
                   <small>{alert.message}</small>
                 </div>
+                
                 <span
                   className={`stock-badge ${alert.severity === "CRITICAL" ? "danger" : "warning"}`}
                 >

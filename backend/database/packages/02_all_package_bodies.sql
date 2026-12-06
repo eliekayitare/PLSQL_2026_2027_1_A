@@ -2944,7 +2944,8 @@ END;
         P_NOTES                 IN VARCHAR2,
         P_REFERENCE_TYPE        IN VARCHAR2,
         P_REFERENCE_ID          IN NUMBER,
-        P_MOVEMENT_DATE         IN TIMESTAMP
+        P_MOVEMENT_DATE         IN TIMESTAMP,
+        P_REQUEST_KEY           IN VARCHAR2
     )
     IS
         L_MOVEMENT_TYPE VARCHAR2(30);
@@ -2952,6 +2953,7 @@ END;
         L_CURRENT_BALANCE NUMBER(12,2);
         L_NEW_BALANCE NUMBER(12,2);
         L_MOVEMENT_ID NUMBER;
+        L_RECORD_COUNT NUMBER;
     BEGIN
 
         SAVEPOINT SP_RECORD_MOVEMENT;
@@ -2962,6 +2964,39 @@ END;
                 -20036,
                 'Product ID and Store ID are required.'
             );
+        END IF;
+
+        SELECT COUNT(*)
+        INTO L_RECORD_COUNT
+        FROM PRODUCTS
+        WHERE PRODUCT_ID = P_PRODUCT_ID;
+
+        IF L_RECORD_COUNT = 0 THEN
+            RAISE_APPLICATION_ERROR(-20045, 'Product does not exist.');
+        END IF;
+
+        SELECT COUNT(*)
+        INTO L_RECORD_COUNT
+        FROM STORES
+        WHERE STORE_ID = P_STORE_ID;
+
+        IF L_RECORD_COUNT = 0 THEN
+            RAISE_APPLICATION_ERROR(-20046, 'Store does not exist.');
+        END IF;
+
+        IF P_REQUEST_KEY IS NOT NULL THEN
+            IF LENGTH(TRIM(P_REQUEST_KEY)) <> 36 THEN
+                RAISE_APPLICATION_ERROR(-20049, 'Request key is invalid.');
+            END IF;
+
+            SELECT COUNT(*)
+            INTO L_RECORD_COUNT
+            FROM STOCK_MOVEMENTS
+            WHERE REQUEST_KEY = TRIM(P_REQUEST_KEY);
+
+            IF L_RECORD_COUNT > 0 THEN
+                RAISE_APPLICATION_ERROR(-20048, 'This movement request was already processed.');
+            END IF;
         END IF;
 
         IF P_QUANTITY IS NULL OR P_QUANTITY <= 0 THEN
@@ -2995,6 +3030,14 @@ END;
                 'Invalid movement type.'
             );
 
+        END IF;
+
+        IF L_MOVEMENT_TYPE = 'STOCK_OUT'
+           AND TRIM(P_NOTES) IS NULL THEN
+            RAISE_APPLICATION_ERROR(
+                -20047,
+                'A reason is required for stock-out movements.'
+            );
         END IF;
 
         IF L_MOVEMENT_TYPE = 'ADJUSTMENT' THEN
@@ -3070,7 +3113,8 @@ END;
             REFERENCE_TYPE,
             REFERENCE_ID,
             NOTES,
-            ADJUSTMENT_DIRECTION
+            ADJUSTMENT_DIRECTION,
+            REQUEST_KEY
         )
         VALUES (
             P_PRODUCT_ID,
@@ -3085,7 +3129,8 @@ END;
                 WHEN L_MOVEMENT_TYPE = 'ADJUSTMENT'
                 THEN L_DIRECTION
                 ELSE NULL
-            END
+            END,
+            TRIM(P_REQUEST_KEY)
         )
         RETURNING MOVEMENT_ID INTO L_MOVEMENT_ID;
 
@@ -3126,10 +3171,198 @@ BEGIN
     );
 END;
         EXCEPTION
-WHEN OTHERS THEN
-    ROLLBACK TO SP_RECORD_MOVEMENT;
-    RAISE;
+            WHEN DUP_VAL_ON_INDEX THEN
+                ROLLBACK TO SP_RECORD_MOVEMENT;
+                RAISE_APPLICATION_ERROR(
+                    -20048,
+                    'This movement request was already processed.'
+                );
+            WHEN OTHERS THEN
+                ROLLBACK TO SP_RECORD_MOVEMENT;
+                RAISE;
         END RECORD_MOVEMENT;
+
+    PROCEDURE TRANSFER_STOCK(
+        P_USER_ID               IN NUMBER,
+        P_PRODUCT_ID            IN NUMBER,
+        P_SOURCE_STORE_ID       IN NUMBER,
+        P_DESTINATION_STORE_ID  IN NUMBER,
+        P_QUANTITY              IN NUMBER,
+        P_MOVEMENT_DATE         IN TIMESTAMP,
+        P_NOTES                 IN VARCHAR2,
+        P_REQUEST_KEY           IN VARCHAR2,
+        P_TRANSFER_ID           OUT NUMBER
+    )
+    IS
+        L_RECORD_COUNT NUMBER;
+        L_SOURCE_BALANCE NUMBER(12,2);
+        L_DESTINATION_BALANCE NUMBER(12,2);
+        L_DESTINATION_MOVEMENT_ID NUMBER;
+        L_ALERTS_CREATED NUMBER;
+        L_ALERTS_RESOLVED NUMBER;
+    BEGIN
+        SAVEPOINT SP_TRANSFER_STOCK;
+        CHECK_ALLOWED_ROLE(P_USER_ID, FALSE);
+        P_TRANSFER_ID := NULL;
+
+        IF P_PRODUCT_ID IS NULL
+           OR P_SOURCE_STORE_ID IS NULL
+           OR P_DESTINATION_STORE_ID IS NULL THEN
+            RAISE_APPLICATION_ERROR(-20036, 'Product and both stores are required.');
+        END IF;
+
+        IF P_SOURCE_STORE_ID = P_DESTINATION_STORE_ID THEN
+            RAISE_APPLICATION_ERROR(-20050, 'Source and destination stores must differ.');
+        END IF;
+
+        IF P_QUANTITY IS NULL OR P_QUANTITY <= 0 THEN
+            RAISE_APPLICATION_ERROR(-20037, 'Movement quantity must be greater than zero.');
+        END IF;
+
+        IF P_MOVEMENT_DATE IS NULL OR P_MOVEMENT_DATE > SYSTIMESTAMP THEN
+            RAISE_APPLICATION_ERROR(-20038, 'Movement date is invalid or in the future.');
+        END IF;
+
+        IF P_REQUEST_KEY IS NULL OR LENGTH(TRIM(P_REQUEST_KEY)) <> 36 THEN
+            RAISE_APPLICATION_ERROR(-20049, 'Request key is invalid.');
+        END IF;
+
+        IF P_NOTES IS NOT NULL AND LENGTH(P_NOTES) > 500 THEN
+            RAISE_APPLICATION_ERROR(-20051, 'Movement notes cannot exceed 500 characters.');
+        END IF;
+
+        SELECT COUNT(*) INTO L_RECORD_COUNT
+        FROM PRODUCTS
+        WHERE PRODUCT_ID = P_PRODUCT_ID;
+
+        IF L_RECORD_COUNT = 0 THEN
+            RAISE_APPLICATION_ERROR(-20045, 'Product does not exist.');
+        END IF;
+
+        SELECT COUNT(*) INTO L_RECORD_COUNT
+        FROM STORES
+        WHERE STORE_ID IN (P_SOURCE_STORE_ID, P_DESTINATION_STORE_ID);
+
+        IF L_RECORD_COUNT <> 2 THEN
+            RAISE_APPLICATION_ERROR(-20046, 'Source or destination store does not exist.');
+        END IF;
+
+        SELECT COUNT(*) INTO L_RECORD_COUNT
+        FROM STOCK_MOVEMENTS
+        WHERE REQUEST_KEY = TRIM(P_REQUEST_KEY);
+
+        IF L_RECORD_COUNT > 0 THEN
+            RAISE_APPLICATION_ERROR(-20048, 'This movement request was already processed.');
+        END IF;
+
+        IF P_SOURCE_STORE_ID < P_DESTINATION_STORE_ID THEN
+            SELECT QUANTITY_ON_HAND INTO L_SOURCE_BALANCE
+            FROM STOCK_BALANCES
+            WHERE PRODUCT_ID = P_PRODUCT_ID
+              AND STORE_ID = P_SOURCE_STORE_ID
+            FOR UPDATE;
+
+            SELECT QUANTITY_ON_HAND INTO L_DESTINATION_BALANCE
+            FROM STOCK_BALANCES
+            WHERE PRODUCT_ID = P_PRODUCT_ID
+              AND STORE_ID = P_DESTINATION_STORE_ID
+            FOR UPDATE;
+        ELSE
+            SELECT QUANTITY_ON_HAND INTO L_DESTINATION_BALANCE
+            FROM STOCK_BALANCES
+            WHERE PRODUCT_ID = P_PRODUCT_ID
+              AND STORE_ID = P_DESTINATION_STORE_ID
+            FOR UPDATE;
+
+            SELECT QUANTITY_ON_HAND INTO L_SOURCE_BALANCE
+            FROM STOCK_BALANCES
+            WHERE PRODUCT_ID = P_PRODUCT_ID
+              AND STORE_ID = P_SOURCE_STORE_ID
+            FOR UPDATE;
+        END IF;
+
+        IF L_SOURCE_BALANCE < P_QUANTITY THEN
+            RAISE_APPLICATION_ERROR(
+                -20044,
+                'Insufficient stock. Available quantity: '
+                || L_SOURCE_BALANCE
+                || ', Requested quantity: '
+                || P_QUANTITY
+            );
+        END IF;
+
+        INSERT INTO STOCK_MOVEMENTS (
+            PRODUCT_ID, STORE_ID, MOVEMENT_TYPE, QUANTITY, MOVEMENT_DATE,
+            REFERENCE_TYPE, NOTES, REQUEST_KEY
+        )
+        VALUES (
+            P_PRODUCT_ID, P_SOURCE_STORE_ID, 'STOCK_OUT', P_QUANTITY, P_MOVEMENT_DATE,
+            'TRANSFER', P_NOTES, TRIM(P_REQUEST_KEY)
+        )
+        RETURNING MOVEMENT_ID INTO P_TRANSFER_ID;
+
+        UPDATE STOCK_MOVEMENTS
+        SET REFERENCE_ID = P_TRANSFER_ID
+        WHERE MOVEMENT_ID = P_TRANSFER_ID;
+
+        INSERT INTO STOCK_MOVEMENTS (
+            PRODUCT_ID, STORE_ID, MOVEMENT_TYPE, QUANTITY, MOVEMENT_DATE,
+            REFERENCE_TYPE, REFERENCE_ID, NOTES
+        )
+        VALUES (
+            P_PRODUCT_ID, P_DESTINATION_STORE_ID, 'STOCK_IN', P_QUANTITY, P_MOVEMENT_DATE,
+            'TRANSFER', P_TRANSFER_ID, P_NOTES
+        )
+        RETURNING MOVEMENT_ID INTO L_DESTINATION_MOVEMENT_ID;
+
+        UPDATE STOCK_BALANCES
+        SET QUANTITY_ON_HAND = L_SOURCE_BALANCE - P_QUANTITY,
+            LAST_UPDATED = SYSTIMESTAMP
+        WHERE PRODUCT_ID = P_PRODUCT_ID
+          AND STORE_ID = P_SOURCE_STORE_ID;
+
+        UPDATE STOCK_BALANCES
+        SET QUANTITY_ON_HAND = L_DESTINATION_BALANCE + P_QUANTITY,
+            LAST_UPDATED = SYSTIMESTAMP
+        WHERE PRODUCT_ID = P_PRODUCT_ID
+          AND STORE_ID = P_DESTINATION_STORE_ID;
+
+        PKG_AUDIT_LOG.LOG_ACTION(
+            P_USER_ID, 'STOCK_OUT', 'STOCK_MOVEMENTS', P_TRANSFER_ID,
+            'Transfer to store ID: ' || P_DESTINATION_STORE_ID
+            || ', Quantity: ' || P_QUANTITY
+        );
+
+        PKG_AUDIT_LOG.LOG_ACTION(
+            P_USER_ID, 'STOCK_IN', 'STOCK_MOVEMENTS', L_DESTINATION_MOVEMENT_ID,
+            'Transfer from store ID: ' || P_SOURCE_STORE_ID
+            || ', Quantity: ' || P_QUANTITY
+        );
+
+        PKG_STOCK_ALERT.GENERATE_ALERTS(
+            P_USER_ID, P_SOURCE_STORE_ID, L_ALERTS_CREATED, L_ALERTS_RESOLVED
+        );
+
+        PKG_STOCK_ALERT.GENERATE_ALERTS(
+            P_USER_ID, P_DESTINATION_STORE_ID, L_ALERTS_CREATED, L_ALERTS_RESOLVED
+        );
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            ROLLBACK TO SP_TRANSFER_STOCK;
+            RAISE_APPLICATION_ERROR(
+                -20043,
+                'A verified opening balance is required at both stores for this product.'
+            );
+        WHEN DUP_VAL_ON_INDEX THEN
+            ROLLBACK TO SP_TRANSFER_STOCK;
+            RAISE_APPLICATION_ERROR(
+                -20048,
+                'This movement request was already processed.'
+            );
+        WHEN OTHERS THEN
+            ROLLBACK TO SP_TRANSFER_STOCK;
+            RAISE;
+    END TRANSFER_STOCK;
 
 END PKG_STOCK_MOVEMENT;
 

@@ -12,6 +12,10 @@ vi.mock("../components/evolua/AuthProvider", () => ({
   useAuth: () => ({ user: { userId: 31 } }),
 }));
 
+vi.mock("../components/evolua/InventoryProvider", () => ({
+  useInventory: () => ({ refreshLiveData: vi.fn() }),
+}));
+
 import {
   askInventoryQuestion,
   clearInventoryConversation,

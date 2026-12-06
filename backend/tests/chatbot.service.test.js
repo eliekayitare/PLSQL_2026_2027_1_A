@@ -1,11 +1,16 @@
 jest.mock("../src/config/database", () => ({
     getConnection: jest.fn()
 }));
+jest.mock("../src/services/inventory.service", () => ({
+    prepareChatbotStockOut: jest.fn(),
+    recordStockMovement: jest.fn()
+}));
 
 process.env.GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 const oracledb = require("oracledb");
 const { getConnection } = require("../src/config/database");
+const inventoryService = require("../src/services/inventory.service");
 const {
     askQuestion,
     cleanQuestion,
@@ -28,6 +33,29 @@ function intentResult(overrides = {}) {
         limit: 10,
         usesContext: false,
         ...overrides
+    };
+}
+
+function queryPlan(subject, operation, filters = {}) {
+    return {
+        intent: "query_plan",
+        subject,
+        operation,
+        filters,
+        productSearchTerm: "",
+        storeCode: "",
+        compareStoreCode: "",
+        supplierSearchTerm: "",
+        categorySearchTerm: "",
+        purchaseStatus: "",
+        alertStatus: "",
+        severity: "",
+        stockCondition: "",
+        movementType: "",
+        startDate: "",
+        endDate: "",
+        limit: 10,
+        usesContext: false
     };
 }
 
@@ -73,6 +101,8 @@ describe("Gemini-classified Oracle chatbot", () => {
     beforeEach(() => {
         process.env.GEMINI_API_KEY = "test-gemini-key";
         getConnection.mockReset();
+        inventoryService.prepareChatbotStockOut.mockReset();
+        inventoryService.recordStockMovement.mockReset();
         global.fetch = jest.fn();
     });
 
@@ -92,7 +122,8 @@ describe("Gemini-classified Oracle chatbot", () => {
         expect(result).toEqual({
             ...intentResult(),
             subject: "stock",
-            operation: "lookup"
+            operation: "lookup",
+            movementType: ""
         });
         expect(url).toBe(
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
@@ -429,7 +460,6 @@ describe("Gemini-classified Oracle chatbot", () => {
             message,
             records: []
         });
-
         const result = await askQuestion("What is completely out of stock?", 17);
 
         expect(connection.execute.mock.calls[0][1].intent.val).toBe("out_of_stock");
@@ -438,6 +468,126 @@ describe("Gemini-classified Oracle chatbot", () => {
             message,
             records: []
         });
+    });
+
+    test("preserves an explicit zero-quantity condition in the approved Oracle intent", async () => {
+        mockGeminiResult(
+            queryPlan("inventory", "list", { stockCondition: "ZERO" })
+        );
+        const expectedRecords = [
+            { PRODUCT_NO: "PROD-100044", STORE_CODE: "STR-1350", QUANTITY_ON_HAND: 0 }
+        ];
+        const { connection } = mockOracleResult({
+            message: "PL/SQL reports zero-quantity stock.",
+            records: expectedRecords
+        });
+
+        const result = await askQuestion(
+            "Products that are out of stock (zero quantity)?",
+            17
+        );
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        expect(connection.execute.mock.calls[0][1].intent.val).toBe("out_of_stock");
+        expect(result.message).toBe("PL/SQL reports zero-quantity stock.");
+        expect(result.records).toEqual(expectedRecords);
+    });
+
+    test("rejects non-zero Oracle rows for a zero-stock intent", async () => {
+        mockOracleResult({
+            message: "PL/SQL says zero stock.",
+            records: [{ PRODUCT_NO: "PROD-100044", QUANTITY_ON_HAND: 1 }]
+        });
+
+        await expect(
+            askQuestion("Show products that are out of stock.", 23)
+        ).rejects.toMatchObject({
+            statusCode: 502,
+            message: "Oracle returned a non-zero quantity for a zero-stock query."
+        });
+    });
+
+    test("routes stock-out transaction history to STOCK_MOVEMENTS with a type filter", async () => {
+        mockGeminiResult(
+            queryPlan("movement", "list", { movementType: "STOCK_OUT" })
+        );
+        const { connection } = mockOracleResult({
+            message: "PL/SQL stock-out movements.",
+            records: [{ MOVEMENT_TYPE: "STOCK_OUT", MOVEMENT_ID: 9 }]
+        });
+
+        await askQuestion("View previous stock-out transactions?", 31);
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        expect(connection.execute.mock.calls[0][1].intent.val).toBe("movements");
+        expect(connection.execute.mock.calls[0][1].movementType.val).toBe("STOCK_OUT");
+    });
+
+    test("requires explicit confirmation before recording a validated stock-out", async () => {
+        mockGeminiResult(
+            queryPlan("movement", "record", {
+                productSearchTerm: "PROD-100044",
+                storeCode: "STR-1350",
+                movementType: "STOCK_OUT",
+                quantity: 2,
+                reason: "damaged"
+            })
+        );
+        inventoryService.prepareChatbotStockOut.mockResolvedValue({
+            status: "READY",
+            movement: {
+                productId: 44,
+                productNo: "PROD-100044",
+                productDescription: "Test product",
+                storeId: 1350,
+                storeCode: "STR-1350",
+                quantity: 2,
+                availableQuantity: 5,
+                reason: "damaged"
+            }
+        });
+        inventoryService.recordStockMovement.mockResolvedValue({
+            movementType: "STOCK_OUT",
+            movement: {
+                MOVEMENT_ID: 91,
+                MOVEMENT_TYPE: "STOCK_OUT",
+                QUANTITY: 2,
+                PRODUCT_NO: "PROD-100044",
+                STORE_CODE: "STR-1350"
+            }
+        });
+
+        const pending = await askQuestion(
+            "Record stock-out for PROD-100044 at STR-1350, quantity 2, reason damaged.",
+            45,
+            undefined,
+            "STOCK_CLERK"
+        );
+
+        expect(pending.status).toBe("AWAITING_CONFIRMATION");
+        expect(inventoryService.recordStockMovement).not.toHaveBeenCalled();
+        expect(getConnection).not.toHaveBeenCalled();
+
+        const confirmed = await askQuestion(
+            "confirm",
+            45,
+            pending.conversationId,
+            "STOCK_CLERK"
+        );
+
+        expect(inventoryService.recordStockMovement).toHaveBeenCalledWith(
+            45,
+            expect.objectContaining({
+                movementType: "STOCK_OUT",
+                productId: 44,
+                storeId: 1350,
+                quantity: 2,
+                reason: "damaged"
+            })
+        );
+        expect(confirmed.status).toBe("OK");
+        expect(confirmed.records[0].MOVEMENT_ID).toBe(91);
+        expect(global.fetch).toHaveBeenCalledTimes(1);
     });
 
     test("binds explicit product and store identifiers from a natural question", async () => {

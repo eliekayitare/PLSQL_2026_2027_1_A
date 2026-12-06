@@ -8,7 +8,11 @@ const authRoutes = require("./routes/auth.routes");
 const analyticsRoutes = require("./routes/analytics.routes");
 const forecastRoutes = require("./routes/forecast.routes");
 const inventoryRoutes = require("./routes/inventory.routes");
+const movementRoutes = require("./routes/movement.routes");
 const chatbotRoutes = require("./routes/chatbot.routes");
+const usersRoutes = require("./routes/users.routes");
+const auditRoutes = require("./routes/audit.routes");
+const settingsRoutes = require("./routes/settings.routes");
 
 const app = express();
 
@@ -37,8 +41,12 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/forecast", forecastRoutes);
+app.use("/api/inventory", movementRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/chatbot", chatbotRoutes);
+app.use("/api/users", usersRoutes);
+app.use("/api/audit-logs", auditRoutes);
+app.use("/api/settings", settingsRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {

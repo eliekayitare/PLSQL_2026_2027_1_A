@@ -48,8 +48,7 @@ async function getStockBalances(req, res, next) {
 async function getStockMovements(req, res, next) {
   try {
     const movements = await inventoryService.listStockMovements(
-      req.query.storeId,
-      req.query.limit
+      req.query
     );
 
     return res.status(200).json({

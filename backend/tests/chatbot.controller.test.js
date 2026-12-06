@@ -27,7 +27,7 @@ describe("chatbot controller response contract", () => {
                 question: "Show inventory",
                 conversationId: "2eb1df25-cc7a-43ad-bf9e-23a65d1eac94"
             },
-            user: { userId: 31 }
+            user: { userId: 31, role: "ANALYST" }
         };
         const res = {
             status: jest.fn().mockReturnThis(),
@@ -40,7 +40,8 @@ describe("chatbot controller response contract", () => {
         expect(chatbotService.askQuestion).toHaveBeenCalledWith(
             "Show inventory",
             31,
-            "2eb1df25-cc7a-43ad-bf9e-23a65d1eac94"
+            "2eb1df25-cc7a-43ad-bf9e-23a65d1eac94",
+            "ANALYST"
         );
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.json).toHaveBeenCalledWith({

@@ -5,7 +5,8 @@ async function askQuestion(req, res, next) {
         const data = await chatbotService.askQuestion(
             req.body?.question,
             req.user.userId,
-            req.body?.conversationId
+            req.body?.conversationId,
+            req.user.role
         );
 
         return res.status(200).json({
