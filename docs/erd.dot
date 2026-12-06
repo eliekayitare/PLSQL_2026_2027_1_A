@@ -1,0 +1,44 @@
+digraph ERD {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.7, bgcolor="white"];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=9];
+  edge  [color="#555555", arrowhead=crow, arrowtail=tee, dir=both];
+
+  subgraph cluster_sec { label="Security"; style=rounded; color="#9bbb59";
+    roles [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#e3efd4"><b>ROLES</b></td></tr><tr><td align="left">PK role_code</td></tr></table>>];
+    actions [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#e3efd4"><b>ACTIONS</b></td></tr><tr><td align="left">PK action_code</td></tr></table>>];
+    role_permissions [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#e3efd4"><b>ROLE_PERMISSIONS</b></td></tr><tr><td align="left">PK,FK role_code<br align="left"/>PK,FK action_code</td></tr></table>>];
+    app_users [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#e3efd4"><b>APP_USERS</b></td></tr><tr><td align="left">PK user_id<br align="left"/>UQ username, email<br align="left"/>FK role_code<br align="left"/>status ACTIVE/INACTIVE/SUSPENDED</td></tr></table>>];
+  }
+  subgraph cluster_ref { label="Reference + market data (from World Bank file)"; style=rounded; color="#4f81bd";
+    countries [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#dce6f2"><b>COUNTRIES</b></td></tr><tr><td align="left">PK country_code</td></tr></table>>];
+    currencies [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#dce6f2"><b>CURRENCIES</b></td></tr><tr><td align="left">PK currency_code (ISO)</td></tr></table>>];
+    periods [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#dce6f2"><b>PERIODS</b></td></tr><tr><td align="left">PK period_code<br align="left"/>UQ period_index</td></tr></table>>];
+    providers [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#dce6f2"><b>PROVIDERS</b></td></tr><tr><td align="left">PK provider_id<br align="left"/>UQ provider_name</td></tr></table>>];
+    corridors [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#dce6f2"><b>CORRIDORS</b></td></tr><tr><td align="left">PK corridor_id<br align="left"/>UQ corridor_code<br align="left"/>FK source/dest country<br align="left"/>FK source_currency</td></tr></table>>];
+    price_quotes [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#dce6f2"><b>PRICE_QUOTES</b> (204k)</td></tr><tr><td align="left">PK quote_id<br align="left"/>FK period, corridor, provider,<br align="left"/>   lcu_code, load_id<br align="left"/>fee, fx_margin, total_cost<br align="left"/>cost_flag NORMAL/HIGH_COST/PROMO</td></tr></table>>];
+    fx_reference_rates [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#dce6f2"><b>FX_REFERENCE_RATES</b></td></tr><tr><td align="left">PK,FK currency_code<br align="left"/>PK,FK period_code<br align="left"/>rwf_per_unit</td></tr></table>>];
+  }
+  subgraph cluster_tx { label="Transactions + rules"; style=rounded; color="#f79646";
+    rule_settings [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#fde9d9"><b>RULE_SETTINGS</b></td></tr><tr><td align="left">PK setting_key<br align="left"/>num_value</td></tr></table>>];
+    remittance_requests [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#fde9d9"><b>REMITTANCE_REQUESTS</b></td></tr><tr><td align="left">PK request_id<br align="left"/>FK sender, corridor, quote<br align="left"/>amount_rwf, needs_approval, status</td></tr></table>>];
+    compliance_reviews [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#fde9d9"><b>COMPLIANCE_REVIEWS</b></td></tr><tr><td align="left">PK review_id<br align="left"/>FK,UQ request_id<br align="left"/>FK officer_id, decision</td></tr></table>>];
+    rate_alerts [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#fde9d9"><b>RATE_ALERTS</b></td></tr><tr><td align="left">PK alert_id<br align="left"/>FK user, corridor, quote</td></tr></table>>];
+    notifications [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#fde9d9"><b>NOTIFICATIONS</b></td></tr><tr><td align="left">PK notification_id<br align="left"/>FK user_id</td></tr></table>>];
+    forecasts [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#fde9d9"><b>FORECASTS</b></td></tr><tr><td align="left">PK forecast_id<br align="left"/>FK corridor_id<br align="left"/>method, predicted_cost_pct</td></tr></table>>];
+  }
+  subgraph cluster_load { label="Loading + history"; style=rounded; color="#8064a2";
+    stg [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#e5e0ec"><b>STG_RPW_EXT</b> (external)<br/><b>STG_RPW_RAW</b></td></tr></table>>];
+    load_runs [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#e5e0ec"><b>LOAD_RUNS</b></td></tr><tr><td align="left">PK load_id</td></tr></table>>];
+    rejected_rows [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#e5e0ec"><b>REJECTED_ROWS</b></td></tr><tr><td align="left">PK reject_id, FK load_id<br align="left"/>reason_code, reason_text</td></tr></table>>];
+    cleaning_log [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#e5e0ec"><b>CLEANING_LOG</b></td></tr><tr><td align="left">PK,FK load_id + issue_code</td></tr></table>>];
+    audit_log [label=<<table border="0" cellborder="1" cellspacing="0"><tr><td bgcolor="#e5e0ec"><b>AUDIT_LOG</b> (immutable)</td></tr><tr><td align="left">who, what, old, new, when</td></tr></table>>];
+  }
+  roles -> role_permissions; actions -> role_permissions; roles -> app_users;
+  countries -> corridors; currencies -> corridors; currencies -> fx_reference_rates; periods -> fx_reference_rates;
+  periods -> price_quotes; corridors -> price_quotes; providers -> price_quotes; currencies -> price_quotes; load_runs -> price_quotes;
+  app_users -> remittance_requests; corridors -> remittance_requests; price_quotes -> remittance_requests;
+  remittance_requests -> compliance_reviews; app_users -> compliance_reviews;
+  app_users -> rate_alerts; corridors -> rate_alerts; app_users -> notifications; corridors -> forecasts;
+  load_runs -> rejected_rows; load_runs -> cleaning_log; app_users -> load_runs;
+  stg -> load_runs [style=dashed, arrowhead=normal, arrowtail=none, label="etl_pkg", fontsize=8];
+}
