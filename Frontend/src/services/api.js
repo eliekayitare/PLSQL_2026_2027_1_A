@@ -163,3 +163,16 @@ export async function saveStockThreshold(threshold) {
   });
   return result.data;
 }
+
+export async function listSales(filters = {}) {
+  const search = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(key, String(value));
+    }
+  }
+
+  const query = search.toString();
+  return readApiData(`sales${query ? `?${query}` : ""}`);
+}

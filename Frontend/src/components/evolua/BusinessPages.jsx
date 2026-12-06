@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useInventory } from "./InventoryProvider";
 import { Button, Icon } from "./Button";
-import { PageHeading, StatusBadge, Modal } from "./Shared";
+import { LiveDataStatus, PageHeading, StatusBadge, Modal } from "./Shared";
+import { listSales } from "../../services/api";
 import { money, exportCsv } from "../../services/inventory";
 export function SuppliersPage() {
   const { products } = useInventory();
@@ -111,146 +112,235 @@ export function PurchaseOrdersPage() {
   );
 }
 export function SalesPage() {
-  const { products, recordMovement, setNotice, sales, setSales } = useInventory();
-  const [open, setOpen] = useState(false);
-  const [productId, setProductId] = useState(products[0]?.id || "");
-  const [quantity, setQuantity] = useState(1);
-  const [customer, setCustomer] = useState("");
+  const [filters, setFilters] = useState({
+    productTerm: "",
+    storeCode: "",
+    startDate: "",
+    endDate: "",
+  });
+  const [activeFilters, setActiveFilters] = useState({});
+  const [limit, setLimit] = useState(100);
+  const [salesData, setSalesData] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  function submit(e) {
-    e.preventDefault();
+
+  const loadSales = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
     try {
-      const product = products.find((p) => p.id === Number(productId));
-      if (!product) throw new Error("Select a product.");
-      recordMovement(product.id, "Stock Out", quantity);
-      setSales((previous) => [
-        {
-          id: `SO-${Date.now()}`,
-          customer: customer.trim(),
-          product: product.name,
-          quantity: Number(quantity),
-          total: product.price * Number(quantity),
-          date: new Date().toISOString().slice(0, 10),
-        },
-        ...previous,
-      ]);
-      setNotice("Sale recorded and inventory updated.");
-      setOpen(false);
-      setError("");
-    } catch (err) {
-      setError(err.message);
+      setSalesData(await listSales({ ...activeFilters, limit }));
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Sales records could not be loaded.",
+      );
+    } finally {
+      setLoading(false);
     }
+  }, [activeFilters, limit]);
+
+  useEffect(() => {
+    loadSales();
+  }, [loadSales]);
+
+  const sales = salesData?.records || [];
+  const summary = salesData?.summary || {};
+  const numberFormat = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 2,
+  });
+
+  function applyFilters(e) {
+    e.preventDefault();
+    setLimit(100);
+    setActiveFilters({ ...filters });
   }
+
+  function clearFilters() {
+    const emptyFilters = {
+      productTerm: "",
+      storeCode: "",
+      startDate: "",
+      endDate: "",
+    };
+    setFilters(emptyFilters);
+    setLimit(100);
+    setActiveFilters({});
+  }
+
+  function formatDate(value) {
+    if (!value) return "—";
+    const datePart = String(value).slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(datePart) ? datePart : String(value);
+  }
+
   return (
     <>
-      <PageHeading title="Sales" subtitle="Your sales records, connected to stock movements.">
+      <PageHeading
+        title="Sales"
+        subtitle="Recorded sales imported from Oracle, with database-backed search and totals."
+        dataSource="Oracle SALES"
+      >
         <Button variant="outline" onClick={() => exportCsv("evolua-sales.csv", sales)}>
           <Icon name="download" />
           Export
         </Button>
-        <Button onClick={() => setOpen(true)}>
-          <Icon name="plus-lg" />
-          Record sale
-        </Button>
       </PageHeading>
+      <form className="row g-3 align-items-end mb-3" onSubmit={applyFilters}>
+        <div className="col-md-4">
+          <label className="form-label" htmlFor="sales-product-filter">
+            Product or product number
+          </label>
+          <input
+            id="sales-product-filter"
+            className="form-control"
+            value={filters.productTerm}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, productTerm: event.target.value }))
+            }
+          />
+        </div>
+        <div className="col-md-2">
+          <label className="form-label" htmlFor="sales-store-filter">
+            Store code
+          </label>
+          <input
+            id="sales-store-filter"
+            className="form-control"
+            value={filters.storeCode}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, storeCode: event.target.value }))
+            }
+          />
+        </div>
+        <div className="col-md-2">
+          <label className="form-label" htmlFor="sales-start-date">
+            From
+          </label>
+          <input
+            id="sales-start-date"
+            type="date"
+            className="form-control"
+            value={filters.startDate}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, startDate: event.target.value }))
+            }
+          />
+        </div>
+        <div className="col-md-2">
+          <label className="form-label" htmlFor="sales-end-date">
+            To
+          </label>
+          <input
+            id="sales-end-date"
+            type="date"
+            className="form-control"
+            value={filters.endDate}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, endDate: event.target.value }))
+            }
+          />
+        </div>
+        <div className="col-md-2 d-flex gap-2">
+          <Button type="submit" disabled={loading}>
+            Search
+          </Button>
+          <Button type="button" variant="outline" onClick={clearFilters} disabled={loading}>
+            Clear
+          </Button>
+        </div>
+      </form>
+      {error && (
+        <div className="form-error mb-3" role="alert">
+          {error}
+          <Button variant="outline" className="ms-2" onClick={loadSales}>
+            Retry
+          </Button>
+        </div>
+      )}
       <div className="summary-band">
         <div>
-          <small>Total revenue</small>
-          <strong>{money(sales.reduce((s, p) => s + p.total, 0))}</strong>
+          <small>Net sales amount · currency unspecified</small>
+          <strong>{numberFormat.format(Number(summary.NET_SALES) || 0)}</strong>
         </div>
         <div>
           <small>Transactions</small>
-          <strong>{sales.length}</strong>
+          <strong>{numberFormat.format(Number(summary.TRANSACTION_COUNT) || 0)}</strong>
         </div>
         <div>
-          <small>Units sold</small>
-          <strong>{sales.reduce((s, p) => s + p.quantity, 0)}</strong>
+          <small>Sales records</small>
+          <strong>{numberFormat.format(Number(summary.RECORD_COUNT) || 0)}</strong>
         </div>
       </div>
       <section className="panel">
+        <LiveDataStatus loading={loading && !salesData} error={null} />
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>Sale</th>
-                <th>Customer</th>
+                <th>Record</th>
                 <th>Product</th>
+                <th>Store</th>
+                <th>Channel / sale type</th>
                 <th>Quantity</th>
-                <th>Total</th>
+                <th>Sales amount</th>
+                <th>Transactions</th>
                 <th>Date</th>
               </tr>
             </thead>
             <tbody>
               {sales.map((s) => (
-                <tr key={s.id}>
-                  <td>{s.id}</td>
-                  <td>{s.customer}</td>
-                  <td>{s.product}</td>
-                  <td>{s.quantity}</td>
-                  <td>{money(s.total)}</td>
-                  <td>{s.date}</td>
+                <tr key={s.SALE_ID}>
+                  <td>{s.SALE_ID}</td>
+                  <td>
+                    <strong>{s.PRODUCT_DESCRIPTION || s.PRODUCT_NO}</strong>
+                    <div className="form-hint">{s.PRODUCT_NO}</div>
+                  </td>
+                  <td>{s.STORE_CODE}</td>
+                  <td>
+                    {s.CHANNEL_NAME}
+                    <div className="form-hint">
+                      {Number(s.IS_RETURN) === 1 ? "Return" : s.SALES_TYPE}
+                    </div>
+                    {s.REASON_OF_RETURN && (
+                      <div className="form-hint">{s.REASON_OF_RETURN}</div>
+                    )}
+                  </td>
+                  <td>{numberFormat.format(Number(s.QTY_SOLD) || 0)}</td>
+                  <td>{numberFormat.format(Number(s.SALES_AMOUNT) || 0)}</td>
+                  <td>{numberFormat.format(Number(s.NUMBER_OF_TRANSACTIONS) || 0)}</td>
+                  <td>{formatDate(s.TRANSACTION_DATE)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </section>
-      {open && (
-        <Modal title="Record sale" onClose={() => setOpen(false)}>
-          <form onSubmit={submit}>
-            <label className="form-label" htmlFor="customer">
-              Customer name
-            </label>
-            <input
-              id="customer"
-              autoFocus
-              required
-              className="form-control mb-3"
-              value={customer}
-              onChange={(e) => setCustomer(e.target.value)}
-            />
-            <label className="form-label" htmlFor="sale-product">
-              Product
-            </label>
-            <select
-              id="sale-product"
-              className="form-select mb-3"
-              value={productId}
-              onChange={(e) => setProductId(e.target.value)}
-            >
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.quantity} available)
-                </option>
-              ))}
-            </select>
-            <label className="form-label" htmlFor="sale-quantity">
-              Quantity
-            </label>
-            <input
-              id="sale-quantity"
-              type="number"
-              min="1"
-              step="1"
-              required
-              className="form-control"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-            />
-            {error && (
-              <div className="form-error" role="alert">
-                {error}
-              </div>
-            )}
-            <div className="modal-actions">
-              <Button variant="outline" type="button" onClick={() => setOpen(false)}>
-                Cancel
+        {!loading && sales.length === 0 && !error && (
+          <div className="empty-state">No Oracle sales records match these filters.</div>
+        )}
+        {sales.length > 0 && (
+          <div className="table-footer d-flex justify-content-between align-items-center">
+            <span>
+              Showing {sales.length} of {Number(summary.RECORD_COUNT) || 0} matching database
+              records.
+            </span>
+            {sales.length < Number(summary.RECORD_COUNT) && limit < 500 && (
+              <Button
+                variant="outline"
+                onClick={() => setLimit((current) => Math.min(current + 100, 500))}
+                disabled={loading}
+              >
+                Load more
               </Button>
-              <Button type="submit">Record sale</Button>
-            </div>
-          </form>
-        </Modal>
-      )}
+            )}
+          </div>
+        )}
+        <p className="form-hint mt-3 mb-0">
+          Sales are read from imported Oracle records. Manual sale entry is unavailable because
+          the current database model requires a staged source record for every sale.
+        </p>
+      </section>
     </>
   );
 }

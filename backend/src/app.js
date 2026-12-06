@@ -13,6 +13,7 @@ const chatbotRoutes = require("./routes/chatbot.routes");
 const usersRoutes = require("./routes/users.routes");
 const auditRoutes = require("./routes/audit.routes");
 const settingsRoutes = require("./routes/settings.routes");
+const salesRoutes = require("./routes/sales.routes");
 
 const app = express();
 
@@ -47,6 +48,7 @@ app.use("/api/chatbot", chatbotRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/audit-logs", auditRoutes);
 app.use("/api/settings", settingsRoutes);
+app.use("/api/sales", salesRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {
