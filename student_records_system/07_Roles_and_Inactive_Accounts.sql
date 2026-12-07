@@ -1,0 +1,26 @@
+EXEC PKG_ACADEMIC_OFFICER.APPROVE_RESULT(1, 151419, 2191);
+EXEC PKG_ACADEMIC_OFFICER.APPROVE_RESULT(2, 151419, 2191);
+EXEC PKG_ACADEMIC_OFFICER.APPROVE_RESULT(3, 151419, 2191);
+
+script output:
+
+Error starting at line : 6 in command -
+BEGIN PKG_ACADEMIC_OFFICER.APPROVE_RESULT(1, 151419, 2191); END;
+Error report -
+ORA-20001: Your account is inactive. Contact the admin.
+ORA-06512: at "LILIANE_PROJECT_28838.PKG_ACADEMIC_OFFICER", line 21
+ORA-06512: at line 1
+
+
+Error starting at line : 7 in command -
+BEGIN PKG_ACADEMIC_OFFICER.APPROVE_RESULT(2, 151419, 2191); END;
+Error report -
+ORA-20002: Role STUDENT cannot APPROVE_RESULT.
+ORA-06512: at "LILIANE_PROJECT_28838.PKG_ACADEMIC_OFFICER", line 29
+ORA-06512: at line 1
+
+Result approved successfully.
+
+
+PL/SQL procedure successfully completed.
+
