@@ -1,6 +1,6 @@
 -- ============================================================================
 -- AgriHub Rwanda - Autonomous Audit & Business Rule Enforcement Triggers
--- Name: Eric Kayihura ID: 29719
+-- : Eric Kayihura ID: 29719
 -- ============================================================================
 
 CREATE OR REPLACE PROCEDURE pr_write_audit_autonomous(
