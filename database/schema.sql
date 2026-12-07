@@ -1,5 +1,5 @@
 -- ============================================================================
--- AgriHub Rwanda - Oracle Database Schema (INSY 8311)
+-- AgriHub Rwanda - Oracle Database Schema
 -- Aligned with Approved Proposal & Cleaned NISR / Open-Meteo Datasets
 -- ============================================================================
 
