@@ -4,15 +4,15 @@
 **Student:** Cedrick Rukundo  
 **Student ID:** 27946  
 **Project branch:** `27946_cedrick_rukundo_project`  
-**Status:** January 2025 Oracle demand, fare, and distance reports verified (7 December 2026)
+**Status:** Historical analytics, prediction comparison, and forecast alert actions verified
 
 ## 1. Project Overview
 
 I am developing a Taxi Fare and Passenger Demand Management System using Oracle Database and PL/SQL. The system is designed to organize New York City taxi trip records and help users understand passenger demand, busy pickup locations and periods, fare patterns, and trip distances.
 
-The database foundation is implemented, including 16 project tables, reusable PL/SQL packages, role-based security procedures, audit triggers, and an automated, recoverable batch-import workflow. **All 3,475,226 January 2025 source records have been staged and evaluated:** 3,253,310 were accepted for the project's normal-trip analytics, 221,916 were rejected under its validation policy, and none remain pending. The database import used **37 completed batches**. The January reports include 3,253,288 accepted trips with pickup times from 1 January up to, but excluding, 1 February 2025. The other 22 accepted trips fall outside this period.
+The database foundation is implemented, including the original 16 project tables, a database-login mapping table, reusable PL/SQL packages, role-based security procedures, audit triggers, and an automated, recoverable batch-import workflow. **All 3,475,226 January 2025 source records have been staged and evaluated:** 3,253,310 were accepted for the project's normal-trip analytics, 221,916 were rejected under its validation policy, and none remain pending. The database import used **37 completed batches**. The January reports include 3,253,288 accepted trips with pickup times from 1 January up to, but excluding, 1 February 2025. The other 22 accepted trips fall outside this period.
 
-The remaining work includes comparing two passenger-demand forecasting methods, building a **Flask website with Plotly charts**, integrating authentication with the database authorization rules, and implementing a read-only AI question-answering feature. Business validations and access rules belong in Oracle PL/SQL; Python will support predictions and the selected user interface.
+Two historical passenger-demand methods have been compared, and a follow-on forecast and forecast-based alerts have been generated and tested. Remaining work includes reviewing the approved proposal rules, building a **Flask website with Plotly charts**, integrating authentication with the database authorization rules, and implementing a read-only AI question-answering feature. Business validations and access rules belong in Oracle PL/SQL; Python will support the selected user interface.
 
 ## 2. Dataset and Python Preparation
 
@@ -104,7 +104,7 @@ The full diagram is large, so I documented it in three overlapping sections to m
 
 ![ER diagram part 2](screenshots/33_erd_part_2.png)
 
-**Figure 11: Prediction, alert, and user-related relationships.** `DEMAND_FORECASTS` references `PREDICTION_RUNS` and `TAXI_ZONES`; `ALERTS` can reference a rule, location, forecast, and acknowledging user. `PREDICTION_RUNS` also identifies the user who created a prediction run. These relationships support features that will be implemented later.
+**Figure 11: Prediction, alert, and user-related relationships.** `DEMAND_FORECASTS` references `PREDICTION_RUNS` and `TAXI_ZONES`; `ALERTS` can reference a rule, location, forecast, and acknowledging user. `PREDICTION_RUNS` also identifies the user who created a prediction run. These relationships support the prediction and alert features documented in Section 16.
 
 **Part 3 - User roles and audit history**
 
@@ -396,15 +396,15 @@ The 364 rejection-log entries represent 349 rejected records because some record
 
 ## 10. Required PL/SQL Programming Features and Website Plan
 
-The project uses the programming features specified for the course. The table below summarizes the database implementation through the January reporting milestone.
+The project uses the programming features specified for the course. The table below summarizes the database implementation through the January reporting milestone. Later prediction and alert additions are described in Section 16.
 
 | Required feature | Planned use in this project | Current status |
 |---|---|---|
 | Procedures | Import and clean taxi batches, manage processing, and support reports | `PRC_CLEAN_TAXI_BATCH`, `PRC_IMPORT_NEXT_TAXI_BATCH`, and `PRC_IMPORT_ALL_REMAINING` implemented and tested |
-| Functions | Reusable calculations and validation operations | Reusable functions implemented in processing, analytics, and security packages; further predictive functions remain planned |
+| Functions | Reusable calculations and validation operations | Reusable functions implemented in processing, analytics, and security packages; protected Analyst metrics are documented in Section 16 |
 | Cursors | Read staged records for controlled processing | Explicit cursors implemented in import and cleaning workflows |
 | Packages | Organize related data-processing, security, and reporting procedures and functions | `PKG_TAXI_PROCESSING`, `PKG_TAXI_ANALYTICS`, `PKG_USER_SECURITY`, and `PKG_TAXI_PERIOD_REPORTS` compiled and tested |
-| Triggers | Perform automatic database actions and support audit history | Four database triggers created, enabled, and tested (26/26 tests passed) |
+| Triggers | Perform automatic database actions and support audit history | Four initial triggers passed 26 tests; additional forecast and alert-status triggers are documented in Section 16 |
 | Custom exceptions | Raise clear application-specific errors when business rules or operations fail | Application-specific validation, authorization, and import errors implemented and tested |
 | `BULK COLLECT` and `FORALL` | Fetch and insert staging records in groups to reduce row-by-row processing | Used in the automated full-dataset import and validated in the completed batch workflow |
 
@@ -628,7 +628,7 @@ authentication and access control remain to be implemented.
 
 ## 14. Database Triggers and Audit History
 
-Four database triggers were implemented and tested
+Four database triggers were initially implemented and tested
 to automate important operations in the Taxi Fare
 and Passenger Demand Management System.
 
@@ -762,7 +762,7 @@ All temporary test records were rolled back.
 | TRG_SET_STAGING_PROCESSED_AT | 7/7 | VALID |
 | **Total** | **26/26** | **All VALID** |
 
-All four triggers compiled successfully and were
+The four initial triggers compiled successfully and were
 verified as ENABLED.
 
 The tests confirmed that the automatic actions
@@ -781,12 +781,10 @@ Audit records include the affected record, action
 type, database username, previous value, new value,
 and timestamp.
 
-The current implementation identifies the database
-connection responsible for each change.
-
-Authenticated application-user attribution and
-end-to-end audit testing remain part of the
-planned website security integration.
+At this initial milestone, the implementation identified the database
+connection responsible for each change. The later mapped application-user
+attribution and its database tests are described in Section 16. Website
+authentication and end-to-end audit testing remain to be implemented.
 
 ### 14.7 SQL Scripts
 
@@ -938,11 +936,119 @@ I counted one pickup per accepted trip and assigned it to the zone where the tri
 
 For an existing loaded schema, compile the [updated pickup analytics package](sql/18_create_taxi_analytics_package.sql) before running script 45. Create the [zone and hour view](sql/50_create_zone_hourly_analytics_view.sql), then compile the [period reports package](sql/51_create_taxi_period_reports.sql) before running scripts 52–54.
 
-## 16. Current Progress and Remaining Work
+## 16. Business Rules, Forecasts, and Alerts
 
-The database design, data preparation, full import, rejection audit, and January historical reports are complete. The project contains 16 related tables. Oracle processed 3,475,226 source records across 37 batches. The existing user-security package and four tested triggers are documented in sections 13 and 14.
+This milestone extends the earlier import, security, and January reporting work with data-quality review, protected report actions, a historical prediction comparison, and forecast-based alerts. The saved runs and alerts described below were verified in the development database. The website and its authentication integration are still being developed.
 
-The next milestone is to connect protected user actions to the existing permission checks and verify audit coverage against the proposal. Subsequent work includes comparing two demand forecasting methods, using forecasts in alerts, building the Flask and Plotly dashboard, adding read-only AI answers from Oracle views, and completing the final report and demonstration.
+### 16.1 Reviewing accepted trip distances and charges
+
+The review covered all **3,253,310 accepted trips**. The median recorded distance was **1.70 miles**, the 99th percentile was **19.58 miles**, the 99.9th percentile was **28.90 miles**, and the maximum was **276,099.95 miles**. The largest values in the accepted table matched their source values in staging. These observations show that unusual values in the source can affect averages.
+
+`FN_IS_LONG_TRIP` and `VW_LONG_TRIP_REVIEW` flag distances **greater than 30 miles** for review. The boundary test returned `0` at 30 miles and `1` above 30 miles. The view identified **2,620 accepted trips** above the threshold. Flagged trips remain in the accepted data for further review.
+
+![Long-trip review boundary and count](screenshots/73_long_trip_distance_review_rule.png)
+
+The charge review compared recorded amounts across the accepted trips. For example, one source record contained a base fare of **$863,372.12**, and another had a total amount of **−$7.75**. `FN_CHARGE_REVIEW_REASON` and `VW_TRIP_CHARGE_REVIEW` identify negative amounts and values above field-specific review limits. The limits were informed by the distribution of positive amounts. The tests checked the rule boundaries and the two source examples. These flags identify amounts to investigate and do not automatically alter the trips.
+
+![Charge review boundaries and source examples](screenshots/74_trip_charge_review_rule.png)
+
+Payment codes were also checked across the accepted trips. All **3,253,310** matched a known payment code. The boundary test verified that a missing payment code and the registered code `5` (`Unknown`) are allowed, while an unregistered code is blocked by the payment foreign key.
+
+![Payment-code boundary tests](screenshots/75_payment_code_boundary_tests.png)
+
+The all-accepted-trip dashboard functions returned **$88,102,833.10** for the sum of `TOTAL_AMOUNT`, **$18.22** for average `FARE_AMOUNT`, and **5.51 miles** for average recorded distance. These values use all accepted trips, including the 22 pickups outside January. The January fare total in Section 15.5 uses `FARE_AMOUNT` and the January pickup-date range.
+
+### 16.2 Protected actions and audit history
+
+The database-session mapping in `TAXI_LOGIN_MAP` links an Oracle login to an application account. `PRC_REQUIRE_SESSION_ROLE` checks that the mapped account is active and has the required role. Protected Analyst entry points were added for the trip count, dashboard metrics, pickup-zone report, peak hours, weekday demand, fare and distance summary, and fare-zone ranking. Protected Operator and Administrator actions were also created for selected import, account, role, and alert operations.
+
+Tests checked active, unauthorized, inactive, and unmapped account cases. A separate Oracle test login verified that an Analyst could call the protected trip-count report while Operator and Administrator actions and direct access to `TAXI_TRIPS` were denied. Separate-login tests also checked the Operator import entry point and Administrator account and role actions. The temporary test login and its test data were cleaned up afterward. The later protected report packages were tested through the `TAXI_PROJECT` session with temporary mapped application accounts.
+
+![Separate Analyst login access tests](screenshots/82_separate_analyst_access_tests.png)
+
+![Separate Administrator action and audit tests](screenshots/84_separate_admin_audit_tests.png)
+
+Account-status and role-assignment history records the mapped application actor when available, the Oracle login, affected record, change, and timestamp. The separate Administrator test verified actor **15** and target **16** before the temporary test data was removed. The `database_session_analyst` account is a local database-session identity used to create the saved prediction and alert records. Its password-field marker is not a website login credential. Website authentication, per-user identity propagation, and end-to-end authorization still need implementation and testing. The schema-owner connection retains its database-owner privileges.
+
+The protected January report tests verified all five peak-hour rows, the fare and distance summary, all ten fare-zone rows, all ten pickup-zone rows, and the seven weekday rows. The access tests checked that inactive accounts and Operators without the Analyst role were denied the protected reports.
+
+![Protected January report value tests](screenshots/87_protected_january_report_values.png)
+
+![Protected Analyst dashboard metric tests](screenshots/89_protected_analyst_metrics_tests.png)
+
+### 16.3 Historical demand prediction comparison
+
+I compared two methods for predicting daily pickups by zone for **25–31 January 2025**. Both used counts from prior matching weekdays within **4–24 January**. For each test day, the previous-week method used the count seven days earlier. The three-week-average method averaged the counts from 7, 14, and 21 days earlier, then rounded to a whole pickup.
+
+The evaluation included all **265 zones** for all seven days, giving **1,855 zone-day observations** per method. There were **231 zone-days with zero actual pickups**. MAE is the average absolute prediction error per zone per day. RMSE gives larger errors more weight. MAPE was left empty for these runs because the evaluation includes zero actual values.
+
+| Method | Zone-days | MAE | RMSE |
+|---|---:|---:|---:|
+| Previous week | 1,855 | 50.29 | 162.79 |
+| Three-week average | 1,855 | 42.05 | 132.96 |
+
+The three-week average had lower MAE and RMSE on this seven-day historical test. Performance in other weeks and months remains to be tested.
+
+![Historical forecast method comparison](screenshots/90_forecast_method_comparison.png)
+
+`PRC_COMPARE_JANUARY_FORECASTS` stored both methods' predictions and scores. Its test verified **1,855 forecasts per run**, the reported scores, examples for JFK Airport and Midtown Center, and denied access for inactive accounts and Operators without the Analyst role.
+
+![Forecast comparison procedure tests](screenshots/91_forecast_comparison_tests.png)
+
+### 16.4 February follow-on forecast
+
+The three-week average was selected for a follow-on forecast of **1–7 February 2025**, using the matching weekdays from **11–31 January**. The end of each date range is exclusive. This is a forecast of the period following the January dataset. February 2025 is a historical period, and this run has not been evaluated against a complete February dataset.
+
+| Forecast day | Zones | Predicted pickups across zones |
+|---|---:|---:|
+| 1 February 2025 | 265 | 119,216 |
+| 2 February 2025 | 265 | 100,978 |
+| 3 February 2025 | 265 | 88,920 |
+| 4 February 2025 | 265 | 110,150 |
+| 5 February 2025 | 265 | 116,299 |
+| 6 February 2025 | 265 | 126,372 |
+| 7 February 2025 | 265 | 117,396 |
+
+`PRC_FORECAST_FEBRUARY_WEEK` generated **1,855 zone-day forecasts**. In the local database, the previous-week comparison, three-week comparison, and February forecast were saved as run IDs **4, 5, and 6**, respectively. The February run has no MAE, RMSE, MAPE, or prediction bounds because those values have not been calculated for it. `PKG_ANALYST_FORECAST_REPORTS` provides protected access to saved runs, daily totals, and zone forecasts.
+
+![Saved prediction runs and February daily totals](screenshots/93_saved_prediction_runs.png)
+
+![Protected forecast report tests](screenshots/94_protected_forecast_report_tests.png)
+
+### 16.5 Forecast alerts and operational triggers
+
+The saved February forecasts had a 95th-percentile zone-day prediction of **2,847 pickups**. I used a threshold of **at least 2,847 predicted pickups per zone per day** as an illustrative high-demand rule for this dataset. The rule is stored in `ALERT_RULES` and can be applied to a completed forecast run. It is a demonstration threshold derived from the saved forecasts.
+
+`TRG_FORECAST_COMPLETION_ALERTS` applies active daily forecast rules when a prediction run changes to `COMPLETED`. Alerts refer to the underlying forecast and rule, so their source run can be identified. The trigger applies to newly completed comparison runs as well as forecast runs when matching rules are active. Since the February run was completed before the rule was created, `PRC_OPERATOR_REFRESH_FORECAST_ALERTS` applied the rule to that existing run. The independent count and the saved result both returned **93 alerts**, all initially `NEW` with `HIGH` priority. A unique function-based index and repeat checks protect against duplicate rule/forecast alerts.
+
+![Automatic forecast-alert trigger tests](screenshots/95_forecast_alert_trigger_tests.png)
+
+`TRG_ALERT_STATUS_TIMESTAMPS` manages acknowledgment and resolution timestamps during alert-status changes and checks the Operator role. `TRG_AUDIT_ALERT_STATUS` records the actor and old and new statuses. `PKG_OPERATOR_ALERTS` provides protected actions to list a run's alerts and change alert status. Tests checked acknowledgment, resolution, reopening, invalid input, unauthorized and inactive accounts, audit entries, and preservation of the **93** saved alerts.
+
+![Alert-status trigger and history tests](screenshots/98_alert_status_trigger_tests.png)
+
+![Protected Operator alert action tests](screenshots/99_operator_alert_actions_tests.png)
+
+The four operational triggers tested are `TRG_SET_TRIP_DURATION`, `TRG_SET_STAGING_PROCESSED_AT`, `TRG_FORECAST_COMPLETION_ALERTS`, and `TRG_ALERT_STATUS_TIMESTAMPS`. The account-status, role-assignment, and alert-status history triggers are additional.
+
+### 16.6 Scripts and reproducibility
+
+| Work | Main scripts |
+|---|---|
+| Distance and charge review | [Distance review](sql/57_create_distance_review_rule.sql), [charge review](sql/61_create_charge_review_rule.sql), [payment boundaries](sql/63_test_payment_code_boundaries.sql) |
+| Protected reports and metrics | [Analyst reports](sql/95_create_protected_analyst_reports.sql), [report permissions](sql/96_test_analyst_report_permissions.sql), [report values](sql/97_test_protected_january_reports.sql), [Analyst metrics](sql/100_create_protected_analyst_metrics.sql), [metric tests](sql/101_test_protected_analyst_metrics.sql) |
+| Prediction | [Method comparison](sql/104_compare_forecast_methods.sql), [prediction sequences](sql/107_create_prediction_sequences.sql), [comparison procedure](sql/108_create_forecast_comparison.sql), [February procedure](sql/110_create_february_forecast.sql), [forecast reports](sql/116_create_analyst_forecast_reports.sql) |
+| Alerts | [Alert sequences](sql/120_create_alert_sequences.sql), [automatic alert action](sql/121_create_forecast_alert_action.sql), [trigger test](sql/122_test_forecast_alert_action.sql), [alert configuration](sql/127_configure_forecast_alerts.sql), [status triggers](sql/128_create_alert_status_triggers.sql), [Operator actions](sql/130_create_operator_alerts_package.sql), [action tests](sql/131_test_operator_alerts_package.sql) |
+
+The SQL directory includes one-time setup scripts, rollback tests, scripts that commit demonstration data, and separate-login setup and cleanup scripts. Review a script and its connection requirements before running it. Sequence and index creation scripts can report that an object already exists if rerun. Verification scripts `115`, `117`, `127`, and `131` use the current database's run ID `6` or other local run IDs. Those IDs must be adjusted if the runs are recreated with different IDs. The temporary Oracle login used in scripts `79`–`93` was removed after testing and must be set up again before repeating those separate-login tests.
+
+### 16.7 Remaining work
+
+- Compare the implementation and evidence with every business rule in the approved proposal.
+- Complete website authentication and reliably connect each signed-in user's identity to the database authorization checks. Test all user-facing actions end to end.
+- Build the Flask and Plotly interface, using the protected database reports and forecast results to produce charts and alert views.
+- Implement and test the required read-only AI question-answering feature using the project's database views.
+- Complete the final documentation, presentation, and submission checks.
 
 ## 17. Tools and Repository Organization
 
@@ -965,4 +1071,4 @@ The project is organized as follows:
 - `reports/` – Final project report and related outputs when completed.
 - `data/` – Data-related project documentation; large raw dataset files remain stored locally.
 
-I will continue documenting verified milestones on my personal project branch as I integrate the website, forecasts, and AI features.
+I will continue documenting verified milestones on my personal project branch as I integrate the website, forecast reports, alert actions, and AI features.
