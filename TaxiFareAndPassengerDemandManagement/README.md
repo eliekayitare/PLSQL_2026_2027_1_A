@@ -4,13 +4,15 @@
 **Student:** Cedrick Rukundo  
 **Student ID:** 27946  
 **Project branch:** `27946_cedrick_rukundo_project`  
-**Status:** In development (5 December 2026)
+**Status:** In development — full January 2025 source dataset imported and cleaned (7 December 2026)
 
 ## 1. Project Overview
 
 I am developing a Taxi Fare and Passenger Demand Management System using Oracle Database and PL/SQL. The system is designed to organize New York City taxi trip records and help users understand passenger demand, busy pickup locations and periods, fare patterns, and trip distances.
 
-The database structure, two staging imports, and PL/SQL data-cleaning workflow are implemented and tested on 10,000 source records. The wider system will also include role-based access control, audit history, reports, demand forecasting, and a read-only AI question-answering feature. I have selected a website as the user interface; its implementation and the other remaining features are planned for later development and testing.
+The database foundation is implemented, including 16 project tables, reusable PL/SQL packages, role-based security procedures, audit triggers, and an automated, recoverable batch-import workflow. **All 3,475,226 January 2025 source records have been staged and evaluated:** 3,253,310 were accepted for the project's normal-trip analytics, 221,916 were rejected under its validation policy, and none remain pending. The database import used **37 completed batches**. These figures describe the imported source records; individual analytical reports will apply an explicit January pickup-date filter.
+
+The remaining work includes extending analytical reports, comparing two passenger-demand forecasting methods, building a **Flask website with Plotly charts**, integrating authentication with the database authorization rules, and implementing a read-only AI question-answering feature. Business validations and access rules belong in Oracle PL/SQL; Python will support predictions and the selected user interface.
 
 ## 2. Dataset and Python Preparation
 
@@ -63,7 +65,7 @@ I used **Python and Jupyter Notebook** to understand and prepare the data before
 
 **Figure 7: Comparing the converted CSV with the original Parquet dataset.** I reopened the CSV using Python, counted its data records, checked its column names, and compared the row count against the Parquet metadata. The output confirmed **3,475,226 records, 20 columns, and matching record counts**. This verifies the expected structure and record count, but not every field value individually.
 
-**Outcome:** The original trip data and taxi zone information were explored and prepared for Oracle. The PL/SQL cleaning and rejection-handling process was implemented and tested across two import batches containing 10,000 source records.
+**Outcome:** The original trip data and taxi zone information were explored and prepared for Oracle. The initial 10,000-record pilot was followed by a complete, numbered-source import of all 3,475,226 records. Python preparation and the production import workflow are documented separately below.
 
 ## 3. Oracle Database Creation and Design
 
@@ -186,7 +188,7 @@ Additional screenshots from the import wizard are available in the [`screenshots
 
 Because the main taxi CSV contains millions of records, I configured an Oracle directory object named `TAXI_DATA_DIR` to give Oracle access to a local copy of the CSV file at `C:\TaxiData`. I then created an external table named `TAXI_TRIPS_EXT`.
 
-An **external table** allows Oracle to query records stored in the CSV without first copying all of them into a regular Oracle table. This is the starting point for our planned staging and PL/SQL cleaning process.
+An **external table** allows Oracle to query records stored in the CSV without first copying all of them into a regular Oracle table. The initial external table was used for exploration and the first manually staged batches. For the complete import, I created the numbered CSV and `TAXI_TRIPS_NUMBERED_EXT` so every source record could be imported once using a stable source-row number.
 
 ![Reading trip details from the external table](screenshots/26_external_table_trip_details.png)
 
@@ -202,7 +204,11 @@ An **external table** allows Oracle to query records stored in the CSV without f
 
 **SQL script:** [`sql/03_create_external_table.sql`](sql/03_create_external_table.sql)
 
-**Current implementation:** `TAXI_TRIPS_EXT` can read all 3,475,226 CSV records. The first 10,000 source records have been imported into `STG_TAXI_TRIPS` across two batches and processed through the PL/SQL cleaning procedure. The remaining source records have not yet been staged.
+**Current implementation:** Both the original (`TAXI_TRIPS_EXT`) and numbered (`TAXI_TRIPS_NUMBERED_EXT`) external tables were used in the workflow. **All 3,475,226 source records are now staged**, and all 37 import batches are completed. See [Section 15](#15-automated-full-dataset-import-and-data-quality-audit) for the final verification.
+
+![Oracle service folder permissions](screenshots/25_oracle_service_folder_permissions.png)
+
+**Oracle file-access setup:** The Windows folder permissions were checked for the Oracle service account so Oracle could read the local CSV through `TAXI_DATA_DIR`.
 
 ## 7. Preparing Import, Staging, Trip, and Rejection Identifiers
 
@@ -227,7 +233,7 @@ I created and verified four Oracle sequences to generate unique identifiers for 
 
 **Figure 27: Verifying the rejection-log sequence and previously created import sequences.** SQL Developer confirmed the configured identifier generators. The `SEQ_TAXI_TRIPS` sequence was separately verified with increment 1 and cache size 1,000.
 
-**SQL script:** [`sql/07_sequences_and_triggers.sql`](sql/07_sequences_and_triggers.sql). The identifier sequences are implemented; trigger logic remains for a later stage.
+**SQL script:** [`sql/07_sequences_and_triggers.sql`](sql/07_sequences_and_triggers.sql). The identifier sequences are implemented; four operational triggers were subsequently created and tested, as documented in Section 14.
 
 ## 8. Initial Taxi Data Import and Quality Assessment
 
@@ -390,21 +396,21 @@ The 364 rejection-log entries represent 349 rejected records because some record
 
 ## 10. Required PL/SQL Programming Features and Website Plan
 
-The project will use all programming features specified for the course. The current implementation status is recorded below so that each requirement can be completed and tested explicitly.
+The project uses the programming features specified for the course. The table below summarizes their implementation at this milestone; further analytics and application integration are still planned.
 
 | Required feature | Planned use in this project | Current status |
 |---|---|---|
-| Procedures | Import and clean taxi batches, manage processing, and support reports | `PRC_CLEAN_TAXI_BATCH` implemented and tested |
-| Functions | Reusable calculations and validation operations | Three functions implemented and tested in `PKG_TAXI_PROCESSING`; further analytical functions remain planned |
-| Cursors | Read staged records for controlled processing | Explicit cursor implemented in import and cleaning workflows |
-| Packages | Organize related data-processing, security, and reporting procedures and functions | `PKG_TAXI_PROCESSING` specification and body compiled and verified as `VALID`; additional packages remain planned |
-| Triggers | Perform automatic database actions and support audit history | To implement and test |
-| Custom exceptions | Raise clear application-specific errors when business rules or operations fail | Two package exceptions declared; invalid-trip-time exception tested successfully; further exception tests remain |
-| `BULK COLLECT` and `FORALL` | Fetch and insert staging records in groups to reduce row-by-row processing | Implemented in staging import scripts |
+| Procedures | Import and clean taxi batches, manage processing, and support reports | `PRC_CLEAN_TAXI_BATCH`, `PRC_IMPORT_NEXT_TAXI_BATCH`, and `PRC_IMPORT_ALL_REMAINING` implemented and tested |
+| Functions | Reusable calculations and validation operations | Reusable functions implemented in processing, analytics, and security packages; further predictive functions remain planned |
+| Cursors | Read staged records for controlled processing | Explicit cursors implemented in import and cleaning workflows |
+| Packages | Organize related data-processing, security, and reporting procedures and functions | `PKG_TAXI_PROCESSING`, `PKG_TAXI_ANALYTICS`, and `PKG_USER_SECURITY` compiled and tested |
+| Triggers | Perform automatic database actions and support audit history | Four database triggers created, enabled, and tested (26/26 tests passed) |
+| Custom exceptions | Raise clear application-specific errors when business rules or operations fail | Application-specific validation, authorization, and import errors implemented and tested |
+| `BULK COLLECT` and `FORALL` | Fetch and insert staging records in groups to reduce row-by-row processing | Used in the automated full-dataset import and validated in the completed batch workflow |
 
 ### Website Interface (Selected Option A)
 
-I have selected a **website** as the project's user interface. The website will provide access to the system's main features, including user login, dashboards, trip and data-quality summaries, reports, forecasts, and alerts. It will communicate with the Oracle database through the application backend and the project's PL/SQL operations. The specific web technology stack and implementation will be documented when that development phase begins.
+I selected **Flask** for the website backend and **Plotly** for interactive analytical charts. The planned website will provide authenticated access to dashboards, trip and data-quality summaries, reports, forecasts, and alerts. Database business logic will remain in Oracle PL/SQL; the website and its full authentication integration have not yet been implemented.
 
 
 ## 11. Taxi Processing Package, Functions, and Custom Exception Tests
@@ -427,7 +433,7 @@ I created the `PKG_TAXI_PROCESSING` package to organize reusable taxi-processing
 
 The package also exposes `PROCESS_BATCH(p_batch_id)`. It checks that the supplied batch ID is positive and exists in `IMPORT_BATCHES`, then calls the existing `PRC_CLEAN_TAXI_BATCH` procedure. This reuses the tested cleaning implementation instead of maintaining a second copy of the cleaning logic.
 
-The package procedure compiled as part of the package body. Its runtime behavior will be included in the subsequent package integration tests.
+The package procedure compiled as part of the package body and was subsequently used successfully in automated full-dataset cleaning of 37 batches.
 
 ### 11.3 Custom Exceptions
 
@@ -474,7 +480,7 @@ raises a meaningful application error for invalid values.
 
 ### Analytics Test Results
 
-The package was tested against the 9,651 accepted taxi trips.
+The following figures are **historical results from the initial 10,000-record pilot** (9,651 accepted trips), not the current full-dataset totals. The analytics package must be re-tested and its reports recalculated against the full cleaned dataset before dashboard publication.
 
 | Metric | Result |
 |---|---:|
@@ -763,12 +769,7 @@ verified as ENABLED.
 The tests confirmed that the automatic actions
 worked correctly without leaving temporary test data.
 
-After testing, the database still contained:
-
-- 10,000 processed staging records.
-- 9,651 accepted staging records.
-- 349 rejected staging records.
-- 9,651 accepted records in `TAXI_TRIPS`.
+Immediately after the trigger tests, the database still contained the **initial pilot totals**: 10,000 processed staging records, 9,651 accepted records, and 349 rejected records. These values were later superseded by the successful full-dataset import in Section 15.
 
 ### 14.6 Audit History Implementation
 
@@ -802,105 +803,117 @@ The implementation and testing scripts are:
 - `sql/30_test_staging_timestamp_trigger.sql`
 
 
-## 15. Current Progress and Remaining Work
+## 15. Automated Full-Dataset Import and Data Quality Audit
 
-| Completed and verified | Remaining implementation |
-| :--- | :--- |
-| Approved project topic and selected the January 2025 NYC TLC public dataset | Stage and clean additional records if required for the lecturer's final dataset-size expectation |
-| Completed Python exploration, taxi location mapping, Parquet-to-CSV conversion, and record-count verification | Perform additional performance and data-quality testing on larger datasets |
-| Created 16 related database tables and a relational ER diagram | Review and finalize database integration with the website |
-| Verified 16 primary keys, 20 foreign keys, 120 CHECK/NOT NULL constraints, and 7 unique constraints | Complete additional database integration and reliability testing |
-| Populated 283 reference records for taxi zones, vendors, rate codes, and payment types | Extend analytical reporting and comparisons |
-| Configured external table access to all 3,475,226 source taxi trip records | Produce comprehensive reports, interactive visualizations, and at least three analytical findings |
-| Created six sequences for import batches, staging records, rejection logs, taxi trips, application users, and audit records | Create additional supporting database objects where required |
-| Imported and processed 10,000 source records across two batches using `BULK COLLECT` and `FORALL` | Expand the dataset if additional valid records are required |
-| Implemented and tested PL/SQL data validation, cleaning, and multi-reason rejection logging | Complete additional data-processing integration and exception testing |
-| Verified Batch 1 and Batch 2: 10,000 processed records, 9,651 accepted, 349 rejected, 364 rejection reasons, zero pending; both batches `COMPLETED` | Continue performance testing and validate reporting accuracy |
-| Verified that repeated batch processing does not duplicate accepted trips or rejection logs | Complete further integration and reliability testing |
-| Created and tested `PKG_TAXI_PROCESSING` with three functions and a batch-processing procedure; both package components are `VALID`, and eight tests passed | Perform additional package integration and custom-exception tests |
-| Created and tested `PKG_TAXI_ANALYTICS` with four analytical functions and a procedure for retrieving the busiest pickup locations | Expand analytics to include peak hours, daily demand trends, fare comparisons, revenue analysis, and location-based summaries |
-| Verified analytics results for 9,651 accepted trips: total recorded revenue of 257,551.79, average fare of 18.09, and average trip distance of 2.98 miles | Develop SQL views and interactive visualizations for the website dashboard |
-| Retrieved the ten busiest pickup locations, with East Village ranked first at 533 trips, and verified the invalid result-limit exception | Integrate analytical results with the website dashboard and reporting interface |
-| Created and verified three application roles: `ADMINISTRATOR`, `OPERATOR`, and `ANALYST` | Integrate these roles with authenticated website sessions and protected operations |
-| Verified the structures and constraints of `USER_ACCOUNTS`, `ROLES`, `USER_ROLE_ASSIGNMENTS`, and `AUDIT_LOG` | Complete integration of application-user identity with audit records |
-| Created `SEQ_USER_ACCOUNTS` to generate unique application-user identifiers | Implement secure password hashing, authentication, and session management through the website backend |
-| Implemented and successfully compiled `PKG_USER_SECURITY` for account creation, activation/deactivation, role assignment, role revocation, and permission checking | Integrate role-based security checks into protected business operations and website endpoints |
-| Implemented two security functions, `IS_USER_ACTIVE` and `HAS_ACTIVE_ROLE`, for user and role validation | Perform end-to-end security testing with authenticated users and different role permissions |
-| Verified inactive-user restrictions, unauthorized-role denial, role revocation, and account deactivation through nine successful security tests | Complete additional authorization and security integration testing |
-| Verified that both the `PKG_USER_SECURITY` specification and package body are `VALID`, with no compilation errors | Implement and verify secure backend access to Oracle |
-| Created `SEQ_AUDIT_LOG` to automatically generate unique audit record identifiers | Extend auditing where necessary for additional important business activities |
-| Implemented `TRG_AUDIT_ACCOUNT_STATUS` to record user account activation and deactivation automatically | Integrate authenticated application-user attribution into audit history |
-| Verified the account status audit trigger with five successful tests, including two audit records and prevention of unnecessary duplicate entries | Test committed audit records through the completed application |
-| Implemented `TRG_AUDIT_ROLE_ASSIGNMENT` to record role assignment, revocation, and reactivation | Complete end-to-end auditing of application permission changes |
-| Verified the role assignment audit trigger with six successful tests and three correctly generated audit records | Integrate role-change auditing with the website user-management interface |
-| Implemented `TRG_SET_TRIP_DURATION` to automatically calculate taxi trip duration and reject invalid pickup/drop-off time ranges | Verify integration with future taxi data imports and reporting operations |
-| Verified the trip duration trigger with eight successful tests, including automatic calculations, invalid-time rejection, and restoration of the original trip | Extend trip-duration analysis in reports and dashboard visualizations |
-| Implemented `TRG_SET_STAGING_PROCESSED_AT` to automatically maintain staging processing timestamps according to record status | Test the timestamp trigger during additional real import and cleaning operations |
-| Verified the staging timestamp trigger with seven successful tests, including status transitions, timestamp preservation, and temporary record cleanup | Complete additional staging and batch-processing integration testing |
-| Successfully compiled and enabled all four database triggers, with no compilation errors and 26 successful tests | Continue auditing, integration, and performance testing as the application expands |
-| Implemented automatic audit history for account-status and role-assignment changes using the existing `AUDIT_LOG` table | Complete application-level actor identification and audit-reporting functionality |
-| Confirmed that trigger tests did not leave permanent temporary records or alter the existing dataset totals | Validate database consistency during future system operations |
-| Implemented and tested nine reusable functions across three PL/SQL packages | Develop additional functions for forecasting, reporting, and advanced analytics |
-| Completed the initial database foundation for the planned website and interactive dashboard | Build the website, dashboard charts, demand visualizations, reports, and user-management pages |
-| Completed and documented verified development milestones with SQL scripts and screenshots | Implement and compare two demand-prediction methods, add read-only AI question answering, and complete final documentation |
-| Regularly committed and pushed completed project milestones to the personal GitHub branch | Continue GitHub commits, complete full-system testing, prepare the final report, and demonstrate the completed application |
+After testing the initial 10,000-record pilot, I expanded the Oracle workflow to process the entire January 2025 NYC TLC Yellow Taxi source dataset. The original 20 data fields were preserved in a numbered CSV containing an additional `SOURCE_ROW_NUMBER` column. Python checks confirmed **3,475,226 sequential source-row identifiers** and that all 20 original fields matched the unnumbered CSV. The source alignment of the first 110,000 staged records was also checked in Oracle with **zero mismatches**.
 
-The project is **still under development**, but several important database implementation milestones have been successfully completed. Dataset preparation, database design, reference data population, external table configuration, data import, cleaning, validation, security management, and the required database triggers have been implemented and tested.
+### 15.1 Numbered Source and Automated Batch Procedures
 
-A total of **10,000 taxi records** have been processed across two import batches, resulting in **9,651 accepted trips**, **349 rejected records**, and **364 recorded rejection reasons**. All processed staging records have a final status, and both import batches are marked `COMPLETED`. The accepted records are available for analytical processing.
+I created `TAXI_TRIPS_NUMBERED_EXT` to read the numbered CSV and implemented two reusable PL/SQL procedures:
 
-### PL/SQL Packages
+| Object | Purpose |
+|---|---|
+| `PRC_IMPORT_NEXT_TAXI_BATCH` | Identifies the next unprocessed source range, creates its batch, stages records using an explicit cursor, `BULK COLLECT`, and `FORALL`, then invokes the existing PL/SQL processing package. |
+| `PRC_IMPORT_ALL_REMAINING` | Repeatedly invokes the next-batch procedure, verifies source coverage and processing totals, and can recover a fully staged batch whose records are still all pending. |
 
-Three PL/SQL packages have been implemented and successfully tested:
+The controller was tested separately for both **recovery of a staged batch** and **creation and processing of a new batch**. It stops on detected inconsistencies rather than silently restarting an unsafe state. Successful batches commit independently; the workflow is intended to run in a single import session rather than as a concurrent multi-worker system.
 
-- `PKG_TAXI_PROCESSING` provides reusable validation functions, trip-duration calculations, and batch-processing operations.
-- `PKG_TAXI_ANALYTICS` provides calculations for total trips, recorded revenue, average fare, average trip distance, and busiest pickup locations.
-- `PKG_USER_SECURITY` provides account-management procedures, role assignment and revocation, account-status validation, and permission checking.
+**Main SQL scripts:**
 
-Across these packages, **nine reusable functions** have been implemented. All three package specifications and bodies have compiled successfully. The processing package passed eight function and exception tests, the analytics package produced verified results, and the security package passed nine authorization tests.
+- [`sql/35_create_numbered_external_table.sql`](sql/35_create_numbered_external_table.sql)
+- [`sql/36_verify_numbered_source_alignment.sql`](sql/36_verify_numbered_source_alignment.sql)
+- [`sql/37_create_automated_batch_import.sql`](sql/37_create_automated_batch_import.sql)
+- [`sql/38_test_automated_batch_import.sql`](sql/38_test_automated_batch_import.sql)
+- [`sql/39_create_full_import_controller.sql`](sql/39_create_full_import_controller.sql)
+- [`sql/40_test_full_import_controller.sql`](sql/40_test_full_import_controller.sql)
+- [`sql/41_run_remaining_automated_import.sql`](sql/41_run_remaining_automated_import.sql)
 
-### User Security and Role-Based Access Control
+![Automated batch import procedure compilation](screenshots/66_automated_batch_import_procedure.png)
 
-The system now has three application roles: **Administrator, Operator, and Analyst**.
+**Figure 56: Automated import procedure compilation.** Oracle SQL Developer verified that `PRC_IMPORT_NEXT_TAXI_BATCH` compiled successfully with `VALID` status and no compilation errors.
 
-The security tests confirmed that inactive users are denied access, unauthorized roles are rejected, active role assignments are recognized, and revoked permissions are no longer active.
+![Full automated import execution](screenshots/67_full_automated_import_execution.png)
 
-The current PL/SQL package provides the foundation for application security. However, secure website authentication, session management, and enforcement of these permissions across protected business operations still need to be implemented.
+**Figure 57: Automated import execution.** The import controller verified the next numbered source range, registered a batch, staged 100,000 source records, and invoked PL/SQL cleaning.
 
-### Database Triggers and Audit History
+### 15.2 Complete Source Dataset — Final Verified Results
 
-Four database triggers have been implemented and verified:
+The import began with the tested pilot batches and finished with an automated controller run for the remaining source records. **All 37 recorded batches completed successfully** and no source records remain unprocessed.
 
-1. **`TRG_AUDIT_ACCOUNT_STATUS`** automatically records account activation and deactivation in the audit log.
-2. **`TRG_AUDIT_ROLE_ASSIGNMENT`** records user role assignments, revocations, and reactivations.
-3. **`TRG_SET_TRIP_DURATION`** automatically calculates taxi trip duration from pickup and drop-off timestamps and rejects invalid time ranges.
-4. **`TRG_SET_STAGING_PROCESSED_AT`** automatically maintains processing timestamps when staging records change status.
+| Verification metric | Final result |
+|---|---:|
+| Original source rows | **3,475,226** |
+| Source rows staged in Oracle | **3,475,226** |
+| Unique staged source-row numbers | **3,475,226** |
+| First and last source row | **1 — 3,475,226** |
+| Accepted trips in `TAXI_TRIPS` | **3,253,310** |
+| Rejected staging records | **221,916** |
+| Pending staging records | **0** |
+| Completed import batches | **37** |
+| Remaining source records | **0** |
+| Oracle schema segment allocation at final verification | **1,163.94 MB** |
 
-All four triggers compiled successfully and are **ENABLED and VALID**. A total of **26 trigger tests passed**, covering automatic calculations, audit-record creation, status changes, exception handling, and data restoration.
+The accepted and rejected counts add to the full source count, and the staged source-row identifiers are unique and contiguous. Approximately **93.61%** of source records were accepted under the project's normal-trip validation policy and **6.39%** were rejected.
 
-The `SEQ_AUDIT_LOG` sequence was created to generate unique audit identifiers. The two audit triggers successfully demonstrated automatic recording of security-related changes. Their tests used temporary records that were rolled back after verification.
+![Automated import completion](screenshots/68_full_automated_import_completion.png)
 
-The auditing implementation currently records the database username and affected records. Linking audit activity to authenticated website users, and testing persistent audit history through the finished application, remain part of the integration work.
+**Figure 58: Full automated import completion.** The controller reported successful completion of the final batch, with all 3,475,226 records staged and zero source records remaining.
 
-After all trigger tests, the database still contained **9,651 accepted taxi trips**, with **9,651 accepted and 349 rejected staging records**. No permanent testing records were left behind.
+![Final dataset import verification](screenshots/69_final_dataset_import_verification.png)
 
-### Remaining Development Work
+**Figure 59: Independent Oracle verification of the completed dataset.** SQL queries confirmed 37 completed batches, correct source-row coverage, 3,253,310 accepted trips, 221,916 rejected records, zero pending records, and the final schema storage allocation.
 
-The remaining work focuses on expanding the analytical capabilities and integrating the completed database functionality into a working application.
+### 15.3 Rejection Reasons and Flex Fare Investigation
 
-The next development stage will include **peak-hour analysis, daily demand trends, location-based demand comparisons, fare and revenue reports, and additional SQL analytical views**.
+All rejected records were retained in `STG_TAXI_TRIPS`, with one or more corresponding entries in `DATA_REJECTION_LOG`. The full-dataset rejection audit returned:
 
-The project will then continue with **two demand-prediction methods and their comparison, interactive charts and dashboards, secure website authentication, a read-only AI question-answering feature, comprehensive system testing, and final project documentation**.
+| Rejection code | Logged occurrences |
+|---|---:|
+| `NEGATIVE_FARE` | 144,118 |
+| `INVALID_DISTANCE` | 90,893 |
+| `ZERO_DURATION` | 1,927 |
+| `INVALID_TIME_ORDER` | 124 |
+| **Total rejection reasons** | **237,062** |
 
-### Next Development Milestone
+There are more reason entries than rejected records because a single record can fail multiple rules. Analysis of Batches 30–37 showed that rejection rates increased sharply from approximately 3% to above 20% beginning in Batch 32. This coincided with a much larger share of **payment type `0` (Flex Fare)** records containing negative fare amounts, nonpositive trip distances, or both. Individual examples confirmed these raw values. The association does **not** prove the original records were incorrectly reported: negative fares can be transaction adjustments, and a zero recorded distance can also indicate unavailable or special-case data. Such records are excluded by the project's defined normal-trip analysis rules but remain available for auditing.
 
-The next milestone is **Advanced Taxi Analytics and Reporting**.
+**Data-quality audit SQL scripts:**
 
-This stage will extend `PKG_TAXI_ANALYTICS` with time-based and location-based analytical operations. The results will later support the interactive dashboard, reporting interface, and demand-prediction features of the selected website.
+- [`sql/42_audit_data_rejections.sql`](sql/42_audit_data_rejections.sql)
+- [`sql/43_analyze_rejection_reasons.sql`](sql/43_analyze_rejection_reasons.sql)
 
+### 15.4 Initial Hourly Demand View Verification
 
+The `VW_ANALYTICS_HOURLY_PICKUPS` view and its verification queries were created as part of the earlier analytical groundwork. The existing screenshots document that initial testing; its results must be refreshed against the **complete cleaned dataset** and constrained to January 2025 before being used for final dashboard claims.
 
-## 16. Tools and Repository Organization
+![Initial hourly demand view](screenshots/64_hourly_demand_view_results.png)
+
+**Figure 60: Initial hourly taxi demand view results.** Demonstrates the structure of the hourly pickup aggregation.
+
+![Hourly demand view verification](screenshots/65_hourly_demand_verification.png)
+
+**Figure 61: Initial hourly demand verification.** Shows independent verification of the earlier view output.
+
+**SQL scripts:** [`sql/31_create_hourly_demand_view.sql`](sql/31_create_hourly_demand_view.sql) and [`sql/32_test_hourly_demand_view.sql`](sql/32_test_hourly_demand_view.sql).
+
+## 16. Current Progress and Remaining Work
+
+| Completed and verified | Next development work |
+|---|---|
+| NYC TLC dataset preparation, zone ID mapping, CSV conversion, numbered-source validation | Check full-dataset dates and reporting-period boundaries |
+| Oracle 21c XE schema, 16 project tables, constraints, reference data, and ER diagram | Review end-to-end database and website integration |
+| Three PL/SQL packages, reusable functions, procedures, role-security rules, and four triggers | Extend security and analytical testing with application integration |
+| Automated import of all 3,475,226 source records across 37 completed batches | Re-run analytics against the complete cleaned dataset |
+| Data cleaning with 3,253,310 accepted trips, 221,916 rejected records, and 237,062 rejection reasons | Develop more complete fare, distance, location, hourly and daily reports |
+| Initial hourly demand view, analytical functions, and top-zone reports | Produce at least three meaningful analytical findings and interactive visualizations |
+| Verified import-recovery and new-batch automated controller paths | Test final report accuracy, performance, and reliability |
+| Documented implementation and evidence screenshots | Build Flask + Plotly website, demand forecasts, alerts, and read-only AI Q&A |
+
+**Current milestone:** Full source-data import, PL/SQL cleaning, final count verification, and rejection-reason audit are complete. The project is still in development; website, prediction, final analytics, and full end-to-end application tests remain.
+
+**Next milestone:** Advanced Taxi Analytics and Reporting. We will revisit `PKG_TAXI_ANALYTICS` and `VW_ANALYTICS_HOURLY_PICKUPS`, calculate January-only demand and revenue metrics from the complete accepted-trip dataset, and prepare Oracle-side outputs for the Flask + Plotly dashboard.
+
+## 17. Tools and Repository Organization
 
 I am using the following tools to develop and manage the project:
 
@@ -910,7 +923,7 @@ I am using the following tools to develop and manage the project:
 - **Python and Jupyter Notebook** – Dataset exploration, preparation, and conversion.
 - **VS Code** – Managing project files and source code.
 - **Git and GitHub** – To push and submit my work.
-- **Website interface (planned)** – The selected user interface will be a website connected to the Oracle database through the application's backend and PL/SQL operations.
+- **Flask + Plotly (planned)** – Flask website backend and interactive Plotly charts, connected to Oracle PL/SQL operations.
 
 The project is organized as follows:
 
@@ -921,4 +934,4 @@ The project is organized as follows:
 - `reports/` – Final project report and related outputs when completed.
 - `data/` – Data-related project documentation; large raw dataset files remain stored locally.
 
-I will continue expanding and testing the dataset, implementing the remaining system features, documenting verified results, and pushing tested milestones to my personal project branch on GitHub.
+I will continue testing full-dataset analytics, implementing the remaining website and forecasting features, documenting verified results, and pushing tested milestones to my personal project branch on GitHub.
