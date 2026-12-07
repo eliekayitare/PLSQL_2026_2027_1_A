@@ -50,13 +50,38 @@ FORBIDDEN = re.compile(
 
 GLOSSARY = """
 Glossary:
-- corridor_code = sending country ISO3 + receiving country ISO3, e.g. GBRRWA = United Kingdom -> Rwanda,
-  RWAKEN = Rwanda -> Kenya, CANRWA, KENRWA, TZARWA. Country codes: RWA Rwanda, KEN Kenya, UGA Uganda,
-  TZA Tanzania, BDI Burundi, GBR United Kingdom, CAN Canada, USA United States.
-- total cost % = fee as % of amount + FX margin %. It is the cost of sending about USD 200.
+- corridor_code = sending country code + receiving country code, written together with NO dash or space:
+  GBRRWA = United Kingdom -> Rwanda, CANRWA = Canada -> Rwanda, KENRWA = Kenya -> Rwanda,
+  TZARWA = Tanzania -> Rwanda, RWAKEN = Rwanda -> Kenya.
+  Country codes: RWA Rwanda, KEN Kenya, UGA Uganda, TZA Tanzania, BDI Burundi, GBR United Kingdom,
+  CAN Canada, USA United States, ZAF South Africa, FRA France, BEL Belgium, DEU Germany.
+- total_cost1_pct / avg_total_cost_pct = fee as % of amount + FX margin %, for sending about USD 200.
 - is_rwanda_corridor = 'Y' for the 5 Rwanda corridors. is_east_africa = 'Y' for East African corridors.
 - channel values: CASH, BANK, MOBILE_MONEY, CARD, OTHER.
-- period_code looks like 2025_3Q. cost_flag values: NORMAL, HIGH_COST, PROMO.
+- cost_flag values: NORMAL, HIGH_COST (FX margin above 8%), PROMO.
+- In V_Q4_FORECAST_WINDOW the columns next_period / following_period hold quarter names like '2025_4Q';
+  never filter on them, just select them.
+- rows_rejected in V_Q5_REJECTION_REASONS is already a count: select it, do not COUNT(*) it.
+"""
+
+# Worked examples (different questions from the demo ones) - they teach a
+# small model the right views and Oracle syntax.
+EXAMPLES = """
+Examples:
+Q: What is the cheapest way to send money from Canada to Rwanda today?
+SQL: SELECT provider_name, channel, total_cost1_pct FROM REMIT_APP.V_LATEST_PRICES WHERE corridor_code = 'CANRWA' AND cost_flag <> 'HIGH_COST' ORDER BY total_cost1_pct FETCH FIRST 3 ROWS ONLY
+
+Q: From Kenya to Rwanda, which channel costs least?
+SQL: SELECT channel, avg_total_cost_pct, quotes FROM REMIT_APP.V_Q1_CHANNEL_COSTS WHERE corridor_code = 'KENRWA' ORDER BY avg_total_cost_pct
+
+Q: Which corridors break the 8% FX threshold most often?
+SQL: SELECT corridor_code, high_cost_share_pct, high_cost_quotes FROM REMIT_APP.V_Q3_CORRIDOR_VOLATILITY ORDER BY high_cost_share_pct DESC FETCH FIRST 5 ROWS ONLY
+
+Q: What will it cost to send from the UK to Rwanda next quarter?
+SQL: SELECT corridor_code, last_actual_pct, next_period, next_cost_pct, following_period, following_cost_pct, advice FROM REMIT_APP.V_Q4_FORECAST_WINDOW WHERE corridor_code = 'GBRRWA'
+
+Q: How many rows had missing costs?
+SQL: SELECT reason_code, rows_rejected FROM REMIT_APP.V_Q5_REJECTION_REASONS WHERE reason_code = 'MISSING_COST'
 """
 
 
@@ -95,8 +120,11 @@ def _ollama(messages):
 
 
 def _extract_sql(text):
-    m = re.search(r"```(?:sql)?\s*(.*?)```", text, re.S | re.I)
-    sql = (m.group(1) if m else text).strip().rstrip(";").strip()
+    """Take the SQL out of the model's reply, even when it forgets to
+    close the ``` block or adds words before or after it."""
+    text = re.sub(r"```(?:sql)?", "", text, flags=re.I)
+    m = re.search(r"\b(SELECT|WITH)\b.*", text, re.S | re.I)
+    sql = (m.group(0) if m else text).split(";")[0].strip()
     # Oracle has no LIMIT: translate it if the model used it
     sql = re.sub(r"\bLIMIT\s+(\d+)\s*$", r"FETCH FIRST \1 ROWS ONLY", sql, flags=re.I)
     return sql
@@ -128,20 +156,51 @@ def run_sql(sql):
         return pd.DataFrame(cur.fetchall(), columns=cols)
 
 
+def _numbers(text):
+    """All numbers written in a text, e.g. '1,234.5' -> 1234.5"""
+    out = []
+    for n in re.findall(r"-?\d[\d,]*(?:\.\d+)?|-?\.\d+", str(text)):
+        try:
+            out.append(float(n.replace(",", "")))
+        except ValueError:
+            pass
+    return out
+
+
+def _rows_as_text(rows, limit=10):
+    lines = []
+    for i, r in enumerate(rows.head(limit).itertuples(index=False), 1):
+        lines.append(f"row {i}: " + "; ".join(f"{c} = {v}" for c, v in zip(rows.columns, r)))
+    return "\n".join(lines)
+
+
+def _answer_is_grounded(answer, rows, question):
+    """True when every number in the answer comes from the data rows or
+    from the question (allowing for rounding)."""
+    allowed = [n for v in rows.to_numpy().ravel() for n in _numbers(v)] + _numbers(question)
+    # a number is accepted if it equals a data value, or that value
+    # rounded to 0, 1 or 2 decimals (e.g. 15.443 may be written 15.4)
+    ok = {round(a, d) for a in allowed for d in (0, 1, 2)} | set(allowed)
+    for n in _numbers(answer):
+        if not any(abs(n - a) < 1e-9 for a in ok):
+            return False
+    return True
+
+
 def ask(question, schema=None):
-    """Returns dict(answer, sql, rows)."""
+    """Returns dict(answer, sql, rows, checked)."""
     schema = schema or schema_text()
     system = (
         "You translate questions about remittance prices into ONE Oracle SQL SELECT statement.\n"
-        f"You may ONLY use these views (always write the owner {OWNER}.):\n{schema}\n{GLOSSARY}\n"
+        f"You may ONLY use these views (always write the owner {OWNER}.):\n{schema}\n{GLOSSARY}\n{EXAMPLES}\n"
         "Rules: Oracle syntax only (use FETCH FIRST n ROWS ONLY, never LIMIT). No semicolon. "
-        "Text values are case-sensitive, use UPPER() when comparing names. "
+        "Use only columns listed above; do not invent functions. "
         "Return only the SQL inside ```sql ``` and nothing else."
     )
     messages = [{"role": "system", "content": system}, {"role": "user", "content": question}]
 
     sql, rows, last_error = None, None, None
-    for _attempt in range(2):           # one retry with the error message
+    for _attempt in range(3):           # up to 2 retries, giving the model the error
         sql = _extract_sql(_ollama(messages))
         try:
             rows = run_sql(sql)
@@ -149,21 +208,31 @@ def ask(question, schema=None):
         except (ValueError, oracledb.DatabaseError) as exc:
             last_error = str(exc).split("\n")[0]
             messages += [{"role": "assistant", "content": f"```sql\n{sql}\n```"},
-                         {"role": "user", "content": f"That failed: {last_error}. Write a corrected query."}]
+                         {"role": "user", "content": f"That failed: {last_error}. "
+                                                     "Write a corrected query using only the listed views and columns."}]
     if rows is None:
         return {"answer": f"I could not build a valid query for this question ({last_error}).",
-                "sql": sql, "rows": pd.DataFrame()}
+                "sql": sql, "rows": pd.DataFrame(), "checked": True}
 
     if rows.empty:
         return {"answer": "The data in this system does not contain an answer to that question.",
-                "sql": sql, "rows": rows}
+                "sql": sql, "rows": rows, "checked": True}
 
     answer = _ollama([
         {"role": "system", "content":
-            "Answer the user's question using ONLY the data rows given. Quote the numbers exactly. "
+            "The data rows below were selected from the database specifically to answer the question, so treat them as the answer. "
+            "Answer the user's question using ONLY these rows. Copy numbers exactly as they appear. "
+            "A column like rows_rejected or quotes is already a count - report its value, do not count rows. "
             "If the rows do not answer the question, say so. Never add facts that are not in the rows. "
-            "Costs are percentages of the amount sent. Answer in 2-5 sentences."},
-        {"role": "user", "content": f"Question: {question}\n\nData rows (from SQL: {sql}):\n"
-                                    f"{rows.to_csv(index=False)}"},
-    ])
-    return {"answer": answer.strip(), "sql": sql, "rows": rows}
+            "Costs are percentages of the amount sent. Answer in 2-4 sentences."},
+        {"role": "user", "content": f"Question: {question}\n\nData rows:\n{_rows_as_text(rows)}"},
+    ]).strip()
+
+    # Safety net against invented information: if the answer contains a
+    # number that is not in the data, show the data itself instead.
+    if not _answer_is_grounded(answer, rows, question):
+        answer = "From the data: " + " | ".join(
+            "; ".join(f"{c} = {v}" for c, v in zip(rows.columns, r))
+            for r in rows.head(5).itertuples(index=False))
+        return {"answer": answer, "sql": sql, "rows": rows, "checked": False}
+    return {"answer": answer, "sql": sql, "rows": rows, "checked": True}

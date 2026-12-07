@@ -148,10 +148,10 @@ Report: `EXEC etl_pkg.print_report;` or `SELECT * FROM v_load_report;`
 
 ## 7. Three findings
 
-1. **Sending out of Rwanda got more expensive, receiving got cheaper.** Rwanda→Kenya 6.6% (2016) → 21.4%
+1. **Sending out of Rwanda got more expensive, receiving got cheaper.** Rwanda→Kenya 6.7% (2016) → 21.4%
    (2025); Tanzania→Rwanda 16.6% → 44.7%; but UK→Rwanda 13.4% → 7.5% and Canada→Rwanda 8.2% → 5.6%.
-2. **The channel matters more than the brand.** East African corridors, last 4 quarters: mobile money 5.0%,
-   cash 7.5%, bank transfer 23.9%. Ecobank: 2.38% via Rapidcash vs 34.9% via account transfer (Rwanda→Kenya).
+2. **The channel matters more than the brand.** East African corridors, last 4 quarters: mobile money 6.0%,
+   cash 7.3%, bank transfer 24.2%. Even one provider differs: Ecobank Rapidcash charges 2.38% for one product and 34.9% for another (Rwanda→Kenya).
 3. **The hidden FX margin is where Africa loses.** Into Sub-Saharan Africa, fees fell 7.3% → 5.7% since 2016
    but FX margins rose 2.27% → 2.76%; 6.2% of African quotes break the 8% threshold, the highest of any region.
 
@@ -170,7 +170,8 @@ by `v_q4_forecast_window` (send now / wait advice) and on the website Trends pag
 `app/ai_helper.py` → a local Ollama model writes one `SELECT` on the question views; Python checks it
 (SELECT only, allowed views only, ≤ 50 rows); it runs as **`remit_ai`**, a user that only has `SELECT` on
 those views (Oracle refuses any change); the model answers only from the returned rows, and an empty result
-returns "the data does not contain this" without asking the model. Available in the notebook and on the
+returns "the data does not contain this" without asking the model, and every number in the model's
+answer is checked against the rows (if one is not in the data, the rows are shown instead). Available in the notebook and on the
 website's *Ask the data (AI)* page.
 
 ## 10. Screenshots of the running system
@@ -182,6 +183,8 @@ website's *Ask the data (AI)* page.
 | **Rule 1** – suspended account blocked ![](docs/screenshots/05_suspended.png) | **Data load report** – 204,469 read / 204,084 loaded / 385 rejected ![](docs/screenshots/06_load_report.png) |
 | **Fixed rows** ![](docs/screenshots/06b_fixed_rows.png) | **Rejected rows kept with reason** ![](docs/screenshots/06c_rejected_rows.png) |
 | **Trends & forecast** (Tanzania → Rwanda) ![](docs/screenshots/09_trends.png) | **Rule 6** – history: who changed what, when ![](docs/screenshots/10_history.png) |
+| **Ask your system (AI)** – correct SQL on the views, answer checked against the data ![](docs/screenshots/08_ai_question1.png) | **AI answers** – 190 duplicates, Tanzania forecast, Bitcoin refused, safety net, and Oracle blocking the AI user from deleting ![](docs/screenshots/08_ai_answers.png) |
+| **Forecast check** – Python and PL/SQL backtest errors match ![](docs/screenshots/11_notebook_forecast_check.png) | |
 
 Test output of `11_demo_tests.sql` (**21 passed, 0 failed**): [docs/screenshots/07_tests_output.txt](docs/screenshots/07_tests_output.txt)
 

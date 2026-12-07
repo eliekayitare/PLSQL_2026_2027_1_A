@@ -145,8 +145,8 @@ s += [p("4. Business rules, roles and automatic actions", H1),
 s += [PageBreak(), p("5. Answers to the questions", H1),
       p("Q1 - Cheapest providers and channels (Rwanda and East Africa)", H2),
       img("q1_channels.png", caption="Figure 3 - last 4 quarters of each Rwanda corridor; dashed line = SDG 10.c target of 3%"),
-      p("On East African corridors over the last four quarters, mobile money averaged <b>5.0%</b>, cash "
-        "<b>7.5%</b> and bank transfers <b>23.9%</b>. The cheapest services in 2025 Q3 were Ecobank Rapidcash "
+      p("On East African corridors over the last four quarters, mobile money averaged <b>6.0%</b>, cash "
+        "<b>7.3%</b> and bank transfers <b>24.2%</b>. The cheapest services in 2025 Q3 were Ecobank Rapidcash "
         "(2.38%) on Rwanda to Kenya, MoneyGram and Remitly online (1.8%) from the UK, WorldRemit mobile money "
         "(1.94%) from Canada and Dahabshiil (2.85%) from Kenya."),
       p("Q2 - Quarter-over-quarter change into Africa", H2),
@@ -160,20 +160,20 @@ s += [PageBreak(), p("5. Answers to the questions", H1),
       p("Tanzania's outgoing corridors are the most volatile in the world: TZA to Kenya (std. dev. 15.4 points, "
         "31% HIGH_COST quotes), TZA to Uganda and TZA to Rwanda (9.7 points, 27.7% HIGH_COST, 7th highest breach "
         "share of 367 corridors). Sub-Saharan Africa has the largest share of HIGH_COST quotes of all regions "
-        "(6.2% against 2.3-4.0% elsewhere)."),
+        "(6.2% against 2.3-3.6% elsewhere)."),
       p("Q5 is answered in section 3 (Figure 2); MoneyGram (63) and Western Union (35) have the most rejected "
         "rows in absolute terms because they have the most rows; the view v_q5_provider_data_quality ranks "
         "providers by discrepancy rate.")]
 
 s += [p("6. Three findings", H1),
       p("<b>1. Sending money out of Rwanda became much more expensive while money coming in became cheaper.</b> "
-        "Rwanda to Kenya rose from 6.6% (2016 average) to 21.4% (2025) and Tanzania to Rwanda from 16.6% to "
+        "Rwanda to Kenya rose from 6.7% (2016 average) to 21.4% (2025) and Tanzania to Rwanda from 16.6% to "
         "44.7%, driven by bank transfers with high flat fees (BPR Bank Rwanda 45.8%, NMB 73.8%). In the same "
         "period UK to Rwanda fell from 13.4% to 7.5% and Canada to Rwanda from 8.2% to 5.6%."),
-      p("<b>2. The channel matters more than the brand.</b> On East African corridors mobile money (5.0%) is about "
-        "a third cheaper than cash (7.5%) and almost five times cheaper than bank transfer (23.9%). On Rwanda to "
-        "Kenya the same bank (Ecobank) charges 2.38% through its Rapidcash product and 34.9% through a "
-        "standard account transfer."),
+      p("<b>2. The channel matters more than the brand.</b> On East African corridors mobile money (6.0%) is "
+        "cheaper than cash (7.3%) and four times cheaper than bank transfer (24.2%). Even one provider can differ: on Rwanda to "
+        "Kenya, Ecobank Rapidcash charges 2.38% for one bank-account product and 34.9% for another, so comparing "
+        "products, not brands, is what saves money."),
       p("<b>3. The hidden FX margin is where Africa loses.</b> Fees into Sub-Saharan Africa fell by 1.6 points "
         "since 2016 but FX margins rose by 0.5 points, and 6.2% of African quotes break the 8% margin threshold - "
         "the highest of any region. A tool that only compares fees misses this; Rule 3 exists for it.")]
@@ -197,7 +197,8 @@ s += [p("8. Ask your system (AI) and the user interface", H1),
         "50 rows maximum), runs it as <b>remit_ai</b> - a database user with SELECT on those views only, so "
         "Oracle itself refuses any change - and then asks the model to answer using only the returned rows. If "
         "no rows come back the system answers that the data does not contain it, without asking the model, "
-        "so nothing is invented. It runs from the notebook and from the website's 'Ask the data' page."),
+        "and every number in the model's answer is checked against the rows (if one is not in the data, the data "
+        "rows are shown instead), so nothing is invented. It runs from the notebook and from the website's 'Ask the data' page."),
       p("The interface is a Streamlit website (Option A). Each page calls a PL/SQL package procedure and "
         "shows its result or its PL/SQL error message; the website has no business rules of its own. Senders "
         "compare providers (HIGH_COST rows in red, the primary choice in green), create and cancel requests, set "
@@ -234,6 +235,10 @@ s += [PageBreak(), p("9. The system running", H1),
            ("10_history.png", "Rule 6: history of who changed what and when")),
       pair(("09_trends.png", "Tanzania to Rwanda: quarterly cost and both forecasts"),
            ("06c_rejected_rows.png", "Rejected rows are kept with their reason")),
+      pair(("08_ai_answers.png", "Ask your system: answers from the views only; a number not in the data is "
+                                 "replaced by the data rows; Bitcoin question refused; Oracle blocks the AI user"),
+           ("11_notebook_forecast_check.png", "The notebook re-computes the forecast backtest: Python and "
+                                              "PL/SQL give the same errors")),
       p("<b>Automated tests.</b> The script 11_demo_tests.sql calls every rule through the packages and through "
         "direct SQL, and checks that the system blocks or allows it: <b>21 passed, 0 failed</b> "
         "(full output in docs/screenshots/07_tests_output.txt).")]

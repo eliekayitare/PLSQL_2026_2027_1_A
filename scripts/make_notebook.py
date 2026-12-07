@@ -212,8 +212,10 @@ md("""
 
 `ai_helper.ask()` connects as the **read-only user `remit_ai`**, which can only `SELECT` from the question
 views. The local model writes one SQL query, Python checks it (SELECT only, allowed views only), Oracle runs it,
-and the model answers **only** from the returned rows. When no rows come back, the answer is
-"the data does not contain this" — the model is not asked, so it cannot invent anything.
+and the model answers **only** from the returned rows. Two safety nets stop invented information:
+when no rows come back, the answer is "the data does not contain this" (the model is not asked); and every
+number in the model's answer is checked against the rows - if one is not in the data, the system shows the
+data rows themselves instead of the model's sentence.
 """)
 code("""
 import ai_helper
@@ -234,6 +236,8 @@ for question in questions:
     print("Q:", question)
     print("SQL:", res["sql"])
     print("A:", res["answer"])
+    print("   (every number checked against the data)" if res["checked"]
+          else "   (model answer replaced by the data rows: it contained a number not in the data)")
     print("-" * 100)
 """)
 code("""

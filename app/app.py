@@ -333,6 +333,9 @@ def page_ask():
             with st.spinner("Thinking..."):
                 res = ai_helper.ask(q)
             st.markdown(f"**Answer:** {res['answer']}")
+            if not res.get("checked", True):
+                st.caption("The model's sentence contained a number that is not in the data, "
+                           "so the data rows are shown instead.")
             with st.expander("SQL used and data rows"):
                 st.code(res["sql"] or "", language="sql")
                 table(res["rows"])
