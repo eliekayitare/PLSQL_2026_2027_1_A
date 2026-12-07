@@ -4,15 +4,15 @@
 **Student:** Cedrick Rukundo  
 **Student ID:** 27946  
 **Project branch:** `27946_cedrick_rukundo_project`  
-**Status:** In development — full January 2025 source dataset imported and cleaned (7 December 2026)
+**Status:** January 2025 Oracle demand, fare, and distance reports verified (7 December 2026)
 
 ## 1. Project Overview
 
 I am developing a Taxi Fare and Passenger Demand Management System using Oracle Database and PL/SQL. The system is designed to organize New York City taxi trip records and help users understand passenger demand, busy pickup locations and periods, fare patterns, and trip distances.
 
-The database foundation is implemented, including 16 project tables, reusable PL/SQL packages, role-based security procedures, audit triggers, and an automated, recoverable batch-import workflow. **All 3,475,226 January 2025 source records have been staged and evaluated:** 3,253,310 were accepted for the project's normal-trip analytics, 221,916 were rejected under its validation policy, and none remain pending. The database import used **37 completed batches**. These figures describe the imported source records; individual analytical reports will apply an explicit January pickup-date filter.
+The database foundation is implemented, including 16 project tables, reusable PL/SQL packages, role-based security procedures, audit triggers, and an automated, recoverable batch-import workflow. **All 3,475,226 January 2025 source records have been staged and evaluated:** 3,253,310 were accepted for the project's normal-trip analytics, 221,916 were rejected under its validation policy, and none remain pending. The database import used **37 completed batches**. The January reports include 3,253,288 accepted trips with pickup times from 1 January up to, but excluding, 1 February 2025. The other 22 accepted trips fall outside this period.
 
-The remaining work includes extending analytical reports, comparing two passenger-demand forecasting methods, building a **Flask website with Plotly charts**, integrating authentication with the database authorization rules, and implementing a read-only AI question-answering feature. Business validations and access rules belong in Oracle PL/SQL; Python will support predictions and the selected user interface.
+The remaining work includes comparing two passenger-demand forecasting methods, building a **Flask website with Plotly charts**, integrating authentication with the database authorization rules, and implementing a read-only AI question-answering feature. Business validations and access rules belong in Oracle PL/SQL; Python will support predictions and the selected user interface.
 
 ## 2. Dataset and Python Preparation
 
@@ -396,14 +396,14 @@ The 364 rejection-log entries represent 349 rejected records because some record
 
 ## 10. Required PL/SQL Programming Features and Website Plan
 
-The project uses the programming features specified for the course. The table below summarizes their implementation at this milestone; further analytics and application integration are still planned.
+The project uses the programming features specified for the course. The table below summarizes the database implementation through the January reporting milestone.
 
 | Required feature | Planned use in this project | Current status |
 |---|---|---|
 | Procedures | Import and clean taxi batches, manage processing, and support reports | `PRC_CLEAN_TAXI_BATCH`, `PRC_IMPORT_NEXT_TAXI_BATCH`, and `PRC_IMPORT_ALL_REMAINING` implemented and tested |
 | Functions | Reusable calculations and validation operations | Reusable functions implemented in processing, analytics, and security packages; further predictive functions remain planned |
 | Cursors | Read staged records for controlled processing | Explicit cursors implemented in import and cleaning workflows |
-| Packages | Organize related data-processing, security, and reporting procedures and functions | `PKG_TAXI_PROCESSING`, `PKG_TAXI_ANALYTICS`, and `PKG_USER_SECURITY` compiled and tested |
+| Packages | Organize related data-processing, security, and reporting procedures and functions | `PKG_TAXI_PROCESSING`, `PKG_TAXI_ANALYTICS`, `PKG_USER_SECURITY`, and `PKG_TAXI_PERIOD_REPORTS` compiled and tested |
 | Triggers | Perform automatic database actions and support audit history | Four database triggers created, enabled, and tested (26/26 tests passed) |
 | Custom exceptions | Raise clear application-specific errors when business rules or operations fail | Application-specific validation, authorization, and import errors implemented and tested |
 | `BULK COLLECT` and `FORALL` | Fetch and insert staging records in groups to reduce row-by-row processing | Used in the automated full-dataset import and validated in the completed batch workflow |
@@ -475,12 +475,11 @@ Taxi Fare and Passenger Demand Management System.
 - `GET_TOP_PICKUP_ZONES`: Retrieves the busiest pickup
   locations and their trip counts using a SYS_REFCURSOR.
 
-The procedure validates its requested result limit and
-raises a meaningful application error for invalid values.
+The procedure accepts a result limit and optional pickup timestamps. The date filter includes the start time and excludes the end time. The original call with a limit and a result cursor still covers all accepted trips.
 
 ### Analytics Test Results
 
-The following figures are **historical results from the initial 10,000-record pilot** (9,651 accepted trips), not the current full-dataset totals. The analytics package must be re-tested and its reports recalculated against the full cleaned dataset before dashboard publication.
+The figures below come from the initial 10,000-record pilot, which had 9,651 accepted trips. Section 15.5 gives the verified January results for the complete import.
 
 | Metric | Result |
 |---|---:|
@@ -884,7 +883,7 @@ There are more reason entries than rejected records because a single record can 
 
 ### 15.4 Initial Hourly Demand View Verification
 
-The `VW_ANALYTICS_HOURLY_PICKUPS` view and its verification queries were created as part of the earlier analytical groundwork. The existing screenshots document that initial testing; its results must be refreshed against the **complete cleaned dataset** and constrained to January 2025 before being used for final dashboard claims.
+The `VW_ANALYTICS_HOURLY_PICKUPS` view and its verification queries were created as part of the earlier analytical groundwork. The screenshots below document that initial testing. Section 15.5 uses a view that retains the calendar date and hour to verify hourly demand for January 2025.
 
 ![Initial hourly demand view](screenshots/64_hourly_demand_view_results.png)
 
@@ -896,22 +895,54 @@ The `VW_ANALYTICS_HOURLY_PICKUPS` view and its verification queries were created
 
 **SQL scripts:** [`sql/31_create_hourly_demand_view.sql`](sql/31_create_hourly_demand_view.sql) and [`sql/32_test_hourly_demand_view.sql`](sql/32_test_hourly_demand_view.sql).
 
+### 15.5 January 2025 pickup demand, fares, and distances
+
+I counted one pickup per accepted trip and assigned it to the zone where the trip started. Of the 3,253,310 accepted trips, 3,253,288 had a January 2025 pickup. All the results below use those trips. Recorded fare is the sum of `FARE_AMOUNT`. The earlier pilot's recorded revenue used `TOTAL_AMOUNT`, which also includes other charges.
+
+| January measure | Verified result |
+|---|---:|
+| Accepted pickups in the reporting period | 3,253,288 |
+| Average fare per trip | $18.22 |
+| Average distance per trip | 5.51 miles |
+| Total recorded fare | $59,272,730.71 |
+
+**Where were pickups concentrated?** Midtown Center led with 161,347 pickups (4.96%). The ten busiest zones accounted for 1,238,414 pickups (38.07%). Nine were in Manhattan. JFK Airport in Queens ranked fourth.
+
+![Top ten January pickup locations](screenshots/70_january_top_pickup_zones.png)
+
+**Figure 62.** The January PL/SQL ranking matched the independent query on individual trips for all ten locations and counts.
+
+**When were pickups busiest?** The busiest hour was 6 PM to 7 PM, with 236,524 trips (7.27%). Across January, 1,073,969 pickups (33.01%) occurred between 3 PM and 8 PM. The five Thursdays averaged 114,353 pickups each, followed by the four Saturdays at 112,864 each. I ranked weekdays by the average per observed day because January contained different numbers of each weekday. The weekday report accounted for all 31 days.
+
+![Five busiest pickup hours in January](screenshots/71_january_peak_pickup_hours.png)
+
+**Figure 63.** Each percentage uses all 3,253,288 January pickups as its denominator.
+
+**Which pickup zones generated the largest recorded fares?** JFK Airport ranked first with $8,446,697.50 from 134,865 pickups and an average fare of $62.63. LaGuardia Airport ranked second with $4,512,023.82. Midtown Center had the most pickups and ranked third by recorded fares, with $2,431,848.37 and an average fare of $15.07.
+
+![January fare summary and fare ranking checked against the trip records](screenshots/72_january_fare_reports.png)
+
+**Figure 64.** The fare and distance test checked the summary and verified all ten fare-zone rows against an independent query on individual trips. The sum across all zones matched $59,272,730.71.
+
+#### Reproducing the January results
+
+`VW_ANALYTICS_ZONE_HOUR` summarizes pickups by zone and calendar hour. It stores sums and counts so the monthly averages give each trip equal weight. `PKG_TAXI_PERIOD_REPORTS` accepts a start day and an exclusive end day and returns its report rows through a cursor. For January I used 1 January and 1 February 2025.
+
+| Report | Independent SQL | PL/SQL test |
+|---|---|---|
+| Top pickup zones | [44. Pickup demand](sql/44_verify_january_pickup_demand.sql) | [45. January pickup ranking](sql/45_test_january_top_pickup_zones.sql) |
+| Peak hours | [46. Hourly demand](sql/46_verify_january_hourly_demand.sql) | [52. January peak hours](sql/52_test_january_peak_hours.sql) |
+| Weekdays | [47. Weekday demand](sql/47_verify_january_weekday_demand.sql) | [53. January weekdays](sql/53_test_january_weekday_demand.sql) |
+| Fares and distances | [48. Fare and distance summary](sql/48_verify_january_fare_and_distance.sql) | [54. January fare reports](sql/54_test_january_fare_reports.sql) |
+| Zones by recorded fare | [49. Fare ranking](sql/49_verify_january_fares_by_pickup_zone.sql) | [54. January fare reports](sql/54_test_january_fare_reports.sql) |
+
+For an existing loaded schema, compile the [updated pickup analytics package](sql/18_create_taxi_analytics_package.sql) before running script 45. Create the [zone and hour view](sql/50_create_zone_hourly_analytics_view.sql), then compile the [period reports package](sql/51_create_taxi_period_reports.sql) before running scripts 52–54.
+
 ## 16. Current Progress and Remaining Work
 
-| Completed and verified | Next development work |
-|---|---|
-| NYC TLC dataset preparation, zone ID mapping, CSV conversion, numbered-source validation | Check full-dataset dates and reporting-period boundaries |
-| Oracle 21c XE schema, 16 project tables, constraints, reference data, and ER diagram | Review end-to-end database and website integration |
-| Three PL/SQL packages, reusable functions, procedures, role-security rules, and four triggers | Extend security and analytical testing with application integration |
-| Automated import of all 3,475,226 source records across 37 completed batches | Re-run analytics against the complete cleaned dataset |
-| Data cleaning with 3,253,310 accepted trips, 221,916 rejected records, and 237,062 rejection reasons | Develop more complete fare, distance, location, hourly and daily reports |
-| Initial hourly demand view, analytical functions, and top-zone reports | Produce at least three meaningful analytical findings and interactive visualizations |
-| Verified import-recovery and new-batch automated controller paths | Test final report accuracy, performance, and reliability |
-| Documented implementation and evidence screenshots | Build Flask + Plotly website, demand forecasts, alerts, and read-only AI Q&A |
+The database design, data preparation, full import, rejection audit, and January historical reports are complete. The project contains 16 related tables. Oracle processed 3,475,226 source records across 37 batches. The existing user-security package and four tested triggers are documented in sections 13 and 14.
 
-**Current milestone:** Full source-data import, PL/SQL cleaning, final count verification, and rejection-reason audit are complete. The project is still in development; website, prediction, final analytics, and full end-to-end application tests remain.
-
-**Next milestone:** Advanced Taxi Analytics and Reporting. We will revisit `PKG_TAXI_ANALYTICS` and `VW_ANALYTICS_HOURLY_PICKUPS`, calculate January-only demand and revenue metrics from the complete accepted-trip dataset, and prepare Oracle-side outputs for the Flask + Plotly dashboard.
+The next milestone is to connect protected user actions to the existing permission checks and verify audit coverage against the proposal. Subsequent work includes comparing two demand forecasting methods, using forecasts in alerts, building the Flask and Plotly dashboard, adding read-only AI answers from Oracle views, and completing the final report and demonstration.
 
 ## 17. Tools and Repository Organization
 
@@ -934,4 +965,4 @@ The project is organized as follows:
 - `reports/` – Final project report and related outputs when completed.
 - `data/` – Data-related project documentation; large raw dataset files remain stored locally.
 
-I will continue testing full-dataset analytics, implementing the remaining website and forecasting features, documenting verified results, and pushing tested milestones to my personal project branch on GitHub.
+I will continue documenting verified milestones on my personal project branch as I integrate the website, forecasts, and AI features.
