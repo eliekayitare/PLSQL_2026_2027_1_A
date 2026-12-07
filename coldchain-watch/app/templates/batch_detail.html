@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Batch {{ b.batch_id }} - ColdChain Watch{% endblock %}
+{% block content %}
+<p><a class="plain" href="{{ url_for('batches') }}">&larr; Back to batches</a></p>
+
+<section class="card">
+  <h1>Batch #{{ b.batch_id }} &mdash; {{ b.produce_name }}
+    <span class="badge {% if b.status == 'SPOILED' %}bad{% elif b.status == 'CLOSED' %}good{% endif %}">{{ b.status }}</span>
+    {% if b.is_spoiled == 'Y' %}<span class="badge bad">FLAGGED SPOILED</span>{% endif %}
+  </h1>
+  <p>{{ b.quantity_kg }} kg &middot; limit {{ b.max_temp_c }} C &middot; farmer <strong>{{ b.farmer }}</strong>
+     &middot; now with <strong>{{ b.custodian }}</strong> &middot; harvested {{ b.harvested }}
+     &middot; {{ b.hours_above_limit }} h above the limit</p>
+</section>
+
+<section class="card">
+  <h2>Chain of custody</h2>
+  <table>
+    <tr><th>When</th><th>From</th><th>To</th><th>Status change</th></tr>
+    {% for k in chain %}
+    <tr><td>{{ k.at }}</td><td>{{ k.from_user or '(harvest)' }}</td><td>{{ k.to_user }}</td>
+        <td>{{ k.from_status or '-' }} &rarr; {{ k.to_status }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <h2>Temperature readings ({{ readings|length }})</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>When</th><th>Stage</th><th>Recorded by</th><th>District</th><th>Temp C</th><th>Limit C</th><th>Excess C</th></tr>
+    {% for r in readings %}
+    <tr class="{{ 'breach' if r.is_breach == 'Y' }}">
+      <td>{{ r.at }}</td><td>{{ r.stage }}</td><td>{{ r.by_user }}</td><td>{{ r.district_name }}</td>
+      <td>{{ r.temp_c }}</td><td>{{ r.limit_c }}</td><td>{{ r.excess_c }}</td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="muted">No readings yet.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Alerts ({{ alerts|length }})</h2>
+  <table>
+    <tr><th>When</th><th>Type</th><th>Message</th></tr>
+    {% for a in alerts %}
+    <tr><td>{{ a.at }}</td><td><span class="badge bad">{{ a.alert_type }}</span></td><td>{{ a.message }}</td></tr>
+    {% else %}<tr><td colspan="3" class="muted">No alerts.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

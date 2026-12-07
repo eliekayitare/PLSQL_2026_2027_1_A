@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Welcome, {{ session.full_name }}</h1>
+  <p>You are logged in as <strong>{{ session.username }}</strong> with the role
+     <span class="chip">{{ session.role }}</span>.</p>
+  <p class="muted">Your pages will appear here in the next step.</p>
+</section>
+{% endblock %}

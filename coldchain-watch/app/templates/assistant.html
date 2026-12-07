@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Assistant - ColdChain Watch{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Ask the ColdChain assistant</h1>
+  <p class="muted">It reads the database through a read-only user and shows the query it used.
+     If the data is not there, it says so.</p>
+  <div id="chat" class="chat">
+    <div class="bubble bot">Hello! Ask about breaches, stages, hot hours, handler compliance or predictions.</div>
+  </div>
+  <form id="askform" class="askrow">
+    <input id="q" placeholder="e.g. Which produce has the highest breach percentage?" autocomplete="off" required>
+    <button id="send">Ask</button>
+  </form>
+</section>
+<script>
+  const chat = document.getElementById('chat'), form = document.getElementById('askform'),
+        box = document.getElementById('q'), btn = document.getElementById('send');
+  function add(cls, text, sql) {
+    const d = document.createElement('div'); d.className = 'bubble ' + cls; d.textContent = text;
+    if (sql) { const s = document.createElement('small'); s.textContent = 'SQL used: ' + sql; d.appendChild(s); }
+    chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = box.value.trim(); if (!q) return;
+    add('me', q); box.value = ''; btn.disabled = true;
+    const wait = add('bot', 'Thinking...');
+    try {
+      const r = await fetch('{{ url_for("assistant_ask") }}', {method: 'POST',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: q})});
+      const data = await r.json(); wait.remove(); add('bot', data.answer, data.sql);
+    } catch (err) { wait.remove(); add('bot', 'Could not reach the server.'); }
+    btn.disabled = false; box.focus();
+  });
+</script>
+{% endblock %}

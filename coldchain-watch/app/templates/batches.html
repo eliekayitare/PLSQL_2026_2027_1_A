@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Batches - ColdChain Watch{% endblock %}
+{% block content %}
+
+<div class="grid2">
+  <section class="card">
+    <h2>Register a batch <span class="chip">FARMER</span></h2>
+    <form method="post" action="{{ url_for('register_batch') }}">
+      <label>Produce
+        <select name="produce_name">
+          {% for p in produce %}<option>{{ p.produce_name }}</option>{% endfor %}
+        </select>
+      </label>
+      <p class="hint">Limits: {% for p in produce %}{{ p.produce_name }} {{ p.max_temp_c }} C{% if not loop.last %}, {% endif %}{% endfor %}</p>
+      <label>Quantity (kg) <input name="quantity_kg" required></label>
+      <label>Harvested at (empty = now) <input name="harvested_at" type="datetime-local"></label>
+      <button>Register</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Hand over a batch <span class="chip">CUSTODIAN</span></h2>
+    <form method="post" action="{{ url_for('handover') }}">
+      <label>Batch id <input name="batch_id" required inputmode="numeric"></label>
+      <label>Give it to
+        <select name="to_user_id">
+          {% for h in handlers %}
+            <option value="{{ h.user_id }}">{{ h.username }} ({{ h.role_name }}{% if h.is_active != 'Y' %}, inactive{% endif %})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button>Hand over</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Log a temperature <span class="chip">CUSTODIAN</span></h2>
+    <form method="post" action="{{ url_for('log_reading') }}">
+      <label>Batch id <input name="batch_id" required inputmode="numeric"></label>
+      <div class="row">
+        <label>Temperature (C) <input name="temp_c" required></label>
+        <label>District (empty = farm/market)
+          <select name="district_name"><option value=""></option>
+            {% for d in districts %}<option>{{ d.district_name }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <label>Time (empty = now) <input name="reading_time" type="datetime-local"></label>
+      <button>Log reading</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Close a batch <span class="chip">MARKET AGENT</span></h2>
+    <form method="post" action="{{ url_for('close_batch') }}">
+      <label>Batch id <input name="batch_id" required inputmode="numeric"></label>
+      <label>Outcome
+        <select name="outcome"><option>CLOSED</option><option>SPOILED</option></select>
+      </label>
+      <button>Close batch</button>
+    </form>
+  </section>
+</div>
+
+<section class="card" style="margin-top:20px">
+  <h2>{% if session.role == 'ADMIN' %}All batches{% else %}My batches{% endif %}</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Batch</th><th>Produce</th><th>kg</th><th>Status</th><th>Custodian</th>
+        <th>Hours above limit</th><th>Spoiled</th><th>Harvested</th></tr>
+    {% for b in batches %}
+    <tr>
+      <td><a class="plain" href="{{ url_for('batch_detail', batch_id=b.batch_id) }}">#{{ b.batch_id }}</a></td>
+      <td>{{ b.produce_name }}</td><td>{{ b.quantity_kg }}</td>
+      <td><span class="badge {% if b.status == 'SPOILED' %}bad{% elif b.status == 'CLOSED' %}good{% endif %}">{{ b.status }}</span></td>
+      <td>{{ b.custodian }}</td><td>{{ b.hours_above_limit }}</td>
+      <td>{% if b.is_spoiled == 'Y' %}<span class="badge bad">YES</span>{% else %}no{% endif %}</td>
+      <td>{{ b.harvested }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="muted">No batches yet.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="hint">Showing the 50 newest. Click a batch number to see its full trace.</p>
+</section>
+{% endblock %}

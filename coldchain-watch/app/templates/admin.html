@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Admin - ColdChain Watch{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Users</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Id</th><th>Username</th><th>Name</th><th>Role</th><th>District</th><th>Active</th><th></th></tr>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.user_id }}</td><td>{{ u.username }}</td><td>{{ u.full_name }}</td>
+      <td>{{ u.role_name }}</td><td>{{ u.district_name or '-' }}</td>
+      <td>{% if u.is_active == 'Y' %}<span class="badge good">active</span>{% else %}<span class="badge bad">inactive</span>{% endif %}</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('admin_active') }}">
+          <input type="hidden" name="user_id" value="{{ u.user_id }}">
+          {% if u.is_active == 'Y' %}
+            <input type="hidden" name="active" value="N"><button class="danger">Deactivate</button>
+          {% else %}
+            <input type="hidden" name="active" value="Y"><button>Activate</button>
+          {% endif %}
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Create a user</h2>
+    <form method="post" action="{{ url_for('admin_create_user') }}">
+      <label>Username <input name="username" required></label>
+      <label>Full name <input name="full_name" required></label>
+      <div class="row">
+        <label>Role
+          <select name="role_name"><option>FARMER</option><option>TRANSPORTER</option>
+            <option>MARKET_AGENT</option><option>ADMIN</option></select>
+        </label>
+        <label>District
+          <select name="district_name"><option value=""></option>
+            {% for d in districts %}<option>{{ d.district_name }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <label>Password (min 8 characters) <input name="password" type="password" required></label>
+      <button>Create user</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Reset a password</h2>
+    <form method="post" action="{{ url_for('admin_password') }}">
+      <label>User
+        <select name="user_id">
+          {% for u in users %}<option value="{{ u.user_id }}">{{ u.username }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>New password <input name="password" type="password" required></label>
+      <button>Set password</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Temperature limits</h2>
+    <table>
+      <tr><th>Produce</th><th>Max C</th><th>Updated</th></tr>
+      {% for l in limits %}<tr><td>{{ l.produce_name }}</td><td>{{ l.max_temp_c }}</td><td>{{ l.updated }}</td></tr>{% endfor %}
+    </table>
+    <form method="post" action="{{ url_for('admin_limit') }}" style="margin-top:12px">
+      <div class="row">
+        <label>Produce
+          <select name="produce_name">{% for l in limits %}<option>{{ l.produce_name }}</option>{% endfor %}</select>
+        </label>
+        <label>New limit (C) <input name="new_limit" required></label>
+      </div>
+      <button>Change limit</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Weather data and prediction</h2>
+    <table>
+      <tr><th>Run</th><th>Started</th><th>Read</th><th>Loaded</th><th>Rejected</th></tr>
+      {% for r in runs %}
+      <tr><td>{{ r.load_run_id }}</td><td>{{ r.started }}</td><td>{{ r.rows_read }}</td>
+          <td>{{ r.rows_loaded }}</td><td>{{ r.rows_rejected }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="hint">Raw rows are copied in by <code>python/load_staging.py</code>. The button cleans and loads the newest unprocessed run.</p>
+    <form class="inline" method="post" action="{{ url_for('admin_run_load') }}"><button class="ghost">Clean &amp; load newest run</button></form>
+    <form class="inline" method="post" action="{{ url_for('admin_run_predictions') }}"><button>Run predictions</button></form>
+  </section>
+</div>
+
+<section class="card" style="margin-top:20px">
+  <h2>Audit history (latest 30)</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>When</th><th>Who</th><th>Action</th><th>Table</th><th>Record</th><th>Before</th><th>After</th></tr>
+    {% for a in audit %}
+    <tr><td>{{ a.at }}</td><td>{{ a.username or '(system)' }}</td><td>{{ a.action }}</td>
+        <td>{{ a.table_name }}</td><td>{{ a.record_id }}</td><td>{{ a.old_value or '' }}</td><td>{{ a.new_value or '' }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="hint">The history cannot be edited or deleted (a trigger blocks it).</p>
+</section>
+{% endblock %}

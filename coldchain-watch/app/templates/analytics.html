@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Analytics - ColdChain Watch{% endblock %}
+{% macro bar(w, cls='') %}<div class="barbox"><div class="bar {{ cls }}" style="width: {{ w }}%"></div></div>{% endmacro %}
+{% block content %}
+
+<section class="card">
+  <h2>Key findings</h2>
+  <ol class="findings">{% for f in findings %}<li>{{ f }}</li>{% endfor %}</ol>
+  <p class="hint">Live from the database views. The test batches are simulated on real ambient temperatures.</p>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Q1. Breach rate by produce</h2>
+    {% for r in q1 %}
+    <div class="metric">
+      <div class="top"><strong>{{ r.produce_name }}</strong>
+        <span class="val">{{ r.breach_pct }}% ({{ r.breaches }} of {{ r.readings }} readings)</span></div>
+      {{ bar(r.w, 'bad' if loop.first) }}
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Q2. Severity by stage</h2>
+    <p class="hint">Total degrees above the limit</p>
+    {% for r in q2 %}
+    <div class="metric">
+      <div class="top"><strong>{{ r.stage }}</strong>
+        <span class="val">{{ r.total_excess_c }} C ({{ r.breaches }} breaches)</span></div>
+      {{ bar(r.w, 'bad' if loop.first) }}
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Q3. Hottest hours by district</h2>
+    <div class="scroll">
+    <table>
+      <tr><th>District</th><th>Hour</th><th></th><th class="num">Avg C</th><th class="num">Days &ge; 25 C</th></tr>
+      {% for r in q3 %}
+      <tr><td>{{ r.district_name }}</td><td>{{ r.hour_of_day }}:00</td>
+          <td style="min-width:70px">{{ bar(r.w, 'warm') }}</td><td class="num">{{ r.avg_temp_c }}</td>
+          <td class="num">{{ r.pct_days_25c_plus }}%</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Q4. Handler compliance</h2>
+    {% for r in q4 %}
+    <div class="metric">
+      <div class="top"><strong>{{ r.username }}</strong>
+        <span class="val">{{ r.score_pct }}%{% if r.score_pct|float < 70 %} <span class="badge bad">flagged</span>{% endif %}</span></div>
+      {{ bar(r.w, 'bad' if r.score_pct|float < 70) }}
+    </div>
+    {% endfor %}
+    <p class="hint">Below 70% is flagged for review.</p>
+  </section>
+</div>
+
+<section class="card" style="margin-top:20px">
+  <h2>Q5. Next-day prediction: moving average vs linear regression</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>District</th><th>Method</th><th class="num">Predicted C</th><th>Risk</th><th class="num">Test error (MAE C)</th><th>Best</th></tr>
+    {% for r in q5 %}
+    <tr><td>{{ r.district_name }}</td><td>{{ r.method }}</td><td class="num">{{ r.predicted_temp_c }}</td>
+        <td>{{ r.risk_level }}</td><td class="num">{{ r.mae_c }}</td>
+        <td>{% if r.is_best_method == 'Y' %}<span class="badge good">best</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <h2 style="margin-top:18px">Transport advice (from the best method)</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>District</th><th>For day</th><th>Method</th><th class="num">C</th><th>Risk</th><th>Advice</th></tr>
+    {% for r in advice %}
+    <tr><td>{{ r.district_name }}</td><td>{{ r.target_day }}</td><td>{{ r.best_method }}</td>
+        <td class="num">{{ r.predicted_temp_c }}</td><td>{{ r.risk_level }}</td><td>{{ r.advice }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="hint">The weather data ends on 31 Dec 2025, so the "next day" is 1 Jan 2026.</p>
+</section>
+{% endblock %}
