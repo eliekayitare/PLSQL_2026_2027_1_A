@@ -31,6 +31,7 @@ The project uses **FAOSTAT: Crops and Livestock Products (QCL)** data for Rwanda
 - Years 1961 to 2024, 87 items, 14 measures (elements)
 - 501 rows have no value (flag M); removing only these leaves 10,912 rows
 - Each record includes an agricultural item, year, measure, value, unit, and quality flag
+- Load result: 10,885 rows loaded and 528 rejected (501 empty value, 24 crop production without harvested area, 3 production with zero area). The 27 rule 1 rejections explain the gap from 10,912.
 
 ## Users and Roles
 
@@ -116,19 +117,74 @@ Analytics use Oracle views and SQL window functions such as `LAG` and `SUM OVER`
 
 ## Setup
 
-1. Install Oracle Database XE and Oracle SQL Developer.
-2. Create an Oracle schema for Almanac.
-3. Create a database directory object for the FAOSTAT CSV.
-4. Run the numbered SQL scripts in `sql/` in order.
-5. Create and activate the required users and roles.
-6. Run the data-loading and cleaning procedures.
-7. Install the Python dependencies and create your `.env` file.
-8. Start the Streamlit application.
+Requirements: Oracle Database XE (pluggable database `XEPDB1`), Oracle SQL Developer, Python 3.11 and a Gemini API key.
 
-```bash
+### 1. Database
+
+Run each script with F5 in SQL Developer, with **View > Dbms Output** turned on.
+
+| Step | Connect as | Script | What it does |
+|---|---|---|---|
+| 1 | SYSTEM | `00_create_schema.sql` | Creates the `ALMANAC` user and the `ALMANAC_DATA` directory (asks for a password and the full path of `data/raw`) |
+| 2 | almanac | `01_tables.sql` | Creates the 14 tables (drops them first, so it also rebuilds from empty) |
+| 3 | almanac | `02_staging.sql` | Reads the CSV through the external table into `stg_fao_raw` |
+| 4 | almanac | `03_seed.sql` | Roles, permissions, demo users, alert thresholds, elements and items |
+| 5 | almanac | `04_load.sql`, `05_run_load.sql` | Creates and runs the load procedure, then prints the load report |
+| 6 | almanac | `06_rules.sql`, `07_packages.sql`, `08_triggers.sql` | Business rules, packages and triggers |
+| 7 | almanac | `09_first_checks.sql` | Marks extreme yield jumps for review and creates the first drop alerts |
+| 8 | almanac | `10_test_rules.sql` | Tries to break each rule and prints PASS or FAIL (changes are rolled back) |
+| 9 | almanac | `11_views.sql`, `12_forecasts.sql` | Analytics views and the forecast package |
+| 10 | SYSTEM | `13_ai_reader.sql` | Creates the read-only `AI_READER` user |
+| 11 | almanac | `14_ai_views.sql` | Creates the `v_ai_` views and lets `AI_READER` read only those |
+
+`check_design.sql` lists the keys and checks per table, the foreign key links and the triggers.
+
+On Windows the Oracle service must be able to read the CSV folder, or step 3 fails with KUP-04040. Run once in an administrator PowerShell:
+
+```powershell
+icacls "<repo>\data" /grant "NT SERVICE\OracleServiceXE:(RX)"
+icacls "<repo>\data\raw" /grant "NT SERVICE\OracleServiceXE:(OI)(CI)(RX)"
+```
+
+### 2. Python, notebooks and app
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env
+copy .env.example .env
+```
+
+Fill in `.env` (Oracle passwords and the Gemini key), then run `notebook/01_analytics.ipynb` and `notebook/02_forecast.ipynb`. The forecast notebook saves the forecasts in Oracle, which the app's prediction page needs.
+
+```powershell
 streamlit run app/app.py
 ```
 
-The application is available locally at `http://localhost:8501`.
+The application is available locally at `http://localhost:8501`. Log in as `admin`, `analyst` or `leader`; `former_analyst` is inactive and is refused. To test the ask feature on its own, run `python app/ask.py`.
+
+## Live Rule Change
+
+The fixed limits are constants at the top of `pkg_rules` in `sql/06_rules.sql`. To change one, edit the value and run `06_rules.sql` again; the packages that use it recompile on their next call.
+
+| Constant | Value | Used by |
+|---|---|---|
+| `c_min_note_length` | 10 | Rule 7: shortest note that closes an alert |
+| `c_min_threshold_pct`, `c_max_threshold_pct` | 1, 100 | Rule 3: allowed range for the alert thresholds |
+| `c_yield_jump_ratio` | 3 | Cleaning check 12: yield jump that marks a record for review |
+| `c_first_year`, `c_last_year` | 1961, 2100 | Allowed years for a new record |
+
+Example: set `c_min_note_length` to 20 and recompile. Closing an alert with the note `Checked: poor rains` (19 characters) is now refused with ORA-20007, while `Checked with the cooperative: poor rains` still closes it.
+
+```sql
+DECLARE
+  v_analyst users.user_id%TYPE;
+  v_alert   alerts.alert_id%TYPE;
+BEGIN
+  SELECT user_id INTO v_analyst FROM users WHERE username = 'analyst';
+  SELECT MIN(alert_id) INTO v_alert FROM alerts WHERE status = 'OPEN';
+  pkg_alerts.close_alert(v_analyst, v_alert, 'Checked: poor rains');
+END;
+/
+ROLLBACK;
+```
