@@ -11,6 +11,11 @@ CREATE OR REPLACE PACKAGE pkg_users IS
 
   PROCEDURE set_status (p_admin_id IN NUMBER, p_user_id IN NUMBER, p_status IN VARCHAR2);
 
+  PROCEDURE login (p_username  IN  VARCHAR2,
+                   p_user_id   OUT NUMBER,
+                   p_full_name OUT VARCHAR2,
+                   p_role_name OUT VARCHAR2);
+
 END pkg_users;
 /
 
@@ -63,6 +68,26 @@ CREATE OR REPLACE PACKAGE BODY pkg_users IS
       RAISE_APPLICATION_ERROR(pkg_rules.c_err_not_found, 'User ' || p_user_id || ' does not exist');
     END IF;
   END set_status;
+
+  PROCEDURE login (p_username  IN  VARCHAR2,
+                   p_user_id   OUT NUMBER,
+                   p_full_name OUT VARCHAR2,
+                   p_role_name OUT VARCHAR2) IS
+    v_status users.status%TYPE;
+  BEGIN
+    SELECT u.user_id, u.full_name, r.role_name, u.status
+    INTO   p_user_id, p_full_name, p_role_name, v_status
+    FROM   users u
+    JOIN   roles r ON r.role_id = u.role_id
+    WHERE  u.username = LOWER(TRIM(p_username));
+
+    IF v_status <> 'ACTIVE' THEN
+      RAISE_APPLICATION_ERROR(pkg_rules.c_err_inactive, 'Rule 4: your account is inactive. Contact the admin.');
+    END IF;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RAISE_APPLICATION_ERROR(pkg_rules.c_err_not_found, 'No account with the username ' || p_username);
+  END login;
 
 END pkg_users;
 /
