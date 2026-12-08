@@ -30,9 +30,15 @@ const INTENTS = new Set([
     "out_of_stock_count",
     "out_of_stock",
     "low_stock",
+    "zero_stock_balances",
     "movements",
     "sales_history",
     "top_products",
+    "net_sales_amount",
+    "gross_sales_amount",
+    "return_amount",
+    "sales_transaction_count",
+    "net_quantity_sold",
     "store_inventory",
     "store_comparison",
     "store_list",
@@ -87,9 +93,15 @@ const ALLOWED_PARAMETERS = {
     out_of_stock_count: ["productSearchTerm", "storeCode"],
     out_of_stock: ["productSearchTerm", "storeCode"],
     low_stock: ["productSearchTerm", "storeCode"],
+    zero_stock_balances: ["productSearchTerm", "storeCode"],
     movements: ["productSearchTerm", "storeCode", "dates", "movementType"],
     sales_history: ["productSearchTerm", "storeCode", "dates"],
     top_products: ["productSearchTerm", "storeCode", "dates"],
+    net_sales_amount: ["productSearchTerm", "storeCode", "dates"],
+    gross_sales_amount: ["productSearchTerm", "storeCode", "dates"],
+    return_amount: ["productSearchTerm", "storeCode", "dates"],
+    sales_transaction_count: ["productSearchTerm", "storeCode", "dates"],
+    net_quantity_sold: ["productSearchTerm", "storeCode", "dates"],
     store_inventory: ["productSearchTerm", "storeCode"],
     store_comparison: [
         "productSearchTerm",
@@ -133,9 +145,15 @@ const INTENT_DESCRIPTORS = {
     out_of_stock_count: { subject: "product", operation: "count" },
     out_of_stock: { subject: "stock", operation: "list" },
     low_stock: { subject: "stock", operation: "filter" },
+    zero_stock_balances: { subject: "stock", operation: "list" },
     movements: { subject: "stock", operation: "list" },
     sales_history: { subject: "sales", operation: "summarize" },
     top_products: { subject: "sales", operation: "rank" },
+    net_sales_amount: { subject: "sales", operation: "sum" },
+    gross_sales_amount: { subject: "sales", operation: "sum" },
+    return_amount: { subject: "sales", operation: "sum" },
+    sales_transaction_count: { subject: "sales", operation: "count" },
+    net_quantity_sold: { subject: "sales", operation: "sum" },
     store_inventory: { subject: "stock", operation: "filter" },
     store_comparison: { subject: "stock", operation: "compare" },
     store_list: { subject: "store", operation: "list" },
@@ -212,6 +230,7 @@ const INTENT_RESPONSE_SCHEMA = {
         endDate: { type: "STRING" },
         limit: { type: "INTEGER" },
         usesContext: { type: "BOOLEAN" }
+
     },
     required: [
         "intent",
@@ -255,9 +274,10 @@ const INTENT_RESPONSE_SCHEMA = {
     ]
 };
 
-function createError(message, statusCode) {
+function createError(message, statusCode, validationField = null) {
     const error = new Error(message);
     error.statusCode = statusCode;
+    if (validationField) error.validationField = validationField;
     return error;
 }
 
@@ -462,6 +482,84 @@ function describeGeminiResponse(payload) {
     };
 }
 
+function describeParsedGeminiCandidate(payload) {
+    const parts = payload?.candidates?.[0]?.content?.parts;
+    const text = Array.isArray(parts)
+        ? parts
+              .map((part) => part?.text)
+              .filter((part) => typeof part === "string")
+              .join("")
+        : "";
+
+    let parsed;
+    try {
+        parsed = JSON.parse(text);
+    } catch {
+        return { jsonStatus: "invalid" };
+    }
+
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return { jsonStatus: "not_an_object" };
+    }
+
+    const filters =
+        parsed.filters &&
+        typeof parsed.filters === "object" &&
+        !Array.isArray(parsed.filters)
+            ? parsed.filters
+            : {};
+    const hasStockCondition =
+        Object.prototype.hasOwnProperty.call(filters, "stockCondition") ||
+        Object.prototype.hasOwnProperty.call(parsed, "stockCondition");
+    const stockCondition =
+        filters.stockCondition ?? parsed.stockCondition;
+    const stockConditionState = !hasStockCondition
+        ? "absent"
+        : typeof stockCondition !== "string"
+          ? `type_${typeof stockCondition}`
+          : !stockCondition.trim()
+            ? "empty"
+            : stockCondition.trim().toUpperCase() === "ZERO"
+              ? "ZERO"
+              : "unsupported";
+
+    return {
+        jsonStatus: "valid_object",
+        topLevelKeys: Object.keys(parsed).slice(0, 20),
+        intent: INTENTS.has(parsed.intent) ? parsed.intent : "unsupported",
+        subject: QUERY_PLAN_SUBJECTS.has(parsed.subject)
+            ? parsed.subject
+            : "absent_or_unsupported",
+        operation: QUERY_PLAN_OPERATIONS.has(parsed.operation)
+            ? parsed.operation
+            : "absent_or_unsupported",
+        filterKeys: Object.keys(filters).slice(0, 20),
+        stockCondition: stockConditionState,
+        alertStatus:
+            typeof (filters.alertStatus ?? parsed.alertStatus) === "string" &&
+            ALERT_STATUSES.has(
+                (filters.alertStatus ?? parsed.alertStatus).toUpperCase()
+            )
+                ? (filters.alertStatus ?? parsed.alertStatus).toUpperCase()
+                : "absent_or_unsupported",
+        severity:
+            typeof (filters.severity ?? parsed.severity) === "string" &&
+            ALERT_SEVERITIES.has(
+                (filters.severity ?? parsed.severity).toUpperCase()
+            )
+                ? (filters.severity ?? parsed.severity).toUpperCase()
+                : "absent_or_unsupported",
+        movementType:
+            typeof (filters.movementType ?? parsed.movementType) === "string" &&
+            ["STOCK_IN", "STOCK_OUT", "TRANSFER", "ADJUSTMENT", "RETURN"].includes(
+                (filters.movementType ?? parsed.movementType).toUpperCase()
+            )
+                ? (filters.movementType ?? parsed.movementType).toUpperCase()
+                : "absent_or_unsupported",
+        limitType: typeof parsed.limit
+    };
+}
+
 function cleanQuestion(value) {
     if (typeof value !== "string") {
         throw createError("Enter a question for the EVOLUA assistant.", 400);
@@ -617,7 +715,12 @@ function validateStockOutRequest(parsed, question, pendingOperation = null) {
     };
 }
 
-function validateAndMapQueryPlan(parsed, question, pendingOperation = null) {
+function validateAndMapQueryPlan(
+    parsed,
+    question,
+    pendingOperation = null,
+    traceId = null
+) {
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
         throw createError("Gemini returned an invalid query plan.", 502);
     }
@@ -717,26 +820,62 @@ function validateAndMapQueryPlan(parsed, question, pendingOperation = null) {
         "purchase status",
         20
     ).toUpperCase();
-    const alertStatus = cleanOptionalPlanText(
-        filters.alertStatus,
-        "alert status",
-        20
-    ).toUpperCase();
-    const severity = cleanOptionalPlanText(
-        filters.severity,
-        "alert severity",
-        20
-    ).toUpperCase();
-    const stockCondition = cleanOptionalPlanText(
-        filters.stockCondition || parsed.stockCondition,
-        "stock condition",
-        30
-    ).toUpperCase();
-    const movementType = cleanOptionalPlanText(
-        filters.movementType || parsed.movementType,
-        "movement type",
-        20
-    ).toUpperCase();
+    const stockConditionInput =
+        filters.stockCondition ?? parsed.stockCondition;
+    const alertStatusInput = filters.alertStatus ?? parsed.alertStatus;
+    const severityInput = filters.severity ?? parsed.severity;
+    const movementTypeInput =
+        filters.movementType ?? parsed.movementType;
+    const usesStockCondition = ["inventory", "product"].includes(subject);
+    const usesAlertFilters = subject === "alert";
+    const usesMovementFilter = subject === "movement";
+    const ignoredDomainFilters = [];
+
+    if (!usesStockCondition && stockConditionInput) {
+        ignoredDomainFilters.push("stockCondition");
+    }
+    if (!usesAlertFilters && (alertStatusInput || severityInput)) {
+        if (alertStatusInput) ignoredDomainFilters.push("alertStatus");
+        if (severityInput) ignoredDomainFilters.push("severity");
+    }
+    if (!usesMovementFilter && movementTypeInput) {
+        ignoredDomainFilters.push("movementType");
+    }
+    if (traceId && ignoredDomainFilters.length) {
+        logChatbotTrace(traceId, "gemini_irrelevant_domain_filters_ignored", {
+            subject,
+            fields: [...new Set(ignoredDomainFilters)]
+        });
+    }
+
+    const alertStatus = usesAlertFilters
+        ? cleanOptionalPlanText(
+              alertStatusInput,
+              "alert status",
+              20
+          ).toUpperCase()
+        : "";
+    const severity = usesAlertFilters
+        ? cleanOptionalPlanText(
+              severityInput,
+              "alert severity",
+              20
+          ).toUpperCase()
+        : "";
+    const stockCondition = usesStockCondition
+        ? cleanOptionalPlanText(
+              stockConditionInput,
+              "stock condition",
+              30
+          ).toUpperCase()
+        : "";
+    const movementType = usesMovementFilter
+        ? cleanOptionalPlanText(
+              movementTypeInput,
+              "movement type",
+              20
+          ).toUpperCase()
+        : "";
     const startDate = cleanOptionalPlanText(filters.startDate, "start date", 10);
     const endDate = cleanOptionalPlanText(filters.endDate, "end date", 10);
     const limit = filters.limit === undefined ? 10 : Number(filters.limit);
@@ -768,7 +907,11 @@ function validateAndMapQueryPlan(parsed, question, pendingOperation = null) {
         throw createError("Gemini returned an invalid alert severity.", 502);
     }
     if (stockCondition && stockCondition !== "ZERO") {
-        throw createError("Gemini returned an unsupported stock condition.", 502);
+        throw createError(
+            "Gemini returned an unsupported inventory condition.",
+            502,
+            "stockCondition"
+        );
     }
     if (
         movementType &&
@@ -851,6 +994,8 @@ function validateAndMapQueryPlan(parsed, question, pendingOperation = null) {
         );
     }
     if (subject === "sales") {
+        const metricIntent = salesMetricIntentFromQuestion(question);
+        if (metricIntent) return makeIntent(metricIntent, parameters);
         if (operation === "rank") return makeIntent("top_products", parameters);
         return makeIntent("sales_history", parameters);
     }
@@ -897,6 +1042,49 @@ function makeIntent(intent, parameters = {}, usesContext = false) {
         usesContext,
         ...INTENT_DESCRIPTORS[intent]
     };
+}
+
+function salesMetricIntentFromQuestion(question) {
+    if (
+        /\b(?:how many|count|number of)\b/i.test(question) &&
+        /\bsales?\s+transactions?\b/i.test(question)
+    ) {
+        return "sales_transaction_count";
+    }
+
+    if (
+        /\bnet\s+(?:quantit(?:y|ies)|units?)\b.{0,30}\b(?:sold|sales?)\b/i.test(
+            question
+        )
+    ) {
+        return "net_quantity_sold";
+    }
+
+    if (
+        /\b(?:how much|amount|value)\b.{0,50}\b(?:customers?|clients?)\s+return(?:ed)?\b/i.test(
+            question
+        ) ||
+        /\breturn(?:s|ed)?\s+(?:amount|value)\b/i.test(question)
+    ) {
+        return "return_amount";
+    }
+
+    if (/\bgross\s+(?:sale|sales|revenue)\b/i.test(question)) {
+        return "gross_sales_amount";
+    }
+
+    if (/\bnet\s+(?:sale|sales|revenue)\b/i.test(question)) {
+        return "net_sales_amount";
+    }
+
+    if (
+        /\b(?:sale|sales|revenue)\s+(?:amount|value)\b/i.test(question) &&
+        !/\bgross\b/i.test(question)
+    ) {
+        return "net_sales_amount";
+    }
+
+    return null;
 }
 
 function extractExplicitParameters(question) {
@@ -1207,7 +1395,8 @@ function deterministicIntent(question, conversation, conversationId) {
             asksCount ||
             /\b(?:are there any|do we have any|any)\b/i.test(question);
         const asksAlertList =
-            /\b(?:show|list|display|which|what)\b/i.test(question);
+            /\b(?:show|list|display|which|what)\b/i.test(question) ||
+            /\bactive\s+alerts?\b/i.test(question);
 
         if (asksAlertCount) {
             return {
@@ -1352,6 +1541,20 @@ function deterministicIntent(question, conversation, conversationId) {
     }
 
     if (
+        /\b(?:previous|past|historical|history)\b/i.test(question) &&
+        /\bstock[-\s]out\b/i.test(question) &&
+        /\b(?:transactions?|movements?)\b/i.test(question)
+    ) {
+        return {
+            intent: makeIntent(
+                "movements",
+                { ...parameters, movementType: "STOCK_OUT" },
+                usesContext
+            )
+        };
+    }
+
+    if (
         asksCount &&
         mentionsItems &&
         inventoryContext &&
@@ -1372,7 +1575,17 @@ function deterministicIntent(question, conversation, conversationId) {
     }
 
     if (
-        /\b(?:out of stock|out-of-stock|zero stock|no stock|unavailable|completely unavailable|have no stock)\b/i.test(
+        /\b(?:zero[-\s]stock|zero[-\s]quantity)\s+balances?\b|\bzero balances?\b/i.test(
+            question
+        )
+    ) {
+        return {
+            intent: makeIntent("zero_stock_balances", parameters, usesContext)
+        };
+    }
+
+    if (
+        /\b(?:out of stock|out-of-stock|zero[-\s]stock|zero[-\s]quantity|no stock|unavailable|completely unavailable|have no stock)\b/i.test(
             question
         )
     ) {
@@ -1400,6 +1613,9 @@ function deterministicIntent(question, conversation, conversationId) {
         (mentionsUnits &&
             mentionsStock &&
             /\b(?:total|overall)\b/i.test(question)) ||
+        /\b(?:stock|inventory)\s+total\b|\btotal\s+(?:stock|inventory)\b/i.test(
+            question
+        ) ||
         (/\bhow much\b/i.test(question) &&
             /\b(?:stock|inventory|units?)\b/i.test(question) &&
             /\b(?:available|in stock|on hand|have)\b/i.test(question))
@@ -1471,6 +1687,11 @@ function deterministicIntent(question, conversation, conversationId) {
         /\b(?:products?|selling|sold|sales)\b/i.test(question)
     ) {
         return { intent: makeIntent("top_products", parameters, usesContext) };
+    }
+
+    const metricIntent = salesMetricIntentFromQuestion(question);
+    if (metricIntent) {
+        return { intent: makeIntent(metricIntent, parameters, usesContext) };
     }
 
     if (/\b(?:sales|sold|revenue)\b/i.test(question)) {
@@ -1802,7 +2023,13 @@ function validateIntent(parsed, question, history = [], trustedStoreCodes = []) 
     return validated;
 }
 
-function parseGeminiIntent(payload, question, history = [], pendingOperation = null) {
+function parseGeminiIntent(
+    payload,
+    question,
+    history = [],
+    pendingOperation = null,
+    traceId = null
+) {
     const parts = payload?.candidates?.[0]?.content?.parts;
 
     if (!Array.isArray(parts)) {
@@ -1830,7 +2057,8 @@ function parseGeminiIntent(payload, question, history = [], pendingOperation = n
         const planIntent = validateAndMapQueryPlan(
             parsed,
             question,
-            pendingOperation
+            pendingOperation,
+            traceId
         );
         if (planIntent.intent === "stock_out_request") return planIntent;
         if (planIntent.intent === "unknown") return planIntent;
@@ -1847,7 +2075,12 @@ function parseGeminiIntent(payload, question, history = [], pendingOperation = n
     return validateIntent(parsed, question, history);
 }
 
-async function classifyQuestion(question, history = [], pendingOperation = null) {
+async function classifyQuestion(
+    question,
+    history = [],
+    pendingOperation = null,
+    traceId = randomUUID()
+) {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
@@ -2015,13 +2248,17 @@ async function classifyQuestion(question, history = [], pendingOperation = null)
                 payload,
                 question,
                 history,
-                pendingOperation
+                pendingOperation,
+                traceId
             );
         } catch (error) {
             console.error("Gemini response failed intent parsing or validation.", {
+                traceId,
                 status: response.status,
+                validationField: error.validationField || null,
                 reason: safeGeminiErrorMessage(error, apiKey),
-                responseStructure: describeGeminiResponse(payload)
+                responseStructure: describeGeminiResponse(payload),
+                parsedCandidate: describeParsedGeminiCandidate(payload)
             });
             throw error;
         }
@@ -2037,7 +2274,7 @@ async function executeOracleQuestion(userId, intent, traceId = randomUUID()) {
     try {
         logChatbotTrace(traceId, "oracle_call_started", {
             userId,
-            package: "PKG_EVOLUA_CHATBOT.ASK_QUESTION",
+            package: "STOCK.PKG_EVOLUA_CHATBOT.ASK_QUESTION",
             intent: intent.intent,
             filters: {
                 productSearchTerm: intent.productSearchTerm || null,
@@ -2049,7 +2286,7 @@ async function executeOracleQuestion(userId, intent, traceId = randomUUID()) {
         });
         connection = await getConnection();
         const result = await connection.execute(
-            `BEGIN PKG_EVOLUA_CHATBOT.ASK_QUESTION(
+            `BEGIN STOCK.PKG_EVOLUA_CHATBOT.ASK_QUESTION(
                 P_USER_ID => :userId,
                 P_INTENT => :intent,
                 P_PRODUCT_TERM => :productTerm,
@@ -2228,7 +2465,7 @@ async function executeOracleQuestion(userId, intent, traceId = randomUUID()) {
 
         logChatbotTrace(traceId, "oracle_call_completed", {
             userId,
-            package: "PKG_EVOLUA_CHATBOT.ASK_QUESTION",
+            package: "STOCK.PKG_EVOLUA_CHATBOT.ASK_QUESTION",
             intent: intent.intent,
             status: output.status,
             message: output.message,
@@ -2614,7 +2851,8 @@ async function askQuestion(
             const updateIntent = await classifyQuestion(
                 question,
                 [],
-                pendingStockOut
+                pendingStockOut,
+                traceId
             );
             if (updateIntent.intent !== "stock_out_request") {
                 return clarification(
@@ -2636,7 +2874,8 @@ async function askQuestion(
         const updateIntent = await classifyQuestion(
             question,
             [],
-            pendingStockOut
+            pendingStockOut,
+            traceId
         );
         if (updateIntent.intent !== "stock_out_request") {
             return clarification(
@@ -2695,7 +2934,7 @@ async function askQuestion(
         const history = hasContextReference(question)
             ? getGeminiHistory(conversation)
             : [];
-        intent = await classifyQuestion(question, history);
+        intent = await classifyQuestion(question, history, null, traceId);
     }
 
     logChatbotTrace(traceId, "intent_validated", {

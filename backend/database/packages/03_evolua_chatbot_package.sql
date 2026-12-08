@@ -43,6 +43,7 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
     ) IS
         V_COUNT NUMBER := 0;
         V_TOTAL_UNITS NUMBER := 0;
+        V_SALES_VALUE NUMBER := 0;
         V_LABEL VARCHAR2(100);
 
         PROCEDURE SET_RESPONSE_MESSAGE(
@@ -418,7 +419,7 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
             SET_RESPONSE_MESSAGE('product', V_COUNT);
 
         ELSIF UPPER(TRIM(P_INTENT)) = 'LOW_STOCK' THEN
-            SELECT COUNT(*)
+            SELECT COUNT(DISTINCT B.PRODUCT_ID)
             INTO V_COUNT
             FROM STOCK_BALANCES B
             JOIN STOCK_THRESHOLDS T
@@ -467,7 +468,52 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
                 )
                 WHERE ROWNUM <= P_LIMIT;
 
-            SET_RESPONSE_MESSAGE('low-stock', V_COUNT);
+            IF V_COUNT = 0 THEN
+                P_STATUS := 'NO_DATA';
+                P_MESSAGE := 'No matching low-stock products were found.';
+            ELSE
+                P_STATUS := 'OK';
+                P_MESSAGE := 'Found ' || TO_CHAR(V_COUNT) ||
+                    ' distinct low-stock product(s).';
+            END IF;
+
+        ELSIF UPPER(TRIM(P_INTENT)) = 'ZERO_STOCK_BALANCES' THEN
+            SELECT COUNT(*)
+            INTO V_COUNT
+            FROM STOCK_BALANCES B
+            JOIN PRODUCTS P ON P.PRODUCT_ID = B.PRODUCT_ID
+            JOIN STORES ST ON ST.STORE_ID = B.STORE_ID
+            WHERE B.QUANTITY_ON_HAND = 0
+              AND (P_PRODUCT_TERM IS NULL
+                   OR INSTR(LOWER(P.PRODUCT_NO), LOWER(P_PRODUCT_TERM)) > 0
+                   OR INSTR(LOWER(P.PRODUCT_DESCRIPTION), LOWER(P_PRODUCT_TERM)) > 0)
+              AND (P_STORE_CODE IS NULL
+                   OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE));
+
+            OPEN P_RECORDS FOR
+                SELECT *
+                FROM (
+                    SELECT
+                        P.PRODUCT_ID,
+                        P.PRODUCT_NO,
+                        P.PRODUCT_DESCRIPTION,
+                        ST.STORE_ID,
+                        ST.STORE_CODE,
+                        B.QUANTITY_ON_HAND
+                    FROM STOCK_BALANCES B
+                    JOIN PRODUCTS P ON P.PRODUCT_ID = B.PRODUCT_ID
+                    JOIN STORES ST ON ST.STORE_ID = B.STORE_ID
+                    WHERE B.QUANTITY_ON_HAND = 0
+                      AND (P_PRODUCT_TERM IS NULL
+                           OR INSTR(LOWER(P.PRODUCT_NO), LOWER(P_PRODUCT_TERM)) > 0
+                           OR INSTR(LOWER(P.PRODUCT_DESCRIPTION), LOWER(P_PRODUCT_TERM)) > 0)
+                      AND (P_STORE_CODE IS NULL
+                           OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE))
+                    ORDER BY P.PRODUCT_NO, ST.STORE_CODE
+                )
+                WHERE ROWNUM <= P_LIMIT;
+
+            SET_RESPONSE_MESSAGE('zero-stock balance', V_COUNT);
 
         ELSIF UPPER(TRIM(P_INTENT)) = 'OUT_OF_STOCK' THEN
             SELECT COUNT(*)
@@ -597,6 +643,65 @@ CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_EVOLUA_CHATBOT" AS
                 WHERE ROWNUM <= P_LIMIT;
 
             SET_RESPONSE_MESSAGE('stock movement', V_COUNT);
+
+        ELSIF UPPER(TRIM(P_INTENT)) IN (
+            'NET_SALES_AMOUNT',
+            'GROSS_SALES_AMOUNT',
+            'RETURN_AMOUNT',
+            'SALES_TRANSACTION_COUNT',
+            'NET_QUANTITY_SOLD'
+        ) THEN
+            SELECT
+                COUNT(*),
+                CASE UPPER(TRIM(P_INTENT))
+                    WHEN 'NET_SALES_AMOUNT'
+                        THEN NVL(SUM(S.SALES_AMOUNT), 0)
+                    WHEN 'GROSS_SALES_AMOUNT'
+                        THEN NVL(SUM(CASE WHEN S.IS_RETURN = 0
+                            THEN S.SALES_AMOUNT ELSE 0 END), 0)
+                    WHEN 'RETURN_AMOUNT'
+                        THEN NVL(SUM(CASE WHEN S.IS_RETURN = 1
+                            THEN -S.SALES_AMOUNT ELSE 0 END), 0)
+                    WHEN 'SALES_TRANSACTION_COUNT'
+                        THEN NVL(SUM(S.NUMBER_OF_TRANSACTIONS), 0)
+                    WHEN 'NET_QUANTITY_SOLD'
+                        THEN NVL(SUM(S.QTY_SOLD), 0)
+                END
+            INTO V_COUNT, V_SALES_VALUE
+            FROM SALES S
+            JOIN PRODUCTS P ON P.PRODUCT_ID = S.PRODUCT_ID
+            JOIN STORES ST ON ST.STORE_ID = S.STORE_ID
+            WHERE (P_PRODUCT_TERM IS NULL
+                   OR INSTR(LOWER(P.PRODUCT_NO), LOWER(P_PRODUCT_TERM)) > 0
+                   OR INSTR(LOWER(P.PRODUCT_DESCRIPTION), LOWER(P_PRODUCT_TERM)) > 0)
+              AND (P_STORE_CODE IS NULL
+                   OR UPPER(ST.STORE_CODE) = UPPER(P_STORE_CODE))
+              AND (P_START_DATE IS NULL
+                   OR S.TRANSACTION_DATE >= P_START_DATE)
+              AND (P_END_DATE IS NULL
+                   OR S.TRANSACTION_DATE < P_END_DATE + 1);
+
+            V_LABEL := CASE UPPER(TRIM(P_INTENT))
+                WHEN 'NET_SALES_AMOUNT' THEN 'net sales amount'
+                WHEN 'GROSS_SALES_AMOUNT' THEN 'gross sales amount'
+                WHEN 'RETURN_AMOUNT' THEN 'return amount'
+                WHEN 'SALES_TRANSACTION_COUNT' THEN 'sales transaction count'
+                WHEN 'NET_QUANTITY_SOLD' THEN 'net quantity sold'
+            END;
+
+            OPEN P_RECORDS FOR
+                SELECT UPPER(TRIM(P_INTENT)) AS SALES_METRIC,
+                       V_SALES_VALUE AS SALES_VALUE
+                FROM DUAL;
+
+            IF V_COUNT = 0 THEN
+                P_STATUS := 'NO_DATA';
+                P_MESSAGE := 'No matching sales records were found.';
+            ELSE
+                P_STATUS := 'OK';
+                P_MESSAGE := 'Calculated ' || V_LABEL || ' from ' ||
+                    TO_CHAR(V_COUNT) || ' matching sales record(s).';
+            END IF;
 
         ELSIF UPPER(TRIM(P_INTENT)) = 'SALES_HISTORY' THEN
             IF P_PRODUCT_TERM IS NULL

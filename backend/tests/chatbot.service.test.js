@@ -138,6 +138,9 @@ describe("Gemini-classified Oracle chatbot", () => {
         );
         const schema = requestBody.generationConfig.responseSchema;
         expect(schema.required.every((key) => key in schema.properties)).toBe(true);
+        expect(
+            schema.propertyOrdering.every((key) => key in schema.properties)
+        ).toBe(true);
         expect(schema.properties.alertStatus.enum).toBeUndefined();
         expect(schema.properties.severity.enum).toBeUndefined();
         expect(
@@ -276,7 +279,7 @@ describe("Gemini-classified Oracle chatbot", () => {
         const result = await askQuestion("How much stock is SKU-42?", 17);
         const [statement, binds] = connection.execute.mock.calls[0];
 
-        expect(statement).toContain("PKG_EVOLUA_CHATBOT.ASK_QUESTION");
+        expect(statement).toContain("STOCK.PKG_EVOLUA_CHATBOT.ASK_QUESTION");
         expect(statement).not.toContain("SKU-42");
         expect(binds.intent.val).toBe("stock");
         expect(binds.productTerm.val).toBe("SKU-42");
@@ -327,6 +330,7 @@ describe("Gemini-classified Oracle chatbot", () => {
         ["How much stock is available?", "stock_units"],
         ["How much stock do we have?", "stock_units"],
         ["How many units are available in total?", "stock_units"],
+        ["stock total", "stock_units"],
         ["What is our total inventory quantity?", "stock_units"],
         ["Give me the total stock quantity.", "stock_units"],
         ["How many products have zero stock?", "out_of_stock_count"],
@@ -349,6 +353,78 @@ describe("Gemini-classified Oracle chatbot", () => {
         expect(connection.execute.mock.calls[0][1].intent.val).toBe(
             expectedIntent
         );
+    });
+
+    test.each([
+        ["net sale amount?", "net_sales_amount"],
+        ["What are my gross sales?", "gross_sales_amount"],
+        ["How much did customers return?", "return_amount"],
+        ["How many sales transactions?", "sales_transaction_count"],
+        ["How many products do I have in stock?", "available_product_count"],
+        ["Which products are out of stock?", "out_of_stock"],
+        ["Show previous stock-out transactions.", "movements"],
+        ["Active alerts?", "alerts"],
+        ["Zero-stock balances?", "zero_stock_balances"]
+    ])(
+        "routes %s to the matching domain intent",
+        async (question, expectedIntent) => {
+            const { connection } = mockOracleResult({
+                message: "Oracle response."
+            });
+
+            await askQuestion(question, 17);
+
+            const binds = connection.execute.mock.calls[0][1];
+            expect(binds.intent.val).toBe(expectedIntent);
+            expect(global.fetch).not.toHaveBeenCalled();
+            if (expectedIntent === "movements") {
+                expect(binds.movementType.val).toBe("STOCK_OUT");
+            }
+            if (expectedIntent === "alerts") {
+                expect(binds.alertStatus.val).toBe("ACTIVE");
+            }
+        }
+    );
+
+    test("ignores an irrelevant stock condition on a validated sales plan", async () => {
+        mockGeminiResult(
+            queryPlan("sales", "sum", { stockCondition: "UNRELATED" })
+        );
+
+        const intent = await classifyQuestion("net sale amount?");
+
+        expect(intent.intent).toBe("net_sales_amount");
+        expect(intent.subject).toBe("sales");
+        expect(intent.operation).toBe("sum");
+    });
+
+    test("reports an unsupported stock condition with a safe field diagnostic", async () => {
+        const errorLog = jest.spyOn(console, "error").mockImplementation(() => {});
+        mockGeminiResult(
+            queryPlan("inventory", "list", { stockCondition: "LOW" })
+        );
+
+        try {
+            await expect(classifyQuestion("Show stock.")).rejects.toMatchObject({
+                statusCode: 502,
+                validationField: "stockCondition",
+                message: "Gemini returned an unsupported inventory condition."
+            });
+            expect(errorLog).toHaveBeenCalledWith(
+                "Gemini response failed intent parsing or validation.",
+                expect.objectContaining({
+                    traceId: expect.any(String),
+                    validationField: "stockCondition",
+                    parsedCandidate: expect.objectContaining({
+                        subject: "inventory",
+                        stockCondition: "unsupported"
+                    })
+                })
+            );
+            expect(getConnection).not.toHaveBeenCalled();
+        } finally {
+            errorLog.mockRestore();
+        }
     });
 
     test.each([
@@ -508,9 +584,6 @@ describe("Gemini-classified Oracle chatbot", () => {
     });
 
     test("routes stock-out transaction history to STOCK_MOVEMENTS with a type filter", async () => {
-        mockGeminiResult(
-            queryPlan("movement", "list", { movementType: "STOCK_OUT" })
-        );
         const { connection } = mockOracleResult({
             message: "PL/SQL stock-out movements.",
             records: [{ MOVEMENT_TYPE: "STOCK_OUT", MOVEMENT_ID: 9 }]
@@ -518,7 +591,7 @@ describe("Gemini-classified Oracle chatbot", () => {
 
         await askQuestion("View previous stock-out transactions?", 31);
 
-        expect(global.fetch).toHaveBeenCalledTimes(1);
+        expect(global.fetch).not.toHaveBeenCalled();
         expect(connection.execute.mock.calls[0][1].intent.val).toBe("movements");
         expect(connection.execute.mock.calls[0][1].movementType.val).toBe("STOCK_OUT");
     });

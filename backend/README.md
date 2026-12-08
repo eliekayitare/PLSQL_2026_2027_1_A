@@ -78,4 +78,5 @@ database before deployment.
 
 ## Tests
 
-Run the backend unit and route tests with `npm test`.
+Run the backend unit and route tests with `npm test`. Run the real-database chatbot regressions
+with `npm run test:oracle`; they use the configured Oracle connection and live inventory data.

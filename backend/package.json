@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "jest --runInBand tests/chatbot.service.test.js tests/chatbot.controller.test.js tests/chatbot.routes.test.js tests/forecast.service.test.js tests/inventory.service.test.js tests/inventory.repository.test.js tests/user.service.test.js tests/settings.service.test.js tests/audit.service.test.js tests/sales.service.test.js tests/sales.repository.test.js tests/sales.routes.test.js",
+    "test:oracle": "jest --runInBand tests/chatbot.oracle.integration.test.js",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js"
   },
