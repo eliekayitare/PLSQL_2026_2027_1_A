@@ -1,0 +1,6 @@
+data/*.csv
+data/*.zip
+data/*.bad
+data/*.log
+__pycache__/
+.ipynb_checkpoints/

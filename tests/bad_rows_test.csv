@@ -1,0 +1,12 @@
+Date received,Product,Sub-product,Issue,Sub-issue,Consumer complaint narrative,Company public response,Company,State,ZIP code,Tags,Consumer consent provided?,Submitted via,Date sent to company,Company response to consumer,Timely response?,Consumer disputed?,Complaint ID
+13/45/2015,Mortgage,,Other,,,,CITIBANK N.A.,CA,90210,,,Web,01/02/2015,Closed with explanation,Yes,No,9900001
+03/01/2016,,,Other,,,,CITIBANK N.A.,CA,90210,,,Web,03/02/2016,Closed with explanation,Yes,No,9900002
+03/01/2016,Mortgage,,,,,,CITIBANK N.A.,CA,90210,,,Web,03/02/2016,Closed with explanation,Yes,No,9900003
+03/01/2016,Mortgage,,Other,,,,,CA,90210,,,Web,03/02/2016,Closed with explanation,Yes,No,9900004
+03/01/2016,Mortgage,,Other,,,,CITIBANK N.A.,CA,90210,,,Web,03/02/2016,,Yes,No,9900005
+05/10/2016,Mortgage,,Other,,,,CITIBANK N.A.,CA,90210,,,Web,05/01/2016,Closed with explanation,Yes,No,9900006
+01/01/2010,Mortgage,,Other,,,,CITIBANK N.A.,CA,90210,,,Web,01/02/2010,Closed with explanation,Yes,No,9900007
+05/11/2016,Mortgage,,Other,,,,CITIBANK N.A.,CA,90210,,,Web,05/12/2016,Closed with explanation,Yes,No,ABC
+05/12/2016,Mortgage,,Other,,"Narrative with a comma, a ""quote"" and
+a line break",,CITIBANK N.A.,CA,90210,,,Web,05/12/2016,Closed with explanation,Yes,No,
+05/12/2016,Mortgage,,Other,,,,CITIBANK N.A.,CA,90210,,,Web,05/12/2016,Closed with explanation,Yes,No,1
