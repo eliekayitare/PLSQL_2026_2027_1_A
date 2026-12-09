@@ -1,32 +1,14 @@
--- ============================================================
--- File    : 05_triggers.sql
--- Project : Legal Case Management and Analytics System
--- Part 5  : Triggers - Automatic Actions
--- Student : Melissa | ID: 28478
--- ============================================================
--- Four triggers covering automatic audit, status enforcement,
--- long-pending alerts, and judge workload alerts.
--- ============================================================
 
 SET SERVEROUTPUT ON
 
-
--- ============================================================
--- TRIGGER 1: trg_case_history_audit
--- Purpose : Automatically records every change to a case row
---           into tbl_case_history (status, judge, priority).
--- Fires   : AFTER UPDATE ON tbl_cases FOR EACH ROW
--- ============================================================
 CREATE OR REPLACE TRIGGER trg_case_history_audit
 AFTER UPDATE ON tbl_cases
 FOR EACH ROW
 DECLARE
     v_user_id NUMBER;
 BEGIN
-    -- Use created_by as the audit user (best proxy available in a row trigger)
     v_user_id := :NEW.created_by;
 
-    -- Log status change
     IF :OLD.status <> :NEW.status THEN
         INSERT INTO tbl_case_history (
             history_id, case_id, action, old_value,
@@ -38,7 +20,6 @@ BEGIN
         );
     END IF;
 
-    -- Log judge assignment change
     IF NVL(:OLD.judge_id, 0) <> NVL(:NEW.judge_id, 0) THEN
         INSERT INTO tbl_case_history (
             history_id, case_id, action, old_value,
@@ -52,7 +33,6 @@ BEGIN
         );
     END IF;
 
-    -- Log priority change
     IF NVL(:OLD.priority,'Normal') <> NVL(:NEW.priority,'Normal') THEN
         INSERT INTO tbl_case_history (
             history_id, case_id, action, old_value,
@@ -66,13 +46,6 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- TRIGGER 2: trg_block_status_reversal
--- Purpose : Blocks any attempt to move a case status backwards
---           in the lifecycle (enforces R7 at the DML level).
--- Fires   : BEFORE UPDATE ON tbl_cases FOR EACH ROW
--- ============================================================
 CREATE OR REPLACE TRIGGER trg_block_status_reversal
 BEFORE UPDATE OF status ON tbl_cases
 FOR EACH ROW
@@ -106,14 +79,6 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- TRIGGER 3: trg_long_pending_alert
--- Purpose : When a case status is updated and the case has
---           been pending more than 5 years, automatically
---           creates a LONG_PENDING alert if none exists.
--- Fires   : AFTER UPDATE ON tbl_cases FOR EACH ROW
--- ============================================================
 CREATE OR REPLACE TRIGGER trg_long_pending_alert
 AFTER UPDATE ON tbl_cases
 FOR EACH ROW
@@ -121,11 +86,9 @@ DECLARE
     v_days   NUMBER;
     v_exists NUMBER;
 BEGIN
-    -- Only check cases still active
     IF :NEW.status NOT IN ('Disposed','Dismissed','Transferred') THEN
         v_days := TRUNC(SYSDATE - :NEW.filing_date);
 
-        -- Alert threshold: 5 years = 1825 days
         IF v_days > 1825 THEN
             SELECT COUNT(*) INTO v_exists
               FROM tbl_alerts
@@ -150,23 +113,12 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- TRIGGER 4: trg_new_case_audit
--- Purpose : Logs CASE_FILED into tbl_case_history on INSERT.
---           Only fires when the case is not registered via
---           pr_register_case (which logs it directly).
---           Kept for direct INSERT scenarios (data loading).
--- Fires   : AFTER INSERT ON tbl_cases FOR EACH ROW
--- ============================================================
 CREATE OR REPLACE TRIGGER trg_new_case_audit
 AFTER INSERT ON tbl_cases
 FOR EACH ROW
 DECLARE
     v_exists NUMBER;
 BEGIN
-    -- Only insert if no history row already exists for this case
-    -- (pr_register_case inserts its own history row first)
     SELECT COUNT(*) INTO v_exists
       FROM tbl_case_history
      WHERE case_id = :NEW.case_id AND action = 'CASE_FILED';
@@ -185,19 +137,10 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- TRIGGER 5: trg_hearing_judge_limit
--- Purpose : Blocks scheduling a hearing if the judge already
---           has 10 or more hearings on that day (R6).
---           Uses a compound trigger to avoid mutating table error.
--- Fires   : BEFORE STATEMENT + BEFORE ROW on tbl_hearings
--- ============================================================
 CREATE OR REPLACE TRIGGER trg_hearing_judge_limit
 FOR INSERT ON tbl_hearings
 COMPOUND TRIGGER
 
-    -- Store new hearing details before each row
     TYPE t_hearing_rec IS RECORD (
         judge_id     NUMBER,
         hearing_date DATE
@@ -216,7 +159,6 @@ END BEFORE EACH ROW;
 AFTER STATEMENT IS
     v_count NUMBER;
 BEGIN
-    -- Check each new hearing after the statement completes
     FOR i IN 1..v_new_hearings.COUNT LOOP
         SELECT COUNT(*) INTO v_count
           FROM tbl_hearings
@@ -236,21 +178,12 @@ END AFTER STATEMENT;
 END trg_hearing_judge_limit;
 /
 
-
--- ============================================================
--- Confirm triggers are created and valid
--- ============================================================
 PROMPT === Triggers Created ===
 SELECT trigger_name, trigger_type, triggering_event,
        table_name, status
   FROM user_triggers
  WHERE table_name IN ('TBL_CASES','TBL_HEARINGS')
  ORDER BY trigger_name;
-
-
--- ============================================================
--- Test triggers
--- ============================================================
 
 PROMPT === Test trg_block_status_reversal (should fail) ===
 BEGIN
@@ -280,7 +213,6 @@ SELECT history_id, case_id, action, old_value, new_value,
  FETCH FIRST 10 ROWS ONLY;
 
 PROMPT === Test trg_long_pending_alert ===
--- Update a case that was filed in 2010 to trigger the alert
 BEGIN
     UPDATE tbl_cases SET status = 'Hearing'
      WHERE filing_date < DATE '2015-01-01'

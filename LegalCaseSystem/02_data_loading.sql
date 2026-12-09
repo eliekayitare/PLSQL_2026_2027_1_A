@@ -1,32 +1,12 @@
--- ============================================================
--- File    : 02_data_loading.sql
--- Project : Legal Case Management and Analytics System
--- Part 2  : Data Loading - Staging and Cleaning Procedures
--- Student : Melissa | ID: 28478
--- ============================================================
--- Run AFTER 01_database_design.sql
--- Steps:
---   1. Sample data inserted into staging table (simulating CSV load)
---   2. pr_load_staging_data  - cleans and moves data to main tables
---   3. pr_load_report        - prints a summary of the load
--- ============================================================
 
 SET SERVEROUTPUT ON
 
-
--- ============================================================
--- Step 1: Insert sample reference data (courts, users, judges)
--- In a real run these would already exist or be loaded first
--- ============================================================
-
--- Sample courts
 INSERT INTO tbl_courts VALUES (seq_court_id.NEXTVAL,'Delhi District Court','District Court','Delhi','New Delhi','Active');
 INSERT INTO tbl_courts VALUES (seq_court_id.NEXTVAL,'Mumbai High Court','High Court','Maharashtra','Mumbai','Active');
 INSERT INTO tbl_courts VALUES (seq_court_id.NEXTVAL,'Chennai District Court','District Court','Tamil Nadu','Chennai','Active');
 INSERT INTO tbl_courts VALUES (seq_court_id.NEXTVAL,'Kolkata Family Court','Family Court','West Bengal','Kolkata','Active');
 INSERT INTO tbl_courts VALUES (seq_court_id.NEXTVAL,'Bangalore Commercial Court','Commercial Court','Karnataka','Bangalore','Active');
 
--- Sample users
 INSERT INTO tbl_users VALUES (seq_user_id.NEXTVAL,'admin01','System Admin','admin@court.gov','Admin','Active',SYSDATE);
 INSERT INTO tbl_users VALUES (seq_user_id.NEXTVAL,'clerk01','Ravi Kumar','ravi.kumar@court.gov','Clerk','Active',SYSDATE);
 INSERT INTO tbl_users VALUES (seq_user_id.NEXTVAL,'judge01','Justice Sharma','j.sharma@court.gov','Judge','Active',SYSDATE);
@@ -35,23 +15,15 @@ INSERT INTO tbl_users VALUES (seq_user_id.NEXTVAL,'judge03','Justice Nair','j.na
 INSERT INTO tbl_users VALUES (seq_user_id.NEXTVAL,'lawyer01','Advocate Mehta','a.mehta@legal.com','Lawyer','Active',SYSDATE);
 INSERT INTO tbl_users VALUES (seq_user_id.NEXTVAL,'lawyer02','Advocate Singh','a.singh@legal.com','Lawyer','Active',SYSDATE);
 
--- Sample judges
 INSERT INTO tbl_judges VALUES (seq_judge_id.NEXTVAL, 3, 1, 'Justice Sharma', 'Criminal',   'Active', DATE '2015-01-10');
 INSERT INTO tbl_judges VALUES (seq_judge_id.NEXTVAL, 4, 2, 'Justice Patel',  'Civil',      'Active', DATE '2012-06-15');
 INSERT INTO tbl_judges VALUES (seq_judge_id.NEXTVAL, 5, 3, 'Justice Nair',   'Family',     'Active', DATE '2018-03-20');
 
 COMMIT;
 
-
--- ============================================================
--- Step 2: Insert raw sample data into staging table
--- This simulates loading from the Indian District Court CSV
--- ============================================================
-
 DECLARE
     v_load_id NUMBER;
 BEGIN
-    -- Create a load log entry
     INSERT INTO tbl_data_load_log
         (load_id, load_date, source_file, total_rows, loaded_by)
     VALUES
@@ -59,7 +31,6 @@ BEGIN
          'indian_district_courts_sample.csv', 20, USER)
     RETURNING load_id INTO v_load_id;
 
-    -- Insert 20 raw staging rows (mix of good and bad data)
     INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS001','2010','2012','10/01/2010','15/03/2012','Delhi District Court','Delhi','Criminal','Indian Penal Code','302','Justice Sharma','Convicted',v_load_id,'N');
     INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS002','2011','2015','22/03/2011','10/07/2015','Mumbai High Court','Maharashtra','Civil','Civil Procedure Code','9','Justice Patel','Dismissed',v_load_id,'N');
     INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS003','2013',NULL, '05/06/2013',NULL,         'Chennai District Court','Tamil Nadu','Family','Hindu Marriage Act','13','Justice Nair',NULL,v_load_id,'N');
@@ -70,11 +41,10 @@ BEGIN
     INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS008','2016',NULL, '07/07/2016',NULL,         'Delhi District Court','Delhi','Criminal','Indian Penal Code','376',NULL,NULL,v_load_id,'N');
     INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS009','2013','2014','19/02/2013','10/10/2014','Chennai District Court','Tamil Nadu','Labour','Industrial Disputes Act','25','Justice Nair','Allowed',v_load_id,'N');
     INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS010','2017',NULL, '23/08/2017',NULL,         'Bangalore Commercial Court','Karnataka','Commercial','Companies Act','397',NULL,NULL,v_load_id,'N');
-    -- Bad rows for rejection testing
-    INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS001','2010','2012','10/01/2010','15/03/2012','Delhi District Court','Delhi','Criminal','Indian Penal Code','302','Justice Sharma','Convicted',v_load_id,'N'); -- duplicate
-    INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,NULL,   '2011','2013',NULL,         NULL,        'Mumbai High Court','Maharashtra','Civil',NULL,NULL,NULL,NULL,v_load_id,'N');   -- missing case_id
-    INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS011','abcd',NULL, '99/99/9999', NULL,         'Unknown Court','???','InvalidType',NULL,NULL,NULL,NULL,v_load_id,'N');           -- invalid date
-    INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS012','2015','2014','10/05/2015','01/01/2014','Delhi District Court','Delhi','Civil','Civil Procedure Code','9',NULL,'Dismissed',v_load_id,'N'); -- decision before filing
+    INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS001','2010','2012','10/01/2010','15/03/2012','Delhi District Court','Delhi','Criminal','Indian Penal Code','302','Justice Sharma','Convicted',v_load_id,'N');
+    INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,NULL,   '2011','2013',NULL,         NULL,        'Mumbai High Court','Maharashtra','Civil',NULL,NULL,NULL,NULL,v_load_id,'N');
+    INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS011','abcd',NULL, '99/99/9999', NULL,         'Unknown Court','???','InvalidType',NULL,NULL,NULL,NULL,v_load_id,'N');
+    INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS012','2015','2014','10/05/2015','01/01/2014','Delhi District Court','Delhi','Civil','Civil Procedure Code','9',NULL,'Dismissed',v_load_id,'N');
     INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS013','2014','2016','25/03/2014','18/09/2016','Chennai District Court','Tamil Nadu','Criminal','Indian Penal Code','307','Justice Nair','Convicted',v_load_id,'N');
     INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS014','2016',NULL, '11/11/2016',NULL,         'Kolkata Family Court','West Bengal','Family','Hindu Marriage Act','13',NULL,NULL,v_load_id,'N');
     INSERT INTO tbl_staging_cases VALUES (seq_staging_id.NEXTVAL,'CS015','2011','2013','08/08/2011','22/04/2013','Mumbai High Court','Maharashtra','Civil','Contract Act','55','Justice Patel','Rejected',v_load_id,'N');
@@ -87,15 +57,6 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- PROCEDURE: pr_load_staging_data
--- Purpose : Cleans staging rows and loads valid ones into
---           tbl_cases. Rejects invalid rows into tbl_rejection_log.
--- Params  : p_load_id      IN NUMBER
---           p_loaded_count OUT NUMBER
---           p_rejected_count OUT NUMBER
--- ============================================================
 CREATE OR REPLACE PROCEDURE pr_load_staging_data(
     p_load_id        IN  NUMBER,
     p_loaded_count   OUT NUMBER,
@@ -113,11 +74,9 @@ BEGIN
     p_loaded_count   := 0;
     p_rejected_count := 0;
 
-    -- Get a default clerk user for created_by
     SELECT MIN(user_id) INTO v_clerk_id
       FROM tbl_users WHERE role IN ('Clerk','Admin');
 
-    -- Process each unprocessed staging row for this load
     FOR s IN (
         SELECT * FROM tbl_staging_cases
          WHERE load_id = p_load_id AND is_processed = 'N'
@@ -125,12 +84,10 @@ BEGIN
     ) LOOP
         v_rejection := NULL;
 
-        -- R1: case_id must not be null
         IF s.raw_case_id IS NULL THEN
             v_rejection := 'Missing case ID';
         END IF;
 
-        -- R1: Check for duplicate case number already in tbl_cases
         IF v_rejection IS NULL THEN
             DECLARE v_dup NUMBER; BEGIN
                 SELECT COUNT(*) INTO v_dup FROM tbl_cases
@@ -139,7 +96,6 @@ BEGIN
             END;
         END IF;
 
-        -- R1: Check for duplicate within staging (same load)
         IF v_rejection IS NULL THEN
             DECLARE v_dup2 NUMBER; BEGIN
                 SELECT COUNT(*) INTO v_dup2 FROM tbl_staging_cases
@@ -151,7 +107,6 @@ BEGIN
             END;
         END IF;
 
-        -- Parse filing date
         IF v_rejection IS NULL THEN
             BEGIN
                 v_filing_date := TO_DATE(s.raw_filing_date, 'DD/MM/YYYY');
@@ -160,27 +115,23 @@ BEGIN
             END;
         END IF;
 
-        -- R2: Filing date must not be in future
         IF v_rejection IS NULL AND v_filing_date > SYSDATE THEN
             v_rejection := 'Filing date in future: ' || s.raw_filing_date;
         END IF;
 
-        -- Parse decision date if present
         IF v_rejection IS NULL AND s.raw_decision_date IS NOT NULL THEN
             BEGIN
                 v_decision_date := TO_DATE(s.raw_decision_date, 'DD/MM/YYYY');
-                -- R3: Decision must not be before filing
                 IF v_decision_date < v_filing_date THEN
                     v_rejection := 'Decision date before filing date';
                 END IF;
             EXCEPTION WHEN OTHERS THEN
-                v_decision_date := NULL; -- skip bad decision date, don't reject
+                v_decision_date := NULL;
             END;
         ELSE
             v_decision_date := NULL;
         END IF;
 
-        -- Normalise case type
         v_case_type := CASE
             WHEN UPPER(s.raw_case_type) LIKE '%CRIMINAL%'   THEN 'Criminal'
             WHEN UPPER(s.raw_case_type) LIKE '%CIVIL%'      THEN 'Civil'
@@ -195,26 +146,23 @@ BEGIN
             v_rejection := 'Unknown case type: ' || s.raw_case_type;
         END IF;
 
-        -- Match court name to tbl_courts
         IF v_rejection IS NULL THEN
             BEGIN
                 SELECT court_id INTO v_court_id FROM tbl_courts
                  WHERE UPPER(court_name) = UPPER(TRIM(s.raw_court_name))
                    AND status = 'Active';
             EXCEPTION WHEN NO_DATA_FOUND THEN
-                -- Try partial match
                 BEGIN
                     SELECT court_id INTO v_court_id FROM tbl_courts
                      WHERE UPPER(court_name) LIKE '%' || UPPER(TRIM(SUBSTR(s.raw_court_name,1,10))) || '%'
                        AND status = 'Active'
                        AND ROWNUM = 1;
                 EXCEPTION WHEN NO_DATA_FOUND THEN
-                    v_court_id := 1; -- default to first court
+                    v_court_id := 1;
                 END;
             END;
         END IF;
 
-        -- Match judge name
         v_judge_id := NULL;
         IF v_rejection IS NULL AND s.raw_judge_name IS NOT NULL THEN
             BEGIN
@@ -223,11 +171,10 @@ BEGIN
                    AND status = 'Active'
                    AND ROWNUM = 1;
             EXCEPTION WHEN NO_DATA_FOUND THEN
-                v_judge_id := NULL; -- allowed, case can be unassigned
+                v_judge_id := NULL;
             END;
         END IF;
 
-        -- Normalise disposal type
         v_disposal := CASE
             WHEN s.raw_disposal_type IS NULL        THEN NULL
             WHEN UPPER(s.raw_disposal_type) LIKE '%CONVICT%' THEN 'Convicted'
@@ -239,9 +186,7 @@ BEGIN
             ELSE NULL
         END;
 
-        -- ── INSERT or REJECT ──────────────────────────────
         IF v_rejection IS NOT NULL THEN
-            -- Bad row: log to rejection table
             INSERT INTO tbl_rejection_log
                 (rejection_id, load_id, raw_case_id, raw_data, rejection_reason)
             VALUES
@@ -250,7 +195,6 @@ BEGIN
                  v_rejection);
             p_rejected_count := p_rejected_count + 1;
         ELSE
-            -- Good row: insert into tbl_cases
             INSERT INTO tbl_cases (
                 case_id, case_number, case_type, filing_date,
                 court_id, judge_id, status, priority,
@@ -267,13 +211,11 @@ BEGIN
             p_loaded_count := p_loaded_count + 1;
         END IF;
 
-        -- Mark staging row as processed
         UPDATE tbl_staging_cases SET is_processed = 'Y'
          WHERE staging_id = s.staging_id;
 
     END LOOP;
 
-    -- Update load log with final counts
     UPDATE tbl_data_load_log
        SET loaded_rows   = p_loaded_count,
            rejected_rows = p_rejected_count,
@@ -283,11 +225,6 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- PROCEDURE: pr_load_report
--- Purpose : Prints a summary of a data loading run
--- ============================================================
 CREATE OR REPLACE PROCEDURE pr_load_report(p_load_id IN NUMBER) AS
     v_log tbl_data_load_log%ROWTYPE;
 BEGIN
@@ -315,10 +252,6 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- Run the data load
--- ============================================================
 DECLARE
     v_loaded   NUMBER;
     v_rejected NUMBER;
@@ -328,10 +261,8 @@ BEGIN
 END;
 /
 
--- Print the load report
 EXEC pr_load_report(1);
 
--- Confirm rows in tbl_cases
 PROMPT === Cases loaded ===
 SELECT case_id, case_number, case_type, filing_date, status
   FROM tbl_cases ORDER BY case_id;

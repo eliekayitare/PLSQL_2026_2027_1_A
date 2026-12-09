@@ -1,26 +1,8 @@
--- ============================================================
--- File    : 07_exceptions_test.sql
--- Project : Legal Case Management and Analytics System
--- Part 7  : Custom Exceptions and Full Integration Test
--- Student : Melissa | ID: 28478
--- ============================================================
--- Run AFTER 06_reports_prediction.sql
--- This file:
---   1. Defines and demonstrates custom exceptions
---   2. Runs a full end-to-end integration test
---   3. Verifies all business rules are enforced
--- ============================================================
 
 SET SERVEROUTPUT ON
 
-
--- ============================================================
--- PACKAGE: pkg_exceptions
--- Purpose : Declares custom exceptions used across the system
--- ============================================================
 CREATE OR REPLACE PACKAGE pkg_exceptions AS
 
-    -- Custom exception numbers (must be between -20000 and -20999)
     ex_inactive_user     EXCEPTION;
     ex_duplicate_case    EXCEPTION;
     ex_invalid_date      EXCEPTION;
@@ -42,11 +24,6 @@ CREATE OR REPLACE PACKAGE pkg_exceptions AS
 END pkg_exceptions;
 /
 
-
--- ============================================================
--- PROCEDURE: pr_safe_register_case
--- Purpose : Wraps pr_register_case with custom exception handling
--- ============================================================
 CREATE OR REPLACE PROCEDURE pr_safe_register_case(
     p_case_number IN  tbl_cases.case_number%TYPE,
     p_case_type   IN  tbl_cases.case_type%TYPE,
@@ -81,11 +58,6 @@ EXCEPTION
 END;
 /
 
-
--- ============================================================
--- FULL INTEGRATION TEST
--- Tests all business rules end to end
--- ============================================================
 BEGIN
     DBMS_OUTPUT.PUT_LINE('========================================');
     DBMS_OUTPUT.PUT_LINE('  FULL INTEGRATION TEST');
@@ -94,7 +66,6 @@ BEGIN
 END;
 /
 
--- ── TEST 1: Register a valid case ────────────────────────────
 PROMPT === TEST 1: Register valid case ===
 DECLARE v_msg VARCHAR2(200); BEGIN
     pr_register_case('INT001','Criminal',DATE '2023-05-10',1,
@@ -103,7 +74,6 @@ DECLARE v_msg VARCHAR2(200); BEGIN
 END;
 /
 
--- ── TEST 2: Duplicate case number (R1) ──────────────────────
 PROMPT === TEST 2: Duplicate case number (should reject) ===
 DECLARE v_msg VARCHAR2(200); BEGIN
     pr_register_case('INT001','Civil',DATE '2023-06-01',1,
@@ -112,7 +82,6 @@ DECLARE v_msg VARCHAR2(200); BEGIN
 END;
 /
 
--- ── TEST 3: Future filing date (R2) ─────────────────────────
 PROMPT === TEST 3: Future filing date (should reject) ===
 DECLARE v_msg VARCHAR2(200); BEGIN
     pr_register_case('INT002','Civil',SYSDATE+30,1,
@@ -121,7 +90,6 @@ DECLARE v_msg VARCHAR2(200); BEGIN
 END;
 /
 
--- ── TEST 4: Inactive court (R3) ──────────────────────────────
 PROMPT === TEST 4: Inactive court (should reject) ===
 BEGIN
     UPDATE tbl_courts SET status = 'Inactive' WHERE court_id = 2;
@@ -140,7 +108,6 @@ BEGIN
 END;
 /
 
--- ── TEST 5: Assign judge to case ────────────────────────────
 PROMPT === TEST 5: Assign judge ===
 DECLARE v_msg VARCHAR2(200);
         v_cid NUMBER;
@@ -151,7 +118,6 @@ BEGIN
 END;
 /
 
--- ── TEST 6: Schedule hearing ────────────────────────────────
 PROMPT === TEST 6: Schedule hearing ===
 DECLARE v_msg VARCHAR2(200);
         v_cid NUMBER;
@@ -162,7 +128,6 @@ BEGIN
 END;
 /
 
--- ── TEST 7: Status reversal via trigger (R7) ─────────────────
 PROMPT === TEST 7: Status reversal (trigger should block) ===
 DECLARE v_cid NUMBER; BEGIN
     SELECT case_id INTO v_cid FROM tbl_cases WHERE case_number = 'INT001';
@@ -176,23 +141,19 @@ DECLARE v_cid NUMBER; BEGIN
 END;
 /
 
--- ── TEST 8: Record decision ─────────────────────────────────
 PROMPT === TEST 8: Record decision ===
 DECLARE v_msg VARCHAR2(200);
         v_cid NUMBER;
 BEGIN
     SELECT case_id INTO v_cid FROM tbl_cases WHERE case_number = 'INT001';
-    -- First move to Decision status
     pr_update_case_status(v_cid, 'Decision', 2, v_msg);
     DBMS_OUTPUT.PUT_LINE('T8a: ' || v_msg);
-    -- Record the decision
     pr_record_decision(v_cid, 1, SYSDATE, 'Convicted',
         'Found guilty of charges', 3, v_msg);
     DBMS_OUTPUT.PUT_LINE('T8b: ' || v_msg);
 END;
 /
 
--- ── TEST 9: Inactive user action (R8) ───────────────────────
 PROMPT === TEST 9: Inactive user (should reject) ===
 BEGIN
     INSERT INTO tbl_users VALUES
@@ -212,7 +173,6 @@ BEGIN
 END;
 /
 
--- ── TEST 10: pkg_case_management get_case_summary ───────────
 PROMPT === TEST 10: Case summary via package ===
 DECLARE v_cid NUMBER; BEGIN
     SELECT case_id INTO v_cid FROM tbl_cases WHERE case_number = 'INT001';
@@ -220,12 +180,10 @@ DECLARE v_cid NUMBER; BEGIN
 END;
 /
 
--- ── TEST 11: AI assistant keyword search ────────────────────
 PROMPT === TEST 11: AI assistant search ===
 BEGIN pkg_ai_assistant.search_cases('Penal Code'); END;
 /
 
--- ── TEST 12: AI assistant ask ────────────────────────────────
 PROMPT === TEST 12: AI assistant ask ===
 BEGIN pkg_ai_assistant.ask('What is the total number of cases?'); END;
 /
@@ -234,18 +192,15 @@ BEGIN pkg_ai_assistant.ask('How many criminal cases are pending?'); END;
 BEGIN pkg_ai_assistant.ask('Which judge has the most pending cases?'); END;
 /
 
--- ── TEST 13: Bulk operations ─────────────────────────────────
 PROMPT === TEST 13: Bulk priority update ===
 DECLARE v_cnt NUMBER; BEGIN
     pr_bulk_update_priority(100, 'Urgent', v_cnt);
 END;
 /
 
--- ── TEST 14: Prediction ─────────────────────────────────────
 PROMPT === TEST 14: Backlog prediction ===
 EXEC pr_predict_backlog;
 
--- ── TEST 15: Audit log check ────────────────────────────────
 PROMPT === TEST 15: Audit log ===
 SELECT action, old_value, new_value,
        TO_CHAR(changed_at,'DD-MON-YYYY HH24:MI') AS changed_at
@@ -253,7 +208,6 @@ SELECT action, old_value, new_value,
  WHERE case_id = (SELECT case_id FROM tbl_cases WHERE case_number = 'INT001')
  ORDER BY history_id;
 
--- ── VERIFY: All objects valid ───────────────────────────────
 PROMPT === Object Validity Check ===
 SELECT object_name, object_type, status
   FROM user_objects

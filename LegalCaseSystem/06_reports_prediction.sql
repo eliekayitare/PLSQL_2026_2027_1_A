@@ -1,33 +1,14 @@
--- ============================================================
--- File    : 06_reports_prediction.sql
--- Project : Legal Case Management and Analytics System
--- Part 6  : Reports, BULK COLLECT with FORALL, Prediction
--- Student : Melissa | ID: 28478
--- ============================================================
--- Run AFTER 05_triggers.sql
--- ============================================================
 
 SET SERVEROUTPUT ON
 
-
--- ============================================================
--- PROCEDURE: pr_bulk_update_priority
--- Purpose : Uses BULK COLLECT + FORALL to update priority for
---           all cases pending more than a given number of days
--- Params  : p_days_threshold IN NUMBER
---           p_new_priority   IN VARCHAR2
---           p_updated_count  OUT NUMBER
--- ============================================================
 CREATE OR REPLACE PROCEDURE pr_bulk_update_priority(
     p_days_threshold IN  NUMBER,
     p_new_priority   IN  VARCHAR2,
     p_updated_count  OUT NUMBER
 ) AS
-    -- Collection types for BULK COLLECT
     TYPE t_case_ids IS TABLE OF tbl_cases.case_id%TYPE;
     v_case_ids t_case_ids;
 BEGIN
-    -- BULK COLLECT: load all matching case IDs into memory
     SELECT case_id
       BULK COLLECT INTO v_case_ids
       FROM tbl_cases
@@ -35,7 +16,6 @@ BEGIN
        AND TRUNC(SYSDATE - filing_date) > p_days_threshold
        AND priority <> p_new_priority;
 
-    -- FORALL: update all collected IDs in one DML call
     FORALL i IN 1..v_case_ids.COUNT
         UPDATE tbl_cases
            SET priority = p_new_priority
@@ -49,12 +29,6 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- PROCEDURE: pr_bulk_generate_alerts
--- Purpose : Uses BULK COLLECT + FORALL to insert LONG_PENDING
---           alerts for all cases with no open alert yet
--- ============================================================
 CREATE OR REPLACE PROCEDURE pr_bulk_generate_alerts(
     p_days_threshold IN  NUMBER DEFAULT 1825,
     p_alert_count    OUT NUMBER
@@ -70,7 +44,6 @@ CREATE OR REPLACE PROCEDURE pr_bulk_generate_alerts(
     v_alert_ids  t_alert_ids;
     v_days       NUMBER;
 BEGIN
-    -- BULK COLLECT: cases with no open LONG_PENDING alert
     SELECT c.case_id
       BULK COLLECT INTO v_case_ids
       FROM tbl_cases c
@@ -82,7 +55,6 @@ BEGIN
                   AND a.alert_type = 'LONG_PENDING'
                   AND a.status     = 'Open');
 
-    -- Prepare message and severity collections
     v_messages   := t_messages();
     v_severities := t_severities();
     v_alert_ids  := t_alert_ids();
@@ -99,7 +71,6 @@ BEGIN
         v_alert_ids(i)  := seq_alert_id.NEXTVAL;
     END LOOP;
 
-    -- FORALL: insert all alerts in one DML call
     FORALL i IN 1..v_case_ids.COUNT
         INSERT INTO tbl_alerts (
             alert_id, case_id, alert_type,
@@ -116,25 +87,16 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- PROCEDURE: pr_answer_questions
--- Purpose : Answers the 5 questions from the proposal
---           using real data from the database
--- ============================================================
 CREATE OR REPLACE PROCEDURE pr_answer_questions AS
-    -- Variables for Q1
     v_judge_name  VARCHAR2(100);
     v_max_pending NUMBER;
     v_oldest_days NUMBER;
 
-    -- Variables for Q2
     v_fast_pct    NUMBER;
     v_mid_pct     NUMBER;
     v_slow_pct    NUMBER;
     v_total_res   NUMBER;
 
-    -- Variables for Q4
     v_act_name    VARCHAR2(200);
     v_act_pending NUMBER;
 
@@ -143,7 +105,6 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('  SYSTEM QUESTIONS AND ANSWERS');
     DBMS_OUTPUT.PUT_LINE('========================================');
 
-    -- Q1: Which judge has the highest pending cases and oldest case?
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('Q1: Which judge has the highest pending cases');
     DBMS_OUTPUT.PUT_LINE('    and how long has their oldest case been waiting?');
@@ -166,7 +127,6 @@ BEGIN
         DBMS_OUTPUT.PUT_LINE('Answer: No cases assigned to judges yet.');
     END;
 
-    -- Q2: Resolution time breakdown
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('Q2: What percentage of cases were resolved');
     DBMS_OUTPUT.PUT_LINE('    within 1 year, 2 years, or more than 2 years?');
@@ -188,7 +148,6 @@ BEGIN
         DBMS_OUTPUT.PUT_LINE('Answer: No resolved cases yet.');
     END IF;
 
-    -- Q3: Case type with longest average resolution time
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('Q3: Which case type takes the longest to resolve?');
     DBMS_OUTPUT.PUT_LINE('----------------------------------------');
@@ -205,7 +164,6 @@ BEGIN
             || ': avg ' || r.avg_days || ' days to resolve');
     END LOOP;
 
-    -- Q4: Which act has the most pending cases
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('Q4: Which act has the most pending cases?');
     DBMS_OUTPUT.PUT_LINE('----------------------------------------');
@@ -225,7 +183,6 @@ BEGIN
         DBMS_OUTPUT.PUT_LINE('Answer: No data available.');
     END;
 
-    -- Q5: Province/state with highest case filing rate
     DBMS_OUTPUT.PUT_LINE('');
     DBMS_OUTPUT.PUT_LINE('Q5: Which state has the highest number of pending cases?');
     DBMS_OUTPUT.PUT_LINE('----------------------------------------');
@@ -246,13 +203,6 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- PROCEDURE: pr_predict_backlog
--- Purpose : Predicts how many new cases will be pending in
---           the next 12 months using linear extrapolation
---           based on the last 2 years of filing data.
--- ============================================================
 CREATE OR REPLACE PROCEDURE pr_predict_backlog AS
     v_avg_monthly_filings  NUMBER;
     v_avg_monthly_resolved NUMBER;
@@ -261,7 +211,6 @@ CREATE OR REPLACE PROCEDURE pr_predict_backlog AS
     v_predicted_12m        NUMBER;
     v_predicted_6m         NUMBER;
 BEGIN
-    -- Average monthly filings over all data (using full date range)
     SELECT ROUND(
                COUNT(*) / GREATEST(
                    MONTHS_BETWEEN(MAX(filing_date), MIN(filing_date)), 1
@@ -270,7 +219,6 @@ BEGIN
       FROM tbl_cases
      WHERE filing_date IS NOT NULL;
 
-    -- Average monthly resolutions over all data
     SELECT ROUND(
                COUNT(*) / GREATEST(
                    MONTHS_BETWEEN(MAX(decision_date), MIN(decision_date)), 1
@@ -279,12 +227,10 @@ BEGIN
       FROM tbl_cases
      WHERE decision_date IS NOT NULL;
 
-    -- Current pending count
     SELECT COUNT(*) INTO v_current_pending
       FROM tbl_cases
      WHERE status NOT IN ('Disposed','Dismissed','Transferred');
 
-    -- Net monthly change
     v_net_monthly   := v_avg_monthly_filings - v_avg_monthly_resolved;
     v_predicted_6m  := v_current_pending + (v_net_monthly * 6);
     v_predicted_12m := v_current_pending + (v_net_monthly * 12);
@@ -313,10 +259,6 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- Run all reports and prediction
--- ============================================================
 PROMPT === BULK UPDATE: Set High priority for cases > 365 days ===
 DECLARE v_cnt NUMBER; BEGIN
     pr_bulk_update_priority(365, 'High', v_cnt);

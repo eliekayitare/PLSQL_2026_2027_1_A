@@ -1,27 +1,8 @@
--- ============================================================
--- File    : 04_packages.sql
--- Project : Legal Case Management and Analytics System
--- Part 4  : Packages
--- Student : Melissa | ID: 28478
--- ============================================================
--- Three packages grouping related procedures and functions:
---   1. pkg_case_management  - case lifecycle operations
---   2. pkg_reports          - all report procedures
---   3. pkg_ai_assistant     - keyword search and Q&A
--- ============================================================
 
 SET SERVEROUTPUT ON
 
-
--- ============================================================
--- PACKAGE 1: pkg_case_management
--- Groups all case lifecycle operations
--- ============================================================
-
--- Package specification
 CREATE OR REPLACE PACKAGE pkg_case_management AS
 
-    -- Register a new case
     PROCEDURE register_case(
         p_case_number IN  tbl_cases.case_number%TYPE,
         p_case_type   IN  tbl_cases.case_type%TYPE,
@@ -34,7 +15,6 @@ CREATE OR REPLACE PACKAGE pkg_case_management AS
         p_message     OUT VARCHAR2
     );
 
-    -- Assign a judge to a case
     PROCEDURE assign_judge(
         p_case_id     IN  tbl_cases.case_id%TYPE,
         p_judge_id    IN  tbl_judges.judge_id%TYPE,
@@ -42,7 +22,6 @@ CREATE OR REPLACE PACKAGE pkg_case_management AS
         p_message     OUT VARCHAR2
     );
 
-    -- Schedule a hearing
     PROCEDURE schedule_hearing(
         p_case_id      IN  tbl_cases.case_id%TYPE,
         p_hearing_date IN  tbl_hearings.hearing_date%TYPE,
@@ -52,7 +31,6 @@ CREATE OR REPLACE PACKAGE pkg_case_management AS
         p_message      OUT VARCHAR2
     );
 
-    -- Record the final decision
     PROCEDURE record_decision(
         p_case_id       IN  tbl_cases.case_id%TYPE,
         p_judge_id      IN  tbl_judges.judge_id%TYPE,
@@ -63,7 +41,6 @@ CREATE OR REPLACE PACKAGE pkg_case_management AS
         p_message       OUT VARCHAR2
     );
 
-    -- Update case status (enforces lifecycle order)
     PROCEDURE update_status(
         p_case_id    IN  tbl_cases.case_id%TYPE,
         p_new_status IN  tbl_cases.status%TYPE,
@@ -71,12 +48,10 @@ CREATE OR REPLACE PACKAGE pkg_case_management AS
         p_message    OUT VARCHAR2
     );
 
-    -- Get case summary
     PROCEDURE get_case_summary(
         p_case_id IN tbl_cases.case_id%TYPE
     );
 
-    -- Functions
     FUNCTION days_pending(p_case_id IN tbl_cases.case_id%TYPE)
         RETURN NUMBER;
 
@@ -86,8 +61,6 @@ CREATE OR REPLACE PACKAGE pkg_case_management AS
 END pkg_case_management;
 /
 
-
--- Package body
 CREATE OR REPLACE PACKAGE BODY pkg_case_management AS
 
     PROCEDURE register_case(
@@ -195,27 +168,16 @@ CREATE OR REPLACE PACKAGE BODY pkg_case_management AS
 END pkg_case_management;
 /
 
-
--- ============================================================
--- PACKAGE 2: pkg_reports
--- Groups all report procedures
--- ============================================================
-
 CREATE OR REPLACE PACKAGE pkg_reports AS
 
-    -- Q1: Pending cases by court with days waiting
     PROCEDURE pending_cases_report(p_court_id IN NUMBER DEFAULT NULL);
 
-    -- Q2: Resolution time analysis by case type
     PROCEDURE resolution_time_report;
 
-    -- Q3: Judge workload report
     PROCEDURE judge_workload_report;
 
-    -- Q4: Cases by act and section
     PROCEDURE cases_by_act_report(p_act_name IN VARCHAR2);
 
-    -- Q5: Long pending cases alert report (>5 years)
     PROCEDURE long_pending_report(p_years IN NUMBER DEFAULT 5);
 
 END pkg_reports;
@@ -357,7 +319,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_reports AS
                 ' | Days: ' || r.days_pending ||
                 ' | Judge: ' || NVL(r.judge_name,'Unassigned'));
 
-            -- Create alert if not already exists
             DECLARE v_exists NUMBER; BEGIN
                 SELECT COUNT(*) INTO v_exists FROM tbl_alerts
                  WHERE case_id = r.case_id AND alert_type = 'LONG_PENDING'
@@ -385,18 +346,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_reports AS
 END pkg_reports;
 /
 
-
--- ============================================================
--- PACKAGE 3: pkg_ai_assistant
--- Keyword-based search and Q&A over case data
--- ============================================================
-
 CREATE OR REPLACE PACKAGE pkg_ai_assistant AS
 
-    -- Search cases by keyword (act, type, court, status)
     PROCEDURE search_cases(p_keyword IN VARCHAR2);
 
-    -- Answer a natural language style question
     PROCEDURE ask(p_question IN VARCHAR2);
 
 END pkg_ai_assistant;
@@ -450,9 +403,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_ai_assistant AS
         DBMS_OUTPUT.PUT_LINE('Question: ' || p_question);
         DBMS_OUTPUT.PUT_LINE(RPAD('-',60,'-'));
 
-        -- Pattern matching to route the question
         IF v_q LIKE '%PENDING%' AND v_q LIKE '%JUDGE%' THEN
-            -- Which judge has most pending cases?
             DECLARE
                 v_judge VARCHAR2(100);
                 v_cnt   NUMBER;
@@ -466,7 +417,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ai_assistant AS
             END;
 
         ELSIF v_q LIKE '%LONGEST%' OR (v_q LIKE '%OLDEST%' AND v_q LIKE '%CASE%') THEN
-            -- Which case has been pending the longest?
             DECLARE
                 v_case VARCHAR2(50);
                 v_days NUMBER;
@@ -517,10 +467,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_ai_assistant AS
 END pkg_ai_assistant;
 /
 
-
--- ============================================================
--- Test packages
--- ============================================================
 PROMPT === pkg_case_management: get_case_summary ===
 BEGIN pkg_case_management.get_case_summary(1); END;
 /

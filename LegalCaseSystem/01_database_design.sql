@@ -1,19 +1,6 @@
--- ============================================================
--- File    : 01_database_design.sql
--- Project : Legal Case Management and Analytics System
--- Part 1  : Database Design - Tables, Sequences, Constraints
--- Student : Melissa | ID: 28478
--- ============================================================
--- Run this file first on a fresh database.
--- All tables follow the naming convention TBL_ as required.
--- ============================================================
 
 SET SERVEROUTPUT ON
 
-
--- ============================================================
--- DROP existing objects if re-running
--- ============================================================
 BEGIN
     FOR t IN (
         SELECT table_name FROM user_tables
@@ -44,10 +31,6 @@ BEGIN
 END;
 /
 
-
--- ============================================================
--- SEQUENCES
--- ============================================================
 CREATE SEQUENCE seq_user_id      START WITH 1  INCREMENT BY 1;
 CREATE SEQUENCE seq_court_id     START WITH 1  INCREMENT BY 1;
 CREATE SEQUENCE seq_judge_id     START WITH 1  INCREMENT BY 1;
@@ -60,11 +43,6 @@ CREATE SEQUENCE seq_alert_id     START WITH 1  INCREMENT BY 1;
 CREATE SEQUENCE seq_load_log_id  START WITH 1  INCREMENT BY 1;
 CREATE SEQUENCE seq_rejection_id START WITH 1  INCREMENT BY 1;
 
-
--- ============================================================
--- TABLE 1: TBL_USERS
--- Stores all system users with their role and status.
--- ============================================================
 CREATE TABLE tbl_users (
     user_id       NUMBER         PRIMARY KEY,
     username      VARCHAR2(50)   NOT NULL UNIQUE,
@@ -77,11 +55,6 @@ CREATE TABLE tbl_users (
     CONSTRAINT chk_user_status CHECK (status IN ('Active','Inactive'))
 );
 
-
--- ============================================================
--- TABLE 2: TBL_COURTS
--- Stores court information.
--- ============================================================
 CREATE TABLE tbl_courts (
     court_id      NUMBER         PRIMARY KEY,
     court_name    VARCHAR2(100)  NOT NULL,
@@ -95,11 +68,6 @@ CREATE TABLE tbl_courts (
     CONSTRAINT chk_court_status CHECK (status IN ('Active','Inactive'))
 );
 
-
--- ============================================================
--- TABLE 3: TBL_JUDGES
--- Stores judge details linked to a court and a user account.
--- ============================================================
 CREATE TABLE tbl_judges (
     judge_id      NUMBER         PRIMARY KEY,
     user_id       NUMBER         NOT NULL,
@@ -113,11 +81,6 @@ CREATE TABLE tbl_judges (
     CONSTRAINT chk_judge_status CHECK (status IN ('Active','Inactive','Retired'))
 );
 
-
--- ============================================================
--- TABLE 4: TBL_CASES
--- Main cases table. Each row is one court case.
--- ============================================================
 CREATE TABLE tbl_cases (
     case_id         NUMBER         PRIMARY KEY,
     case_number     VARCHAR2(50)   NOT NULL UNIQUE,
@@ -147,11 +110,6 @@ CREATE TABLE tbl_cases (
         CHECK (decision_date IS NULL OR decision_date >= filing_date)
 );
 
-
--- ============================================================
--- TABLE 5: TBL_PARTIES
--- Stores individuals or organisations involved in cases.
--- ============================================================
 CREATE TABLE tbl_parties (
     party_id      NUMBER         PRIMARY KEY,
     full_name     VARCHAR2(100)  NOT NULL,
@@ -165,11 +123,6 @@ CREATE TABLE tbl_parties (
         'Respondent','Witness','Other'))
 );
 
-
--- ============================================================
--- TABLE 6: TBL_CASE_PARTIES
--- Links parties to cases (many-to-many).
--- ============================================================
 CREATE TABLE tbl_case_parties (
     case_id       NUMBER  NOT NULL,
     party_id      NUMBER  NOT NULL,
@@ -181,11 +134,6 @@ CREATE TABLE tbl_case_parties (
     CONSTRAINT fk_cp_lawyer FOREIGN KEY (lawyer_id) REFERENCES tbl_users(user_id)
 );
 
-
--- ============================================================
--- TABLE 7: TBL_HEARINGS
--- Records all scheduled and completed hearings for a case.
--- ============================================================
 CREATE TABLE tbl_hearings (
     hearing_id    NUMBER         PRIMARY KEY,
     case_id       NUMBER         NOT NULL,
@@ -208,11 +156,6 @@ CREATE TABLE tbl_hearings (
         'Dismissed','Transferred','Decided'))
 );
 
-
--- ============================================================
--- TABLE 8: TBL_DECISIONS
--- Records the final decision for a case.
--- ============================================================
 CREATE TABLE tbl_decisions (
     decision_id   NUMBER         PRIMARY KEY,
     case_id       NUMBER         NOT NULL UNIQUE,
@@ -230,11 +173,6 @@ CREATE TABLE tbl_decisions (
         'Transferred','Partly Allowed','Allowed','Rejected'))
 );
 
-
--- ============================================================
--- TABLE 9: TBL_CASE_HISTORY
--- Audit log of every status change and important action.
--- ============================================================
 CREATE TABLE tbl_case_history (
     history_id    NUMBER         PRIMARY KEY,
     case_id       NUMBER         NOT NULL,
@@ -252,11 +190,6 @@ CREATE TABLE tbl_case_history (
         'PRIORITY_CHANGED','CASE_FILED'))
 );
 
-
--- ============================================================
--- TABLE 10: TBL_ALERTS
--- Automatic alerts generated by triggers and procedures.
--- ============================================================
 CREATE TABLE tbl_alerts (
     alert_id      NUMBER         PRIMARY KEY,
     case_id       NUMBER         NOT NULL,
@@ -276,11 +209,6 @@ CREATE TABLE tbl_alerts (
     CONSTRAINT chk_alert_status   CHECK (status   IN ('Open','Resolved','Dismissed'))
 );
 
-
--- ============================================================
--- TABLE 11: TBL_DATA_LOAD_LOG
--- Records each data loading run with counts.
--- ============================================================
 CREATE TABLE tbl_data_load_log (
     load_id       NUMBER         PRIMARY KEY,
     load_date     DATE           DEFAULT SYSDATE,
@@ -293,11 +221,6 @@ CREATE TABLE tbl_data_load_log (
     notes         VARCHAR2(400)
 );
 
-
--- ============================================================
--- TABLE 12: TBL_REJECTION_LOG
--- Keeps rejected rows with the reason they were rejected.
--- ============================================================
 CREATE TABLE tbl_rejection_log (
     rejection_id  NUMBER         PRIMARY KEY,
     load_id       NUMBER,
@@ -308,11 +231,6 @@ CREATE TABLE tbl_rejection_log (
     CONSTRAINT fk_rejection_load FOREIGN KEY (load_id) REFERENCES tbl_data_load_log(load_id)
 );
 
-
--- ============================================================
--- TABLE 13: TBL_STAGING_CASES
--- Raw data loaded from the CSV before cleaning.
--- ============================================================
 CREATE TABLE tbl_staging_cases (
     staging_id       NUMBER         PRIMARY KEY,
     raw_case_id      VARCHAR2(50),
@@ -332,15 +250,8 @@ CREATE TABLE tbl_staging_cases (
     CONSTRAINT chk_processed CHECK (is_processed IN ('Y','N'))
 );
 
--- Sequence for staging table
 CREATE SEQUENCE seq_staging_id START WITH 1 INCREMENT BY 1;
 
-
--- ============================================================
--- VIEWS for read-only access
--- ============================================================
-
--- View: Pending cases with days waiting
 CREATE OR REPLACE VIEW vw_pending_cases AS
     SELECT
         c.case_id,
@@ -358,7 +269,6 @@ CREATE OR REPLACE VIEW vw_pending_cases AS
     LEFT JOIN tbl_judges j ON j.judge_id = c.judge_id
     WHERE c.status NOT IN ('Disposed','Dismissed','Transferred');
 
--- View: Judge workload summary
 CREATE OR REPLACE VIEW vw_judge_workload AS
     SELECT
         j.judge_id,
@@ -376,7 +286,6 @@ CREATE OR REPLACE VIEW vw_judge_workload AS
     LEFT JOIN tbl_cases c ON c.judge_id = j.judge_id
     GROUP BY j.judge_id, j.full_name, ct.court_name;
 
--- View: Case type statistics
 CREATE OR REPLACE VIEW vw_case_type_stats AS
     SELECT
         case_type,
@@ -392,10 +301,6 @@ CREATE OR REPLACE VIEW vw_case_type_stats AS
     FROM tbl_cases
     GROUP BY case_type;
 
-
--- ============================================================
--- Confirm all objects created
--- ============================================================
 PROMPT === Tables Created ===
 SELECT table_name FROM user_tables
  WHERE table_name LIKE 'TBL_%'
