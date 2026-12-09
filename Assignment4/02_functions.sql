@@ -1,0 +1,11 @@
+-- Assignment 4 — Phase 2: Helper Functions
+-- Name: David Iyera
+-- ID:   28055
+-- Course: INSY 8311 — Database Development with PL/SQL
+
+-- TODO: Implement helper functions:
+--   fn_letter_grade(p_score NUMBER) RETURN VARCHAR2
+--   fn_student_name(p_student_id NUMBER) RETURN VARCHAR2
+--   fn_seats_left(p_course_id NUMBER) RETURN NUMBER
+--   fn_student_average(p_student_id NUMBER) RETURN NUMBER
+--   fn_can_enroll(p_student_id NUMBER, p_course_id NUMBER) RETURN VARCHAR2

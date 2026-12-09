@@ -1,0 +1,11 @@
+-- Assignment 4 — Phase 3: Core Procedures
+-- Name: David Iyera
+-- ID:   28055
+-- Course: INSY 8311 — Database Development with PL/SQL
+
+-- TODO: Implement core procedures:
+--   sp_log_action(p_action, p_student_id, p_course_id, p_details)
+--   sp_round_score(p_enrollment_id, p_score)
+--   sp_enroll_student(p_student_id, p_course_id, p_result OUT)
+--   sp_record_score(p_student_id, p_course_id, p_score, p_result OUT)
+--   sp_recalc_gpa(p_student_id)

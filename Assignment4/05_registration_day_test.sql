@@ -1,0 +1,12 @@
+-- Assignment 4 — Phase 5: Registration Day Integration Test
+-- Name: David Iyera
+-- ID:   28055
+-- Course: INSY 8311 — Database Development with PL/SQL
+
+-- TODO: Integration test covering:
+--   - Enrollment (valid and rejected cases)
+--   - Score recording
+--   - GPA recalculation
+--   - Report generation
+--   - Object validity check
+--   - Rollback scenario
