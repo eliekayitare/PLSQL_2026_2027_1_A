@@ -20,7 +20,8 @@ python run_etl.py --raw raw --out staging          # ~10 seconds
 python tests/test_staging.py --raw raw --out staging   # reconciliation checks
 ```
 
-Put the seven `.dta` files in `raw/`; file names may keep upload prefixes. Use `--strict` to
+Put the seven `.dta` files in `raw/`; file names may keep upload prefixes, and spacing or
+punctuation differences are ignored when matching sections. Use `--strict` to
 get exit code 2 when any ERROR is found (useful for scheduled runs).
 
 ## Folder layout

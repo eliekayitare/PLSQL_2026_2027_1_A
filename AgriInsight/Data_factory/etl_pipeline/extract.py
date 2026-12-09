@@ -6,6 +6,7 @@ Windows-1252; the reader tries UTF-8 first and falls back to cp1252.
 """
 import hashlib
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -47,7 +48,11 @@ def _sha256(path: Path) -> str:
 
 
 def find_file(raw_dir: Path, pattern: str) -> Path:
-    hits = sorted(p for p in raw_dir.glob("*.dta") if pattern.lower() in p.name.lower())
+    normalized_pattern = re.sub(r"[^a-z0-9]", "", pattern.lower())
+    hits = sorted(
+        p for p in raw_dir.glob("*.dta")
+        if normalized_pattern in re.sub(r"[^a-z0-9]", "", p.stem.lower())
+    )
     if not hits:
         raise FileNotFoundError(f"No .dta file matching '{pattern}' in {raw_dir}")
     if len(hits) > 1:

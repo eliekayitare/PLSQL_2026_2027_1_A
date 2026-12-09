@@ -1,0 +1,4 @@
+The staging database prompt
+===
+
+python "C:\Users\mugis\OneDrive\Desktop\Final project\PLSQL_2026_2027_1_A\AgriInsight\sql\loading\load_to_oracle.py" --staging "C:\Users\mugis\OneDrive\Desktop\Final project\staging" --dsn localhost:1521/XEPDB1 --user AHS_STG
