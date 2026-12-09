@@ -99,7 +99,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_batch AS
     VALUES (v_batch_id, NULL, p_user_id, NULL, 'AT_FARM');
 
     COMMIT;
-    DBMS_OUTPUT.PUT_LINE('Batch ' || v_batch_id || ' registered: ' || p_quantity_kg || ' kg of '
+    -- milk is measured in liters, fish and tomatoes in kg (the column is still called quantity_kg)
+    DBMS_OUTPUT.PUT_LINE('Batch ' || v_batch_id || ' registered: ' || p_quantity_kg
+                         || CASE WHEN UPPER(TRIM(p_produce_name)) = 'MILK' THEN ' liters of ' ELSE ' kg of ' END
                          || UPPER(TRIM(p_produce_name)) || '. Status AT_FARM.');
   END register_batch;
 

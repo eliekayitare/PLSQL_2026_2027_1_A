@@ -113,14 +113,18 @@ def batches():
         ORDER  BY b.batch_id DESC
         FETCH  FIRST 50 ROWS ONLY""",
         {"is_admin": 1 if session["role"] == "ADMIN" else 0, "me": uid})
-    handlers = query("""SELECT u.user_id, u.username, r.role_name, u.is_active
-                        FROM app_users u JOIN roles r ON r.role_id = u.role_id
-                        WHERE r.role_name <> 'ADMIN'
-                        ORDER BY r.role_name, u.username""")
+    # Rule 3 chain: farmer -> transporter -> market agent. Offer only the valid next person.
+    receiver_role = {"FARMER": "TRANSPORTER", "TRANSPORTER": "MARKET_AGENT"}.get(session["role"])
+    handlers = []
+    if receiver_role:
+        handlers = query("""SELECT u.user_id, u.username, r.role_name, u.is_active
+                            FROM app_users u JOIN roles r ON r.role_id = u.role_id
+                            WHERE r.role_name = :rr
+                            ORDER BY u.username""", {"rr": receiver_role})
     produce = query("SELECT produce_name, max_temp_c FROM produce_types ORDER BY produce_name")
     districts = query("SELECT district_name FROM districts ORDER BY district_name")
     return render_template("batches.html", batches=mine, handlers=handlers,
-                           produce=produce, districts=districts)
+                           receiver_role=receiver_role, produce=produce, districts=districts)
 
 
 @app.route("/batches/register", methods=["POST"])

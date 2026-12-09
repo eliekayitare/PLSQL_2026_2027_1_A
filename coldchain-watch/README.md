@@ -62,6 +62,7 @@ Q1 breach % by produce | Q2 most severe stage | Q3 districts and peak hours for 
 
 ## Honest notes
 - Weather is real (Open-Meteo, 4 districts, hourly 2024-2025, 70,176 rows). **Batches and readings are simulated test data** generated on top of the real ambient temperatures, by the real procedures.
+- Quantity is stored in the column `quantity_kg`; for milk the number means **liters** (the website and messages show the right unit).
 - Each reading counts as one hour above the limit (hourly readings assumption).
 - The prediction is for 1 Jan 2026, the day after the last weather day. Moving average was slightly better overall (MAE 1.10 vs 1.16 C); regression won only in Rubavu.
 - Passwords are stored as a salted SHA-256 hash (fine for coursework; production should use a slow hash such as bcrypt or Argon2).

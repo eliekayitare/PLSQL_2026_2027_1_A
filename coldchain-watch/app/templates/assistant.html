@@ -3,8 +3,7 @@
 {% block content %}
 <section class="card">
   <h1>Ask the ColdChain assistant</h1>
-  <p class="muted">It reads the database through a read-only user and shows the query it used.
-     If the data is not there, it says so.</p>
+  <p class="muted">It reads the database through a read-only user. If the data is not there, it says so.</p>
   <div id="chat" class="chat">
     <div class="bubble bot">Hello! Ask about breaches, stages, hot hours, handler compliance or predictions.</div>
   </div>
@@ -29,7 +28,7 @@
     try {
       const r = await fetch('{{ url_for("assistant_ask") }}', {method: 'POST',
         headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: q})});
-      const data = await r.json(); wait.remove(); add('bot', data.answer, data.sql);
+      const data = await r.json(); wait.remove(); add('bot', data.answer);
     } catch (err) { wait.remove(); add('bot', 'Could not reach the server.'); }
     btn.disabled = false; box.focus();
   });

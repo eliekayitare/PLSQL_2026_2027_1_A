@@ -48,6 +48,7 @@ GLOSSARY = """Meaning of the data:
 - compliance score_pct below 70 means the handler is flagged (needs_review = 'Y').
 - The weather views (q3, q5) cover districts Kigali, Musanze, Rubavu, Nyagatare for 2024-2025; q5 is the predicted temperature for the next day.
 - v_ai_q5_prediction holds ONE row per district: the predicted temperature for 'the next day' after the last day of weather data (column target_date). For any question about tomorrow, the next day or the forecast, read that view and do NOT filter on target_date or SYSDATE. Columns: best_method, predicted_temp_c, risk_level, advice.
+- Quantities: the column quantity_kg is in liters for MILK and in kilograms for FISH and TOMATOES. Always say liters for milk.
 - All temperatures are in degrees Celsius."""
 
 # --------------------------------------------------------------------- LLM ---

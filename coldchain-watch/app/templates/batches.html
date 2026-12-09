@@ -7,12 +7,12 @@
     <h2>Register a batch <span class="chip">FARMER</span></h2>
     <form method="post" action="{{ url_for('register_batch') }}">
       <label>Produce
-        <select name="produce_name">
+        <select name="produce_name" id="produce">
           {% for p in produce %}<option>{{ p.produce_name }}</option>{% endfor %}
         </select>
       </label>
       <p class="hint">Limits: {% for p in produce %}{{ p.produce_name }} {{ p.max_temp_c }} C{% if not loop.last %}, {% endif %}{% endfor %}</p>
-      <label>Quantity (kg) <input name="quantity_kg" required></label>
+      <label><span id="qtylabel">Quantity (kg)</span> <input name="quantity_kg" required></label>
       <label>Harvested at (empty = now) <input name="harvested_at" type="datetime-local"></label>
       <button>Register</button>
     </form>
@@ -20,17 +20,22 @@
 
   <section class="card">
     <h2>Hand over a batch <span class="chip">CUSTODIAN</span></h2>
+    {% if receiver_role %}
     <form method="post" action="{{ url_for('handover') }}">
       <label>Batch id <input name="batch_id" required inputmode="numeric"></label>
-      <label>Give it to
+      <label>Give it to ({{ receiver_role.replace('_', ' ').lower() }})
         <select name="to_user_id">
           {% for h in handlers %}
-            <option value="{{ h.user_id }}">{{ h.username }} ({{ h.role_name }}{% if h.is_active != 'Y' %}, inactive{% endif %})</option>
+            <option value="{{ h.user_id }}">{{ h.username }}{% if h.is_active != 'Y' %} (inactive){% endif %}</option>
           {% endfor %}
         </select>
       </label>
       <button>Hand over</button>
     </form>
+    {% else %}
+    <p class="muted">Only a farmer (to a transporter) or a transporter (to a market agent) hands batches over.
+       Your role, {{ session.role.replace('_', ' ').lower() }}, does not hand batches over.</p>
+    {% endif %}
   </section>
 
   <section class="card">
@@ -66,12 +71,12 @@
   <h2>{% if session.role == 'ADMIN' %}All batches{% else %}My batches{% endif %}</h2>
   <div class="scroll">
   <table>
-    <tr><th>Batch</th><th>Produce</th><th>kg</th><th>Status</th><th>Custodian</th>
+    <tr><th>Batch</th><th>Produce</th><th>Quantity</th><th>Status</th><th>Custodian</th>
         <th>Hours above limit</th><th>Spoiled</th><th>Harvested</th></tr>
     {% for b in batches %}
     <tr>
       <td><a class="plain" href="{{ url_for('batch_detail', batch_id=b.batch_id) }}">#{{ b.batch_id }}</a></td>
-      <td>{{ b.produce_name }}</td><td>{{ b.quantity_kg }}</td>
+      <td>{{ b.produce_name }}</td><td>{{ b.quantity_kg }} {{ 'L' if b.produce_name == 'MILK' else 'kg' }}</td>
       <td><span class="badge {% if b.status == 'SPOILED' %}bad{% elif b.status == 'CLOSED' %}good{% endif %}">{{ b.status }}</span></td>
       <td>{{ b.custodian }}</td><td>{{ b.hours_above_limit }}</td>
       <td>{% if b.is_spoiled == 'Y' %}<span class="badge bad">YES</span>{% else %}no{% endif %}</td>
@@ -84,4 +89,10 @@
   </div>
   <p class="hint">Showing the 50 newest. Click a batch number to see its full trace.</p>
 </section>
+<script>
+  // milk is measured in liters, fish and tomatoes in kg
+  const prod = document.getElementById('produce'), lab = document.getElementById('qtylabel');
+  function unit() { lab.textContent = prod.value === 'MILK' ? 'Quantity (liters)' : 'Quantity (kg)'; }
+  prod.addEventListener('change', unit); unit();
+</script>
 {% endblock %}

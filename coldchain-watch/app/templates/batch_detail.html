@@ -8,7 +8,7 @@
     <span class="badge {% if b.status == 'SPOILED' %}bad{% elif b.status == 'CLOSED' %}good{% endif %}">{{ b.status }}</span>
     {% if b.is_spoiled == 'Y' %}<span class="badge bad">FLAGGED SPOILED</span>{% endif %}
   </h1>
-  <p>{{ b.quantity_kg }} kg &middot; limit {{ b.max_temp_c }} C &middot; farmer <strong>{{ b.farmer }}</strong>
+  <p>{{ b.quantity_kg }} {{ 'liters' if b.produce_name == 'MILK' else 'kg' }} &middot; limit {{ b.max_temp_c }} C &middot; farmer <strong>{{ b.farmer }}</strong>
      &middot; now with <strong>{{ b.custodian }}</strong> &middot; harvested {{ b.harvested }}
      &middot; {{ b.hours_above_limit }} h above the limit</p>
 </section>
