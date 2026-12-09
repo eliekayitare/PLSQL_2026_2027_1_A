@@ -380,7 +380,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_reports AS
         DBMS_OUTPUT.PUT_LINE('----------------------------------------');
         DBMS_OUTPUT.PUT_LINE('Total: ' || v_count || ' long-pending case(s)');
         DBMS_OUTPUT.PUT_LINE('========================================');
-        COMMIT;
     END;
 
 END pkg_reports;

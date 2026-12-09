@@ -153,23 +153,35 @@ END;
 
 -- ============================================================
 -- TRIGGER 4: trg_new_case_audit
--- Purpose : Automatically logs a CASE_FILED entry in
---           tbl_case_history whenever a new case is inserted.
+-- Purpose : Logs CASE_FILED into tbl_case_history on INSERT.
+--           Only fires when the case is not registered via
+--           pr_register_case (which logs it directly).
+--           Kept for direct INSERT scenarios (data loading).
 -- Fires   : AFTER INSERT ON tbl_cases FOR EACH ROW
 -- ============================================================
 CREATE OR REPLACE TRIGGER trg_new_case_audit
 AFTER INSERT ON tbl_cases
 FOR EACH ROW
+DECLARE
+    v_exists NUMBER;
 BEGIN
-    INSERT INTO tbl_case_history (
-        history_id, case_id, action, old_value,
-        new_value, changed_by, changed_at, notes
-    ) VALUES (
-        seq_history_id.NEXTVAL, :NEW.case_id, 'CASE_FILED',
-        NULL, 'Filed',
-        :NEW.created_by, SYSDATE,
-        'Case registered: ' || :NEW.case_number
-    );
+    -- Only insert if no history row already exists for this case
+    -- (pr_register_case inserts its own history row first)
+    SELECT COUNT(*) INTO v_exists
+      FROM tbl_case_history
+     WHERE case_id = :NEW.case_id AND action = 'CASE_FILED';
+
+    IF v_exists = 0 THEN
+        INSERT INTO tbl_case_history (
+            history_id, case_id, action, old_value,
+            new_value, changed_by, changed_at, notes
+        ) VALUES (
+            seq_history_id.NEXTVAL, :NEW.case_id, 'CASE_FILED',
+            NULL, 'Filed',
+            :NEW.created_by, SYSDATE,
+            'Case registered: ' || :NEW.case_number
+        );
+    END IF;
 END;
 /
 
@@ -178,26 +190,50 @@ END;
 -- TRIGGER 5: trg_hearing_judge_limit
 -- Purpose : Blocks scheduling a hearing if the judge already
 --           has 10 or more hearings on that day (R6).
--- Fires   : BEFORE INSERT ON tbl_hearings FOR EACH ROW
+--           Uses a compound trigger to avoid mutating table error.
+-- Fires   : BEFORE STATEMENT + BEFORE ROW on tbl_hearings
 -- ============================================================
 CREATE OR REPLACE TRIGGER trg_hearing_judge_limit
-BEFORE INSERT ON tbl_hearings
-FOR EACH ROW
-DECLARE
+FOR INSERT ON tbl_hearings
+COMPOUND TRIGGER
+
+    -- Store new hearing details before each row
+    TYPE t_hearing_rec IS RECORD (
+        judge_id     NUMBER,
+        hearing_date DATE
+    );
+    TYPE t_hearing_list IS TABLE OF t_hearing_rec INDEX BY PLS_INTEGER;
+    v_new_hearings t_hearing_list;
+    v_idx          PLS_INTEGER := 0;
+
+BEFORE EACH ROW IS
+BEGIN
+    v_idx := v_idx + 1;
+    v_new_hearings(v_idx).judge_id     := :NEW.judge_id;
+    v_new_hearings(v_idx).hearing_date := :NEW.hearing_date;
+END BEFORE EACH ROW;
+
+AFTER STATEMENT IS
     v_count NUMBER;
 BEGIN
-    SELECT COUNT(*) INTO v_count
-      FROM tbl_hearings
-     WHERE judge_id = :NEW.judge_id
-       AND TRUNC(hearing_date) = TRUNC(:NEW.hearing_date);
+    -- Check each new hearing after the statement completes
+    FOR i IN 1..v_new_hearings.COUNT LOOP
+        SELECT COUNT(*) INTO v_count
+          FROM tbl_hearings
+         WHERE judge_id = v_new_hearings(i).judge_id
+           AND TRUNC(hearing_date) = TRUNC(v_new_hearings(i).hearing_date);
 
-    IF v_count >= 10 THEN
-        RAISE_APPLICATION_ERROR(-20002,
-            'Judge already has ' || v_count
-            || ' hearings on ' || TO_CHAR(:NEW.hearing_date,'DD-MON-YYYY')
-            || '. Maximum is 10 per day.');
-    END IF;
-END;
+        IF v_count > 10 THEN
+            RAISE_APPLICATION_ERROR(-20002,
+                'Judge already has ' || v_count
+                || ' hearings on '
+                || TO_CHAR(v_new_hearings(i).hearing_date,'DD-MON-YYYY')
+                || '. Maximum is 10 per day.');
+        END IF;
+    END LOOP;
+END AFTER STATEMENT;
+
+END trg_hearing_judge_limit;
 /
 
 

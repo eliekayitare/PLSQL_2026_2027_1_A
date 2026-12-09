@@ -143,7 +143,6 @@ CREATE TABLE tbl_cases (
     CONSTRAINT chk_case_status CHECK (status IN (
         'Filed','Hearing','Decision','Disposed','Transferred','Dismissed')),
     CONSTRAINT chk_case_priority CHECK (priority IN ('Low','Normal','High','Urgent')),
-    CONSTRAINT chk_filing_date CHECK (filing_date <= SYSDATE + 1),
     CONSTRAINT chk_decision_after_filing
         CHECK (decision_date IS NULL OR decision_date >= filing_date)
 );

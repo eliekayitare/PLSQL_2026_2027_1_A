@@ -42,7 +42,6 @@ BEGIN
          WHERE case_id  = v_case_ids(i);
 
     p_updated_count := v_case_ids.COUNT;
-    COMMIT;
 
     DBMS_OUTPUT.PUT_LINE('BULK UPDATE: ' || p_updated_count
         || ' case(s) updated to priority = ' || p_new_priority
@@ -111,7 +110,6 @@ BEGIN
         );
 
     p_alert_count := v_case_ids.COUNT;
-    COMMIT;
 
     DBMS_OUTPUT.PUT_LINE('BULK INSERT: ' || p_alert_count
         || ' LONG_PENDING alert(s) generated');
@@ -263,17 +261,23 @@ CREATE OR REPLACE PROCEDURE pr_predict_backlog AS
     v_predicted_12m        NUMBER;
     v_predicted_6m         NUMBER;
 BEGIN
-    -- Average monthly filings over the last 2 years
-    SELECT ROUND(COUNT(*) / 24, 1)
+    -- Average monthly filings over all data (using full date range)
+    SELECT ROUND(
+               COUNT(*) / GREATEST(
+                   MONTHS_BETWEEN(MAX(filing_date), MIN(filing_date)), 1
+               ), 1)
       INTO v_avg_monthly_filings
       FROM tbl_cases
-     WHERE filing_date >= ADD_MONTHS(SYSDATE, -24);
+     WHERE filing_date IS NOT NULL;
 
-    -- Average monthly resolutions over the last 2 years
-    SELECT ROUND(COUNT(*) / 24, 1)
+    -- Average monthly resolutions over all data
+    SELECT ROUND(
+               COUNT(*) / GREATEST(
+                   MONTHS_BETWEEN(MAX(decision_date), MIN(decision_date)), 1
+               ), 1)
       INTO v_avg_monthly_resolved
       FROM tbl_cases
-     WHERE decision_date >= ADD_MONTHS(SYSDATE, -24);
+     WHERE decision_date IS NOT NULL;
 
     -- Current pending count
     SELECT COUNT(*) INTO v_current_pending

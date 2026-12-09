@@ -30,13 +30,18 @@ BEGIN
         RETURN 'User account is inactive';
     END IF;
 
-    IF v_role NOT IN (
-        SELECT TRIM(REGEXP_SUBSTR(p_required_role, '[^,]+', 1, LEVEL))
+    -- Check if the user's role matches any of the required roles
+    DECLARE
+        v_match NUMBER := 0;
+    BEGIN
+        SELECT COUNT(*) INTO v_match
           FROM dual
-        CONNECT BY REGEXP_SUBSTR(p_required_role, '[^,]+', 1, LEVEL) IS NOT NULL
-    ) THEN
-        RETURN 'Access denied. Required role: ' || p_required_role;
-    END IF;
+         WHERE INSTR(',' || p_required_role || ',',
+                     ',' || v_role || ',') > 0;
+        IF v_match = 0 THEN
+            RETURN 'Access denied. Required role: ' || p_required_role;
+        END IF;
+    END;
 
     RETURN 'OK';
 EXCEPTION

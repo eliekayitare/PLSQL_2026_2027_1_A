@@ -280,7 +280,6 @@ BEGIN
            total_rows    = p_loaded_count + p_rejected_count
      WHERE load_id = p_load_id;
 
-    COMMIT;
 END;
 /
 
