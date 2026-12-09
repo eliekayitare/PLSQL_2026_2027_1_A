@@ -1,0 +1,108 @@
+{% extends 'layout.html' %}
+{% block title %}Trips & Recently Deleted · Taxi Demand{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">OPERATOR / TRIP RECORDS</p>
+    <h1>Trips & recently deleted</h1>
+    <a class="button primary" href="{{ url_for('trip_entry') }}">Add trip</a>
+    <p>Find active trips and restore deleted trips within 30 days.</p>
+    <p><strong>{{ "{:,}".format(active_count) }} active trips</strong> in the database.</p>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Active trips</h2>
+      <p>Showing up to 50 active trips by highest trip ID. Search for a specific ID.</p>
+    </div>
+    <form method="get" class="inline-form">
+      <label for="trip_id">Trip ID</label>
+      <input id="trip_id" name="trip_id" type="number" min="1"
+             max="999999999999" value="{{ search }}" placeholder="Enter an ID">
+      <button class="button secondary" type="submit">Search</button>
+      <a class="button secondary" href="{{ url_for('operator_trips') }}">Clear</a>
+    </form>
+  </div>
+
+  <div class="table-wrap tall">
+    <table>
+      <thead>
+        <tr>
+          <th>Trip ID</th><th>Pickup</th><th>Pickup zone</th><th>Drop-off zone</th>
+          <th class="numeric">Miles</th><th class="numeric">Fare</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for trip in trips %}
+        <tr>
+          <td>{{ trip.trip_id }}</td>
+          <td>{{ trip.pickup_datetime.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ trip.pickup_zone }}</td>
+          <td>{{ trip.dropoff_zone }}</td>
+          <td class="numeric">{{ '{:,.2f}'.format(trip.trip_distance) if trip.trip_distance is not none else '—' }}</td>
+          <td class="numeric">{{ '${:,.2f}'.format(trip.fare_amount) if trip.fare_amount is not none else '—' }}</td>
+          <td>
+            <a class="button small" href="{{ url_for('trip_entry', trip_id=trip.trip_id) }}">Edit</a>
+            <form method="post" onsubmit="return confirm('Move this trip to Recently Deleted?');">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="trip_id" value="{{ trip.trip_id }}">
+              <button class="button small" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No active trips found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Recently deleted</h2>
+      <p>Trips can be restored for 30 days after deletion. Expired entries await cleanup.</p>
+    </div>
+  </div>
+  <div class="table-wrap tall">
+    <table>
+      <thead>
+        <tr>
+          <th>Trip ID</th><th>Deleted at</th><th>Expires at</th>
+          <th>Deleted by</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in deleted %}
+        <tr>
+          <td>{{ row.trip_id }}</td>
+          <td>{{ row.deleted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ row.expires_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ row.deleted_by_db_user }}</td>
+          <td><span class="badge">{{ row.restore_status }}</span></td>
+          <td>
+            {% if row.restore_status == 'RESTORABLE' %}
+            <form method="post" onsubmit="return confirm('Restore this trip to active records?');">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="restore">
+              <input type="hidden" name="recycle_id" value="{{ row.recycle_id }}">
+              <button class="button small" type="submit">Restore</button>
+            </form>
+            {% else %}
+            <span class="muted">Expired</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">There are no trips in Recently Deleted.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

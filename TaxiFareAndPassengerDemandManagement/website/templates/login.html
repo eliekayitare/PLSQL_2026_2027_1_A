@@ -1,0 +1,5 @@
+{% extends 'layout.html' %}{% block title %}Sign in · Taxi Demand{% endblock %}
+{% block content %}
+<div class="login-wrap"><section class="login-intro"><div class="brand login-brand"><span class="brand-mark">T</span><span>Taxi Demand<small>Operations & analytics</small></span></div><p class="eyebrow">NEW YORK CITY · TAXI DATA</p><h1>Better decisions start with a clearer view.</h1><p>Explore pickup patterns, recorded fares and demand forecasts from the Oracle database.</p></section>
+<section class="login-card"><h2>Sign in</h2><p>Use your mapped Oracle database account.</p><form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><label for="username">Oracle username</label><input id="username" name="username" autocomplete="username" required autofocus><label for="password">Oracle password</label><input id="password" name="password" type="password" autocomplete="current-password" required><button class="button primary wide" type="submit">Sign in</button></form><p class="login-foot">Your application roles determine which pages and actions are available.</p></section></div>
+{% endblock %}

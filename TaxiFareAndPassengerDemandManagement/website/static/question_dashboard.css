@@ -1,0 +1,8 @@
+/* Question-by-question charts and findings. */
+.answer-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 28px; align-items: start; margin: 20px 0; }
+.answer-layout h3, .panel > h3 { font-size: 16px; font-weight: 700; margin: 15px 0 8px; }
+.answer-layout ul { padding-left: 20px; line-height: 1.7; color: #334a5e; }
+.answer-layout li { margin-bottom: 12px; }
+.answer-chart { height: 340px; width: 100%; }
+.answer-map { height: 500px; width: 100%; }
+@media(max-width: 850px) { .answer-layout { grid-template-columns: 1fr; } .answer-map { height: 400px; } }

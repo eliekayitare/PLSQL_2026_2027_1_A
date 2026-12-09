@@ -1,0 +1,15 @@
+{% extends 'layout.html' %}
+{% block title %}Analyst insights · Taxi Demand{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">ANALYST / INSIGHTS</p><h1>Patterns & review</h1><p>Explore the trend, compare fares with distance, and inspect flagged records.</p></div></header>
+<section class="panel filter-panel"><div><h2>Report dates</h2><p>The selected start and end days are included.</p></div><form method="get" class="filter"><label>From<input type="date" name="start" value="{{ start }}" required></label><label>To<input type="date" name="end" value="{{ end }}" required></label><button class="button primary">Apply dates</button></form></section>
+<div class="chart-grid">
+<section class="panel wide-panel"><h2>Daily pickup trend</h2><p>Number of accepted pickups per day. Days with no pickups are shown as zero.</p><div id="daily-demand" class="chart"></div></section>
+<section class="panel wide-panel"><h2>Fare compared with distance</h2><p>Average base fare by distance band. Accepted records flagged for review are included and can affect averages.</p><div id="distance-fare" class="chart"></div></section>
+</div>
+{% for title, rows in [('Long trips flagged for review', long_trips), ('Charges flagged for review', charges)] %}
+<section class="panel"><h2>{{ title }}</h2><p>Up to 25 rows from your existing database review view across all dates. A flag requests review; it does not automatically mean a trip is invalid.</p>
+<div class="table-wrap tall"><table>{% if rows %}<thead><tr>{% for key in rows[0].keys() %}<th>{{ key|replace('_',' ') }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for value in row.values() %}<td>{{ value if value is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>{% else %}<tbody><tr><td>No records to show.</td></tr></tbody>{% endif %}</table></div></section>
+{% endfor %}
+{% endblock %}
+{% block scripts %}<script>window.insightData = {{ {'daily': daily, 'bands': bands} | tojson }};</script><script src="{{ url_for('static', filename='analyst_insights.js') }}" defer></script>{% endblock %}

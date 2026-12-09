@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+{% block title %}Trip details · Taxi Demand{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">OPERATOR / TRIP RECORDS</p>
+<h1>{{ 'Edit trip ' ~ trip_id if trip_id else 'Add a trip' }}</h1>
+<p>Trip details are checked by the database cleaning rules before they are accepted.</p></div></header>
+{% if problems %}
+<section class="panel"><h2>Trip not accepted</h2><p>The following details need attention. {% if trip_id %}The active trip was not changed.{% endif %}</p>
+<ul>{% for item in problems %}<li>{{ item.rejection_reason }} ({{ item.error_code }})</li>{% endfor %}</ul></section>
+{% endif %}
+<section class="panel"><form method="post" class="stack" style="max-width:760px" onsubmit="this.querySelector('button[type=submit]').disabled=true">
+<input type="hidden" name="csrf" value="{{ csrf_token() }}">
+{% for key, label, required in fields %}
+<label for="{{ key }}">{{ label }}{% if required %} *{% endif %}
+{% if key in ('pulocationid', 'dolocationid') %}
+<select id="{{ key }}" name="{{ key }}" {% if required %}required{% endif %}><option value="">Select a zone</option>
+{% for zone in zones %}<option value="{{ zone.location_id }}" {% if values[key]|string == zone.location_id|string %}selected{% endif %}>{{ zone.zone_name }} — {{ zone.borough }} ({{ zone.location_id }})</option>{% endfor %}</select>
+{% else %}<input id="{{ key }}" name="{{ key }}" value="{{ values[key] }}" maxlength="{{ 10 if key == 'store_and_fwd_flag' else 40 }}" {% if key in ('pickup_datetime', 'dropoff_datetime') %}placeholder="YYYY-MM-DD HH:MM:SS.000000"{% endif %} {% if required %}required{% endif %}>
+{% endif %}</label>
+{% endfor %}
+<p>Use date and time format <strong>2025-01-15 14:30:00.000000</strong>. Fields marked * are required. Amounts can be entered independently.</p>
+<div class="button-row"><button class="button primary" type="submit">Check and save trip</button><a class="button" href="{{ url_for('operator_trips') }}">Cancel</a></div>
+</form></section>{% endblock %}

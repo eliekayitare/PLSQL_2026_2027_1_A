@@ -1,0 +1,3 @@
+Flask>=3.0,<4
+oracledb>=2.0
+plotly>=5.0

@@ -1,0 +1,12 @@
+{% extends 'layout.html' %}
+{% block title %}Register user · Taxi Demand{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">ADMINISTRATION / USERS</p><h1>Register a user</h1>
+<p>Link an existing Oracle login to a new application account and assign an initial role.</p></div></header>
+<section class="panel"><p>A database administrator must create the dedicated Oracle login and apply the website grants. The user signs in with that Oracle password; do not enter it on this form.</p>
+<form method="post" class="stack"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<label>Oracle username<input name="oracle_username" required minlength="3" maxlength="30" autocomplete="off"></label>
+<label>Full name<input name="full_name" required maxlength="100"></label>
+<label>Email address<input type="email" name="email" required maxlength="150"></label>
+<label>Initial role<select name="role" required><option value="">Select a role</option><option>ANALYST</option><option>OPERATOR</option><option>ADMINISTRATOR</option></select></label>
+<div class="button-row"><button class="button primary" type="submit">Create account</button><a class="button" href="{{ url_for('administration') }}">Cancel</a></div></form></section>{% endblock %}

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Taxi Demand Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container py-3">
+            <span class="brand-name">Taxi Demand</span>
+            <span class="brand-detail">Fare and Passenger Demand Management</span>
+        </div>
+    </header>
+
+    <main class="container dashboard-content">
+        <div class="row align-items-end mb-4">
+            <div class="col-lg-8">
+                <p class="page-label">Analytics dashboard</p>
+                <h1>Understand taxi demand</h1>
+                <p class="page-description">
+                    Explore pickup patterns, fares, and demand forecasts
+                    using the project’s Oracle database.
+                </p>
+            </div>
+        </div>
+
+        {% if metrics %}
+            <div class="connection-notice connected mb-4" role="status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>Oracle database connected</strong>
+                    <p class="mb-0">
+                        These metrics use all accepted trips in the database.
+                    </p>
+                </div>
+            </div>
+
+            <section aria-labelledby="metrics-heading" class="mb-5">
+                <div class="section-heading">
+                    <h2 id="metrics-heading">Accepted trip overview</h2>
+                    <p>Values are calculated by the Oracle PL/SQL functions.</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <article class="metric-card">
+                            <p class="metric-label">Accepted trips</p>
+                            <p class="metric-value">
+                                {{ "{:,}".format(metrics.total_trips) }}
+                            </p>
+                        </article>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <article class="metric-card">
+                            <p class="metric-label">Total recorded amount</p>
+                            <p class="metric-value">
+                                ${{ "{:,.2f}".format(metrics.total_revenue) }}
+                            </p>
+                            <p class="metric-note">Uses TOTAL_AMOUNT</p>
+                        </article>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <article class="metric-card">
+                            <p class="metric-label">Average fare</p>
+                            <p class="metric-value">
+                                ${{ "{:,.2f}".format(metrics.average_fare) }}
+                            </p>
+                            <p class="metric-note">Uses FARE_AMOUNT</p>
+                        </article>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <article class="metric-card">
+                            <p class="metric-label">Average distance</p>
+                            <p class="metric-value">
+                                {{ "{:,.2f}".format(metrics.average_distance) }} mi
+                            </p>
+                            <p class="metric-note">Includes accepted trips flagged for review</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        {% else %}
+            <div class="connection-notice mb-4" role="status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>Oracle data unavailable</strong>
+                    <p class="mb-0">{{ connection_error }}</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <section aria-label="Dashboard reports">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <article class="report-card">
+                        <h2>Passenger demand</h2>
+                        <p>View busy pickup zones, hours, and weekdays.</p>
+                    </article>
+                </div>
+
+                <div class="col-md-4">
+                    <article class="report-card">
+                        <h2>Fares and distance</h2>
+                        <p>Explore recorded fares and trip-distance summaries.</p>
+                    </article>
+                </div>
+
+                <div class="col-md-4">
+                    <article class="report-card">
+                        <h2>Forecasts and alerts</h2>
+                        <p>Review predicted pickup demand and high-demand alerts.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

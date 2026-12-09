@@ -4,15 +4,15 @@
 **Student:** Cedrick Rukundo  
 **Student ID:** 27946  
 **Project branch:** `27946_cedrick_rukundo_project`  
-**Status:** Historical analytics, prediction comparison, and forecast alert actions verified
+**Status:** Oracle data processing, forecasting, the local Flask website, role-based access, trip management, and question-based visualizations implemented and tested; AI chatbot remains to be developed
 
 ## 1. Project Overview
 
 I am developing a Taxi Fare and Passenger Demand Management System using Oracle Database and PL/SQL. The system is designed to organize New York City taxi trip records and help users understand passenger demand, busy pickup locations and periods, fare patterns, and trip distances.
 
-The database foundation is implemented, including the original 16 project tables, a database-login mapping table, reusable PL/SQL packages, role-based security procedures, audit triggers, and an automated, recoverable batch-import workflow. **All 3,475,226 January 2025 source records have been staged and evaluated:** 3,253,310 were accepted for the project's normal-trip analytics, 221,916 were rejected under its validation policy, and none remain pending. The database import used **37 completed batches**. The January reports include 3,253,288 accepted trips with pickup times from 1 January up to, but excluding, 1 February 2025. The other 22 accepted trips fall outside this period.
+The database foundation is implemented, including the original 16 project tables, a database-login mapping table, reusable PL/SQL packages, role-based security procedures, audit triggers, and an automated, recoverable batch-import workflow. **At the original import verification, all 3,475,226 January 2025 source records had been staged and evaluated:** 3,253,310 were accepted for the project's normal-trip analytics, 221,916 were rejected under its validation policy, and none remain pending. The database import used **37 completed batches**. The January reports include 3,253,288 accepted trips with pickup times from 1 January up to, but excluding, 1 February 2025. The other 22 accepted trips fall outside this period.
 
-Two historical passenger-demand methods have been compared, and a follow-on forecast and forecast-based alerts have been generated and tested. Remaining work includes reviewing the approved proposal rules, building a **Flask website with Plotly charts**, integrating authentication with the database authorization rules, and implementing a read-only AI question-answering feature. Business validations and access rules belong in Oracle PL/SQL; Python will support the selected user interface.
+Two historical passenger-demand methods have been compared, and a follow-on forecast and forecast-based alerts have been generated and tested. The local Flask website now connects to Oracle, provides role-controlled pages, supports trip entry and management, and displays charts and findings for the five project questions. The website and its database operations have been tested, including a separate application login. The next major feature is a read-only AI question-answering chatbot. Business validations and access rules remain in Oracle PL/SQL; Python supports the user interface.
 
 ## 2. Dataset and Python Preparation
 
@@ -410,7 +410,7 @@ The project uses the programming features specified for the course. The table be
 
 ### Website Interface (Selected Option A)
 
-I selected **Flask** for the website backend and **Plotly** for interactive analytical charts. The planned website will provide authenticated access to dashboards, trip and data-quality summaries, reports, forecasts, and alerts. Database business logic will remain in Oracle PL/SQL; the website and its full authentication integration have not yet been implemented.
+I selected **Flask** for the website backend and **Plotly** for interactive charts. The local website now provides authenticated, role-controlled access to dashboards, reports, forecasts, alerts, trip management, and administration. Business validation and authorization remain in Oracle PL/SQL. The completed website work and tests are described in Sections 17–21.
 
 
 ## 11. Taxi Processing Package, Functions, and Custom Exception Tests
@@ -606,17 +606,9 @@ that zero temporary test users remained.
 
 ### 13.5 Website Security Integration
 
-The security package provides the database foundation
-for the planned website.
+The website authenticates users with their Oracle login and connects that login to an active application account through the database mapping. Oracle checks application roles before protected actions are executed. A separate Analyst login was tested through the website and database: Analyst reports were allowed, while Operator and Administrator functions and direct access to the trip table were denied. The later website and role-assignment tests are described in Sections 17 and 20.
 
-The website will require backend authentication,
-secure password hashing, authenticated sessions,
-and permission enforcement before accessing
-protected PL/SQL operations.
-
-The current tests verify the database package's
-authorization logic. Full end-to-end website
-authentication and access control remain to be implemented.
+The schema-owner connection has its own database-owner privileges and should not be used as evidence of the restrictions applied to separate users.
 
 ### SQL Scripts
 
@@ -938,7 +930,7 @@ For an existing loaded schema, compile the [updated pickup analytics package](sq
 
 ## 16. Business Rules, Forecasts, and Alerts
 
-This milestone extends the earlier import, security, and January reporting work with data-quality review, protected report actions, a historical prediction comparison, and forecast-based alerts. The saved runs and alerts described below were verified in the development database. The website and its authentication integration are still being developed.
+This milestone extends the earlier import, security, and January reporting work with data-quality review, protected report actions, a historical prediction comparison, and forecast-based alerts. The saved runs and alerts described below were verified in the development database. The subsequent website integration and tests are described in Sections 17–21.
 
 ### 16.1 Reviewing accepted trip distances and charges
 
@@ -968,7 +960,7 @@ Tests checked active, unauthorized, inactive, and unmapped account cases. A sepa
 
 ![Separate Administrator action and audit tests](screenshots/84_separate_admin_audit_tests.png)
 
-Account-status and role-assignment history records the mapped application actor when available, the Oracle login, affected record, change, and timestamp. The separate Administrator test verified actor **15** and target **16** before the temporary test data was removed. The `database_session_analyst` account is a local database-session identity used to create the saved prediction and alert records. Its password-field marker is not a website login credential. Website authentication, per-user identity propagation, and end-to-end authorization still need implementation and testing. The schema-owner connection retains its database-owner privileges.
+Account-status and role-assignment history records the mapped application actor when available, the Oracle login, affected record, change, and timestamp. The separate Administrator test verified actor **15** and target **16** before the temporary test data was removed. The `database_session_analyst` account is a local database-session identity used to create the saved prediction and alert records. Its password-field marker is not a website login credential. The later website uses the mapped Oracle login for its database session and was tested with a separate Analyst account, as described in Section 20. The schema-owner connection retains its database-owner privileges.
 
 The protected January report tests verified all five peak-hour rows, the fare and distance summary, all ten fare-zone rows, all ten pickup-zone rows, and the seven weekday rows. The access tests checked that inactive accounts and Operators without the Analyst role were denied the protected reports.
 
@@ -1042,15 +1034,409 @@ The four operational triggers tested are `TRG_SET_TRIP_DURATION`, `TRG_SET_STAGI
 
 The SQL directory includes one-time setup scripts, rollback tests, scripts that commit demonstration data, and separate-login setup and cleanup scripts. Review a script and its connection requirements before running it. Sequence and index creation scripts can report that an object already exists if rerun. Verification scripts `115`, `117`, `127`, and `131` use the current database's run ID `6` or other local run IDs. Those IDs must be adjusted if the runs are recreated with different IDs. The temporary Oracle login used in scripts `79`–`93` was removed after testing and must be set up again before repeating those separate-login tests.
 
-### 16.7 Remaining work
+### 16.7 Progress after this milestone
 
-- Compare the implementation and evidence with every business rule in the approved proposal.
-- Complete website authentication and reliably connect each signed-in user's identity to the database authorization checks. Test all user-facing actions end to end.
-- Build the Flask and Plotly interface, using the protected database reports and forecast results to produce charts and alert views.
-- Implement and test the required read-only AI question-answering feature using the project's database views.
-- Complete the final documentation, presentation, and submission checks.
+The Flask website, authentication, protected website pages, trip management, question-based visualizations, and separate-login role tests have since been completed for the local project. The results and their limits are documented in Sections 17–21. The AI question-answering chatbot, final presentation, and submission checks remain to be completed.
 
-## 17. Tools and Repository Organization
+## 17. Oracle-Powered Website
+
+The website connects the existing Oracle database and PL/SQL logic to an interface that makes taxi demand, trip records, forecasts, and administration easier to use. Flask handles the web pages and database connection; Plotly displays the database results as interactive charts and a map.
+
+The website is run locally in the development environment. Its reports use the Oracle data, so a change to an accepted trip can be reflected in applicable historical reports when the page is refreshed. Forecasts are saved results from their selected prediction runs; changing a trip does not automatically recalculate a previously saved forecast.
+
+### 17.1 Main website pages
+
+| Page | Purpose | Intended role |
+|---|---|---|
+| Dashboard | View overall taxi metrics, demand by zone, pickup hours, weekdays, and fare summaries. | Analyst |
+| Trends & trip review | Explore daily trends, distance bands, and trips flagged for review. | Analyst |
+| Forecasts | View saved prediction runs, comparisons, and zone/day forecasts. | Analyst |
+| Questions & findings | Answer the five questions in the project proposal using charts and findings from the database. | Analyst |
+| Operations & alerts | View operational information, data quality, and forecast alerts. | Operator |
+| Trips & recently deleted | Add, edit, delete, search for, and restore trips within the available restore period. | Operator |
+| Administration | Register a mapped application user, manage accounts and roles, and configure forecast rules. | Administrator |
+
+Access depends on the active application roles assigned to the signed-in account. A user can have more than one role. The database performs the role checks for the protected operations; the interface presents the functions available to the user.
+
+### 17.2 Authentication and application accounts
+
+The website signs in using an Oracle login. `TAXI_LOGIN_MAP` connects that database login to an application account, and the PL/SQL security routines check the account and its assigned roles. This lets database audit records identify the application user and the Oracle session.
+
+A database administrator must first create a dedicated Oracle login in the correct pluggable database and grant `CREATE SESSION`. The schema owner then grants the required execution privileges on the website entry points. An application Administrator uses **Register user** to create and link the corresponding application account and assign its role. The website registration form does not itself create the Oracle database login.
+
+The local `TAXI_PROJECT` owner account was used for setup and demonstration. A separate dedicated login was also used to test the restrictions for an Analyst, as described in Section 20. The schema owner has broader database privileges than that separate login.
+
+### 17.3 Running the website locally
+
+The website depends on an existing Oracle database with the project's schema, packages, data, and appropriate login mapping and grants. In a terminal opened inside the `website` folder, install the project's declared requirements and start the application:
+
+```powershell
+python -m pip install -r requirements.txt
+python run_local.py
+```
+
+Open `http://127.0.0.1:5000` in the browser and sign in with a mapped Oracle login. Use the same Python environment for installation and execution. If VS Code is using another interpreter, select the interpreter containing the installed packages or run its full Python path.
+
+The development configuration uses `localhost`, port `1521`, and service `XEPDB1` by default. The database host, port, and service can be configured through `TAXI_DB_HOST`, `TAXI_DB_PORT`, and `TAXI_DB_SERVICE`. `TAXI_SESSION_SECRET` can be configured for the application session. Database credentials and secrets should be supplied securely and should not be committed to the repository.
+
+### 17.4 Taxi-zone map
+
+The map joins taxi-zone boundaries to pickup counts using location IDs. A darker zone represents a higher number of accepted trip pickups in the selected period. Hovering over a zone shows its information and pickup count. The accompanying bar chart makes it easier to compare the busiest zones by name.
+
+The zone boundaries were prepared locally from the taxi-zone shapefile and saved as `website/data/taxi_zones.geojson`. The conversion produced **263 mapped boundaries**; the two lookup entries without a matching boundary remain available in the table. The geographic outlines provide location context, while the pickup counts come from Oracle. The OpenStreetMap background tiles require an internet connection and are attributed on the map.
+
+To regenerate the GeoJSON when the shapefile ZIP is available in `website/data/`, install the conversion packages in the Python environment used for the conversion and run:
+
+```powershell
+python -m pip install pyshp pyproj
+python prepare_taxi_zones.py
+```
+
+The output reports the destination file and the number of boundaries. Regeneration is not needed every time the website starts.
+
+### 17.5 Website connection and access evidence
+
+![Python-to-Oracle connection](screenshots/100_python_oracle_connection.png)
+
+**Python-to-Oracle connection:** The Python application connects to the Oracle database and checks the connection needed for the website.
+
+![Website sign-in](screenshots/101_website_login.png)
+
+**Website sign-in:** Users access the application through the sign-in page using their Oracle login.
+
+![Dashboard overview](screenshots/102_website_dashboard_overview.png)
+
+**Dashboard overview:** The dashboard presents the project’s trip metrics and provides a starting point for exploring Oracle-backed analytics.
+
+![Failed sign-in](screenshots/109_website_failed_login.png)
+
+**Failed sign-in:** The website displays the result of an unsuccessful login attempt. Access to protected pages requires a successful sign-in.
+
+
+## 18. Questions and Findings
+
+The **Questions & findings** page organizes the visualizations around the five questions in the approved proposal. The selected start and end dates apply to the historical trip reports and include both days. The findings are calculated from the returned database report values for that period. The forecast section uses the period of the selected saved run.
+
+### Question 1: Which locations have the highest taxi passenger demand?
+
+- **Visuals:** Top pickup zones in a horizontal bar chart and an interactive taxi-zone map.
+- **Measure:** Number of accepted trip pickups by pickup zone. It is a measure of trip demand and does not count individual passengers.
+- **How to read it:** The longest bar shows the zone with the most pickups. Darker map areas show where more pickups occurred. The findings identify leading zones and summarize the share of pickups represented by the busiest zones.
+
+### Question 2: During which hours and days are taxis used most?
+
+- **Visuals:** Five busiest pickup hours and average pickups by weekday.
+- **Measures:** Pickup counts by hour and average pickups per observed weekday.
+- **How to read it:** The hourly chart identifies busy times. The weekday averages allow days occurring different numbers of times in the chosen period to be compared more fairly. A single selected day cannot establish which weekday is busiest across a full week.
+
+### Question 3: What are the average taxi fares and trip distances?
+
+- **Visuals:** Fare and distance summaries and comparisons across distance bands.
+- **Measures:** Average recorded base fare and average trip distance for eligible trips in the selected period.
+- **How to read it:** The findings summarize the values returned by Oracle. Some accepted trips contain unusual source values, so averages can be affected by outliers; the review flags identify values for further examination.
+
+### Question 4: Which locations generate the highest recorded fare amounts?
+
+- **Visual:** A comparison of pickup zones by total recorded base fare.
+- **Measure:** Sum of `FARE_AMOUNT` for accepted trips grouped by pickup zone, using the selected period.
+- **How to read it:** The leading zone has the highest recorded base-fare sum for the period. This measure excludes separately recorded tips and surcharges and is not a calculation of operator profit.
+
+### Question 5: Based on previous trips, where and when is demand likely to be high?
+
+- **Visuals:** Saved daily and zone/day forecast results and their associated findings.
+- **Measure:** Predicted trip pickups by zone and day for the selected run.
+- **How to read it:** The displayed results indicate the zones and days with the highest predictions in that run. The saved February 2025 forecast is a historical follow-on demonstration; it is not a live forecast of current demand. The two historical methods were compared using MAE and RMSE as described in Section 16.
+
+### Evidence captured for the questions
+
+The following screenshots show the selected period and the charts, map, and findings for each project question.
+
+![January 2025 selected period](screenshots/124a_questions_selected_period_january_2025.png)
+
+**January 2025 selected period:** The historical date filter sets the period used for the project-question reports. The selected forecast run retains its own forecast period.
+
+![Question 1: highest pickup demand](screenshots/125_question1_top_pickup_zones_findings.png)
+
+**Question 1: highest pickup demand:** The bar chart compares accepted pickups by zone. The findings identify leading pickup zones and summarize demand in the selected period.
+
+![Question 1: pickup-demand map](screenshots/125a_question1_pickup_demand_map.png)
+
+**Question 1: pickup-demand map:** The map places taxi zones geographically; darker shading represents more accepted pickups in that zone for the selected period.
+
+![Question 2: busiest pickup hours](screenshots/126_question2_peak_hours_findings.png)
+
+**Question 2: busiest pickup hours:** The hourly chart and findings show which reported pickup hours had the most trips in the chosen period.
+
+![Question 2: weekday demand](screenshots/126a_question2_weekday_demand.png)
+
+**Question 2: weekday demand:** Average pickups per observed day allow the weekdays in the selected period to be compared.
+
+![Question 3: average fares and distances](screenshots/127_question3_fare_distance_findings.png)
+
+**Question 3: average fares and distances:** The visual and findings present the recorded average base fare and trip distance for the chosen historical period.
+
+![Question 4: recorded fares by location](screenshots/128_question4_recorded_fares_findings.png)
+
+**Question 4: recorded fares by location:** The chart compares pickup locations by their sum of recorded base fare. This is not the operator’s profit.
+
+![Question 5: forecast findings](screenshots/129_question5_forecast_findings.png)
+
+**Question 5: forecast findings:** The forecast page summarizes expected pickups from the selected saved prediction run.
+
+![Question 5: zone and day forecasts](screenshots/129a_question5_zone_day_forecasts.png)
+
+**Question 5: zone and day forecasts:** The zone/day forecast view shows where and when the selected saved run predicts demand. The demonstration forecast refers to a historical period.
+
+
+## 19. Operator Trip Entry, Editing, and Recycle Bin
+
+### 19.1 Adding and validating a trip
+
+An Operator can enter a trip through the website. The submission creates a form-sourced staging record and applies the existing database cleaning rules. Accepted records become taxi trips; rejected records provide the reasons for rejection. The workflow preserves the distinction between form submissions and file-import records.
+
+The cleaning and submission logic was adapted to support the transaction used by the form. The file-import procedures were checked after this change, and the cleaning procedure, trip-entry package, and update-audit trigger compiled successfully. The `147_test_operator_submission.sql` test reported that:
+
+1. A valid form record was accepted.
+2. A negative-fare correction was rejected, included its reason, and left the original trip unchanged.
+3. A valid correction kept the original trip ID and produced an audit record.
+4. The test data was rolled back; sequence values could still advance.
+
+The website initially reported a Python-to-Oracle CLOB binding error during form submission. After the application binding was corrected, the trip was successfully submitted through the website.
+
+### Evidence: trip entry, validation, and recycle-bin setup
+
+![Recycle-bin delete and restore tests](screenshots/110_recycle_bin_delete_restore_tests.png)
+
+**Recycle-bin delete and restore tests:** The database tests exercise the deletion and restoration workflow for taxi trips.
+
+![Recycle-bin cleanup schedule](screenshots/111_recycle_cleanup_job_schedule.png)
+
+**Recycle-bin cleanup schedule:** Oracle shows the configured scheduled cleanup job for expired recycle-bin entries. The schedule is evidence of configuration, not proof that 30 days have elapsed.
+
+![Operator trip list and recycle bin](screenshots/112_operator_trip_and_recycle_list.png)
+
+**Operator trip list and recycle bin:** The Operator page displays active trips and recently deleted records for the trip-management workflow.
+
+![Accepted trip submission](screenshots/113_trip_form_accepted.png)
+
+**Accepted trip submission:** The website shows that a trip submitted through the form was accepted and saved.
+
+![Rejected trip submission](screenshots/114_trip_form_rejection.png)
+
+**Rejected trip submission:** The form displays a rejection when the submitted trip does not satisfy the database cleaning rules.
+
+![Database check of the rejected submission](screenshots/114a_rejected_trip_database_check.png)
+
+**Database check of the rejected submission:** The SQL result provides database evidence for the rejected form submission and its processing outcome.
+
+![Successful trip edit](screenshots/115_trip_edit_success.png)
+
+**Successful trip edit:** The website confirms that the Operator successfully updated a trip.
+
+![Database audit of a trip update](screenshots/115a_trip_update_database_audit.png)
+
+**Database audit of a trip update:** The database check shows the trip-update audit evidence for the correction.
+
+
+### 19.2 Edit, delete, and restore
+
+An Operator can search for a trip by its ID and edit its values. A successful edit retains the trip ID and records the update in `AUDIT_LOG`; rejected corrections do not change the accepted trip. Deleting a trip moves it to the recently deleted workflow. Eligible deleted trips can be restored within 30 days. The scheduled cleanup is configured to process expired recycle-bin entries; an actual 30-day wait and scheduled execution were not part of the immediate website demonstration.
+
+For the website demonstration, trip **3366002** was entered with a pickup on **15 January 2025 at 18:30** in Midtown Center, a drop-off in Upper East Side South, a distance of 5 miles, and a base fare of $20. SQL Developer showed the trip, its accepted staging status, and `FORM` as its source. I then tested editing, rejection of an invalid correction, deletion, and restoration. The test trip was subsequently removed from active trips; a later database check returned zero active rows for it.
+
+### 19.3 Checking that visualizations reflect trip changes
+
+The following comparison used the same pickup-date filter, **15 January 2025**, before and after the new accepted trip. The counts and fare sum were independently checked in Oracle SQL Developer.
+
+| Measure | Before insertion | After insertion | Change |
+|---|---:|---:|---:|
+| Trips on the selected day | 118,075 | 118,076 | +1 |
+| Midtown Center pickups | 7,410 | 7,411 | +1 |
+| Midtown Center recorded base fare | $112,450.84 | $112,470.84 | +$20.00 |
+| Pickups during the 18:00 hour | 9,055 | 9,056 | +1 |
+
+The website charts and findings were checked against the database results. The trip's fare was later edited to $25, and the corresponding checks, deletion, and restoration worked correctly in the website test. The $20 fare in the table above is the original inserted value.
+
+### Evidence: trip changes and report comparisons
+
+![Question 1 before the trip test](screenshots/119_questions_before_trip_test.png)
+
+**Question 1 before the trip test:** The selected 15 January 2025 report establishes the pickup-zone results before adding the test trip; Midtown Center has 7,410 pickups.
+
+![Question 2 before the trip test](screenshots/119a_peak_hours_before_trip_test.png)
+
+**Question 2 before the trip test:** The selected-day report establishes the baseline for pickup hours; 18:00 has 9,055 pickups.
+
+![Database baseline before insertion](screenshots/119b_database_baseline_before_trip_test.png)
+
+**Database baseline before insertion:** SQL Developer shows the selected-day trip count, Midtown Center pickups and base fare, and 18:00 pickups before the test trip was added.
+
+![Inserted trip in Oracle](screenshots/120_database_trip_added.png)
+
+**Inserted trip in Oracle:** The database query identifies the new trip, its pickup and drop-off zones, recorded distance and fare, accepted status, and form source.
+
+![Database totals after insertion](screenshots/120a_database_counts_after_trip_added.png)
+
+**Database totals after insertion:** The same comparison query shows one more trip and pickup, one more pickup at 18:00, and a $20 increase in Midtown Center base fare.
+
+![Question 2 after insertion](screenshots/120c_question2_after_trip_added.png)
+
+**Question 2 after insertion:** The website’s time-based question is checked again after the test trip is added to the selected period.
+
+![Trip moved to recently deleted](screenshots/121_trip_recently_deleted.png)
+
+**Trip moved to recently deleted:** After deletion through the website, the test trip appears in the recently deleted workflow.
+
+![Database check after trip deletion](screenshots/122_database_after_trip_delete.png)
+
+**Database check after trip deletion:** The SQL check verifies the database state after the test trip is removed from active trips.
+
+![Trip restored through the website](screenshots/123_trip_restored.png)
+
+**Trip restored through the website:** The restore action returns the eligible test trip from recently deleted to active trips.
+
+![Database check after restoration](screenshots/123a_database_trip_restored.png)
+
+**Database check after restoration:** The database query confirms the trip state after the restore action.
+
+![Test trip removed after demonstration](screenshots/124_test_trip_removed_from_active_records.png)
+
+**Test trip removed after demonstration:** The final cleanup check shows that the demonstration trip was removed from active records.
+
+
+### 19.4 Main scripts for the website trip workflow
+
+| Script | Purpose |
+|---|---|
+| `sql/132_create_website_support.sql` | Database entry points for website support. |
+| `sql/135_create_trip_recycle_package.sql` – `sql/140_create_operator_trip_list.sql` | Trip recycle, restore, cleanup, scheduling, and Operator trip-list support. |
+| `sql/141_add_form_source.sql` | Distinguish form-sourced records from file imports. |
+| `sql/142_create_transactional_cleaner.sql` | Adapt cleaning for the form submission transaction. |
+| `sql/143_update_file_importer.sql` and `sql/144_update_file_controller.sql` | Keep the file-import workflow compatible with the source-kind changes. |
+| `sql/145_create_trip_update_audit.sql` | Audit trip updates. |
+| `sql/146_create_operator_submission.sql` and `sql/147_test_operator_submission.sql` | Submit trips and test acceptance, rejection, updates, and rollback. |
+| `sql/148_create_analyst_insights.sql` and `sql/149_test_analyst_insights.sql` | Provide and test trend and distance-band insights. |
+| `sql/150_create_admin_registration.sql` | Register and link an application account to an existing Oracle login. |
+| `sql/151_grant_application_login_template.sql` | Template for granting website entry-point privileges to a dedicated login. |
+
+Review script prerequisites and connection requirements before executing setup scripts. Substitute the actual existing Oracle username in the grant template; its example name is a placeholder.
+
+## 20. Administrator and Role-Access Testing
+
+### 20.1 Registering a dedicated test user
+
+A separate Oracle login was created in `XEPDB1`, granted `CREATE SESSION`, and given the required `EXECUTE` privileges on the website entry points by the schema owner. The website Administrator registered and linked it to an active application account with the **Analyst** role. The Administration page displayed the registered account and its role.
+
+The `EXECUTE` grants allow the login to reach protected entry points; the PL/SQL role checks determine whether a particular action is allowed. The separate login does not need direct access to the underlying trip table for protected reports.
+
+### 20.2 Separate-login access checks
+
+The website and database tests for the dedicated Analyst account produced the following results:
+
+| Test | Result |
+|---|---|
+| Analyst report | Allowed |
+| Operator trip list without the Operator role | Denied |
+| Administrator user list without the Administrator role | Denied |
+| Direct access to `TAXI_TRIPS` | Denied |
+
+The Administrator subsequently assigned the Operator role to the test account, and confirmed that the Operator page became accessible. This demonstrates the change in access after assigning a role. The test account retained its Operator role after this assignment test.
+
+Earlier database tests also covered account-status and role-assignment auditing, including unauthorized cases, as documented in Sections 13, 14, and 16. The later website test provides a separate end-to-end example using a dedicated login.
+
+### 20.3 Administrator and access-test evidence
+
+The following screenshots document registration, separate-user permissions, role assignment, and the inactive-account test. They describe the test outcomes at the time they were captured; an account’s current status and roles should be checked in the database.
+
+![Administrator registers a test Analyst](screenshots/130_admin_register_test_analyst.png)
+
+**Administrator registers a test Analyst:** The Administration page confirms the application account was created and linked, with the Analyst role shown.
+
+![Database verification of registration](screenshots/130a_admin_registration_database_check.png)
+
+**Database verification of registration:** The database check supports the application account and Oracle-login mapping used in the registration test.
+
+![Analyst access allowed](screenshots/131_test_analyst_allowed_page.png)
+
+**Analyst access allowed:** The separate Analyst account is able to open an Analyst page.
+
+![Operator access denied to Analyst](screenshots/132_analyst_operator_access_denied.png)
+
+**Operator access denied to Analyst:** The test shows the Analyst-only account is denied access to an Operator function before that role is assigned.
+
+![Administrator access denied to Analyst](screenshots/133_analyst_admin_access_denied.png)
+
+**Administrator access denied to Analyst:** The Analyst-only account is denied access to an Administrator function.
+
+![Database role-access checks](screenshots/134_database_analyst_access_checks.png)
+
+**Database role-access checks:** The database test reports the Analyst report allowed and the Operator trip list, Administrator user list, and direct trip-table access denied.
+
+![Administrator assigns Operator role](screenshots/135_admin_assign_operator_role.png)
+
+**Administrator assigns Operator role:** The Administrator assigns the Operator role to the dedicated test account.
+
+![Database roles after assignment](screenshots/135a_database_roles_after_assignment.png)
+
+**Database roles after assignment:** The database result verifies the test account’s roles following the assignment.
+
+![Operator access after role assignment](screenshots/135b_test_user_operator_access_allowed.png)
+
+**Operator access after role assignment:** The test user can access the Operator page after the Operator role is assigned.
+
+![Test account deactivation](screenshots/136_admin_deactivate_test_account.png)
+
+**Test account deactivation:** The Administrator changes the test application account’s status as part of the account-status test.
+
+![Inactive user sign-in denied](screenshots/136a_inactive_test_user_signin_denied.png)
+
+**Inactive user sign-in denied:** The sign-in test demonstrates that an inactive application account cannot use the website.
+
+
+## 21. Verification Summary and Important Limits
+
+| Area | Evidence or result |
+|---|---|
+| Dataset preparation | Python checks confirmed 3,475,226 source rows and 20 columns; location identifiers were compared with the lookup. |
+| Full source import | The original import verification reported 3,475,226 staged, 3,253,310 accepted, 221,916 rejected, and zero pending across 37 completed batches. These are the original import snapshot, not a live count after subsequent form tests. |
+| January reports | The original January pickup-date snapshot contained 3,253,288 accepted trips. Reports can change when active trip records are added, corrected, deleted, or restored. |
+| Analyst insights | The read-only test reported 31 daily trend rows totaling 3,253,288 trips, and distance bands covering all 3,253,288 eligible trips. |
+| Trip submission | The rollback test passed valid insertion, rejected correction, accepted correction, audit, and cleanup checks. |
+| Website trip workflow | Tested insertion, database verification, update, rejection, delete, restore, and corresponding changes to the historical reports. |
+| Access control | A dedicated Analyst login was allowed a protected Analyst report and denied Operator, Administrator, and direct-table operations until its assigned roles changed. |
+| Forecasts and alerts | Saved historical comparisons, February forecasts, and forecast alerts were produced and tested. These forecasts are not automatically refreshed when a trip changes. |
+| Review flags | Long distances and unusual charges are flagged for review; they are not automatically removed from accepted reports. |
+
+Initial import totals, saved forecasts, and historical screenshot values are snapshots from particular tests. Live totals and generated IDs can differ as records and runs change. Date filters and each report's definition should be checked before comparing a website value with a SQL query.
+
+### 21.1 Data-quality, forecast, and alert evidence
+
+![Operator data-quality information](screenshots/138_operator_data_quality.png)
+
+**Operator data-quality information:** The Operator page presents data-quality information from the database.
+
+![Database data-quality check](screenshots/138a_database_data_quality_check.png)
+
+**Database data-quality check:** The SQL Developer result provides database evidence for the data-quality information.
+
+![Forecast runs and accuracy](screenshots/139_forecast_runs_and_accuracy.png)
+
+**Forecast runs and accuracy:** The website presents saved prediction runs and their available comparison or accuracy information.
+
+![Database verification of forecast runs](screenshots/139a_database_forecast_runs_check.png)
+
+**Database verification of forecast runs:** The SQL result checks the saved forecast-run information displayed by the website.
+
+![Operator forecast alerts](screenshots/140_operator_forecast_alerts.png)
+
+**Operator forecast alerts:** The Operator page displays alerts generated from the saved forecasts.
+
+![Database check of forecast alerts](screenshots/140a_database_forecast_alerts.png)
+
+**Database check of forecast alerts:** The SQL result provides database evidence for the forecast-alert information.
+
+
+## 22. Tools and Repository Organization
 
 I am using the following tools to develop and manage the project:
 
@@ -1060,7 +1446,8 @@ I am using the following tools to develop and manage the project:
 - **Python and Jupyter Notebook** – Dataset exploration, preparation, and conversion.
 - **VS Code** – Managing project files and source code.
 - **Git and GitHub** – To push and submit my work.
-- **Flask + Plotly (planned)** – Flask website backend and interactive Plotly charts, connected to Oracle PL/SQL operations.
+- **Flask + Plotly** – Local website backend and interactive charts, connected to Oracle PL/SQL operations.
+- **python-oracledb** – Connects the Python website to Oracle Database.
 
 The project is organized as follows:
 
@@ -1070,5 +1457,11 @@ The project is organized as follows:
 - `screenshots/` – Evidence of completed implementation, execution results, and verification activities.
 - `reports/` – Final project report and related outputs when completed.
 - `data/` – Data-related project documentation; large raw dataset files remain stored locally.
+- `website/` – Flask application, database connection, page modules, templates, static assets, and local taxi-zone boundary data.
 
-I will continue documenting verified milestones on my personal project branch as I integrate the website, forecast reports, alert actions, and AI features.
+The sections above document the website integration and tests. The AI chatbot will be documented after it has been implemented and tested.
+
+## 23. Remaining Work
+
+- Design, implement, and test the **read-only AI chatbot** using the project's data and authorized database views or procedures. It has not yet been implemented.
+- Complete the final project report, presentation, and final submission checks.

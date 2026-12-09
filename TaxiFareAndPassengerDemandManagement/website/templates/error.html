@@ -1,0 +1,2 @@
+{% extends 'layout.html' %}{% block title %}Request unavailable · Taxi Demand{% endblock %}
+{% block content %}<section class="panel error-page"><h1>Request unavailable</h1><p>{{ message or 'The database could not complete the request.' }}</p><a href="{{ url_for('login') if not profile else (url_for('dashboard') if profile.analyst else (url_for('operations') if profile.operator else url_for('administration'))) }}">Return to your workspace</a></section>{% endblock %}

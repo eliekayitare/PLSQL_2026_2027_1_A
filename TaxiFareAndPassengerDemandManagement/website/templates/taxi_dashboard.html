@@ -1,0 +1,130 @@
+{% extends "taxi_base.html" %}
+
+{% block title %}Dashboard | Taxi Demand{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-heading">
+    <div>
+        <p class="section-label">ANALYTICS DASHBOARD</p>
+        <h1>Understand taxi demand</h1>
+        <p class="page-description">
+            Explore taxi pickups, fares, distances, and demand patterns.
+        </p>
+    </div>
+
+    {% if metrics %}
+        <span class="connection-badge">Oracle connected</span>
+    {% endif %}
+</div>
+
+{% if connection_error %}
+
+    <div class="alert alert-warning">
+        {{ connection_error }}
+    </div>
+
+{% else %}
+
+    <!-- Overall metrics returned by Oracle -->
+    <section class="dashboard-section">
+        <h2>Accepted trip overview</h2>
+        <p class="section-description">
+            These values cover all accepted trips in the database.
+        </p>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <p class="metric-label">Accepted trips</p>
+                    <h3>{{ "{:,}".format(metrics.total_trips) }}</h3>
+                    <span>All accepted records</span>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <p class="metric-label">Total recorded amount</p>
+                    <h3>
+                        ${{ "{:,.2f}".format(metrics.total_revenue) }}
+                    </h3>
+                    <span>Uses total amount</span>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <p class="metric-label">Average fare</p>
+                    <h3>${{ "{:,.2f}".format(metrics.average_fare) }}</h3>
+                    <span>Uses base fare</span>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="metric-card">
+                    <p class="metric-label">Average distance</p>
+                    <h3>
+                        {{ "{:,.2f}".format(metrics.average_distance) }} mi
+                    </h3>
+                    <span>Includes trips flagged for review</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- We will connect these areas to Plotly in the next steps -->
+    <section class="dashboard-section">
+        <h2>Pickup demand</h2>
+        <p class="section-description">
+            Pickup reports for 1–31 January 2025.
+        </p>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-7">
+                <div class="chart-card">
+                    <h3>Pickup zones map</h3>
+<p>Top 10 pickup zones in January 2025.</p>
+
+<div id="pickup-map" class="chart-area"></div>
+
+<p id="map-status" class="map-status"></p>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="chart-card">
+                    <h3>Busiest pickup zones</h3>
+                    <p>Locations with the most pickups.</p>
+                    <div id="pickup-zones-chart" class="chart-area"></div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="chart-card">
+                    <h3>Peak pickup hours</h3>
+                    <p>The busiest hours of the day.</p>
+                    <div id="pickup-hours-chart" class="chart-area"></div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="chart-card">
+                    <h3>Demand by weekday</h3>
+                    <p>Average daily pickups for each weekday.</p>
+                    <div id="weekday-chart" class="chart-area"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<script>
+    window.pickupReports = {{ reports | tojson }};
+</script>
+
+<script src="{{ url_for('static', filename='taxi_map.js') }}"></script>
+
+{% endif %}
+
+{% endblock %}
