@@ -1,52 +1,171 @@
 import streamlit as st
+import pandas as pd
 import oracledb
+from role_views import show_citizen_view, show_tech_view
+from admin_views import show_officer_view, show_admin_view
+from ai_helper import show_ai_assistant
 
-st.set_page_config(page_title="Water Infrastructure Watch", layout="wide")
+st.set_page_config(page_title="Rwanda Water Infrastructure Watch", layout="wide")
 
-st.caption("http://localhost:8501  |  Smart Water Infrastructure Watch  |  Connected to Oracle PL/SQL (pkg_water_ops)")
-st.title("Submit a Water Facility Fault Report")
+st.markdown("""
+<style>
+    button[kind="primary"] {
+        background-color: #1f77b4 !important;
+        border-color: #1f77b4 !important;
+        color: #ffffff !important;
+    }
+    button[kind="primary"]:hover {
+        background-color: #155a8a !important;
+        border-color: #155a8a !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] p,
+    button[data-baseweb="tab"]:hover p {
+        color: #1f77b4 !important;
+    }
+    div[data-baseweb="tab-highlight"] {
+        background-color: #1f77b4 !important;
+    }
+</style>
+""", unsafe_allow_html=True)
 
-col_form, col_msg = st.columns([1.3, 1])
+DB_USER = "system"
+DB_PASS = "a"
+DB_DSN  = "localhost:1521/xe"
 
-with col_form:
-    user_choice = st.selectbox(
-        "Logged in as (User)",
-        [
-            "2 - citizen_jean (COMMUNITY MEMBER - ACTIVE)",
-            "4 - officer_eric (MAINTENANCE OFFICER - INACTIVE)",
-            "3 - officer_grace (MAINTENANCE OFFICER - ACTIVE)"
-        ]
-    )
-    user_id = int(user_choice.split(" - ")[0])
+def get_conn():
+    return oracledb.connect(user=DB_USER, password=DB_PASS, dsn=DB_DSN)
 
-    facility_id = st.number_input("Water Facility ID", min_value=1, max_value=3000, value=1, step=1)
-    fault_choice = st.selectbox(
-        "Fault Type",
-        [
-            "1 - Broken Pump Handle",
-            "2 - Burst Main Pipe",
-            "3 - Leaking Storage Tank",
-            "4 - Dry Borehole / Low Yield"
-        ]
-    )
-    fault_type_id = int(fault_choice.split(" - ")[0])
+# Initialize session & URL page routing (?page=login vs ?page=dashboard)
+if "logged_in_user" not in st.session_state:
+    st.session_state.logged_in_user = None
 
-    severity = st.number_input("Severity (1 to 5)", min_value=1, max_value=10, value=9, step=1)
-    description = st.text_input("Fault Description", value="Main pump handle broken")
+if st.session_state.logged_in_user is None:
+    st.query_params["page"] = "login"
+else:
+    st.query_params["page"] = "dashboard"
 
-    submit_btn = st.button("Submit Fault Report", type="primary")
+# ==========================================================
+# PAGE 1: STANDALONE LOGIN & REGISTRATION PAGE (?page=login)
+# ==========================================================
+if st.query_params.get("page") == "login":
+    st.markdown("<br>", unsafe_allow_html=True)
+    _, col_card, _ = st.columns([1, 1.3, 1])
 
-with col_msg:
+    with col_card:
+        st.title("💧 Water Infrastructure Portal")
+        st.caption("Sign in with your account to access your role dashboard.")
+
+        tab_login, tab_reg = st.tabs(["🔐 Sign In", "📝 New Citizen Registration"])
+
+        with tab_login:
+            try:
+                conn = get_conn()
+                df_u = pd.read_sql("SELECT u.username, u.full_name, u.status, r.role_name FROM app_users u JOIN user_roles r ON u.role_id = r.role_id ORDER BY u.user_id", conn)
+                conn.close()
+                user_choices = {
+                    f"{r['USERNAME']} — {r['FULL_NAME']} ({r['ROLE_NAME']} | {r['STATUS']})": r['USERNAME']
+                    for _, r in df_u.iterrows()
+                }
+            except Exception:
+                user_choices = {
+                    "admin_alliance (System Administrator)": "admin_alliance",
+                    "citizen_jean (Community Member)": "citizen_jean",
+                    "officer_grace (Maintenance Officer)": "officer_grace",
+                    "officer_eric (Inactive Officer)": "officer_eric",
+                    "tech_paul (Technician)": "tech_paul"
+                }
+
+            selected_option = st.selectbox(
+                "Choose User Account:",
+                list(user_choices.keys()),
+                index=None,
+                placeholder="Choose a user..."
+            )
+
+            if st.button("Login to Dashboard →", type="primary", use_container_width=True):
+                if not selected_option:
+                    st.warning("Please choose a user account first.")
+                else:
+                    chosen_username = user_choices[selected_option]
+                    try:
+                        conn = get_conn()
+                        cur = conn.cursor()
+                        out_id = cur.var(int)
+                        out_name = cur.var(str)
+                        out_role = cur.var(str)
+                        cur.callproc("app_login_user", [chosen_username, out_id, out_name, out_role])
+                        conn.close()
+
+                        st.session_state.logged_in_user = {
+                            "USER_ID": out_id.getvalue(),
+                            "USERNAME": chosen_username,
+                            "FULL_NAME": out_name.getvalue(),
+                            "ROLE_NAME": out_role.getvalue(),
+                            "STATUS": "ACTIVE"
+                        }
+                        st.query_params["page"] = "dashboard"
+                        st.rerun()
+                    except oracledb.DatabaseError as e:
+                        st.error(e.args[0].message.splitlines()[0])
+
+        with tab_reg:
+            new_full = st.text_input("Full Name", placeholder="e.g., Claudine Mukamana")
+            new_user = st.text_input("Choose Username", placeholder="e.g., citizen_claudine")
+
+            if st.button("Create Account & Go to Dashboard →", type="primary", use_container_width=True):
+                if not new_full.strip() or not new_user.strip():
+                    st.warning("Please enter both your full name and username.")
+                else:
+                    try:
+                        conn = get_conn()
+                        cur = conn.cursor()
+                        out_id = cur.var(int)
+                        cur.callproc("pkg_admin_ops.register_citizen", [new_user, new_full, out_id])
+                        conn.close()
+
+                        st.session_state.logged_in_user = {
+                            "USER_ID": out_id.getvalue(),
+                            "USERNAME": new_user.strip().lower(),
+                            "FULL_NAME": new_full.strip(),
+                            "ROLE_NAME": "Community Member",
+                            "STATUS": "ACTIVE"
+                        }
+                        st.query_params["page"] = "dashboard"
+                        st.rerun()
+                    except oracledb.DatabaseError as e:
+                        st.error(e.args[0].message.splitlines()[0])
+    st.stop()
+
+# ==========================================================
+# PAGE 2: ROLE DASHBOARD PAGE (?page=dashboard)
+# ==========================================================
+user_row = st.session_state.logged_in_user
+role = user_row["ROLE_NAME"]
+
+top_title, top_user, top_btn = st.columns([2.5, 1.8, 0.7])
+with top_title:
+    st.title("💧 Water Infrastructure Dashboard")
+with top_user:
+    st.success(f"**{user_row['FULL_NAME']}** (`{role}`)")
+with top_btn:
     st.write("")
-    st.write("")
-    if submit_btn:
-        try:
-            conn = oracledb.connect(user="system", password="a", dsn="localhost:1521/xe")
-            cur = conn.cursor()
-            cur.callproc("pkg_water_ops.submit_fault", [user_id, facility_id, fault_type_id, severity, description])
-            conn.close()
-            st.success(f"Success: Fault report submitted by User {user_id} via pkg_water_ops.submit_fault!")
-        except oracledb.DatabaseError as e:
-            error_obj, = e.args
-            clean_msg = error_obj.message.splitlines()[0]
-            st.error(clean_msg)
+    if st.button("🚪 Logout", use_container_width=True):
+        st.session_state.logged_in_user = None
+        st.query_params["page"] = "login"
+        st.rerun()
+
+st.divider()
+
+if role == "Community Member":
+    show_citizen_view(get_conn, user_row)
+elif role == "Technician":
+    show_tech_view(get_conn, user_row)
+elif role == "Maintenance Officer":
+    show_officer_view(get_conn, user_row)
+elif role == "System Administrator":
+    conn = get_conn()
+    df_users = pd.read_sql("SELECT u.user_id, u.username, u.full_name, u.status, r.role_name FROM app_users u JOIN user_roles r ON u.role_id = r.role_id ORDER BY u.user_id", conn)
+    conn.close()
+    show_admin_view(get_conn, user_row, df_users)
+
+show_ai_assistant()
