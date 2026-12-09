@@ -18,7 +18,7 @@ def show_citizen_view(get_conn, user_row):
                 cur = conn.cursor()
                 cur.callproc("pkg_water_ops.submit_fault", [uid, fac_id, int(ftype.split(" - ")[0]), sev, desc])
                 conn.close()
-                st.success("✅ Submitted! Status is now `PENDING_VERIFICATION`.")
+                st.session_state["toast_msg"] = "Fault report recorded successfully! Status: PENDING_VERIFICATION."
                 st.rerun()
             except oracledb.DatabaseError as e:
                 st.error(e.args[0].message.splitlines()[0])
@@ -44,7 +44,7 @@ def show_tech_view(get_conn, user_row):
                     cur = conn.cursor()
                     cur.callproc("pkg_admin_ops.verify_fault", [uid, rid, dec])
                     conn.close()
-                    st.success(f"✅ Report #{rid} set to `{dec}`!")
+                    st.session_state["toast_msg"] = f"Verification submitted! Report #{rid} marked {dec}."
                     st.rerun()
                 except oracledb.DatabaseError as e:
                     st.error(e.args[0].message.splitlines()[0])
@@ -65,7 +65,7 @@ def show_tech_view(get_conn, user_row):
                     cur = conn.cursor()
                     cur.callproc("pkg_water_ops.complete_repair", [uid, tid, cost, notes])
                     conn.close()
-                    st.success(f"✅ Task #{tid} closed & facility restored!")
+                    st.session_state["toast_msg"] = f"Repair recorded! Task #{tid} completed & facility restored."
                     st.rerun()
                 except oracledb.DatabaseError as e:
                     st.error(e.args[0].message.splitlines()[0])

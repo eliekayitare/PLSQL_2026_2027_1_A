@@ -35,7 +35,23 @@ DB_DSN  = "localhost:1521/xe"
 def get_conn():
     return oracledb.connect(user=DB_USER, password=DB_PASS, dsn=DB_DSN)
 
-# Initialize session & URL page routing (?page=login vs ?page=dashboard)
+# Show any queued pop-up notification across reruns
+if "toast_msg" in st.session_state:
+    st.toast(st.session_state.pop("toast_msg"), icon="✅")
+
+# Logout confirmation pop-up dialog
+@st.dialog("🚪 Confirm Logout")
+def confirm_logout():
+    st.warning("Are you sure you want to log out of your dashboard?")
+    c_yes, c_no = st.columns(2)
+    if c_yes.button("✅ Yes, Logout", type="primary", use_container_width=True):
+        st.session_state.logged_in_user = None
+        st.session_state["toast_msg"] = "Logged out successfully!"
+        st.query_params["page"] = "login"
+        st.rerun()
+    if c_no.button("❌ Stay Logged In", use_container_width=True):
+        st.rerun()
+
 if "logged_in_user" not in st.session_state:
     st.session_state.logged_in_user = None
 
@@ -103,6 +119,7 @@ if st.query_params.get("page") == "login":
                             "ROLE_NAME": out_role.getvalue(),
                             "STATUS": "ACTIVE"
                         }
+                        st.session_state["toast_msg"] = f"Login successful! Welcome, {out_name.getvalue()}."
                         st.query_params["page"] = "dashboard"
                         st.rerun()
                     except oracledb.DatabaseError as e:
@@ -130,6 +147,7 @@ if st.query_params.get("page") == "login":
                             "ROLE_NAME": "Community Member",
                             "STATUS": "ACTIVE"
                         }
+                        st.session_state["toast_msg"] = f"User '{new_user.strip()}' recorded & logged in!"
                         st.query_params["page"] = "dashboard"
                         st.rerun()
                     except oracledb.DatabaseError as e:
@@ -150,9 +168,7 @@ with top_user:
 with top_btn:
     st.write("")
     if st.button("🚪 Logout", use_container_width=True):
-        st.session_state.logged_in_user = None
-        st.query_params["page"] = "login"
-        st.rerun()
+        confirm_logout()
 
 st.divider()
 
