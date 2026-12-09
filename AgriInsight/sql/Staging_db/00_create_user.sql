@@ -7,9 +7,9 @@
 --
 -- In SQL Developer: open this file, connect as SYSTEM, press F5
 -- (Run Script). You will be asked for the new user's password.
--- Password for new user AHS_STG: =====================================================================
+--  =====================================================================
 SET VERIFY OFF
-ACCEPT stg_pwd CHAR PROMPT 'Mugisha@123.' HIDE
+ACCEPT stg_pwd CHAR PROMPT 'Password for new user AHS_STG:' HIDE
 
 CREATE USER AHS_STG IDENTIFIED BY "&stg_pwd"
     DEFAULT TABLESPACE USERS
