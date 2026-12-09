@@ -12,7 +12,7 @@ def confirm_popup(message, proc_name, params, success_text, get_conn):
             cur = conn.cursor()
             cur.callproc(proc_name, params)
             conn.close()
-            st.session_state["flash_msg"] = success_text
+            st.session_state["toast_msg"] = success_text
             st.rerun()
         except oracledb.DatabaseError as e:
             st.error(e.args[0].message.splitlines()[0])
@@ -22,20 +22,18 @@ def confirm_popup(message, proc_name, params, success_text, get_conn):
 def show_officer_view(get_conn, user_row):
     uid = int(user_row["USER_ID"])
     st.subheader(f"🛠️ Maintenance Officer Desk — {user_row['FULL_NAME']}")
-    if "flash_msg" in st.session_state:
-        st.success(st.session_state.pop("flash_msg"))
 
     c1, c2 = st.columns([1, 1.4])
     with c1:
         rid = st.number_input("Fault Report ID", min_value=1, value=1)
-        tid = st.number_input("Technician ID (1 = Paul)", min_value=1, value=1)
+        tid = st.number_input("Technician ID (e.g., 21 = Paul)", min_value=1, value=21)
         if st.button("Approve & Assign Technician", type="primary"):
             try:
                 conn = get_conn()
                 cur = conn.cursor()
                 cur.callproc("pkg_water_ops.assign_technician", [uid, rid, tid])
                 conn.close()
-                st.success(f"✅ Dispatched Tech #{tid} to Report #{rid}!")
+                st.session_state["toast_msg"] = f"Technician #{tid} assigned to Report #{rid}!"
                 st.rerun()
             except oracledb.DatabaseError as e:
                 st.error(e.args[0].message.splitlines()[0])
@@ -48,7 +46,7 @@ def show_officer_view(get_conn, user_row):
                 f"Are you sure you want to change priority of Report #{prid} to {pscore}?",
                 "pkg_admin_ops.update_priority",
                 [uid, prid, pscore],
-                f"✅ Report #{prid} priority updated to {pscore}!",
+                f"Report #{prid} priority updated to {pscore}!",
                 get_conn
             )
     with c2:
@@ -60,8 +58,6 @@ def show_officer_view(get_conn, user_row):
 def show_admin_view(get_conn, user_row, df_users):
     uid = int(user_row["USER_ID"])
     st.subheader("⚙️ System Administrator — Full CRUD & Audit Control")
-    if "flash_msg" in st.session_state:
-        st.success(st.session_state.pop("flash_msg"))
 
     tu, tf, tr, ta = st.tabs(["Users CRUD", "Facilities CRUD", "All System Reports", "System Audit Log"])
 
@@ -79,7 +75,7 @@ def show_admin_view(get_conn, user_row, df_users):
                         cur = conn.cursor()
                         cur.callproc("pkg_admin_ops.admin_create_user", [uid, int(rl.split(" - ")[0]), un, fn])
                         conn.close()
-                        st.success(f"✅ User '{un}' created!")
+                        st.session_state["toast_msg"] = f"User '{un}' recorded successfully!"
                         st.rerun()
                     except oracledb.DatabaseError as e:
                         st.error(e.args[0].message.splitlines()[0])
@@ -100,7 +96,7 @@ def show_admin_view(get_conn, user_row, df_users):
                         f"Are you sure you want to update User #{tuid} ({new_un} / {new_fn})?",
                         "pkg_admin_ops.admin_update_user",
                         [uid, tuid, int(new_rl.split(" - ")[0]), new_un, new_fn, new_st],
-                        f"✅ User #{tuid} updated successfully!",
+                        f"User #{tuid} updated successfully!",
                         get_conn
                     )
 
@@ -111,7 +107,7 @@ def show_admin_view(get_conn, user_row, df_users):
                         f"Are you sure you want to permanently DELETE User #{duid} and all linked records?",
                         "pkg_admin_ops.admin_delete_user",
                         [uid, duid],
-                        f"✅ User #{duid} deleted and logged!",
+                        f"User #{duid} deleted successfully!",
                         get_conn
                     )
         with c2:
@@ -132,7 +128,7 @@ def show_admin_view(get_conn, user_row, df_users):
                         cur = conn.cursor()
                         cur.callproc("pkg_admin_ops.admin_create_facility", [uid, fc, ft, fl, fp])
                         conn.close()
-                        st.success(f"✅ Facility {fc} created!")
+                        st.session_state["toast_msg"] = f"Facility '{fc}' recorded successfully!"
                         st.rerun()
                     except oracledb.DatabaseError as e:
                         st.error(e.args[0].message.splitlines()[0])
@@ -150,7 +146,7 @@ def show_admin_view(get_conn, user_row, df_users):
                         f"Are you sure you want to update Facility #{ufid} ({uf_code})?",
                         "pkg_admin_ops.admin_update_facility",
                         [uid, ufid, uf_code, uf_type, uf_loc, uf_st, uf_pp],
-                        f"✅ Facility #{ufid} updated successfully!",
+                        f"Facility #{ufid} updated successfully!",
                         get_conn
                     )
 
@@ -161,7 +157,7 @@ def show_admin_view(get_conn, user_row, df_users):
                         f"Are you sure you want to permanently DELETE Facility #{dfid}?",
                         "pkg_admin_ops.admin_delete_facility",
                         [uid, dfid],
-                        f"✅ Facility #{dfid} deleted and logged!",
+                        f"Facility #{dfid} deleted successfully!",
                         get_conn
                     )
         with c2:
