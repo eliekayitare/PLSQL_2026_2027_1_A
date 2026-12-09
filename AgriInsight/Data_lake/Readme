@@ -1,0 +1,38 @@
+AgriInsight Rwanda Data dictionary for the AHS 2024 files	
+===
+
+Draft built from the AHS 2024 interview questionnaire (Season B 2024) and the file list supplied for the project.	
+	
+Purpose	
+===
+Describes the 7 survey files selected for the project: 
+what each file holds, what each questionnaire item means, which codes it uses, and which database table it is expected to feed.
+Source	
+===
+Republic of Rwanda, National Institute of Statistics of Rwanda (NISR) with the Ministry of Agriculture and Animal Resources. Agricultural Household Survey (AHS) B 2024, interview questionnaire. 
+Scope	
+===
+In scope: Sections 0, I, II, III and IV, VI, VII, VIII. Out of scope for now: Section V (fruit trees) and Sections IX to XII (livestock, honey and animal inputs).
+Sheets	"Data Files: the 7 files with cases, variables, expected grain, keys and target tables.
+
+Variables: 
+===
+every questionnaire item in scope, with response type, code list and skip rule.
+Code Lists: all coded answers and their labels.
+Crops: the crop codes (101 to 510), ready to load as the CROPS lookup table."
+What is known and what is not	The questionnaire tells us what was asked. It does not tell us the variable names, labels or storage types used inside the data files. Those must come from the files themselves, Variable counts in the files are much larger than the item counts for Sections I and III/IV, which means the files hold more columns than the questionnaire lists.
+
+Conventions	Labels are copied as printed on the questionnaire, including spelling mistakes, so that they match the value labels inside the data files. 
+'''A blank in a variable usually means 'not asked' because of a skip rule, not 'missing'. 
+''''Areas are in square metres, money in RWF.
+	
+Open questions to settle	
+1	Variable names, labels and types: export them from each data file (see the script offered in the chat) or send the files, and the Variables sheet can be completed automatically.
+2	Section 0 has 9 variables for about 20 questionnaire items: confirm which ones are present.
+3	Sections I and III/IV have 142 and 331 variables: confirm what the extra columns are.
+4	Section 3_4: confirm that one row is a plot and a crop, and how Section IV answers repeat across crop rows.
+5	Items 3.7a and 3.7b have no printed codes: confirm they use 1 = Yes, 2 = No.
+6	Seasons: the questionnaire is for Season B 2024. Check whether the files hold one season or several. With one season, the SEASONS table has one row and the yield model cannot learn changes over time.
+7	FARMS: the survey has no farm level (household to plot directly). Decide whether to drop FARMS or create one farm per household.
+8	Multi-select items (2.3, 2.8, 2.9, 4.2, 4.18, 4.19a, 4.32, 6.2 to 6.4, 6.11, 6.12, 8.3, 8.5, 8.6): decide how to store them (child tables are the clean option).
+9	Yield: area planted = plot area x crop proportion (3.4.1a); yield (kg/ha) = total harvest (3.20) / area planted in hectares. Confirm this reading of 3.4.1a with the NISR documentation.

@@ -1,0 +1,97 @@
+# AHS 2024 Staging ETL
+
+Turns the raw NISR **Agricultural Household Survey 2024** Stata files into load-ready CSV
+staging files that follow the 10-entity database design
+(`Database_Design_AHS2024_simplified.docx`). Loading into the database is a later step;
+this pipeline stops at validated staging files.
+
+```
+raw/*.dta  ──►  EXTRACT  ──►  TRANSFORM  ──►  VALIDATE  ──►  staging/*.csv
+               read .dta     clean, join,     keys, types,    10 entity files
+               + labels      unpivot,         ranges, codes,  + codebook, dictionary,
+                             standardise      skip rules      DQ report, manifest
+```
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python run_etl.py --raw raw --out staging          # ~10 seconds
+python tests/test_staging.py --raw raw --out staging   # reconciliation checks
+```
+
+Put the seven `.dta` files in `raw/`; file names may keep upload prefixes. Use `--strict` to
+get exit code 2 when any ERROR is found (useful for scheduled runs).
+
+## Folder layout
+
+| Path | Purpose |
+|---|---|
+| `run_etl.py` | Entry point: runs extract → transform → validate → write |
+| `ahs_etl/extract.py` | Reads `.dta` files (UTF-8, falling back to Windows-1252), keeps value labels, hashes each file |
+| `ahs_etl/schema.py` | Target schema: entities, columns, SQL types, keys, constraints (from the design document) |
+| `ahs_etl/transform.py` | Builds each entity, unpivots repeating groups, standardises packed codes, casts types |
+| `ahs_etl/validate.py` | Structural checks (reject), column checks and questionnaire skip rules (flag) |
+| `ahs_etl/load_prep.py` | Writes the staging folder, manifest and report |
+| `tests/test_staging.py` | Reconciles staging against the raw files |
+| `ref/AHS_2024_Questionnaire.pdf` | Source of code meanings and skip rules |
+
+## Staging outputs
+
+| File | Content |
+|---|---|
+| `01_household.csv` … `10_plot_pesticide.csv` | One file per entity, numbered in **load order** (parents first) |
+| `rejected/*_rejected.csv` | Rows that would break the load, with `reject_reason` |
+| `ref_codebook.csv` | Every code and label from the Stata value labels (for lookup tables) |
+| `ref_data_dictionary.csv` | Column name, position, SQL type, key, constraints, source per entity |
+| `dq_exceptions.csv` | Every validation finding: entity, rule, severity, record key, column, value |
+| `dq_plot_lineage.csv` | Whether each plot came from Section 2, Section 3–4 or both |
+| `etl_manifest.json` | Source and output SHA-256 hashes, row counts, load order, run summary |
+| `etl_report.md`, `etl_log.txt` | Human-readable summary and run log |
+
+**CSV format:** UTF-8, comma-separated, header row, `.` as decimal point, no thousands
+separator, **empty field = NULL**, text quoted only when it contains a comma or quote.
+Column names are the survey variable names, so every column can be traced to the
+questionnaire.
+
+## Transformation rules
+
+| Entity | Built from | Rule |
+|---|---|---|
+| HOUSEHOLD | Sec 0 + Sec 2 | Sec 0 row + `quintile`, `pov_jan`, `epov_jan`, `total_agr_land` (first non-null per household from Sec 2) |
+| HOUSEHOLD_MEMBER, SUSTAINABLE_AGRICULTURE, EXTENSION_PROGRAMME | Sec 1, 8, 6 | Copied; `clust`, `province`, `district`, `weight` dropped (kept in HOUSEHOLD) |
+| AGRICULTURAL_TOOL | Sec 7 | `tool_record_id` = 1, 2, 3 … per household in file order |
+| PLOT | Sec 2 ∪ Sec 3–4 | Union of plot-seasons; area from Sec 2, else Sec 3–4; `plot_weight` from Sec 3–4, else Sec 2 |
+| PLOT_CROP | Sec 3 | Crop groups `_1` … `_7` unpivoted to rows; a group is kept when its crop code is present |
+| PLOT_INPUT_PRACTICE | Sec 4 | Plot-level columns copied |
+| PLOT_INORGANIC_FERTILIZER, PLOT_PESTICIDE | Sec 4 | Groups 1–4 unpivoted; kept when fertilizer/pesticide type is present |
+
+Applied to all entities:
+- Text is trimmed; blank strings and Stata `.` become NULL.
+- Identifiers and codes become whole numbers (no `.0`); amounts and quantities are rounded to the scale in the design.
+- **Packed multi-select answers are standardised to comma-separated codes:**
+  `'0102'` → `01,02`; Section 6 values that lost their leading zero (`'102'`) → `01,02`;
+  `'123'` → `1,2,3`; `'AEI'` → `A,E,I`. In a query, split on commas.
+- Source typo `ss3_q21_1_2` is read as crop 2 of `s3_q21`.
+
+## Validation
+
+| Severity | Rules | What happens |
+|---|---|---|
+| ERROR | Primary key NULL or duplicate, NOT NULL violated, foreign key without parent, wrong type | Row moved to `rejected/`; its child rows are rejected too |
+| WARNING | CHECK ranges from the design, codes missing from the value labels, harvest arithmetic, purchased > used, questionnaire skip rules (0.14→0.15/0.16, 2.4→2.5/2.6, 3.9, 4.1, 4.4, 4.12, 4.22, 4.27, 8.2), one head per household, crop count vs 3.3 | Row kept, finding written to `dq_exceptions.csv` |
+
+## Findings from the 2024 data (run of 1 Dec 2026)
+
+- **Household 303852** appears in Sec 3–4 (Season C) but not in Sec 0 → 1 plot, 2 crops and 1 input row rejected.
+- **PLOT combines two files:** 16,563 plot-seasons are in both, 6,703 only in Sec 2 (mostly forest, fallow and building land: no crops), 16,053 only in Sec 3–4 (Seasons B and C, no land-tenure record). So tenure columns (`s2q2a`, `s2q4`) and `s3_q3` must allow NULL in the database.
+- 1,497 crop densities above 100 %; 276 sowing dates coded 26 and 259 harvest periods coded 25 that have no label; 75 fertilizer type code 22 without a label; 5 negative fertilizer purchases (−5); 30 harvest totals that do not equal harvested + remaining.
+- Crop proportions are **not** summed: on mixed-crop plots they legitimately exceed 100 %.
+
+## Notes for the later load
+
+Load files in their numeric order. Treat empty fields as NULL (e.g. PostgreSQL
+`COPY … WITH (FORMAT csv, HEADER true, NULL '')`; MySQL `LOAD DATA … FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'`, mapping empty strings to NULL). Use `ref_data_dictionary.csv`
+for column types and `ref_codebook.csv` to fill code-label lookup tables. Compare the loaded
+row counts with `etl_manifest.json`.
