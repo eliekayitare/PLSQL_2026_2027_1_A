@@ -132,10 +132,10 @@ The final warehouse contains the following records:
 
 | Warehouse Table | Number of Records |
 |---|---:|
-| COLLISIONS | 101,516 |
-| VEHICLES | 183,934 |
-| CASUALTIES | 127,569 |
-| **Total** | **413,019** |
+| COLLISIONS | 101,525 |
+| VEHICLES | 183,984 |
+| CASUALTIES | 127,883 |
+| **Total** | **413,356** |
 
 ### 7.2 Data Preparation and Cleaning
 
