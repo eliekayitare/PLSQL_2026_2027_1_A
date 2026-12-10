@@ -1,7 +1,8 @@
 """AgriInsight Rwanda API (FastAPI).
 
-Run:   uvicorn app.main:app --reload
-Docs:  http://127.0.0.1:8000/docs   (interactive; use "Authorize" to log in)
+Run:     python -m uvicorn app.main:app --reload
+Website: http://127.0.0.1:8000/          (the AgriInsight dashboard)
+Docs:    http://127.0.0.1:8000/docs      (interactive; use "Authorize" to log in)
 
 The API connects to Oracle as AGRI_APP. For every request it acts for the
 logged-in user (AGRI_SEC_PKG.SET_ACTOR), so the database applies that user's
@@ -12,23 +13,42 @@ from typing import Optional
 
 import oracledb
 from fastapi import Depends, FastAPI, HTTPException, Request, status
-from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .db import AppDbError, Database, get_db, db as default_db
+from . import chatbot
+from .config import settings
+from .db import AppDbError, Database, db as oracle_db
 from .security import create_token, decode_token, hash_password, verify_password
+
+if settings.demo_mode:
+    from .demo_db import DemoDatabase
+    active_db: Database = DemoDatabase()
+else:
+    active_db = oracle_db
+
+
+def get_db() -> Database:
+    return active_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    default_db.open()
+    active_db.open()
     yield
-    default_db.close()
+    active_db.close()
 
 
-app = FastAPI(title="AgriInsight Rwanda API", version="1.0", lifespan=lifespan)
+app = FastAPI(title="AgriInsight Rwanda API", version="1.1", lifespan=lifespan)
 oauth2 = OAuth2PasswordBearer(tokenUrl="/auth/token")
+
+# The website is served by this same server (below), so CORS is only needed when the
+# pages are opened from another address, for example VS Code Live Server on port 5500.
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
+                   allow_methods=["*"], allow_headers=["*"])
 
 # ----------------------------------------------------------------- errors
 STATUS_FOR_CODE = {
@@ -41,8 +61,22 @@ STATUS_FOR_CODE = {
 }
 
 
+# Oracle could not be reached or refused the AGRI_APP login: a server problem, not the user's
+CONNECTION_ERRORS = {
+    28000: "The Oracle account AGRI_APP is locked. Unlock it as SYSTEM and check DB_PASSWORD in .env.",
+    1017: "Oracle refused the AGRI_APP password. Check DB_PASSWORD in .env.",
+    28001: "The AGRI_APP password has expired. Set a new one as SYSTEM.",
+    12541: "Oracle is not listening on DB_DSN. Is the database running?",
+    12514: "Oracle does not know the service in DB_DSN (expected XEPDB1).",
+    0: "The database is not available.",
+}
+
+
 @app.exception_handler(AppDbError)
 async def db_error_handler(request: Request, exc: AppDbError):
+    if exc.code in CONNECTION_ERRORS:
+        return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            content={"detail": CONNECTION_ERRORS[exc.code], "oracle_error": exc.code})
     if exc.code in STATUS_FOR_CODE:
         code = STATUS_FOR_CODE[exc.code]
     elif 20000 <= exc.code <= 20999:
@@ -62,9 +96,18 @@ def current_user(token: str = Depends(oauth2)) -> CurrentUser:
     try:
         claims = decode_token(token)
     except Exception:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired token",
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your session has expired. Log in again.",
                             headers={"WWW-Authenticate": "Bearer"})
     return CurrentUser(username=claims["sub"], role=claims.get("role", ""))
+
+
+ROLE_LEVEL = {"GENERAL_USER": 1, "DATA_OFFICER": 2, "ADMINISTRATOR": 3}
+
+
+def require_role(user: CurrentUser, minimum: str) -> None:
+    """Early check for endpoints that read a view directly. The packages check again in Oracle."""
+    if ROLE_LEVEL.get(user.role, 0) < ROLE_LEVEL[minimum]:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, f"This needs the role {minimum}")
 
 
 # ----------------------------------------------------------------- request bodies
@@ -103,7 +146,7 @@ class FarmerIn(BaseModel):
 @app.get("/health", tags=["system"])
 def health(database: Database = Depends(get_db)):
     database.query(None, "SELECT 1 AS ok FROM dual")
-    return {"status": "ok", "database": "reachable"}
+    return {"status": "ok", "database": "reachable", "demo": settings.demo_mode}
 
 
 @app.post("/auth/register", status_code=201, tags=["auth"])
@@ -260,3 +303,91 @@ def register_farmer(body: FarmerIn, user: CurrentUser = Depends(current_user), d
 @app.get("/predictions/mine", tags=["predictions"])
 def my_predictions(user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
     return database.report(user.username, "AGRI_ML_PKG.MY_PREDICTIONS", [])
+
+
+# ----------------------------------------------------------------- dashboard (any logged-in user)
+@app.get("/ref/roles", tags=["reference"])
+def roles(user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    return database.query(user.username,
+                          "SELECT ROLE_CODE, ROLE_NAME, ROLE_LEVEL, DESCRIPTION FROM APP_ROLE ORDER BY ROLE_LEVEL")
+
+
+@app.get("/dashboard/kpis", tags=["dashboard"], summary="Headline numbers for a season")
+def dashboard_kpis(season: Optional[str] = None,
+                   user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    found = database.report(user.username, "AGRI_DASH_PKG.KPIS", [season])
+    return found[0] if found else {}
+
+
+@app.get("/dashboard/indicators", tags=["dashboard"], summary="Share of plots using key practices")
+def dashboard_indicators(season: Optional[str] = None,
+                         user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    return database.report(user.username, "AGRI_DASH_PKG.INDICATORS", [season])
+
+
+@app.get("/dashboard/top-crops", tags=["dashboard"], summary="Crops ranked by production")
+def dashboard_top_crops(season: Optional[str] = None, top_n: int = 10,
+                        user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    return database.report(user.username, "AGRI_DASH_PKG.TOP_CROPS", [season, top_n])
+
+
+@app.get("/dashboard/crop-trend", tags=["dashboard"], summary="Production per season of the biggest crops")
+def dashboard_crop_trend(top_n: int = 3,
+                         user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    return database.report(user.username, "AGRI_DASH_PKG.CROP_TREND", [top_n])
+
+
+@app.get("/dashboard/district-map", tags=["dashboard"], summary="Production per district (all 30)")
+def dashboard_district_map(season: Optional[str] = None, crop_id: Optional[int] = None,
+                           user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    return database.report(user.username, "AGRI_DASH_PKG.DISTRICT_MAP", [season, crop_id])
+
+
+# ----------------------------------------------------------------- data management
+@app.get("/dq/summary", tags=["data management"], summary="Open data-quality findings (DATA_OFFICER)")
+def dq_summary(user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    require_role(user, "DATA_OFFICER")
+    return database.report(user.username, "AGRI_DASH_PKG.DQ_SUMMARY", [])
+
+
+@app.get("/loads", tags=["data management"], summary="Dataset loads from staging (DATA_OFFICER)")
+def load_history(user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    require_role(user, "DATA_OFFICER")
+    return database.report(user.username, "AGRI_DASH_PKG.LOAD_HISTORY", [])
+
+
+@app.get("/admin/users", tags=["admin"], summary="List application users (ADMINISTRATOR)")
+def list_users(user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    require_role(user, "ADMINISTRATOR")
+    return database.report(user.username, "AGRI_DASH_PKG.LIST_USERS", [])
+
+
+# ----------------------------------------------------------------- ChartBot
+class ChatTurn(BaseModel):
+    role: str
+    content: str = Field(max_length=4000)
+
+
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=20)
+
+
+@app.post("/chat", tags=["chartbot"], summary="Ask ChartBot a question; returns text, a chart and a table")
+def chat(body: ChatIn, user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    return chatbot.answer(database, user.username, body.message.strip(),
+                          [t.model_dump() for t in body.history])
+
+
+@app.get("/chat/status", tags=["chartbot"], summary="Is Ollama configured and reachable?")
+def chat_status(user: CurrentUser = Depends(current_user)):
+    return chatbot.ollama_status()
+
+
+# ----------------------------------------------------------------- the website
+if settings.frontend_dir.is_dir():
+    app.mount("/ui", StaticFiles(directory=settings.frontend_dir, html=True), name="ui")
+
+    @app.get("/", include_in_schema=False)
+    def home():
+        return RedirectResponse("/ui/")
