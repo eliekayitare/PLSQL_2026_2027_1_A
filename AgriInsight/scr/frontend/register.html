@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create an account | AgriInsight Rwanda</title>
+  <link rel="icon" href="img/logo.svg">
+  <link rel="stylesheet" href="vendor/boxicons/boxicons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth">
+    <section class="auth-art">
+      <a class="brand" href="login.html"><img src="img/logo.svg" alt=""><span><b>AgriInsight</b><b>Rwanda</b></span></a>
+      <div>
+        <h1>Better data, greater food security</h1>
+        <p>Create a free account to view the dashboard, run reports and download tables.</p>
+        <div class="auth-points">
+          <div><i class="bx bx-shield-alt"></i>Your password is stored only as a secure hash</div>
+          <div><i class="bx bx-user-check"></i>New accounts can view and search the data</div>
+          <div><i class="bx bx-key"></i>An administrator can give you more access later</div>
+        </div>
+      </div>
+      <small style="opacity:.8">Data: NISR, Agricultural Household Survey 2024</small>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <h2>Create your account</h2>
+        <p class="sub">It takes less than a minute.</p>
+        <form id="registerForm" novalidate>
+          <div class="field">
+            <label for="full_name">Full name</label>
+            <div class="input-icon"><i class="bx bx-user-id-card"></i>
+              <input class="input" id="full_name" autocomplete="name" placeholder="Uwase Marie" required></div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="username">Username</label>
+              <div class="input-icon"><i class="bx bx-user"></i>
+                <input class="input" id="username" autocomplete="username" placeholder="umarie" required></div>
+            </div>
+            <div class="field">
+              <label for="email">Email (optional)</label>
+              <div class="input-icon"><i class="bx bx-envelope"></i>
+                <input class="input" id="email" type="email" autocomplete="email" placeholder="name@example.rw"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-icon"><i class="bx bx-lock"></i>
+              <input class="input" id="password" type="password" autocomplete="new-password" required>
+              <button type="button" class="icon-btn reveal" aria-label="Show password"><i class="bx bx-eye"></i></button></div>
+            <div class="strength"><i id="strengthBar"></i></div>
+            <span class="hint" id="strengthText">At least 8 characters. Mix letters, numbers and symbols.</span>
+          </div>
+          <div class="field">
+            <label for="password2">Confirm password</label>
+            <div class="input-icon"><i class="bx bx-lock-keyhole"></i>
+              <input class="input" id="password2" type="password" autocomplete="new-password" required></div>
+          </div>
+          <div class="form-error" id="err" role="alert"></div>
+          <button class="btn btn-primary" type="submit"><i class="bx bx-user-plus"></i>Create account</button>
+        </form>
+        <p class="auth-foot">Already have an account? <a href="login.html">Log in</a></p>
+      </div>
+    </section>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

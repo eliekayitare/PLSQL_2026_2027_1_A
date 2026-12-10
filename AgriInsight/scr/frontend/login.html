@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | AgriInsight Rwanda</title>
+  <link rel="icon" href="img/logo.svg">
+  <link rel="stylesheet" href="vendor/boxicons/boxicons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth">
+    <section class="auth-art">
+      <a class="brand" href="login.html"><img src="img/logo.svg" alt=""><span><b>AgriInsight</b><b>Rwanda</b></span></a>
+      <div>
+        <h1>Agricultural insights for a prosperous Rwanda</h1>
+        <p>Explore production, yields and farming practices from the Agricultural Household Survey 2024.</p>
+        <div class="auth-points">
+          <div><i class="bx bx-map"></i>Production for all 30 districts</div>
+          <div><i class="bx bx-chart-line"></i>Season by season trends</div>
+          <div><i class="bx bx-robot"></i>Ask ChartBot for any chart</div>
+        </div>
+      </div>
+      <small style="opacity:.8">Data: NISR, Agricultural Household Survey 2024</small>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <h2>Welcome back</h2>
+        <p class="sub">Log in to your AgriInsight account.</p>
+        <div id="info" class="notice" hidden></div>
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="username">Username</label>
+            <div class="input-icon"><i class="bx bx-user"></i>
+              <input class="input" id="username" name="username" autocomplete="username" placeholder="analyst1" required></div>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-icon"><i class="bx bx-lock"></i>
+              <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+              <button type="button" class="icon-btn reveal" aria-label="Show password"><i class="bx bx-eye"></i></button></div>
+          </div>
+          <div class="form-error" id="err" role="alert"></div>
+          <button class="btn btn-primary" type="submit"><i class="bx bx-arrow-in-right-square-half"></i>Log in</button>
+        </form>
+        <p class="auth-foot">New to AgriInsight? <a href="register.html">Create an account</a></p>
+        <div id="demoNote" class="demo-note" hidden>Demo mode: log in as <b>admin</b> / <b>Admin#2026</b>,
+          <b>officer</b> / <b>Officer#2026</b> or <b>viewer</b> / <b>Viewer#2026</b>. The numbers are made up.</div>
+      </div>
+    </section>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

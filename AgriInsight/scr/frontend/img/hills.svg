@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 260" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <pattern id="t" width="40" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+      <path d="M0 6 Q20 3 40 6" stroke="#b9dc7a" stroke-opacity="0.45" stroke-width="1.4" fill="none"/>
+    </pattern>
+  </defs>
+  <path d="M0 90 Q80 50 160 85 T300 70 V260 H0 Z" fill="#3e8a35"/>
+  <path d="M0 90 Q80 50 160 85 T300 70 V260 H0 Z" fill="url(#t)"/>
+  <path d="M0 150 Q100 110 200 150 T300 140 V260 H0 Z" fill="#2f7a2b"/>
+  <path d="M0 150 Q100 110 200 150 T300 140 V260 H0 Z" fill="url(#t)"/>
+  <path d="M0 205 Q120 175 300 205 V260 H0 Z" fill="#256b24"/>
+  <g fill="#1f5c1e"><circle cx="40" cy="80" r="7"/><circle cx="230" cy="78" r="6"/><circle cx="120" cy="140" r="8"/></g>
+</svg>
