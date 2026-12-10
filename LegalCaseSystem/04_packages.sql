@@ -408,7 +408,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_ai_assistant AS
                 v_judge VARCHAR2(100);
                 v_cnt   NUMBER;
             BEGIN
-                SELECT full_name, pending_cases INTO v_judge, v_cnt
+                SELECT judge_name, pending_cases INTO v_judge, v_cnt
                   FROM vw_judge_workload
                  WHERE pending_cases = (SELECT MAX(pending_cases) FROM vw_judge_workload)
                    AND ROWNUM = 1;
