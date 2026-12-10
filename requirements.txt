@@ -1,0 +1,6 @@
+oracledb>=2.0
+pandas
+numpy
+matplotlib
+streamlit
+requests

@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Run current SQL file", "type": "shell",
+      "command": "python python/run_sql.py \"${file}\"", "problemMatcher": [] },
+    { "label": "Start Streamlit app", "type": "shell",
+      "command": "streamlit run python/app.py", "problemMatcher": [] }
+  ]
+}
