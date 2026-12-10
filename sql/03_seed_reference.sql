@@ -44,7 +44,7 @@ INSERT INTO districts (district_name, province) VALUES ('Ngoma','Eastern');
 INSERT INTO districts (district_name, province) VALUES ('Nyagatare','Eastern');
 INSERT INTO districts (district_name, province) VALUES ('Rwamagana','Eastern');
 
--- Facility names are examples: edit to your own list
+-- Facility names
 INSERT INTO hospitals (hospital_name, hospital_type, district_id)
   SELECT 'National Center for Blood Transfusion (NCBT)', 'BLOOD_BANK', district_id FROM districts WHERE district_name='Nyarugenge';
 INSERT INTO hospitals (hospital_name, hospital_type, district_id)
@@ -56,7 +56,7 @@ INSERT INTO hospitals (hospital_name, hospital_type, district_id)
 INSERT INTO hospitals (hospital_name, hospital_type, district_id)
   SELECT 'Ruhengeri Referral Hospital', 'HOSPITAL', district_id FROM districts WHERE district_name='Musanze';
 
--- Demo accounts (no passwords in the DB: the Streamlit login is a demo picker; see README)
+-- Demo accounts
 INSERT INTO app_users (username, full_name, role_id, hospital_id)
   SELECT 'admin_eric', 'Eric Admin', r.role_id, NULL FROM roles r WHERE r.role_name='ADMIN';
 INSERT INTO app_users (username, full_name, role_id, hospital_id)
