@@ -1,13 +1,13 @@
-"""
-python python/run_sql.py sql/01_tables.sql
+"""Run a .sql file from the command line.
+
+  python python/run_sql.py sql/01_tables.sql
   python python/run_sql.py --admin sql/00_admin_setup.sql      (connects as SYSTEM)
 
 Statements end with ';'. PL/SQL (CREATE PACKAGE/TRIGGER/..., DECLARE, BEGIN) ends with a line containing only '/'.
 Lines starting with PROMPT are printed; SET/SPOOL/WHENEVER lines are ignored. DBMS_OUTPUT is shown after each statement.
 Errors are printed and the run continues (like SQL Developer); compile errors are listed at the end.
 
-Hacked together so I don't have to open SQL Developer. Works for the SQL files
-in this repo; don't trust it for arbitrary SQL.
+Note: only intended for the SQL files in this repository.
 """
 import re
 import sys
