@@ -5,3 +5,6 @@ data/*.log
 __pycache__/
 .ipynb_checkpoints/
 .env
+
+# personal video script (kept local)
+sql/video_demo.sql
