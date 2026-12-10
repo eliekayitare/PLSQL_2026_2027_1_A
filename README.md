@@ -32,6 +32,8 @@ run in SQL Developer, which prints formatted results with `DBMS_OUTPUT`.
 | `sql/11_ai_ask_pkg.sql` | (as `CCRS_AI`) `CCRS_ASK`: question in normal words -> local Ollama via `UTL_HTTP` -> answer from views only |
 | `sql/12_app_pkg.sql` | `CCRS_APP`: **Option B interface**, one procedure per user action |
 | `sql/13_jobs.sql` | nightly `DBMS_SCHEDULER` job for the overdue rule |
+| `sql/15_reject_test.sql`, `tests/bad_rows_test.csv` | shows bad rows are rejected and kept (the real file has none) |
+| `python/ask_app.py`, `python/ccrs_ai.py` | **Ask your system** web page (Streamlit + free Gemini, read-only `CCRS_AI` account) |
 | `sql/14_demo.sql` | demo script: every role, every rule (lines marked `[MUST FAIL]`) |
 | `sql/install.sql` | installs 01-13 in order |
 | `python/build_notebook.py`, `python/analysis.ipynb` | charts for the questions, findings, independent check of the forecast |
@@ -61,11 +63,7 @@ exec ccrs_app.run_forecast
 @14_demo.sql                     -- full walkthrough of the roles and rules
 ```
 
-AI feature (free, local): install [Ollama](https://ollama.com), then `ollama pull qwen2.5:3b`.
-
-```sql
-exec ccrs_app.ask('Which 5 companies had the most late responses?')
-```
+AI feature: see section 8 (`streamlit run python/ask_app.py`).
 
 Charts: `python python/build_notebook.py` then `python python/run_notebook.py` (needs `pip install oracledb pandas matplotlib nbclient`).
 
@@ -167,18 +165,41 @@ same numbers.
 
 ## 8. Ask your system (AI)
 
-`exec ccrs_app.ask('question')` calls `CCRS_AI.CCRS_ASK` (PL/SQL, `UTL_HTTP` to a free local
-Ollama model):
+A small web page where a user types a question in normal words and a free AI model answers
+**using only the CCRS data**:
 
-1. The model gets the list of `V_AI_*` views and writes **one SELECT**.
-2. PL/SQL checks it: SELECT/WITH only, no `;`, no DML/DDL/PL-SQL words, and every `FROM`/`JOIN`
-   must be a `V_AI_` view. Max 50 rows.
-3. The rows go back to the model with the instruction to answer **only from those rows**. If there
-   are no rows, the system says it has no answer instead of guessing.
-4. Question, SQL and answer are saved in `AI_QUESTIONS`.
+```bat
+pip install -r python/requirements.txt
+:: free key from https://aistudio.google.com  ->  put it in a .env file in the project folder:
+::   GEMINI_API_KEY=your-key        (.env is in .gitignore, never committed)
+streamlit run python/ask_app.py
+```
 
-**It cannot change data:** `CCRS_AI` owns no tables and has only `SELECT` on the `V_AI_*` views.
-`select * from ccrs.complaints` gives ORA-00942, and `delete` gives ORA-01031.
+How it works (`python/ccrs_ai.py`):
+
+1. The model (Google Gemini 2.5 Flash, free tier) gets the list of `V_AI_*` views and writes
+   **one SELECT**.
+2. The SELECT is checked: SELECT/WITH only, no `;`, no DML/DDL/PL-SQL words, and every
+   `FROM`/`JOIN` must be a `V_AI_` view. It runs with max 50 rows.
+3. The rows go back to the model with the instruction to answer **only from those rows** and
+   quote their numbers. No rows means "no answer". A question the data cannot answer ("Who won
+   the World Cup?") or an instruction ("Delete all complaints") is refused.
+4. The page shows the answer, the rows used and the query, so every answer can be checked.
+
+**It cannot change data:** it connects to Oracle as `CCRS_AI`, an account that owns no tables
+and has only `SELECT` on the `V_AI_*` views. `select * from ccrs.complaints` gives ORA-00942,
+and `delete` gives ORA-01031. The views hold only aggregated data: no narratives, no consumer names.
+
+Example (real answer from the page):
+
+> **Q:** Which companies with at least 100 complaints answer late most often?
+> **A:** Wells Fargo Bank, National Association answers late most often with 80 late responses
+> and a 5.5% late rate. HSBC North America Holdings Inc. follows with 5 late responses (2.7%) ...
+> **Query:** `SELECT COMPANY, COMPLAINTS, LATE_RESPONSES, LATE_PCT FROM CCRS.V_AI_COMPANY_STATS WHERE COMPLAINTS >= 100 ORDER BY LATE_PCT DESC FETCH FIRST 10 ROWS ONLY`
+
+The same design also exists inside the database: `CCRS_AI.CCRS_ASK` (PL/SQL, `UTL_HTTP`) and
+`exec ccrs_app.ask('...')` / `@ask.sql`. These need a local Ollama model, which is not
+installed on the demo machine; the web page is the AI feature that is demonstrated.
 
 ## 9. Findings from the real data
 

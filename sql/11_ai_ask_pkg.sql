@@ -13,7 +13,7 @@
 -- =============================================================================
 
 create or replace package ccrs_ask authid definer as
-  g_model    varchar2(60)  := 'qwen2.5:3b';
+  g_model    varchar2(60)  := 'qwen2.5:1.5b';   -- small free model (~1 GB): ollama pull qwen2.5:1.5b
   g_endpoint varchar2(200) := 'http://localhost:11434/api/generate';
 
   procedure ask(p_question in varchar2, p_sql out varchar2, p_answer out clob);
