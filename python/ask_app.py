@@ -34,9 +34,12 @@ def show(result):
     elif result["refused"]:
         st.warning(result["answer"])
     else:
+        if result.get("advice"):
+            st.caption("💡 Suggestions based on the complaint data. Each point quotes a fact below.")
         st.markdown(result["answer"])
     if result["rows"]:
-        with st.expander(f"Data used ({len(result['rows'])} rows)"):
+        label = "Facts used" if result.get("advice") else "Data used"
+        with st.expander(f"{label} ({len(result['rows'])} rows)"):
             st.dataframe(pd.DataFrame(result["rows"], columns=result["columns"]),
                          hide_index=True, width="stretch")
     if result["sql"]:

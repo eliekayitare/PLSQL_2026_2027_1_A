@@ -154,6 +154,64 @@ def rows_as_text(cols, rows):
     return "\n".join(lines)
 
 
+# --------------------------------------------------------------------------
+# Advice questions ("how can we reduce complaints?"): answered from a FIXED set
+# of read-only facts, and every suggestion must quote one of those numbers.
+# --------------------------------------------------------------------------
+ADVICE_WORDS = re.compile(
+    r"\b(how (can|could|do|should|would) (we|i|they|banks?|companies|the regulator)|reduce|prevent|"
+    r"stop|avoid|lower|improve|fix|solve|recommend|recommendation|advice|advise|suggest|"
+    r"what should|why (do|are|is|does))\b", re.I)
+
+ADVICE_FACTS = [
+    ("Products with the most complaints",
+     "SELECT product, complaints, pct_of_all FROM CCRS.V_AI_PRODUCT_COUNTS "
+     "ORDER BY complaints DESC FETCH FIRST 5 ROWS ONLY"),
+    ("Issues with the most complaints",
+     "SELECT product, issue, complaints FROM CCRS.V_AI_PRODUCT_ISSUE_COUNTS "
+     "ORDER BY complaints DESC FETCH FIRST 6 ROWS ONLY"),
+    ("Companies with the most complaints",
+     "SELECT company, complaints, late_responses, late_pct, disputed_pct FROM CCRS.V_AI_COMPANY_STATS "
+     "ORDER BY complaints DESC FETCH FIRST 5 ROWS ONLY"),
+    ("Large companies (100+ complaints) answering late most often",
+     "SELECT company, complaints, late_responses, late_pct FROM CCRS.V_AI_COMPANY_STATS "
+     "WHERE complaints >= 100 ORDER BY late_pct DESC FETCH FIRST 5 ROWS ONLY"),
+    ("How companies answered",
+     "SELECT company_response, complaints FROM CCRS.V_AI_RESPONSE_TYPES ORDER BY complaints DESC"),
+    ("Complaints per year",
+     "SELECT year, SUM(complaints) complaints FROM CCRS.V_AI_YEARLY_PRODUCT_COUNTS "
+     "WHERE year BETWEEN 2012 AND 2016 GROUP BY year ORDER BY year"),
+    ("Forecast for next month",
+     "SELECT target_month, method, predicted, capacity, over_capacity FROM CCRS.V_AI_FORECAST "
+     "WHERE is_chosen = 'Y'"),
+]
+
+
+def advise(question, con):
+    facts, used_sql, table = [], [], []
+    for title, sql in ADVICE_FACTS:
+        cols, rows = run_query(con, sql)
+        facts.append(f"## {title}\n{rows_as_text(cols, rows)}")
+        used_sql.append(f"-- {title}\n{sql}")
+        for r in rows:
+            table.append((title, ", ".join(f"{c.lower()}: {v}" for c, v in zip(cols, r))))
+    answer = gemini(
+        "You advise a consumer-complaints office. Answer the question with 3 to 5 practical "
+        "suggestions.\n"
+        "STRICT RULES:\n"
+        "- Base every suggestion ONLY on the facts below, and quote the number from the facts that "
+        "supports it, written in normal words (for example 'Mortgage is 29.2% of complaints'). "
+        "Never paste raw data rows or the | separators.\n"
+        "- Do NOT use outside statistics, laws, studies or numbers that are not in the facts.\n"
+        "- If the facts cannot support an answer, say so.\n"
+        "- Start with one sentence saying these are suggestions based on the complaint data.\n"
+        "- Use a short bulleted list. Plain English.\n"
+        "The facts come from a sample of US CFPB consumer complaints (Dec 2011 - 2017).\n"
+        f"Question: {question}\n\nFACTS:\n" + "\n\n".join(facts) + "\n\nAnswer:")
+    return {"answer": answer, "sql": "\n\n".join(used_sql), "columns": ["Fact", "Values"],
+            "rows": table, "refused": False, "advice": True}
+
+
 def ask(question, con=None):
     """Returns dict(answer, sql, columns, rows, refused)."""
     question = (question or "").strip()
@@ -169,6 +227,8 @@ def ask(question, con=None):
     own = con is None
     con = con or connect()
     try:
+        if ADVICE_WORDS.search(question):
+            return advise(question, con)
         views = catalog(con)
         sql, error = None, None
         for _ in range(2):                                   # one retry with the error message
@@ -194,11 +254,15 @@ def ask(question, con=None):
                 "CCRS.V_AI_FORECAST, which already holds the month after the data ends; "
                 "is_chosen = 'Y' marks the method the system uses.\n"
                 "- month_start is a DATE (first day of the month).\n"
+                "- If the question asks for advice, causes or how to reduce, prevent or improve "
+                "complaints, output exactly: ADVICE\n"
                 "- If the question asks what you can do or what data you have, output exactly: HELP\n"
                 "- If the views cannot answer the question, output exactly: NO_SQL\n"
                 + (f"Your previous SQL was: {sql}\nIt failed with: {error}\nWrite a corrected SQL.\n" if error else "")
                 + f"Question: {question}\nSQL:")
             sql = clean_sql(gemini(prompt))
+            if sql.strip().upper() == "ADVICE":
+                return advise(question, con)
             if sql.strip().upper() == "HELP":
                 return {"answer": HELP_TEXT, "sql": None, "columns": [], "rows": [], "refused": False, "help": True}
             if "NO_SQL" in sql.upper():
