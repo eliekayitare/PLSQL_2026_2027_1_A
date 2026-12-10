@@ -37,6 +37,12 @@ HELP_TEXT = (
     "- **Open cases**: overdue or unassigned complaints, and officer workload\n\n"
     "Data: a sample of 19,797 US CFPB complaints (Dec 2011 - 2017) plus complaints filed in the "
     "system. I cannot change any data and I do not answer questions outside it.")
+# greetings and thanks get a short friendly reply
+GREETING = re.compile(r"^\s*(hi|hey|hello|hallo|good (morning|afternoon|evening)|muraho|bite|"
+                      r"thanks?|thank you|ok|okay)\b[\s!.?,]*(there|again)?[\s!.?]*$", re.I)
+GREETING_TEXT = ("Hi! 👋 Ask me anything about the complaints in this system, for example: "
+                 "*Which companies answer late most often?*, *Which state has the most complaints?* "
+                 "or *How many complaints are expected next month?* Type **help** to see all topics.")
 # questions about the assistant itself ("help", "what does this AI cover?")
 HELP_WORDS = re.compile(
     r"^\s*(help\b|\?+\s*$|what can (you|it) (do|answer)|what do you (do|know|cover)|"
@@ -153,6 +159,11 @@ def ask(question, con=None):
     question = (question or "").strip()
     if not question:
         return {"answer": "Please type a question.", "sql": None, "columns": [], "rows": [], "refused": True}
+    if GREETING.match(question):
+        if re.match(r"^\s*(thanks?|thank you)", question, re.I):
+            return {"answer": "You're welcome! Ask another question any time.", "sql": None,
+                    "columns": [], "rows": [], "refused": False, "help": True}
+        return {"answer": GREETING_TEXT, "sql": None, "columns": [], "rows": [], "refused": False, "help": True}
     if HELP_WORDS.search(question):
         return {"answer": HELP_TEXT, "sql": None, "columns": [], "rows": [], "refused": False, "help": True}
     own = con is None
