@@ -186,6 +186,15 @@ How it works (`python/ccrs_ai.py`):
    the World Cup?") or an instruction ("Delete all complaints") is refused.
 4. The page shows the answer, the rows used and the query, so every answer can be checked.
 
+Two special kinds of question:
+
+- **"help" / "what can you do?" / "hi"**: a short list of the topics it can answer.
+- **Advice** ("How can we reduce complaints?", "What should banks do?"): the system runs a
+  fixed set of 7 read-only queries (top products, top issues, top companies, late answers,
+  response types, complaints per year, forecast). The model must base each suggestion on those
+  facts and quote a number from them, with no outside statistics. The facts are shown under
+  the answer.
+
 **It cannot change data:** it connects to Oracle as `CCRS_AI`, an account that owns no tables
 and has only `SELECT` on the `V_AI_*` views. `select * from ccrs.complaints` gives ORA-00942,
 and `delete` gives ORA-01031. The views hold only aggregated data: no narratives, no consumer names.
