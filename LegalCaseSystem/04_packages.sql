@@ -484,6 +484,7 @@ BEGIN pkg_reports.long_pending_report(1); END;
 /
 
 PROMPT === pkg_ai_assistant: search_cases ===
+SHOW ERRORS PACKAGE BODY pkg_ai_assistant;
 BEGIN pkg_ai_assistant.search_cases('Criminal'); END;
 /
 
