@@ -416,28 +416,34 @@ END;
 /
 
 PROMPT === pr_assign_judge test ===
-DECLARE v_msg VARCHAR2(200); BEGIN
-    pr_assign_judge(
-        (SELECT case_id FROM tbl_cases WHERE case_number='NEW001'),
-        1, 2, v_msg);
+DECLARE
+    v_msg    VARCHAR2(200);
+    v_cid    NUMBER;
+BEGIN
+    SELECT case_id INTO v_cid FROM tbl_cases WHERE case_number = 'NEW001';
+    pr_assign_judge(v_cid, 1, 2, v_msg);
     DBMS_OUTPUT.PUT_LINE(v_msg);
 END;
 /
 
 PROMPT === pr_schedule_hearing test ===
-DECLARE v_msg VARCHAR2(200); BEGIN
-    pr_schedule_hearing(
-        (SELECT case_id FROM tbl_cases WHERE case_number='NEW001'),
-        SYSDATE + 30, 'First Hearing', 1, 2, v_msg);
+DECLARE
+    v_msg    VARCHAR2(200);
+    v_cid    NUMBER;
+BEGIN
+    SELECT case_id INTO v_cid FROM tbl_cases WHERE case_number = 'NEW001';
+    pr_schedule_hearing(v_cid, SYSDATE + 30, 'First Hearing', 1, 2, v_msg);
     DBMS_OUTPUT.PUT_LINE(v_msg);
 END;
 /
 
 PROMPT === pr_update_case_status (backward - should fail) ===
-DECLARE v_msg VARCHAR2(200); BEGIN
-    pr_update_case_status(
-        (SELECT case_id FROM tbl_cases WHERE case_number='NEW001'),
-        'Filed', 2, v_msg);
+DECLARE
+    v_msg    VARCHAR2(200);
+    v_cid    NUMBER;
+BEGIN
+    SELECT case_id INTO v_cid FROM tbl_cases WHERE case_number = 'NEW001';
+    pr_update_case_status(v_cid, 'Filed', 2, v_msg);
     DBMS_OUTPUT.PUT_LINE(v_msg);
 END;
 /
