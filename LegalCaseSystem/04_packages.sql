@@ -365,25 +365,24 @@ CREATE OR REPLACE PACKAGE BODY pkg_ai_assistant AS
         DBMS_OUTPUT.PUT_LINE(RPAD('-',60,'-'));
 
         FOR r IN (
-            SELECT c.case_number, c.case_type, c.status,
-                   ct.court_name, c.act_name, c.section_number,
-                   TRUNC(SYSDATE - c.filing_date) AS days
-              FROM tbl_cases c
-              JOIN tbl_courts ct ON ct.court_id = c.court_id
-             WHERE UPPER(c.case_number)    LIKE '%'||v_kw||'%'
-                OR UPPER(c.case_type)      LIKE '%'||v_kw||'%'
-                OR UPPER(c.act_name)       LIKE '%'||v_kw||'%'
-                OR UPPER(c.section_number) LIKE '%'||v_kw||'%'
-                OR UPPER(ct.court_name)    LIKE '%'||v_kw||'%'
-                OR UPPER(c.status)         LIKE '%'||v_kw||'%'
-             ORDER BY c.filing_date DESC
+            SELECT case_number, case_type, status,
+                   court_name, act_name, section_number,
+                   days_pending
+              FROM vw_cases_search
+             WHERE UPPER(case_number)    LIKE '%'||v_kw||'%'
+                OR UPPER(case_type)      LIKE '%'||v_kw||'%'
+                OR UPPER(act_name)       LIKE '%'||v_kw||'%'
+                OR UPPER(section_number) LIKE '%'||v_kw||'%'
+                OR UPPER(court_name)     LIKE '%'||v_kw||'%'
+                OR UPPER(status)         LIKE '%'||v_kw||'%'
+             ORDER BY filing_date DESC
         ) LOOP
             DBMS_OUTPUT.PUT_LINE(
                 r.case_number || ' | ' || r.case_type ||
                 ' | ' || r.court_name || ' | ' || r.status ||
                 ' | ' || NVL(r.act_name,'') ||
-                CASE WHEN r.days IS NOT NULL
-                     THEN ' | ' || r.days || ' days pending'
+                CASE WHEN r.days_pending IS NOT NULL
+                     THEN ' | ' || r.days_pending || ' days pending'
                      ELSE '' END);
             v_count := v_count + 1;
         END LOOP;
@@ -421,12 +420,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_ai_assistant AS
                 v_case VARCHAR2(50);
                 v_days NUMBER;
             BEGIN
-                SELECT case_number, TRUNC(SYSDATE - filing_date)
+                SELECT case_number, days_pending
                   INTO v_case, v_days
-                  FROM tbl_cases
+                  FROM vw_cases_search
                  WHERE status NOT IN ('Disposed','Dismissed','Transferred')
                    AND filing_date = (
-                       SELECT MIN(filing_date) FROM tbl_cases
+                       SELECT MIN(filing_date) FROM vw_cases_search
                         WHERE status NOT IN ('Disposed','Dismissed','Transferred'))
                    AND ROWNUM = 1;
                 v_ans := 'The longest pending case is ' || v_case
@@ -435,7 +434,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_ai_assistant AS
 
         ELSIF v_q LIKE '%HOW MANY%' AND v_q LIKE '%CRIMINAL%' THEN
             DECLARE v_cnt NUMBER; BEGIN
-                SELECT COUNT(*) INTO v_cnt FROM tbl_cases
+                SELECT COUNT(*) INTO v_cnt FROM vw_cases_search
                  WHERE case_type = 'Criminal'
                    AND status NOT IN ('Disposed','Dismissed','Transferred');
                 v_ans := 'There are currently ' || v_cnt || ' pending criminal cases.';
@@ -443,15 +442,15 @@ CREATE OR REPLACE PACKAGE BODY pkg_ai_assistant AS
 
         ELSIF v_q LIKE '%TOTAL%' AND v_q LIKE '%CASE%' THEN
             DECLARE v_cnt NUMBER; BEGIN
-                SELECT COUNT(*) INTO v_cnt FROM tbl_cases;
+                SELECT COUNT(*) INTO v_cnt FROM vw_cases_search;
                 v_ans := 'The system has a total of ' || v_cnt || ' case(s).';
             END;
 
         ELSIF v_q LIKE '%RESOLVED%' OR v_q LIKE '%DISPOSED%' THEN
             DECLARE v_cnt NUMBER; BEGIN
-                SELECT COUNT(*) INTO v_cnt FROM tbl_cases
+                SELECT COUNT(*) INTO v_cnt FROM vw_cases_search
                  WHERE status IN ('Disposed','Dismissed','Transferred');
-                v_ans := 'A total of ' || v_cnt || ' case(s) have been resolved (disposed/dismissed/transferred).';
+                v_ans := 'A total of ' || v_cnt || ' case(s) have been resolved.';
             END;
 
         ELSE

@@ -301,6 +301,23 @@ CREATE OR REPLACE VIEW vw_case_type_stats AS
     FROM tbl_cases
     GROUP BY case_type;
 
+CREATE OR REPLACE VIEW vw_cases_search AS
+    SELECT
+        c.case_id,
+        c.case_number,
+        c.case_type,
+        c.status,
+        c.act_name,
+        c.section_number,
+        c.filing_date,
+        TRUNC(SYSDATE - c.filing_date) AS days_pending,
+        ct.court_name,
+        ct.state,
+        j.full_name AS judge_name
+    FROM tbl_cases c
+    JOIN tbl_courts ct ON ct.court_id = c.court_id
+    LEFT JOIN tbl_judges j ON j.judge_id = c.judge_id;
+
 PROMPT === Tables Created ===
 SELECT table_name FROM user_tables
  WHERE table_name LIKE 'TBL_%'
