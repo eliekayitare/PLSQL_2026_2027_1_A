@@ -1,17 +1,16 @@
--- 04: loading the REAL data (Malaysia MOH, daily blood donations: date, blood_type, donations).
--- RAW staging -> validated in PL/SQL (BULK COLLECT LIMIT + FORALL) -> DAILY_DONATIONS.
--- Every problem is handled by a documented decision. Invalid rows are KEPT in load_rejects with the reason.
+-- 04: Load real MOH data (date, blood_type, donations) from stg_daily_raw.
+-- Validates via BULK COLLECT/FORALL into daily_donations. Bad rows go to load_rejects.
+-- Full refresh on every run (the source file is republished daily).
 --
---  REJECTED (cannot be trusted or used), reason code in load_rejects:
---   MISSING_DATE / BAD_DATE_FORMAT / OUTLIER_DATE (future or before 1990)   -> no valid day
---   BAD_BLOOD_GROUP         -> not one of A, B, AB, O, ALL (text is trimmed and upper-cased first)
---   MISSING_DONATIONS / BAD_DONATIONS (not a whole number) / NEGATIVE_DONATIONS
---   DUPLICATE_ROW           -> same day + group seen earlier (first one wins)
---  KEPT BUT FLAGGED in daily_donations.quality_flag (real days that look unusual):
---   ZERO_DAY      donations = 0 (holiday or system outage): kept, counts as 0
---   HIGH_OUTLIER  above Q3 + 3 x IQR for its group: kept, but left out of monthly averages
---                 so one extreme day cannot distort the forecast
---  Each run is a full refresh (the source file is republished every day).
+-- Rejection reasons:
+--   MISSING_DATE / BAD_DATE_FORMAT / OUTLIER_DATE (future or <1990)
+--   BAD_BLOOD_GROUP (not A, B, AB, O, ALL)
+--   MISSING_DONATIONS / BAD_DONATIONS / NEGATIVE_DONATIONS
+--   DUPLICATE_ROW (first one wins)
+--
+-- Quality flags for valid but weird days:
+--   ZERO_DAY: 0 donations, kept as 0.
+--   HIGH_OUTLIER: > Q3 + 3*IQR, kept but excluded from monthly averages.
 
 CREATE OR REPLACE PACKAGE pkg_load AS
   FUNCTION fn_parse_date(p_text IN VARCHAR2) RETURN DATE;
