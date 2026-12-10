@@ -122,6 +122,9 @@ select r.run_id, r.last_actual_month, r.target_month, f.method, round(f.predicte
 -- --------------------------------------------------------------------------
 -- AI views: aggregated, no narratives, no names of consumers.
 -- --------------------------------------------------------------------------
+create or replace view v_ai_product_counts as
+select product, complaints, pct_of_all from v_q1_products;
+
 create or replace view v_ai_product_issue_counts as
 select product, issue, complaints from v_q1_product_issues;
 

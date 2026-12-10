@@ -24,9 +24,24 @@ import oracledb
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 MAX_ROWS = 50
-REFUSAL = ("I can only answer questions about the complaint data: complaint counts by product, "
-           "issue, company, state, month and year, late responses, open and overdue cases, "
-           "officer workload and the volume forecast.")
+REFUSAL = ("That is outside what I can answer: I only use the complaint data in this system "
+           "(products, issues, companies, states, months and years, late answers, open and overdue "
+           "cases, officer workload and the forecast). Type **help** to see example topics.")
+HELP_TEXT = (
+    "I answer questions about the complaints in this system, using only its data:\n"
+    "- **Products and issues**: which products or issues get the most complaints\n"
+    "- **Companies**: who gets the most complaints, who answers late most often\n"
+    "- **States**: where complaints come from\n"
+    "- **Time**: complaints per month or year, and how they changed\n"
+    "- **Forecast**: how many complaints are expected next month, and whether officers can cope\n"
+    "- **Open cases**: overdue or unassigned complaints, and officer workload\n\n"
+    "Data: a sample of 19,797 US CFPB complaints (Dec 2011 - 2017) plus complaints filed in the "
+    "system. I cannot change any data and I do not answer questions outside it.")
+# questions about the assistant itself ("help", "what does this AI cover?")
+HELP_WORDS = re.compile(
+    r"^\s*(help\b|\?+\s*$|what can (you|it) (do|answer)|what do you (do|know|cover)|"
+    r"what (does|can) (this|the) (ai|assistant|system|app|tool|bot) (do|cover|answer|know)|"
+    r"what (questions|topics|data) (can|do|does)|how (do|can) i use)", re.I)
 
 
 def _load_env():
@@ -138,6 +153,8 @@ def ask(question, con=None):
     question = (question or "").strip()
     if not question:
         return {"answer": "Please type a question.", "sql": None, "columns": [], "rows": [], "refused": True}
+    if HELP_WORDS.search(question):
+        return {"answer": HELP_TEXT, "sql": None, "columns": [], "rows": [], "refused": False, "help": True}
     own = con is None
     con = con or connect()
     try:
@@ -151,6 +168,14 @@ def ask(question, con=None):
                 "- Only SELECT. No semicolon. No explanation, no markdown: output the SQL only.\n"
                 "- For 'top' or 'most' questions use ORDER BY ... DESC FETCH FIRST 10 ROWS ONLY.\n"
                 "- Compare text with UPPER(column) LIKE UPPER('%word%').\n"
+                "- What ONE ROW means in each view (pick the view whose row matches the question; "
+                "for a coarser total use SUM(complaints) ... GROUP BY):\n"
+                "  V_AI_PRODUCT_COUNTS = one product (total complaints per product)\n"
+                "  V_AI_PRODUCT_ISSUE_COUNTS = one product + issue pair (NOT product totals)\n"
+                "  V_AI_COMPANY_STATS = one company;  V_AI_STATE_COUNTS = one state\n"
+                "  V_AI_MONTHLY_VOLUME = one month;  V_AI_YEARLY_PRODUCT_COUNTS = one year + product\n"
+                "  V_AI_RESPONSE_TYPES = one kind of company response;  V_AI_FORECAST = one forecast method\n"
+                "  V_AI_OPEN_CASES = one open live complaint;  V_AI_OFFICER_WORKLOAD = one officer\n"
                 "- Always SELECT the name columns AND the number columns (complaints, late_responses, "
                 "late_pct, predicted, capacity...) so the answer can quote the numbers.\n"
                 "- The CFPB data runs from Dec 2011 to 2017. Never filter on SYSDATE or the current date.\n"
@@ -158,10 +183,13 @@ def ask(question, con=None):
                 "CCRS.V_AI_FORECAST, which already holds the month after the data ends; "
                 "is_chosen = 'Y' marks the method the system uses.\n"
                 "- month_start is a DATE (first day of the month).\n"
+                "- If the question asks what you can do or what data you have, output exactly: HELP\n"
                 "- If the views cannot answer the question, output exactly: NO_SQL\n"
                 + (f"Your previous SQL was: {sql}\nIt failed with: {error}\nWrite a corrected SQL.\n" if error else "")
                 + f"Question: {question}\nSQL:")
             sql = clean_sql(gemini(prompt))
+            if sql.strip().upper() == "HELP":
+                return {"answer": HELP_TEXT, "sql": None, "columns": [], "rows": [], "refused": False, "help": True}
             if "NO_SQL" in sql.upper():
                 return {"answer": REFUSAL, "sql": None, "columns": [], "rows": [], "refused": True}
             ok, reason = is_safe_sql(sql)

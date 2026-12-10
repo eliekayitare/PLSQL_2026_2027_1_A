@@ -60,7 +60,9 @@ if submitted and question.strip():
 for i, (q, r) in enumerate(st.session_state.history):
     with st.container(border=True):
         st.markdown(f"**You:** {q}")
-        if r["refused"]:
+        if r.get("help"):
+            st.info(r["answer"])
+        elif r["refused"]:
             st.warning(r["answer"])
         else:
             st.markdown(f"**Answer:** {r['answer']}")
