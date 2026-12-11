@@ -57,6 +57,7 @@ Required PL/SQL features: procedures and functions (all packages), cursors (`KL_
 | `get_population.py` | – | Downloads World Bank population into `population.csv` |
 | `15_population_forecast.sql` | KLINIKI | Population load, `KL_FORECAST`, forecast views, alert trigger |
 | `16_findings.sql` | KLINIKI | Findings from the data |
+| `17_reset_admin.sql` | KLINIKI | Gives the administrator a new random password (when needed) |
 | `website/` | – | Streamlit website and AI module (see `website/README_website.md`) |
 
 ## Build order
@@ -90,3 +91,11 @@ Passwords in this repository are for the local development database only.
 * Population load: 1,274 rows loaded, 0 rejected; forecast for 2030 for 49 countries (Zanzibar has no
   World Bank code). The constant-growth-rate method was more accurate (1.16 % average error on the
   5 hidden years, against 1.54 % for the straight-line trend).
+
+## Files created on the computer that runs the project
+
+`setup_mac.sh` creates the Python environment (`website/.venv`) and downloads `population.csv`
+from the World Bank. Run it once from the project folder: `bash setup_mac.sh`.
+
+The original dataset is kept in `source_data/00_SSA_MFL_130219.xlsx`; `ssa_mfl.csv` is its
+"SSA MFL" sheet saved as CSV.

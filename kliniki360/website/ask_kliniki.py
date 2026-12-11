@@ -201,7 +201,9 @@ def write_answer(question, cols, rows):
               "Do not add facts, numbers or names that are not in the rows. Do not guess. "
               "If the rows do not answer the question, say you cannot find it in the Kliniki360 data. "
               "Answer in 1 to 4 short sentences, in the language of the question. "
-              "If there are many rows, summarise and mention the most important ones.")
+              "If there are many rows, summarise and mention the most important ones. "
+              "Write for a member of the public: never mention SQL, queries, tables, views, columns or rows, "
+              "and never start with phrases like 'Based on the query' or 'According to the data'.")
     user = (f"Question: {question}\n\nData rows ({len(rows)} rows"
             + (f", limited to {MAX_ROWS}" if len(rows) >= MAX_ROWS else "") + "):\n"
             + json.dumps(data, ensure_ascii=False)[:12000])

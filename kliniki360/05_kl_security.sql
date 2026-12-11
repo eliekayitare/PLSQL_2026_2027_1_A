@@ -117,6 +117,10 @@ CREATE OR REPLACE PACKAGE kl_security AS
   PROCEDURE set_user_active (p_token VARCHAR2, p_user_id NUMBER, p_active VARCHAR2);
   PROCEDURE add_scope       (p_token VARCHAR2, p_user_id NUMBER, p_country_id NUMBER,
                              p_admin1_id NUMBER DEFAULT NULL);
+  -- new password for another user; also unlocks the account and ends its sessions
+  PROCEDURE reset_password  (p_token VARCHAR2, p_user_id NUMBER, p_new_password VARCHAR2);
+  -- removes the lock after too many wrong passwords
+  PROCEDURE unlock_user     (p_token VARCHAR2, p_user_id NUMBER);
 
   -- any logged-in user
   PROCEDURE change_password (p_token VARCHAR2, p_old_password VARCHAR2, p_new_password VARCHAR2);
@@ -194,7 +198,9 @@ CREATE OR REPLACE PACKAGE BODY kl_security AS
 
     IF v_user.locked_until IS NOT NULL AND v_user.locked_until > CAST(SYSTIMESTAMP AS TIMESTAMP) THEN
       RAISE_APPLICATION_ERROR(-20007, 'This account is locked after too many wrong passwords. '
-        || 'Try again after ' || TO_CHAR(v_user.locked_until, 'HH24:MI') || '.');
+        || 'Try again in ' || GREATEST(1, CEIL((CAST(v_user.locked_until AS DATE)
+                                                - CAST(SYSTIMESTAMP AS DATE)) * 1440))
+        || ' minute(s), or ask your administrator to unlock it.');
     END IF;
 
     IF hash_password(v_user.password_salt, p_password) <> v_user.password_hash THEN
@@ -487,6 +493,41 @@ CREATE OR REPLACE PACKAGE BODY kl_security AS
     WHEN DUP_VAL_ON_INDEX THEN
       RAISE_APPLICATION_ERROR(-20008, 'This user already has that area.');
   END add_scope;
+
+  PROCEDURE reset_password (p_token VARCHAR2, p_user_id NUMBER, p_new_password VARCHAR2) IS
+    v_admin NUMBER := require_role(p_token, 'ADMIN');
+    v_salt  VARCHAR2(32) := new_salt;
+  BEGIN
+    IF p_user_id = v_admin THEN
+      RAISE_APPLICATION_ERROR(-20004, 'Use "Change my password" for your own account.');
+    END IF;
+    check_password_rules(p_new_password);
+
+    UPDATE app_user
+    SET    password_salt = v_salt,
+           password_hash = hash_password(v_salt, p_new_password),
+           failed_logins = 0,
+           locked_until  = NULL
+    WHERE  user_id = p_user_id;
+    IF SQL%ROWCOUNT = 0 THEN
+      RAISE_APPLICATION_ERROR(-20020, 'User ' || p_user_id || ' does not exist.');
+    END IF;
+
+    -- the old password must not keep working through an open session
+    UPDATE user_session SET ended_at = CAST(SYSTIMESTAMP AS TIMESTAMP)
+    WHERE  user_id = p_user_id AND ended_at IS NULL;
+    COMMIT;
+  END reset_password;
+
+  PROCEDURE unlock_user (p_token VARCHAR2, p_user_id NUMBER) IS
+    v_admin NUMBER := require_role(p_token, 'ADMIN');
+  BEGIN
+    UPDATE app_user SET failed_logins = 0, locked_until = NULL WHERE user_id = p_user_id;
+    IF SQL%ROWCOUNT = 0 THEN
+      RAISE_APPLICATION_ERROR(-20020, 'User ' || p_user_id || ' does not exist.');
+    END IF;
+    COMMIT;
+  END unlock_user;
 
   PROCEDURE change_password (p_token VARCHAR2, p_old_password VARCHAR2, p_new_password VARCHAR2) IS
     v_user_id NUMBER := require_role(p_token, NULL);

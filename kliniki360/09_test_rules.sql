@@ -93,6 +93,11 @@ BEGIN
   /* ================= RULE 4/10: login, roles, inactive ================= */
   head('Users, roles and access');
 
+  -- start from unlocked test accounts (earlier runs or the website may have locked them)
+  UPDATE app_user SET failed_logins = 0, locked_until = NULL
+  WHERE  username IN ('admin', 'rw.officer', 'zw.officer', 'kabutare.manager', 'muhima.manager', 'old.officer');
+  COMMIT;
+
   BEGIN
     t_admin := kl_security.login('admin', 'wrong-password');
     bad('Wrong password is refused', 'no error');
@@ -310,6 +315,23 @@ BEGIN
       ELSE bad('Deactivated user is stopped at once', SQLERRM); END IF;
     END;
     kl_security.set_user_active(t_admin, v_uid, 'Y');   -- reactivate the account
+  END;
+
+  /* ---------- password reset is for administrators only ---------- */
+  head('Passwords');
+  DECLARE v_uid NUMBER;
+  BEGIN
+    SELECT user_id INTO v_uid FROM app_user WHERE username = 'muhima.manager';
+    kl_security.reset_password(t_kab, v_uid, 'Hacked#2026');
+    bad('Manager cannot reset passwords', 'no error');
+  EXCEPTION WHEN OTHERS THEN expect('Manager cannot reset passwords', -20004, SQLCODE, SQLERRM);
+  END;
+  DECLARE v_uid NUMBER;
+  BEGIN
+    SELECT user_id INTO v_uid FROM app_user WHERE username = 'muhima.manager';
+    kl_security.reset_password(t_admin, v_uid, 'short');
+    bad('New password needs 8 characters', 'no error');
+  EXCEPTION WHEN OTHERS THEN expect('New password needs 8 characters', -20008, SQLCODE, SQLERRM);
   END;
 
   /* ---------- log out everyone ---------- */

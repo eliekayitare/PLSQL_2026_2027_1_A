@@ -37,6 +37,8 @@ SELECT service_id, service_name FROM service;
 CREATE OR REPLACE PACKAGE kl_web AS
   -- who is logged in (any active staff session)
   FUNCTION whoami          (p_token VARCHAR2) RETURN SYS_REFCURSOR;
+  -- profile page: account details, previous login and the current session
+  FUNCTION my_profile      (p_token VARCHAR2) RETURN SYS_REFCURSOR;
   -- requests made by the logged-in user, with their decision
   FUNCTION my_requests     (p_token VARCHAR2) RETURN SYS_REFCURSOR;
   -- status history of one facility (staff with access to it)
@@ -71,6 +73,35 @@ CREATE OR REPLACE PACKAGE BODY kl_web AS
       WHERE  u.user_id = v_user;
     RETURN c;
   END whoami;
+
+  FUNCTION my_profile (p_token VARCHAR2) RETURN SYS_REFCURSOR IS
+    v_user NUMBER := kl_security.require_role(p_token, NULL);
+    c SYS_REFCURSOR;
+  BEGIN
+    OPEN c FOR
+      SELECT u.username, u.full_name, u.email, u.phone_number, r.role_code, r.role_name,
+             f.facility_name, u.is_active, u.created_at,
+             (SELECT LISTAGG(co.country_name || NVL2(a.admin1_name, ' / ' || a.admin1_name, ''), ', ')
+                     WITHIN GROUP (ORDER BY co.country_name)
+              FROM   user_scope s
+              JOIN   country co ON co.country_id = s.country_id
+              LEFT   JOIN admin1_region a ON a.admin1_id = s.admin1_id
+              WHERE  s.user_id = u.user_id) AS area,
+             (SELECT action_at FROM audit_log
+              WHERE  app_user_id = u.user_id AND action = 'LOGIN'
+              ORDER  BY action_at DESC OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY) AS previous_login,
+             (SELECT COUNT(*) FROM audit_log
+              WHERE  app_user_id = u.user_id AND action = 'LOGIN'
+              AND    action_at > CAST(SYSTIMESTAMP AS TIMESTAMP) - INTERVAL '30' DAY) AS logins_30_days,
+             (SELECT COUNT(*) FROM audit_log
+              WHERE  app_user_id = u.user_id AND action NOT IN ('LOGIN', 'LOGOUT', 'LOGIN_FAILED')) AS changes_made,
+             (SELECT expires_at FROM user_session WHERE session_token = p_token) AS session_expires
+      FROM   app_user u
+      JOIN   app_role r      ON r.role_id = u.role_id
+      LEFT   JOIN facility f ON f.facility_id = u.facility_id
+      WHERE  u.user_id = v_user;
+    RETURN c;
+  END my_profile;
 
   FUNCTION my_requests (p_token VARCHAR2) RETURN SYS_REFCURSOR IS
     v_user NUMBER := kl_security.require_role(p_token, 'FACILITY_MANAGER,HEALTH_OFFICER,ADMIN');
