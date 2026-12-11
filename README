@@ -1,0 +1,157 @@
+# AgriInsight Rwanda
+
+**MUGISHA INTWALI Prince (20253SEN036)**
+Adventist University of Central Africa (AUCA), final project, academic year 2026 to 2027
+
+AgriInsight Rwanda is the system I built for my final project. It takes the national Agricultural Household Survey 2024 and turns it into a secure Oracle database, a website with dashboards and reports, a chat assistant I called ChartBot, and a model that predicts crop yields.
+
+In this file I explain why I built it, how I built it step by step, the problems I met on the way, and what I found at the end.
+
+---
+
+## Why I built it
+
+The National Institute of Statistics of Rwanda (NISR) publishes very good farm data. The AHS 2024 covers 600 villages in all 30 districts and represents about 2.2 million farming households. When I downloaded it, though, I found it comes as more than ten separate Stata files. To answer a simple question like "which district had the best maize yield in Season A?" you need statistical software and someone who knows how to join the files.
+
+I wanted a planner, a student or an NGO officer to get that answer in seconds, safely, without writing any code. I also wanted to show how a farmer's choices, such as using fertilizer or improved seed, could change the harvest.
+
+So I set myself four objectives:
+
+1. Clean and load the survey data with a pipeline I can run again at any time.
+2. Store it in a properly designed Oracle database with rules, roles and an audit trail.
+3. Answer my eight research questions through a website and a chat assistant.
+4. Predict crop yields, with an honest range around each prediction.
+
+The data is public here: https://microdatabk.statistics.gov.rw/catalog/123
+
+---
+
+## How I built it
+
+I worked in seven phases. I did not start a phase until the one before it was tested.
+
+### Phase 1: Understanding the data and designing the database
+
+Before writing any code, I read the questionnaire and the survey report and worked out which files I needed. I kept 7 of them: households, plots, crops, practices and inputs. Then I designed the database on paper: the entities, their relationships and the business rules. I normalised it to third normal form and wrote a database design document with an entity-relationship diagram. That document guided everything I built after it.
+
+### Phase 2: The ETL pipeline (Python)
+
+I wrote a Python pipeline with pandas and pyreadstat. It reads the Stata files, cleans them, reshapes them and writes 10 load-ready CSV files, with a manifest that records row counts and fingerprints.
+
+The pipeline checks every value against the questionnaire's rules. I decided not to delete doubtful values. Instead I flagged them, so an analyst can judge them later. In the end 2,198 values were flagged and only 4 rows were broken enough to reject. I also wrote a reconciliation test that proves every raw row was either loaded or rejected, with totals unchanged.
+
+### Phase 3: The staging database (AHS_STG)
+
+I created a staging schema in Oracle 21c XE. Every time I load the CSVs, the load becomes a numbered batch with its own timestamps, so older loads are never lost and I can compare them. A batch is only released after its row counts match the ETL manifest.
+
+### Phase 4: The final database (AGRI)
+
+This is the heart of the system: 21 tables, 9 PL/SQL packages and 28 triggers. The main chain is district, farmer, farm, plot, plot-season and production record. I made yield a virtual column, so Oracle calculates it as harvest divided by area and nobody can type a wrong value. When the area is zero or missing, the yield simply stays empty.
+
+I put all the business logic inside PL/SQL packages. The website's Oracle account, AGRI_APP, owns nothing and can only run those packages. Even if someone broke into the website, they could not read the tables directly or skip a rule. Every important change is written to an audit log with the name of the real person who made it. I wrote a PL/SQL test script with 28 tests, and they all pass.
+
+### Phase 5: The API (FastAPI)
+
+I built the backend in Python with FastAPI. It has 39 endpoints for logging in, dashboards, reports, data entry, administration, predictions and chat. Passwords are stored only as bcrypt hashes, and logins use JWT tokens. On every request the API tells Oracle which person is acting, so the role checks and the audit trail always know who did what.
+
+### Phase 6: The website and ChartBot
+
+I built the website in plain HTML, CSS and JavaScript, with Chart.js for the charts and Boxicons for the icons. It has nine pages: Dashboard, Crop Analytics, District Overview, Data Explorer, Reports, Yield Prediction, Insights, Data Management and Settings, plus the login and sign-up pages. I kept one fixed page frame for every page, and a test fails if anyone changes it, so the pages always stay consistent.
+
+ChartBot lets a user ask a question in plain words and get a chart back. When Ollama is running, a language model understands the question and picks one of the fixed reports. I made sure the language model never writes SQL, so it cannot read or change anything the user is not allowed to. When Ollama is not running, keyword rules do the same job.
+
+### Phase 7: The yield prediction model
+
+I trained the model in six Jupyter notebooks in VS Code, using 59,373 clean crop records from 3,715 households. I compared three approaches: a simple average by crop and season, Ridge regression, and gradient boosting.
+
+To test fairly, I split the data by household. Plots from the same household look alike, so if some were in training and others in testing, the model would look better than it really is. I kept 743 households completely aside and used them only once, for the final test.
+
+Gradient boosting won. I also trained two extra models for the low and high ends of each prediction, so every estimate comes with a likely range. Notebook 6 saves the model and registers it in Oracle, and the Yield Prediction page uses it.
+
+---
+
+## Problems I met and how I solved them
+
+| Problem | What I did |
+| --- | --- |
+| Some survey files use a Windows text encoding, others UTF-8 | The reader tries UTF-8 first, then the Windows encoding |
+| The same question number means different things in different sections | I look up labels per source file, not by question number |
+| Crop shares on one plot add up to more than 100% | That is mixed cropping, which is normal farming, so I dropped that check |
+| The AGRI_APP account got locked after wrong passwords (ORA-28000) | I unlocked it as SYSTEM and wrote clearer error messages for each connection failure |
+| ORA-01918 and ORA-01031 when creating users | I was connected to the XE root instead of XEPDB1, or not as SYSTEM |
+| A package body would not compile (ORA-00904) | I changed the query to sort by column position |
+| A notebook could not find the database password | I moved the notebooks folder inside the backend folder, next to the `.env` file |
+| A notebook cell ran forever | I selected the right kernel and limited the number of threads |
+
+---
+
+## What I found
+
+- **Maize leads Season A.** It is about 22% of Season A production. In Season B, cassava and bananas lead instead.
+- **Nyagatare stands out.** It has the highest maize yield in Season A, about 3,430 kg/ha against 1,890 kg/ha nationally, and grows about 40% of the country's maize.
+- **Inorganic fertilizer is rare.** Only about a third of plots use it in Season A. Improved seed reaches one crop in seven, and irrigation fewer than one plot in twenty.
+- **The model works, honestly.** On the 743 unseen households, gradient boosting has an average error of 1,916 kg/ha, against 2,015 for the simple average. Its predicted range contained the real yield 80.4% of the time.
+- **Fertilizer matters most for maize.** It goes with about 30% higher maize yields, but under 7% for bananas, cassava and sweet potato.
+
+These production and adoption figures are my own weighted calculations from the survey data, not official NISR statistics.
+
+I am also honest about the limits. The data covers one year only, and the survey has no rainfall or soil information. That is why the model explains less than half of the variation in yields. It is useful for comparing scenarios, not for promising a specific harvest.
+
+---
+
+## How I tested it
+
+| Part | Tests | Result |
+| --- | --- | --- |
+| ETL | Reconciliation and data rule checks | All pass |
+| Database | 28 PL/SQL tests: rules, roles, audit, rollback | 28 of 28 pass |
+| API and website | 38 automated tests | 38 of 38 pass |
+| Model | Household-grouped cross-validation and one final test | See the results above |
+
+I also ran the whole system end to end on Oracle 21c XE with the full dataset.
+
+---
+
+## How to run it
+
+You need Oracle Database 21c XE (database `XEPDB1`), SQL Developer, Python 3.11 or newer and VS Code. Ollama is optional.
+
+1. **ETL:** in `etl/`, run `pip install -r requirements.txt`, then `python run_etl.py --raw raw --out staging`.
+2. **Staging database:** create AHS_STG as SYSTEM in XEPDB1, run `database/staging/sql/install.sql`, then load the CSVs with `database/staging/load_to_oracle.py`.
+3. **Final database:** create AGRI and AGRI_APP, run `database/agri/sql/install.sql` as AGRI, then `10_initial_load.sql` and `90_tests.sql`.
+4. **Backend:** in `backend/`, create a virtual environment, run `pip install -r requirements.txt`, copy `.env.example` to `.env` and fill in `DB_PASSWORD` and `JWT_SECRET`.
+5. **Model:** run notebooks 1 to 6 in `backend/notebooks/`.
+6. **Start:** `python -m uvicorn app.main:app --reload`, then open http://127.0.0.1:8000.
+
+To try the website without Oracle, set `AGRI_DEMO=1` in `.env`.
+
+Each folder also has its own detailed guide.
+
+---
+
+## Project structure
+
+| Folder | What is inside |
+| --- | --- |
+| `etl/` | The Python pipeline, its tests and the data quality report |
+| `database/staging/` | The AHS_STG schema and the loader |
+| `database/agri/sql/` | AGRI tables, packages, triggers, views and tests |
+| `backend/app/` | The FastAPI application, the predictor and ChartBot |
+| `backend/frontend/` | The website pages, styles and scripts |
+| `backend/notebooks/` | The six model notebooks and the saved model |
+| `backend/tests/` | Automated tests for the API and website |
+| `docs/` | The database design document and ERD |
+
+---
+
+## Credits
+
+- Data: National Institute of Statistics of Rwanda, Agricultural Household Survey 2024
+- District boundaries: geoBoundaries (CC BY 4.0)
+- Icons: Boxicons (free basic set)
+- Charts: Chart.js
+- Machine learning: scikit-learn
+
+Thank you for reading about my project.
+
+MUGISHA INTWALI Prince
