@@ -1,5 +1,6 @@
 -- Creates the ALMANAC database user (schema), the folder link to the CSV, and gives it the rights it needs.
 
+SET VERIFY OFF
 ACCEPT almanac_pwd CHAR PROMPT 'Password for the ALMANAC user: ' HIDE
 ACCEPT data_path   CHAR PROMPT 'Full path of the data/raw folder: '
 
