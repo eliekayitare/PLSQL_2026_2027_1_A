@@ -23,3 +23,46 @@ Using `pkg_stayguard_etl.run_full_etl` (`BULK COLLECT` + `FORALL ... SAVE EXCEPT
 
 ## 5. Running the Interactive Dashboard (`05_app/app.py`)
 Run `.venv\Scripts\streamlit.exe run 05_app\app.py --browser.gatherUsageStats false` from the repository root.
+
+## 6. Two-Method Risk Forecasting & Early-Warning System (`05_app/app.py`)
+Module 6 queries monthly risk-flag trends from `vw_review_sentiment_trends` and compares two forecasting models:
+- **Method A (SMA-3):** `3.0` projected risk flags (`MAE: 4.74`, `RMSE: 5.91`)
+- **Method B (OLS Linear Trend Regression):** `11.3` projected risk flags (`MAE: 5.21`, `RMSE: 6.05`)
+- **Early-Warning Queue:** Wards below `35%` compliance or exceeding `1,000` projected next-month violations (led by Ward 115, Ward 54, Ward 77, Ward 23, Ward 64, and Ward 74) receive `CRITICAL_INSPECTION_WARNING` field-audit alerts.
+
+## 7. Live Application Screenshots (`docs/screenshots/`)
+1. **Executive Ward Analytics:**  
+   ![Executive Ward KPIs](docs/screenshots/01a_executive_ward_kpis.png)  
+   ![Executive Ward Charts](docs/screenshots/01b_executive_ward_charts.png)
+2. **Commercial Operators & Portfolio-Cap Violations:**  
+   ![Commercial Operators](docs/screenshots/02_commercial_operators.png)
+3. **AI / NLP Listing & Review Risk Inspector:**  
+   ![AI NLP Inspector](docs/screenshots/03_ai_nlp_inspector.png)
+4. **Natural Language Municipal Q&A (Read-Only View):**  
+   ![Natural Language QA](docs/screenshots/04_nl_qa_assistant.png)
+5. **RBAC Security & Autonomous Audit Console:**  
+   ![RBAC and Audit Log](docs/screenshots/05_rbac_and_audit_log.png)
+6. **Two-Method Risk Forecasting & Early-Warning Alerts:**  
+   ![Forecasting Methods](docs/screenshots/06a_prediction_methods.png)  
+   ![Early Warning Wards](docs/screenshots/06b_early_warning_wards.png)
+
+## 8. Database ER Diagram & Project Structure
+
+![StayGuard 3NF ER Diagram](docs/er_diagram.png)
+
+```text
+PLSQL_2026_2027_1_A/
+|-- 01_schema/              # 11-table 3NF DDL (pk_, fk_, ck_ constraints & indexes)
+|-- 02_etl/                 # Staging tables, BULK COLLECT/FORALL ETL & quarantine logs
+|-- 03_core_logic/          # Core governance packages, RBAC triggers & verification scripts
+|-- 04_analytics_and_ai/    # Read-only executive views & native Oracle JSON/NLP package
+|-- 05_app/                 # 6-module Streamlit web application (app.py)
+|-- docs/
+|   |-- er_diagram.png      # 11-table 3NF Entity-Relationship Diagram
+|   `-- screenshots/        # Live application screenshots (01a through 06b)
+|-- notebooks/              # Exploratory data analysis & forecasting verification notebook
+|-- .env.example            # Environment variable template (credentials excluded via .gitignore)
+|-- requirements.txt        # Python dependencies
+|-- README.md               # Project documentation
+`-- report.pdf              # Final academic project report
+```
