@@ -115,7 +115,7 @@ CREATE OR REPLACE PACKAGE BODY agrihub_agronomy_pkg AS
 END agrihub_agronomy_pkg;
 /
 
--- 2. HARVEST & RWF FINANCE PACKAGE: 13.0% Moisture Ceiling & RWF Ledger
+-- 2. HARVEST & FINANCE PACKAGE: 13.0% Moisture Ceiling & RWF Ledger
 CREATE OR REPLACE PACKAGE agrihub_harvest_finance_pkg AS
     FUNCTION fn_check_moisture_safe(p_moisture_pct IN NUMBER) RETURN VARCHAR2;
 
