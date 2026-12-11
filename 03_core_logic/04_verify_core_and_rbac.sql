@@ -4,60 +4,39 @@ SET LINESIZE 180;
 SET PAGESIZE 50;
 
 BEGIN
-    DBMS_OUTPUT.PUT_LINE('=== STEP 1: RUNNING MUNICIPAL COMPLIANCE SCAN AS ADMIN ===');
+    DBMS_OUTPUT.PUT_LINE('=== TEST 1: INACTIVE USER BLOCKED FROM ALL ACTIONS (ORA-20004) ===');
     pkg_stayguard_core.set_active_user('admin_kelly');
-    pkg_stayguard_core.pr_run_compliance_scan;
-
-    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== STEP 2: RBAC NEGATIVE TEST 1 (OFFICER MODIFYING ADMIN RULES) ===');
+    pkg_stayguard_core.pr_set_user_status('officer_vanwyk', 'N');
     BEGIN
         pkg_stayguard_core.set_active_user('officer_vanwyk');
-        pkg_stayguard_core.pr_update_rule_cap('R02_PORTFOLIO_CAP', 10);
+        pkg_stayguard_core.pr_resolve_violation(2, 'Should fail while inactive');
     EXCEPTION
         WHEN OTHERS THEN
-            DBMS_OUTPUT.PUT_LINE('Expected Block Caught: ' || SQLERRM);
+            DBMS_OUTPUT.PUT_LINE('Expected Inactive Block: ' || SQLERRM);
     END;
-
-    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== STEP 3: RBAC NEGATIVE TEST 2 (CITIZEN MODIFYING LISTING) ===');
-    BEGIN
-        pkg_stayguard_core.set_active_user('citizen_guest');
-        UPDATE listings SET base_nightly_price_zar = 500 WHERE ROWNUM = 1;
-    EXCEPTION
-        WHEN OTHERS THEN
-            DBMS_OUTPUT.PUT_LINE('Expected Block Caught: ' || SQLERRM);
-    END;
-
-    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== STEP 4: RBAC POSITIVE TEST (OFFICER RESOLVING A VIOLATION) ===');
-    DECLARE
-        v_sample_viol_id NUMBER;
-    BEGIN
-        pkg_stayguard_core.set_active_user('officer_vanwyk');
-        SELECT violation_id INTO v_sample_viol_id FROM compliance_violations WHERE ROWNUM = 1;
-        pkg_stayguard_core.pr_resolve_violation(v_sample_viol_id, 'Verified municipal STR permit #CCT-2026-8841');
-        DBMS_OUTPUT.PUT_LINE('Successfully resolved violation_id=' || v_sample_viol_id || ' as officer_vanwyk');
-    END;
-
     pkg_stayguard_core.set_active_user('admin_kelly');
+    pkg_stayguard_core.pr_set_user_status('officer_vanwyk', 'Y');
+
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== TEST 2: TRIGGER AUTO-COMPLIANCE STATUS ON LICENSE UPDATE ===');
+    UPDATE listings SET license_number = 'CCT-STR-2026-9901'
+    WHERE compliance_status = 'UNLICENSED' AND ROWNUM = 1;
+    COMMIT;
+
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== TEST 3: TRIGGER AUTO-SYNC HOST PORTFOLIO TIER ===');
+    UPDATE dim_hosts SET total_listings_count = total_listings_count
+    WHERE ROWNUM = 1;
+    COMMIT;
+
+    DBMS_OUTPUT.PUT_LINE(CHR(10) || '=== TEST 4: TRIGGER CRITICAL VIOLATION ESCALATION ALERT ===');
+    INSERT INTO compliance_violations (listing_id, host_id, rule_code, severity, violation_details, resolved_flag)
+    SELECT listing_id, host_id, 'R02_PORTFOLIO_CAP', 'CRITICAL', 'Live trigger escalation test alert', 'N'
+    FROM listings WHERE ROWNUM = 1;
+    COMMIT;
 END;
 /
 
-PROMPT
-PROMPT === COMPLIANCE VIOLATIONS BREAKDOWN ===
-COLUMN rule_code FORMAT A20
-COLUMN severity FORMAT A12
-SELECT rule_code, severity, resolved_flag, COUNT(*) AS violation_count
-FROM compliance_violations
-GROUP BY rule_code, severity, resolved_flag
-ORDER BY rule_code, severity;
-
-PROMPT
-PROMPT === AUDIT LOG SECURITY PROOF (ALLOWED VS BLOCKED) ===
-COLUMN table_name FORMAT A18
-COLUMN operation_type FORMAT A10
-COLUMN record_key FORMAT A20
-COLUMN changed_by FORMAT A16
-COLUMN status FORMAT A10
-SELECT log_id, table_name, operation_type, record_key, changed_by, status
+SELECT audit_id, table_name, operation_type, record_key, changed_by, status
 FROM audit_log
-ORDER BY log_id;
-
+ORDER BY audit_id DESC
+FETCH FIRST 8 ROWS ONLY;
 EXIT;

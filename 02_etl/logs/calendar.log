@@ -1,0 +1,56 @@
+
+SQL*Loader: Release 21.0.0.0.0 - Production on Fri Dec 4 17:07:32 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle and/or its affiliates.  All rights reserved.
+
+Control File:   02_etl\load_calendar.ctl
+Character Set UTF8 specified for all input.
+
+Data File:      C:\Dev\PL\Capetown\calendar.csv
+  Bad File:     02_etl\logs\calendar.bad
+  Discard File: 02_etl\logs\calendar.dsc 
+ (Allow all discards)
+
+Number to load: 250000
+Number to skip: 1
+Errors allowed: 50
+Continuation:    none specified
+Path used:      Direct
+
+Table STG_CALENDAR, loaded from every logical record.
+Insert option in effect for this table: TRUNCATE
+TRAILING NULLCOLS option in effect
+
+   Column Name                  Position   Len  Term Encl Datatype
+------------------------------ ---------- ----- ---- ---- ---------------------
+LISTING_ID                          FIRST     *   ,  O(") CHARACTER            
+CAL_DATE                             NEXT    30   ,  O(") CHARACTER            
+AVAILABLE                            NEXT    10   ,  O(") CHARACTER            
+MINIMUM_NIGHTS                       NEXT     *   ,  O(") CHARACTER            
+MAXIMUM_NIGHTS                       NEXT     *   ,  O(") CHARACTER            
+
+
+Table STG_CALENDAR:
+  250000 Rows successfully loaded.
+  0 Rows not loaded due to data errors.
+  0 Rows not loaded because all WHEN clauses were failed.
+  0 Rows not loaded because all fields were null.
+
+Bind array size not used in direct path.
+Column array  rows :    5000
+Stream buffer bytes:  256000
+Read   buffer bytes: 1048576
+
+Total logical records skipped:          1
+Total logical records read:        250000
+Total logical records rejected:         0
+Total logical records discarded:        0
+Total stream buffers loaded by SQL*Loader main thread:       53
+Total stream buffers loaded by SQL*Loader load thread:        0
+
+Run began on Fri Dec 04 17:07:32 2026
+Run ended on Fri Dec 04 17:07:33 2026
+
+Elapsed time was:     00:00:01.67
+CPU time was:         00:00:00.49

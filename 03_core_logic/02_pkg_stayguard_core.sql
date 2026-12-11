@@ -5,21 +5,26 @@ CREATE OR REPLACE PACKAGE pkg_stayguard_core AS
     e_unauthorized_role     EXCEPTION;
     e_listing_not_found     EXCEPTION;
     e_invalid_threshold     EXCEPTION;
+    e_inactive_user         EXCEPTION;
     PRAGMA EXCEPTION_INIT(e_unauthorized_role, -20001);
     PRAGMA EXCEPTION_INIT(e_listing_not_found, -20002);
     PRAGMA EXCEPTION_INIT(e_invalid_threshold, -20003);
+    PRAGMA EXCEPTION_INIT(e_inactive_user, -20004);
 
     g_current_user VARCHAR2(100) := 'admin_kelly';
     PROCEDURE set_active_user(p_username IN VARCHAR2);
 
     FUNCTION fn_role_rank(p_role IN VARCHAR2) RETURN NUMBER DETERMINISTIC;
+    FUNCTION fn_is_user_active(p_username IN VARCHAR2) RETURN CHAR;
     FUNCTION fn_check_access(p_username IN VARCHAR2, p_required_role IN VARCHAR2) RETURN CHAR;
+    PROCEDURE pr_assert_access(p_username IN VARCHAR2, p_required_role IN VARCHAR2);
     FUNCTION fn_calculate_risk_score(p_listing_id IN NUMBER) RETURN NUMBER;
     FUNCTION fn_ward_compliance_rate(p_neighbourhood_id IN NUMBER) RETURN NUMBER;
 
     PROCEDURE pr_run_compliance_scan;
     PROCEDURE pr_resolve_violation(p_violation_id IN NUMBER, p_resolution_note IN VARCHAR2);
     PROCEDURE pr_update_rule_cap(p_rule_code IN VARCHAR2, p_new_max_listings IN NUMBER);
+    PROCEDURE pr_set_user_status(p_target_username IN VARCHAR2, p_is_active IN CHAR);
 END pkg_stayguard_core;
 /
 
@@ -30,11 +35,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_stayguard_core AS
     BEGIN
         SELECT COUNT(*) INTO v_cnt
         FROM app_users
-        WHERE LOWER(username) = LOWER(TRIM(p_username))
-          AND is_active = 'Y';
+        WHERE LOWER(username) = LOWER(TRIM(p_username));
 
         IF v_cnt = 0 THEN
-            RAISE_APPLICATION_ERROR(-20001, 'Unknown or inactive StayGuard user: ' || p_username);
+            RAISE_APPLICATION_ERROR(-20001, 'Unknown StayGuard user: ' || p_username);
         END IF;
         g_current_user := LOWER(TRIM(p_username));
     END set_active_user;
@@ -50,13 +54,31 @@ CREATE OR REPLACE PACKAGE BODY pkg_stayguard_core AS
         END;
     END fn_role_rank;
 
+    FUNCTION fn_is_user_active(p_username IN VARCHAR2) RETURN CHAR IS
+        v_active app_users.is_active%TYPE;
+    BEGIN
+        SELECT is_active INTO v_active
+        FROM app_users
+        WHERE LOWER(username) = LOWER(TRIM(p_username));
+
+        RETURN CASE WHEN UPPER(TRIM(v_active)) = 'Y' THEN 'Y' ELSE 'N' END;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RETURN 'N';
+    END fn_is_user_active;
+
     FUNCTION fn_check_access(p_username IN VARCHAR2, p_required_role IN VARCHAR2) RETURN CHAR IS
         v_user_role VARCHAR2(30);
+        v_is_active VARCHAR2(1);
     BEGIN
-        SELECT role_name INTO v_user_role
+        SELECT role_name, UPPER(TRIM(is_active))
+        INTO v_user_role, v_is_active
         FROM app_users
-        WHERE LOWER(username) = LOWER(TRIM(p_username))
-          AND is_active = 'Y';
+        WHERE LOWER(username) = LOWER(TRIM(p_username));
+
+        IF v_is_active <> 'Y' THEN
+            RETURN 'N';
+        END IF;
 
         IF fn_role_rank(v_user_role) >= fn_role_rank(p_required_role) THEN
             RETURN 'Y';
@@ -68,6 +90,27 @@ CREATE OR REPLACE PACKAGE BODY pkg_stayguard_core AS
             RETURN 'N';
     END fn_check_access;
 
+    PROCEDURE pr_assert_access(p_username IN VARCHAR2, p_required_role IN VARCHAR2) IS
+        v_user_role VARCHAR2(30);
+        v_is_active VARCHAR2(1);
+    BEGIN
+        SELECT role_name, UPPER(TRIM(is_active))
+        INTO v_user_role, v_is_active
+        FROM app_users
+        WHERE LOWER(username) = LOWER(TRIM(p_username));
+
+        IF v_is_active <> 'Y' THEN
+            RAISE_APPLICATION_ERROR(-20004, 'Account Inactive: User [' || p_username || '] is deactivated and cannot perform actions.');
+        END IF;
+
+        IF fn_role_rank(v_user_role) < fn_role_rank(p_required_role) THEN
+            RAISE_APPLICATION_ERROR(-20001, 'Access Denied: [' || p_username || '] with role ' || v_user_role || ' requires ' || p_required_role || ' or higher.');
+        END IF;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RAISE_APPLICATION_ERROR(-20001, 'Access Denied: Unknown user [' || p_username || '].');
+    END pr_assert_access;
+
     FUNCTION fn_calculate_risk_score(p_listing_id IN NUMBER) RETURN NUMBER IS
         v_status        listings.compliance_status%TYPE;
         v_price         listings.base_nightly_price_zar%TYPE;
@@ -75,6 +118,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_stayguard_core AS
         v_risk_reviews  NUMBER := 0;
         v_score         NUMBER := 0;
     BEGIN
+        pr_assert_access(g_current_user, 'CITIZEN');
+
         SELECT l.compliance_status, l.base_nightly_price_zar, h.total_listings_count
         INTO v_status, v_price, v_host_listings
         FROM listings l
@@ -101,6 +146,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_stayguard_core AS
         v_total     NUMBER;
         v_compliant NUMBER;
     BEGIN
+        pr_assert_access(g_current_user, 'CITIZEN');
+
         SELECT COUNT(*),
                SUM(CASE WHEN compliance_status = 'COMPLIANT' THEN 1 ELSE 0 END)
         INTO v_total, v_compliant
@@ -134,9 +181,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_stayguard_core AS
         v_cap   NUMBER := 5;
         v_total_inserted NUMBER := 0;
     BEGIN
-        IF fn_check_access(g_current_user, 'OFFICER') = 'N' THEN
-            RAISE_APPLICATION_ERROR(-20001, 'Access Denied: OFFICER or ADMIN role required to run compliance scan.');
-        END IF;
+        pr_assert_access(g_current_user, 'OFFICER');
 
         SELECT max_host_listings INTO v_cap
         FROM compliance_rules
@@ -202,9 +247,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_stayguard_core AS
     PROCEDURE pr_resolve_violation(p_violation_id IN NUMBER, p_resolution_note IN VARCHAR2) IS
         v_listing_id NUMBER;
     BEGIN
-        IF fn_check_access(g_current_user, 'OFFICER') = 'N' THEN
-            RAISE_APPLICATION_ERROR(-20001, 'Access Denied: OFFICER or ADMIN role required to resolve violations.');
-        END IF;
+        pr_assert_access(g_current_user, 'OFFICER');
 
         UPDATE compliance_violations
         SET resolved_flag = 'Y',
@@ -225,9 +268,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_stayguard_core AS
 
     PROCEDURE pr_update_rule_cap(p_rule_code IN VARCHAR2, p_new_max_listings IN NUMBER) IS
     BEGIN
-        IF fn_check_access(g_current_user, 'ADMIN') = 'N' THEN
-            RAISE_APPLICATION_ERROR(-20001, 'Access Denied: ADMIN role required to modify compliance rule thresholds.');
-        END IF;
+        pr_assert_access(g_current_user, 'ADMIN');
 
         IF p_new_max_listings IS NULL OR p_new_max_listings < 1 OR p_new_max_listings > 50 THEN
             RAISE_APPLICATION_ERROR(-20003, 'Invalid threshold: max_host_listings must be between 1 and 50.');
@@ -244,6 +285,26 @@ CREATE OR REPLACE PACKAGE BODY pkg_stayguard_core AS
 
         COMMIT;
     END pr_update_rule_cap;
+
+    PROCEDURE pr_set_user_status(p_target_username IN VARCHAR2, p_is_active IN CHAR) IS
+        v_flag CHAR(1) := UPPER(TRIM(p_is_active));
+    BEGIN
+        pr_assert_access(g_current_user, 'ADMIN');
+
+        IF v_flag NOT IN ('Y', 'N') THEN
+            RAISE_APPLICATION_ERROR(-20003, 'Invalid status flag: use Y or N.');
+        END IF;
+
+        UPDATE app_users
+        SET is_active = v_flag
+        WHERE LOWER(username) = LOWER(TRIM(p_target_username));
+
+        IF SQL%ROWCOUNT = 0 THEN
+            RAISE_APPLICATION_ERROR(-20002, 'Target user not found: ' || p_target_username);
+        END IF;
+
+        COMMIT;
+    END pr_set_user_status;
 
 END pkg_stayguard_core;
 /
