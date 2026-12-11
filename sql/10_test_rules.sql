@@ -15,6 +15,7 @@ DECLARE
   v_alert    alerts.alert_id%TYPE;
   v_value    NUMBER;
   v_text     VARCHAR2(100);
+  v_last_history change_history.history_id%TYPE;
   v_passed   PLS_INTEGER := 0;
   v_failed   PLS_INTEGER := 0;
 
@@ -35,6 +36,7 @@ BEGIN
   SELECT user_id INTO v_leader  FROM users WHERE username = 'leader';
   SELECT user_id INTO v_inactive FROM users WHERE username = 'former_analyst';
   SELECT MIN(item_id) INTO v_crop FROM items WHERE item_type = 'CROP';
+  SELECT NVL(MAX(history_id), 0) INTO v_last_history FROM change_history;
 
   BEGIN
     pkg_records.add_record(v_analyst, v_crop, 2025, -5, 10, NULL, v_dummy);
@@ -167,7 +169,7 @@ BEGIN
   SELECT COUNT(DISTINCT action) INTO v_value
   FROM   change_history
   WHERE  action IN ('INSERT', 'APPROVE', 'DEACTIVATE', 'SET_THRESHOLD', 'CLOSE')
-  AND    changed_at >= SYSTIMESTAMP - INTERVAL '5' MINUTE;
+  AND    history_id > v_last_history;
   result('Rule 8: inserts, approvals, deactivation, threshold and closing are in history', 5, v_value);
 
   ROLLBACK;
