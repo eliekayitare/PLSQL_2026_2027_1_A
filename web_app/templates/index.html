@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriHub Rwanda — Visual &amp; Predictive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --surface-soft: #f8fbf9;
+      --ink: #102419;
+      --muted: #52685b;
+      --brand: #15803d;
+      --brand-dark: #0f5c2c;
+      --brand-deep: #052e16;
+      --brand-soft: #dcfce7;
+      --brand-border: #bbf7d0;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --border: #dce7e0;
+      --shadow-sm: 0 2px 8px rgba(16, 36, 25, 0.04);
+      --shadow-md: 0 10px 24px rgba(16, 36, 25, 0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+    h1, h2, .num, .role-badge { font-family: "Plus Jakarta Sans", "Inter", sans-serif; font-variant-numeric: tabular-nums; }
+    body {
+      background:
+        radial-gradient(circle at top right, rgba(21, 128, 61, 0.08), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(217, 119, 6, 0.05), transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      padding: 22px;
+      min-height: 100vh;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+
+    header {
+      background: linear-gradient(125deg, var(--brand-deep) 0%, var(--brand-dark) 58%, var(--brand) 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    header h1 { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ecfdf5; font-size: 0.72rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px; letter-spacing: 0.03em;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+    header p { font-size: 0.85rem; color: rgba(255, 255, 255, 0.84); margin-top: 4px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, button {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      font-size: 0.84rem; font-weight: 500; cursor: pointer;
+      background: var(--surface); color: var(--ink);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    select:hover, button:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    button.primary {
+      background: #ffffff; color: var(--brand-dark); border: none; font-weight: 700;
+    }
+    button.primary:hover { background: #f0fdf4; }
+    button.warn {
+      background: var(--amber); color: #ffffff; border: none; font-weight: 600;
+    }
+    button.warn:hover { background: #b45309; }
+
+    .role-banner {
+      background: linear-gradient(90deg, #eaf6ee 0%, #f4fbf6 100%);
+      border: 1px solid var(--brand-border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .role-badge {
+      background: var(--brand-dark); color: #ffffff; padding: 4px 11px;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; margin-right: 8px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .kpi::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--brand);
+    }
+    .kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .kpi .lbl {
+      font-size: 0.72rem; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .kpi .num {
+      font-size: 1.42rem; font-weight: 800; margin-top: 6px;
+      color: var(--brand-dark); letter-spacing: -0.02em;
+    }
+    .kpi .num.alert { color: var(--red); }
+
+    .grid {
+      display: grid; grid-template-columns: 1.72fr 1fr; gap: 18px; align-items: start;
+    }
+    @media (max-width: 1060px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card h2 { font-size: 1rem; font-weight: 700; color: var(--ink); margin-bottom: 3px; letter-spacing: -0.01em; }
+    .card .sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+
+    .charts-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px; margin-bottom: 16px;
+    }
+    .chart-box { position: relative; height: 235px; }
+
+    .forecast-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
+    }
+    .filter-input {
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-soft); font-size: 0.82rem; color: var(--ink);
+      min-width: 210px; outline: none;
+    }
+    .filter-input:focus { border-color: var(--brand); background: #ffffff; }
+
+    .forecast-summary {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+      color: var(--ink);
+    }
+
+    .table-wrap { overflow-x: auto; max-height: 280px; overflow-y: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th {
+      background: #edf5f0; color: var(--muted); font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; position: sticky; top: 0; z-index: 1;
+    }
+    tbody tr:hover { background: #f6fbf8; }
+
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; letter-spacing: 0.02em; }
+    .badge-ok { background: var(--brand-soft); color: var(--brand-dark); }
+    .badge-warn { background: var(--amber-soft); color: #b45309; }
+    .badge-danger { background: var(--red-soft); color: var(--red); }
+
+    .chat-card {
+      display: flex; flex-direction: column; height: 590px;
+      position: sticky; top: 18px;
+    }
+    .quick-prompts {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    }
+    .chip {
+      font-size: 0.75rem; font-weight: 500; padding: 5px 10px;
+      border-radius: 999px; border: 1px solid var(--brand-border);
+      background: #f2fbf5; color: var(--brand-dark); cursor: pointer;
+    }
+    .chip:hover { background: var(--brand-soft); transform: translateY(-1px); }
+
+    .chat-log {
+      flex: 1; overflow-y: auto; background: var(--surface-soft);
+      border: 1px solid var(--border); border-radius: 12px; padding: 13px;
+      margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg {
+      padding: 10px 13px; border-radius: 12px; font-size: 0.85rem;
+      line-height: 1.5; white-space: pre-line;
+    }
+    .msg.user {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      color: #ffffff; align-self: flex-end; max-width: 85%;
+      border-bottom-right-radius: 4px; box-shadow: var(--shadow-sm);
+    }
+    .msg.bot {
+      background: #ffffff; border: 1px solid var(--border);
+      align-self: flex-start; max-width: 94%;
+      border-bottom-left-radius: 4px; box-shadow: var(--shadow-sm);
+    }
+    .meta { display: block; margin-top: 6px; font-size: 0.7rem; color: var(--muted); }
+    .chat-form { display: flex; gap: 8px; }
+    .chat-form input {
+      flex: 1; padding: 10px 13px; border-radius: 10px;
+      border: 1px solid var(--border); font-size: 0.86rem; outline: none;
+    }
+    .chat-form input:focus { border-color: var(--brand); }
+    .chat-form button.primary {
+      background: var(--brand); color: #ffffff; border: none; font-weight: 600;
+    }
+    .chat-form button.primary:hover { background: var(--brand-dark); }
+    /* RESPONSIVE_AGRIHUB */
+
+    @media (max-width: 1060px) {
+      body { padding: 14px; }
+      .grid { grid-template-columns: 1fr; }
+      .chat-card { position: static; height: 480px; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      header { padding: 16px; border-radius: 12px; }
+      header h1 { font-size: 1.12rem; }
+      .actions { width: 100%; }
+      .actions select, .actions button { flex: 1 1 auto; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi { padding: 12px 14px; }
+      .kpi .num { font-size: 1.18rem; }
+      .charts-row { grid-template-columns: 1fr; }
+      .chart-box { height: 200px; }
+      .filter-input { width: 100%; min-width: 0; }
+      .chat-card { height: 440px; padding: 14px; }
+      .msg.user, .msg.bot { max-width: 95%; }
+    }
+
+  
+    /* NO_HORIZONTAL_PAGE_SCROLL */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+    }
+    .grid, .grid > div, .charts-row, .charts-row > section, .card {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .table-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .msg {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+  
+    /* DYNAMIC_CHAT_GROWTH */
+    .chat-card {
+      height: auto !important;
+      min-height: 0 !important;
+    }
+    .chat-log {
+      flex: 0 1 auto !important;
+      min-height: 0 !important;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+    .chat-log:empty {
+      display: none;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-row">
+          <h1>AgriHub Rwanda Dashboard</h1>
+          <span class="live-pill"><span class="live-dot"></span>AGRIHUB_RW · LIVE</span>
+        </div>
+        <p>Live AGRIHUB_RW visual charts, 7-day predictive forecast, and offline AI advisor</p>
+      </div>
+      <div class="actions">
+        <select id="roleSelect" onchange="applyRoleView()">
+          <option value="farmer">Farmer View</option>
+          <option value="extension">Extension Officer</option>
+          <option value="admin">Administrator</option>
+        </select>
+        <button class="warn" id="btnDrySpell" onclick="runDrySpell()">14-Day Dry Spell</button>
+        <button class="primary" onclick="loadDashboard()">Refresh</button>
+      </div>
+    </header>
+
+    <div class="role-banner">
+      <div><span class="role-badge" id="roleBadge">Farmer View</span> <span id="roleDesc">Showing household farm plots, water forecast, and soil pH advisories.</span></div>
+      <div id="roleExtraStat" style="font-weight:700; color:var(--brand-dark);"></div>
+    </div>
+
+    <section class="kpis">
+      <div class="kpi" id="kpiCardFarmers"><div class="lbl">Farmers</div><div class="num" id="kpiFarmers">—</div></div>
+      <div class="kpi"><div class="lbl" id="lblPlots">Farm Plots</div><div class="num" id="kpiPlots">—</div></div>
+      <div class="kpi"><div class="lbl" id="lblProfit">Seasonal Net Profit</div><div class="num" id="kpiProfit">—</div></div>
+      <div class="kpi"><div class="lbl">Acidic Plots (pH &lt; 5.5)</div><div class="num alert" id="kpiAcidic">—</div></div>
+      <div class="kpi"><div class="lbl">Irrigation Needed</div><div class="num alert" id="kpiIrrigation">—</div></div>
+      <div class="kpi" id="kpiCardBlocked"><div class="lbl">Blocked Rules</div><div class="num alert" id="kpiBlocked">—</div></div>
+    </section>
+
+    <div class="grid">
+      <div>
+        <div class="charts-row">
+          <section class="card" style="margin-bottom:0;">
+            <h2>Rainfall vs. ET0 &amp; Water Need</h2>
+            <p class="sub">7-day rain, crop water loss (ET0), and recommended water (mm)</p>
+            <div class="chart-box"><canvas id="chartWater"></canvas></div>
+          </section>
+
+          <section class="card" style="margin-bottom:0;">
+            <h2>Soil pH vs. 5.5 Target</h2>
+            <p class="sub">Plots below 5.5 pH need lime</p>
+            <div class="chart-box"><canvas id="chartSoil"></canvas></div>
+          </section>
+        </div>
+
+        <section class="card" style="margin-top:16px;">
+          <div class="forecast-head">
+            <div>
+              <h2 id="forecastTitle">Next-7-Day Predictive Forecast</h2>
+              <p class="sub" id="forecastSub" style="margin-bottom:0;">Projected from recorded 7-day &amp; 14-day rainfall trends, ET0 demand, and soil pH in AGRIHUB_RW</p>
+            </div>
+            <input id="forecastFilter" class="filter-input" type="text" placeholder="Filter district or crop..." oninput="filterForecastRows()" />
+          </div>
+
+          <div class="forecast-summary" id="forecastSummary">Loading forecast from AGRIHUB_RW...</div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Plot</th><th>District</th><th>Crop</th><th>Expected Rain</th>
+                  <th>7-Day ET0</th><th>Projected Deficit</th><th>Water Needed</th>
+                  <th>Soil pH</th><th>Risk</th>
+                </tr>
+              </thead>
+              <tbody id="tblPredictions"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Administrator-only Safety & Compliance Audit Trail -->
+        <section class="card" id="cardAudit" style="display:none;">
+          <h2>Safety &amp; Compliance Audit Log (AUDIT_LOG)</h2>
+          <p class="sub">Administrator view: blocked &gt; 13.0% grain moisture, uncertified RAB seed, and pre-harvest pesticide attempts</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Timestamp</th><th>Table</th><th>Action</th><th>Status</th><th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="tblAudit"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <aside class="card chat-card">
+        <h2>AgriHub AI Advisor</h2>
+        <p class="sub">Ask about a plot, irrigation, soil pH, moisture, or profit in RWF</p>
+        <div class="quick-prompts">
+          <button type="button" class="chip" onclick="quickAsk('Which plots need irrigation?')">Irrigation needs</button>
+          <button type="button" class="chip" onclick="quickAsk('Which plots have acidic soil below pH 5.5?')">Acidic soils</button>
+          <button type="button" class="chip" onclick="quickAsk('Show top household profits in RWF')">Top RWF profits</button>
+        </div>
+        <div class="chat-log" id="chatLog">
+
+        </div>
+        <form class="chat-form" onsubmit="sendChat(event)">
+          <input id="chatInput" type="text" placeholder="Ask a question..." required />
+          <button class="primary" type="submit">Send</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const fmtRwf = (n) => `${Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 })} RWF`;
+    let latestData = null;
+    let charts = {};
+
+    function destroyChart(key) {
+      if (charts[key]) { charts[key].destroy(); delete charts[key]; }
+    }
+
+    function applyRoleView() {
+      const chatCard = document.querySelector(".chat-card");
+      if (chatCard) {
+        chatCard.style.display = "flex";
+        chatCard.style.visibility = "visible";
+        chatCard.style.opacity = "1";
+      }
+
+      if (!latestData) return;
+      const role = document.getElementById("roleSelect").value;
+      const badge = document.getElementById("roleBadge");
+      const desc = document.getElementById("roleDesc");
+      const extra = document.getElementById("roleExtraStat");
+
+      const btnDrySpell = document.getElementById("btnDrySpell");
+      const cardAudit = document.getElementById("cardAudit");
+      const kpiCardFarmers = document.getElementById("kpiCardFarmers");
+      const kpiCardBlocked = document.getElementById("kpiCardBlocked");
+
+      let preds = latestData.predictions || [];
+
+      if (role === "farmer") {
+        badge.textContent = "Smallholder Farmer View";
+        desc.textContent = "Focused on your plots, irrigation schedule, and soil lime needs.";
+        const topFarmer = (latestData.profits || [])[0];
+        extra.textContent = topFarmer ? `Sample Household: ${topFarmer.farmer_name} (${topFarmer.district})` : "";
+
+        btnDrySpell.style.display = "none";
+        cardAudit.style.display = "none";
+        kpiCardFarmers.style.display = "none";
+        kpiCardBlocked.style.display = "none";
+
+        document.getElementById("lblPlots").textContent = "My Monitored Plots";
+        document.getElementById("lblProfit").textContent = "Household Profit (RWF)";
+        document.getElementById("kpiPlots").textContent = Math.min(4, preds.length);
+        if (document.getElementById("kpiProfit")) document.getElementById("kpiProfit").textContent = topFarmer ? fmtRwf(topFarmer.net_profit_rwf) : fmtRwf(0);
+
+        preds = preds.slice(0, 4);
+        document.getElementById("forecastTitle").textContent = "My Plots — Next-7-Day Forecast";
+      } else if (role === "extension") {
+        badge.textContent = "Extension Officer View";
+        desc.textContent = "District agronomy triage prioritizing plots with high water deficit or acidic soil.";
+        const highRisk = preds.filter(p => p.risk_level === "HIGH" || p.risk_level === "MEDIUM").length;
+        extra.textContent = `Priority Field Visits Needed: ${highRisk} plots`;
+
+        btnDrySpell.style.display = "inline-block";
+        cardAudit.style.display = "none";
+        kpiCardFarmers.style.display = "block";
+        kpiCardBlocked.style.display = "none";
+
+        document.getElementById("lblPlots").textContent = "District Plots";
+        document.getElementById("lblProfit").textContent = "Regional Net Profit";
+        document.getElementById("kpiPlots").textContent = Number(latestData.kpis.total_plots).toLocaleString();
+        if (document.getElementById("kpiProfit")) document.getElementById("kpiProfit").textContent = fmtRwf(latestData.kpis.total_net_profit_rwf);
+
+        // Sort highest risk first for Extension Officer triage
+        const rank = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+        preds = [...preds].sort((a, b) => (rank[a.risk_level] ?? 9) - (rank[b.risk_level] ?? 9));
+        document.getElementById("forecastTitle").textContent = "District Triage — Next-7-Day Predictive Forecast";
+      } else {
+        badge.textContent = "Administrator View";
+        desc.textContent = "Full platform oversight: database KPIs, dry-spell batch execution, and compliance audit logs.";
+        extra.textContent = `Blocked Policy Violations: ${latestData.kpis.blocked_violations}`;
+
+        btnDrySpell.style.display = "inline-block";
+        cardAudit.style.display = "block";
+        kpiCardFarmers.style.display = "block";
+        kpiCardBlocked.style.display = "block";
+
+        document.getElementById("lblPlots").textContent = "Total Farm Plots";
+        document.getElementById("lblProfit").textContent = "Total Seasonal Net Profit";
+        document.getElementById("kpiPlots").textContent = Number(latestData.kpis.total_plots).toLocaleString();
+        if (document.getElementById("kpiProfit")) document.getElementById("kpiProfit").textContent = fmtRwf(latestData.kpis.total_net_profit_rwf);
+        document.getElementById("forecastTitle").textContent = "All Regions — Next-7-Day Predictive Forecast";
+      }
+
+      renderPredictions(preds);
+    }
+
+    function renderCharts(data) {
+      if (typeof Chart === "undefined") return;
+
+      destroyChart("water");
+      const irr = (data.irrigation || []).slice(0, 6);
+      charts.water = new Chart(document.getElementById("chartWater"), {
+        type: "bar",
+        data: {
+          labels: irr.map(r => `Plot ${r.plot_id}`),
+          datasets: [
+            { label: "Rain 7d (mm)", data: irr.map(r => r.rain_last_7d_mm || 0), backgroundColor: "#2563eb" },
+            { label: "ET0 7d (mm)", data: irr.map(r => r.et0_last_7d_mm || 0), backgroundColor: "#f59e0b" },
+            { label: "Water Need (mm)", data: irr.map(r => r.recommended_water_mm || 0), backgroundColor: "#dc2626" }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+      });
+
+      destroyChart("soil");
+      const soil = (data.agronomy_risk || []).slice(0, 6);
+      charts.soil = new Chart(document.getElementById("chartSoil"), {
+        type: "bar",
+        data: {
+          labels: soil.map(r => `Plot ${r.plot_id}`),
+          datasets: [
+            {
+              label: "Soil pH",
+              data: soil.map(r => r.latest_soil_ph || 0),
+              backgroundColor: soil.map(r => Number(r.latest_soil_ph) < 5.5 ? "#dc2626" : "#15803d")
+            },
+            {
+              label: "Target 5.5",
+              data: soil.map(() => 5.5),
+              type: "line",
+              borderColor: "#d97706",
+              borderDash: [5, 5],
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 3.5, max: 8.0 } },
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+    }
+
+    function renderPredictions(predictions) {
+      if (!predictions.length) {
+        document.getElementById("forecastSummary").textContent = "No plot forecast records available in AGRIHUB_RW.";
+        document.getElementById("tblPredictions").innerHTML = "";
+        return;
+      }
+
+      let highCount = 0;
+      let medCount = 0;
+      let totalWater = 0;
+
+      document.getElementById("tblPredictions").innerHTML = predictions.map(p => {
+        const risk = String(p.risk_level || "LOW").toUpperCase();
+        let badge = `<span class="badge badge-ok">LOW</span>`;
+        if (risk === "HIGH") {
+          badge = `<span class="badge badge-danger">HIGH</span>`;
+          highCount += 1;
+        } else if (risk === "MEDIUM") {
+          badge = `<span class="badge badge-warn">MEDIUM</span>`;
+          medCount += 1;
+        }
+        totalWater += Number(p.proj_water_need_mm || 0);
+
+        return `<tr>
+          <td>Plot ${p.plot_id}</td>
+          <td>${p.district || ""}</td>
+          <td>${p.crop_name || ""}</td>
+          <td>${Number(p.expected_rain_7d_mm || 0).toFixed(1)} mm</td>
+          <td>${Number(p.et0_next_7d_mm || 0).toFixed(1)} mm</td>
+          <td><strong>${Number(p.proj_deficit_next_7d_mm || 0).toFixed(1)} mm</strong></td>
+          <td>${Number(p.proj_water_need_mm || 0).toFixed(1)} mm</td>
+          <td>${Number(p.soil_ph || 0).toFixed(1)}</td>
+          <td>${badge}</td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("forecastSummary").textContent =
+        `Forecast across ${predictions.length} plots: ${highCount} HIGH risk, ${medCount} MEDIUM risk, and ${totalWater.toFixed(1)} mm total irrigation water projected for the next 7 days.`;
+    }
+
+    async function loadDashboard() {
+      const res = await fetch("/api/dashboard");
+      const data = await res.json();
+      if (!data.ok) {
+        document.getElementById("forecastSummary").textContent = data.error || "Failed to load dashboard data.";
+        return;
+      }
+      latestData = data;
+
+      document.getElementById("kpiFarmers").textContent = Number(data.kpis.total_farmers).toLocaleString();
+      document.getElementById("kpiAcidic").textContent = data.kpis.acidic_plots;
+      document.getElementById("kpiIrrigation").textContent = data.kpis.urgent_irrigation_plots;
+      document.getElementById("kpiBlocked").textContent = data.kpis.blocked_violations;
+
+      document.getElementById("tblAudit").innerHTML = (data.audit_logs || []).map(r => {
+        const isBlocked = String(r.status || "").toUpperCase() === "BLOCKED";
+        const badge = isBlocked
+          ? `<span class="badge badge-danger">BLOCKED</span>`
+          : `<span class="badge badge-ok">${r.status || "ALLOWED"}</span>`;
+        return `<tr>
+          <td>${r.log_id}</td><td>${r.log_timestamp}</td><td>${r.table_name}</td>
+          <td>${r.action_type}</td><td>${badge}</td><td>${r.details || ""}</td>
+        </tr>`;
+      }).join("");
+
+      renderCharts(data);
+      applyRoleView();
+    }
+
+    async function runDrySpell() {
+      const res = await fetch("/api/evaluate-dry-spell", { method: "POST" });
+      const data = await res.json();
+      if (data.ok) {
+        alert(`Dry-spell check complete. Alerts created: ${data.alerts_created}`);
+    
+    function filterForecastRows() {
+      const q = (document.getElementById("forecastFilter")?.value || "").trim().toLowerCase();
+      const rows = document.querySelectorAll("#tblPredictions tr");
+      rows.forEach((tr) => {
+        const text = tr.textContent.toLowerCase();
+        tr.style.display = !q || text.includes(q) ? "" : "none";
+      });
+    }
+
+    function quickAsk(promptText) {
+      const input = document.getElementById("chatInput");
+      input.value = promptText;
+      input.form.requestSubmit();
+    }
+
+    loadDashboard();
+      }
+    }
+
+    function setBotReply(el, text, engine = "") {
+      el.textContent = text;
+      if (engine) {
+        const span = document.createElement("span");
+        span.className = "meta";
+        span.textContent = engine;
+        el.appendChild(span);
+      }
+    }
+
+    function appendMsg(text, who, engine = "") {
+      const log = document.getElementById("chatLog");
+      const div = document.createElement("div");
+      div.className = `msg ${who}`;
+      if (who === "user") div.textContent = text;
+      else setBotReply(div, text, engine);
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    const chatHistory = [];
+
+    async function sendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      appendMsg(text, "user");
+      input.value = "";
+      let secs = 0;
+      const wait = appendMsg("Thinking... 0s", "bot");
+      const timer = setInterval(() => {
+        secs += 1;
+        wait.textContent = `Thinking... ${secs}s`;
+      }, 1000);
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, history: chatHistory })
+        });
+        const data = await res.json();
+        clearInterval(timer);
+        setBotReply(wait, data.reply, data.engine || "");
+        if (data.ok) {
+          chatHistory.push({ role: "user", content: text });
+          chatHistory.push({ role: "assistant", content: data.reply });
+        }
+      } catch (err) {
+        clearInterval(timer);
+        setBotReply(wait, `Request failed: ${err}`, "Error");
+      }
+    }
+
+
+    function filterForecastRows() {
+      const q = (document.getElementById("forecastFilter")?.value || "").trim().toLowerCase();
+      const rows = document.querySelectorAll("#tblPredictions tr");
+      rows.forEach((tr) => {
+        const text = tr.textContent.toLowerCase();
+        tr.style.display = !q || text.includes(q) ? "" : "none";
+      });
+    }
+
+    function quickAsk(promptText) {
+      const input = document.getElementById("chatInput");
+      input.value = promptText;
+      input.form.requestSubmit();
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
