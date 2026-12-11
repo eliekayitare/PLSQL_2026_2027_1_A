@@ -1,118 +1,57 @@
 # Almanac
 
-Almanac is a database application that analyses Rwanda's crop and livestock production data. It validates agricultural records, calculates crop yield, identifies trends and declines, forecasts future output, creates alerts, and supports agricultural planning and food-security decisions.
+Almanac is an Oracle PL/SQL database that loads Rwanda's FAOSTAT crop and livestock data, enforces business rules and roles inside the database, raises alerts when yield or production drops, forecasts next year's output and answers questions in plain words. A Streamlit app sits on top of the PL/SQL packages.
 
 **Course:** INSY 8311 Database Development with PL/SQL  
 **Institution:** Adventist University of Central Africa  
 **Student:** Benitha Uwituze Rutagengwa  
 **Student ID:** 20253SEN054
 
-## Features
+The full write-up (design, data cleaning, results, findings and prediction) is in `docs/Almanac_Report.pdf`.
 
-- Oracle database with related tables, keys, constraints, views, and audit history
-- FAOSTAT Rwanda data loaded through an external table and staging table
-- PL/SQL data cleaning and rejection reports
-- Eight database-enforced business rules
-- Admin, Analyst, and Cooperative Leader role controls
-- Automatic yield calculation, alerts, status changes, and audit triggers
-- Crop and livestock trend, growth, decline, and production-share analytics
-- Next-year forecasts using linear regression and random forest
-- Three data findings supported by charts
-- Natural-language questions answered only from approved database views
-- Streamlit interface for authorised users
+## Demo video
 
-## Data Source
+<!-- Add the demo video link here -->
+Demo video: _link to be added_
 
-The project uses **FAOSTAT: Crops and Livestock Products (QCL)** data for Rwanda.
+## Try it out
 
-- [FAOSTAT Crops and Livestock Products](https://www.fao.org/faostat/en/#data/QCL)
-- File: `data/raw/FAOSTAT_data_en_11-13-2026.csv`
-- 11,414 lines: 1 header line and 11,413 data rows
-- Years 1961 to 2024, 87 items, 14 measures (elements)
-- 501 rows have no value (flag M); removing only these leaves 10,912 rows
-- Each record includes an agricultural item, year, measure, value, unit, and quality flag
-- Load result: 10,885 rows loaded and 528 rejected (501 empty value, 24 crop production without harvested area, 3 production with zero area). The 27 rule 1 rejections explain the gap from 10,912.
+Once the [setup](#setup) is done, start the app from the repository folder:
 
-## Users and Roles
-
-| Role | Organisation | Access |
-|---|---|---|
-| Admin | MINAGRI | Manage users and records, approve records, and change alert thresholds |
-| Analyst | RAB | Add and clean records, approve records, manage alerts, reports, and forecasts |
-| Cooperative Leader | For example, NAICO | View reports, alerts, and forecasts only |
-
-Inactive accounts cannot perform actions. Cooperative Leaders cannot add, edit, approve, delete, or manage records.
-
-## Business Rules
-
-1. Harvested area and production cannot be negative. Crop production requires harvested area.
-2. Crop yield is production divided by harvested area when the area is greater than zero.
-3. Alerts are created when yield or production drops below the configured threshold.
-4. Only Admin users can create or deactivate accounts.
-5. Only Admin users can change the alert threshold.
-6. Only Admin and Analyst users can approve records.
-7. Analysts must provide an action note before closing an alert.
-8. All important record changes and decisions are recorded in history.
-
-## Technology
-
-- Oracle Database XE
-- Oracle SQL Developer
-- Oracle PL/SQL
-- Python, pandas, python-oracledb
-- scikit-learn
-- Matplotlib and Streamlit
-- Gemini API
-- Git
-
-## Database and Architecture
-
-The data follows this processing flow:
-
-```text
-FAOSTAT CSV
-  -> Oracle External Table
-  -> Staging Table
-  -> PL/SQL Cleaning Procedures
-  -> Clean Tables / Rejected Records
-  -> Oracle Views
-  -> Python Analytics and Streamlit Interface
+```powershell
+.venv\Scripts\activate
+streamlit run app/app.py
 ```
 
-The application is built in **Streamlit** and calls Oracle PL/SQL packages for all data actions. It does not implement business rules in application code.
+Open `http://localhost:8501` and log in with one of the demo users:
 
-The database has 14 related tables: roles, users, role_permissions, elements, items, load_runs, production_records, other_measures, rejected_records, alert_settings, alerts, forecasts, prediction_eval and change_history. Units are stored in `elements` and `items`, and quality flags are short codes checked by constraints.
+| Username | Role | What they see |
+|---|---|---|
+| `admin` | Admin (MINAGRI) | Every page, including User accounts and alert settings |
+| `analyst` | Analyst (RAB) | Reports, alerts, Ask Alma, Records and Change history |
+| `leader` | Cooperative Leader (NAICO) | Reports, alerts and Ask Alma, read-only |
+| `former_analyst` | Inactive account | Refused at login |
+
+## Data
+
+FAOSTAT Crops and Livestock Products (QCL) for Rwanda, 1961 to 2024: [fao.org/faostat/en/#data/QCL](https://www.fao.org/faostat/en/#data/QCL). The file is `data/raw/FAOSTAT_data_en_11-13-2026.csv` (11,413 data rows). The load keeps 10,885 rows and rejects 528 with a reason: 501 empty values, 24 crop production without harvested area and 3 with zero area.
 
 ## ER Diagram
 
 ![Almanac ER diagram](docs/erd.png)
 
-## Analytics
-
-The system answers the following questions:
-
-1. What is the expected yield or production for each agricultural item next year?
-2. Which crops or livestock products had the greatest five-year declines?
-3. Which items are forecast to produce less next year?
-4. Which crops or livestock products had the fastest growth?
-5. Is agricultural production becoming dependent on a few items?
-6. Which years experienced low output across many items?
-
-Analytics use Oracle views and SQL window functions such as `LAG` and `SUM OVER`. The forecasting notebook compares linear regression and random forest using the same test period.
-
-## Project Structure
+## Project structure
 
 ```text
 .
 |-- sql/               numbered SQL scripts, run in order
 |-- data/raw/          FAOSTAT CSV read by the external table
-|-- notebook/          charts, findings and forecast notebook
-|-- models/            saved forecast model used by the app
-|-- app/               Streamlit app
-|-- docs/              ER diagram, report and screenshots
+|-- notebook/          analytics and forecast notebooks
+|-- models/            saved forecast models
+|-- app/               Streamlit app and the ask feature
+|-- docs/              report, ER diagram and charts
 |-- requirements.txt   Python packages
-|-- .env.example       settings to copy into .env
-`-- ReadMe.md
+`-- .env.example       settings to copy into .env
 ```
 
 ## Setup
@@ -137,8 +76,6 @@ Run each script with F5 in SQL Developer, with **View > Dbms Output** turned on.
 | 10 | SYSTEM | `13_ai_reader.sql` | Creates the read-only `AI_READER` user |
 | 11 | almanac | `14_ai_views.sql` | Creates the `v_ai_` views and lets `AI_READER` read only those |
 
-`check_design.sql` lists the keys and checks per table, the foreign key links and the triggers.
-
 On Windows the Oracle service must be able to read the CSV folder, or step 3 fails with KUP-04040. Run once in an administrator PowerShell:
 
 ```powershell
@@ -146,7 +83,7 @@ icacls "<repo>\data" /grant "NT SERVICE\OracleServiceXE:(RX)"
 icacls "<repo>\data\raw" /grant "NT SERVICE\OracleServiceXE:(OI)(CI)(RX)"
 ```
 
-### 2. Python, notebooks and app
+### 2. Python and notebooks
 
 ```powershell
 python -m venv .venv
@@ -155,13 +92,34 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Fill in `.env` (Oracle passwords and the Gemini key), then run `notebook/01_analytics.ipynb` and `notebook/02_forecast.ipynb`. The forecast notebook saves the forecasts in Oracle, which the app's prediction page needs.
+Fill in `.env` (Oracle passwords and the Gemini key), then run `notebook/01_analytics.ipynb` and `notebook/02_forecast.ipynb`. The forecast notebook saves the forecasts in Oracle, which the app's Prediction page needs. Then start the app as shown in [Try it out](#try-it-out).
 
-```powershell
-streamlit run app/app.py
-```
+## Testing each part
 
-The application is available locally at `http://localhost:8501`. Log in as `admin`, `analyst` or `leader`; `former_analyst` is inactive and is refused. To test the ask feature on its own, run `python app/ask.py`.
+Run the SQL in SQL Developer as `almanac`.
+
+| Part | How to test | What you should see |
+|---|---|---|
+| Database design | Run `sql/check_design.sql` | 14 tables, each with a primary key; 21 foreign keys; 9 triggers |
+| Data load | The report printed by `05_run_load.sql`, then `SELECT reason_code, raw_item, raw_year, raw_value, raw_flag FROM rejected_records FETCH FIRST 3 ROWS ONLY;` | 11,413 read, 10,885 loaded, 528 rejected by reason; three rejected rows with their raw values |
+| Rules, roles and triggers | Run `sql/10_test_rules.sql` | `Passed: 24   Failed: 0` |
+| History | `SELECT changed_at, changed_by, action, table_name, record_id, new_value FROM change_history ORDER BY history_id DESC FETCH FIRST 4 ROWS ONLY;` | The latest changes with the app user who made them |
+| Answers and findings | Run `notebook/01_analytics.ipynb` | A chart for questions 2, 4, 5 and 6 and the three findings |
+| Prediction | Run `notebook/02_forecast.ipynb`, then `SELECT * FROM v_q1_next_year;` | 70 forecasts for 2025; the method comparison saved in `prediction_eval` |
+| Ask your system | `python app/ask.py` | Connected as `AI_READER`; the maize question is answered with its source view, the beans price question gets a no-data reply and the delete request is refused |
+| App | See the steps below | Rule errors in a red box, successful actions in a green box |
+
+In the app, log in as `analyst`, open **Records > Add a record** and try:
+
+| Item and year | Values | Result |
+|---|---|---|
+| Maize (corn) 2025 | area -5, production 100 | ORA-20001: values cannot be negative |
+| Maize (corn) 2025 | area 100, production 200 | Saved, waiting for approval |
+| Beans, dry 2025 | area 100, production 40 | Saved, with a yearly-drop alert and a below-forecast alert |
+| Sorghum 2025 | production 100, no area | ORA-20001: production needs harvested area |
+| Maize (corn) 2025 again | area 100, production 200 | ORA-20014: a record already exists |
+
+Then on **Alerts**, close an alert with the note `ok` (ORA-20007) and again with a longer note (closed). Log in as `leader` to see that Records is not offered, and as `former_analyst` to see the inactive account refused. These records stay in the database; run the scripts again from `01_tables.sql` to start clean.
 
 ## Live Rule Change
 
@@ -188,3 +146,15 @@ END;
 /
 ROLLBACK;
 ```
+
+## Challenges
+
+- **Oracle could not read the CSV folder.** The external table failed (KUP-04040, then KUP-04005 when it tried to write its log files). Giving the Oracle service read access to `data/raw` and turning off the external table's log and bad files fixed it.
+- **The mutating table error.** The alert check reads `production_records` while a row in it is being saved, which a normal row trigger cannot do (ORA-04091). The alert trigger became a compound trigger that checks the saved rows after the statement.
+- **Tests that depended on the clock.** One history test looked for rows saved in the last few minutes and failed in SQL Developer because of a time zone difference. It now looks for rows after the last history id instead.
+
+## Lessons
+
+- Keeping the rules and role checks in PL/SQL means the app and SQL Developer behave the same way, and the app stays simple.
+- Loading the raw file into staging first means no row fails during the load, and every rejected row can be explained.
+- Testing both forecasting methods on the same years showed that no single method fits every item, so Almanac keeps the better one per item.
