@@ -40,7 +40,14 @@ def main():
     admin_pw = a.admin_password or getpass.getpass("admin password: ")
 
     def login(username, password):
-        r = requests.post(f"{api}/auth/token", data={"username": username, "password": password})
+        try:
+            r = requests.post(f"{api}/auth/token", data={"username": username, "password": password}, timeout=30)
+        except requests.exceptions.ConnectionError:
+            raise SystemExit(
+                f"\nCannot reach the API at {api}.\n"
+                "Start the server first, in another terminal, from the backend folder:\n"
+                "    python -m uvicorn app.main:app --reload\n"
+                "and wait for 'Application startup complete', then run this script again.")
         if r.status_code != 200:
             raise SystemExit(f"Login failed for {username}: {r.status_code} {r.json().get('detail')}")
         return {"Authorization": f"Bearer {r.json()['access_token']}"}

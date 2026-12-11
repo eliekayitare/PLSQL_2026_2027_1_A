@@ -1,8 +1,0 @@
-The code initiation
-===
-```python -m uvicorn app.main:app --reload```
-
-make sure you are in the backend file else run this first
-```
-C:\Users\mugis\OneDrive\Desktop\Final project\PLSQL_2026_2027_1_A\AgriInsight\scr\backend
-```

@@ -5,6 +5,7 @@ The numbers are random but stable (same every run) and have the same columns as
 the real AGRI packages, so the website code is identical in both modes.
 Demo login: admin / Admin#2026 (administrator), officer / Officer#2026, viewer / Viewer#2026.
 """
+import json
 import random
 from datetime import datetime, timedelta, timezone
 
@@ -17,6 +18,7 @@ NEED = {
     "AGRI_SEC_PKG.CHANGE_ROLE": "ADMINISTRATOR", "AGRI_SEC_PKG.SET_ACTIVE": "ADMINISTRATOR",
     "AGRI_DATA_PKG.REGISTER_FARMER": "DATA_OFFICER", "AGRI_DASH_PKG.DQ_SUMMARY": "DATA_OFFICER",
     "AGRI_DASH_PKG.LOAD_HISTORY": "DATA_OFFICER", "AGRI_DASH_PKG.LIST_USERS": "ADMINISTRATOR",
+    "AGRI_ML_PKG.ACTIVATE_MODEL": "ADMINISTRATOR",
 }
 
 PROVINCES = {1: "Kigali City", 2: "Southern", 3: "Western", 4: "Northern", 5: "Eastern"}
@@ -65,6 +67,11 @@ class DemoDatabase(Database):
                                  password_hash=hash_password(pw), role_code=role, is_active="Y",
                                  failed_logins=0, last_login_at=None, created_at=(now - timedelta(days=30)).isoformat())
         self.farmers = 0
+        self.models = [dict(model_id=1, version_label="demo-formula", algorithm="demo formula", trained_at=None,
+                            training_rows=0, mae=1916.0, rmse=3968.0, r2=0.424,
+                            artifact_path="notebooks/models/demo.joblib", is_active="Y",
+                            notes="Demo mode: no real model.", created_by="AGRI", feature_count=12)]
+        self.predictions = []
 
     # ----------------------------------------------------------- plumbing
     def open(self):
@@ -294,8 +301,11 @@ class DemoDatabase(Database):
                                             "failed_logins", "last_login_at", "created_at")}
                     | {"role_name": names[u["role_code"]]} for u in sorted(self.users.values(), key=lambda x: x["username"])]
 
-        if f == "MY_PREDICTIONS":
-            return []
+        if f in ("MY_PREDICTIONS", "PREDICTION_HISTORY"):
+            me = self.users[username]["user_id"]
+            return [p for p in reversed(self.predictions) if p["requested_by"] == me][: int(args[0] or 50) if args else 50]
+        if f == "MODEL_VERSIONS":
+            return [dict(m, predictions=sum(p["model_id"] == m["model_id"] for p in self.predictions)) for m in self.models]
         if f == "AUDIT_TRAIL":
             return []
         return []
@@ -314,10 +324,33 @@ class DemoDatabase(Database):
                                     password_hash=args[3], role_code=role, is_active="Y", failed_logins=0,
                                     last_login_at=None, created_at=datetime.now(timezone.utc).isoformat())
             return [uid]
+        if procedure == "AGRI_ML_PKG.RECORD_PREDICTION":
+            (crop, district, season, area, seed, inorg, org, pest, irr, yld, input_json, model_id) = args
+            if not any(m["model_id"] == model_id and m["is_active"] == "Y" for m in self.models):
+                raise AppDbError(20405, "No active model version: an administrator must activate one (rule 18)")
+            if input_json and ("YIELD" in input_json.upper() or "HARVEST" in input_json.upper()):
+                raise AppDbError(20408, "Prediction inputs must not include harvest or yield values (rule 17)")
+            rng = json.loads(input_json).get("range_kg_ha", {}) if input_json else {}
+            pid = len(self.predictions) + 1
+            names = {c: n for c, n, *_ in CROPS}
+            self.predictions.append(dict(
+                prediction_id=pid, prediction_date=datetime.now(timezone.utc).isoformat(), crop_name=names.get(crop),
+                district_name=DISTRICTS.get(district), season_letter=season, area_ha=area, seed_type_code=seed,
+                inorganic_fertilizer=inorg, organic_fertilizer=org, pesticide=pest, irrigated=irr,
+                predicted_yield_kg_ha=yld, predicted_production_kg=round(yld * area, 2),
+                low_kg_ha=rng.get("low"), high_kg_ha=rng.get("high"), model_version="demo-formula",
+                model_id=model_id, requested_by=self.users[username]["user_id"]))
+            return [pid]
         if procedure == "AGRI_DATA_PKG.REGISTER_FARMER":
             self.farmers += 1
             return [900000 + self.farmers, f"FRM-W{self.farmers:06d}"]
         return [None for _ in out_types]
+
+    def scalar(self, username, function, args, return_type=None):
+        self._actor(username, function)
+        if function.endswith("ACTIVE_MODEL_ID"):
+            return next((m["model_id"] for m in self.models if m["is_active"] == "Y"), None)
+        return None
 
     def proc(self, username, procedure, args):
         self._actor(username, procedure)
@@ -335,6 +368,11 @@ class DemoDatabase(Database):
             if args[1] not in LEVEL:
                 raise AppDbError(20102, f"Unknown role: {args[1]}")
             self._user(args[0])["role_code"] = args[1]
+        elif f == "ACTIVATE_MODEL":
+            if not any(m["model_id"] == args[0] for m in self.models):
+                raise AppDbError(20403, f"Model not found: {args[0]}")
+            for m in self.models:
+                m["is_active"] = "Y" if m["model_id"] == args[0] else "N"
         elif f == "SET_ACTIVE":
             self._user(args[0])["is_active"] = args[1]
 

@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -22,6 +22,7 @@ demo = DemoDatabase()
 def client():
     app.dependency_overrides[get_db] = lambda: demo
     chatbot._ref_cache.update(at=0.0, data=None)
+    chatbot._ollama_down.update(until=0.0, noted=False)
     yield TestClient(app)
     app.dependency_overrides.clear()
 
@@ -94,7 +95,7 @@ def test_every_intent_runs(client):
                 "season_from": "2024A", "season_to": "2024B"}
         out = chatbot.run_plan(demo, "viewer", plan, refs)
         assert out["reply"]
-        if intent != "help":
+        if intent not in ("help", "predict_yield"):     # predict_yield needs a model: see test_predictions.py
             assert out["chart"]["labels"], intent
             assert len(out["chart"]["labels"]) == len(out["chart"]["datasets"][0]["data"])
 
@@ -158,3 +159,37 @@ def test_no_long_dashes_or_emoji_in_website():
         if any(0x1F300 <= ord(c) <= 0x1FAFF or 0x2600 <= ord(c) <= 0x27BF for c in text):
             bad.append(f"{f.name}: emoji")
     assert not bad, bad
+
+
+# ----------------------------------------------------------------- the shared page shell stays fixed
+# index.html is the shell every page uses. If this test fails, index.html was edited: put page
+# content in js/pages.js and menu entries in MENU instead. Change the fingerprint only for a
+# deliberate change to the shell itself.
+SHELL_FINGERPRINT = "a4714632886378517b5b090b8f3c032927326fe9fa1dd395511eabe718c2222a"
+
+
+def _shell_fingerprint():
+    import hashlib
+    raw = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_bytes()
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def test_index_shell_is_unchanged():
+    assert _shell_fingerprint() == SHELL_FINGERPRINT, \
+        "frontend/index.html changed. Pages belong in js/pages.js and menu entries in MENU."
+
+
+def test_index_has_no_page_links_or_content():
+    html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert '<nav class="nav" id="nav" aria-label="Main menu"></nav>' in html
+    assert "data-page=" not in html and '<div class="page" id="page"></div>' in html
+
+
+def test_every_menu_entry_has_a_page_and_back():
+    import re
+    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "pages.js").read_text(encoding="utf-8")
+    menu_block = js[js.index("const MENU = ["):js.index("];", js.index("const MENU = ["))]
+    menu = re.findall(r'\["(\w+)",', menu_block)
+    pages = re.findall(r"^  (\w+): \{$", js[js.index("const Pages = {"):], flags=re.M)
+    assert menu and sorted(menu) == sorted(pages), (menu, pages)
+    assert len(set(menu)) == len(menu)

@@ -1,4 +1,9 @@
 <!doctype html>
+<!--
+  The fixed shell shared by every page: sidebar, top bar, banner, ChartBot.
+  Do not add page content or menu links here. Pages live in js/pages.js and the
+  menu is built from MENU in that file, so this file stays the same as pages change.
+-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -14,16 +19,7 @@
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#dashboard"><img src="img/logo.svg" alt=""><span><b>AgriInsight</b><b>Rwanda</b></span></a>
-      <nav class="nav" id="nav">
-        <a href="#dashboard" data-page="dashboard"><i class="bx bx-home"></i>Dashboard</a>
-        <a href="#crops" data-page="crops"><i class="bx bx-leaf"></i>Crop Analytics</a>
-        <a href="#districts" data-page="districts"><i class="bx bx-location"></i>District Overview</a>
-        <a href="#explorer" data-page="explorer"><i class="bx bx-search"></i>Data Explorer</a>
-        <a href="#reports" data-page="reports"><i class="bx bx-file"></i>Reports</a>
-        <a href="#insights" data-page="insights"><i class="bx bx-light-bulb"></i>Insights</a>
-        <a href="#manage" data-page="manage" data-min-role="DATA_OFFICER"><i class="bx bx-database"></i>Data Management</a>
-        <a href="#settings" data-page="settings"><i class="bx bx-cog"></i>Settings</a>
-      </nav>
+      <nav class="nav" id="nav" aria-label="Main menu"></nav>
       <div class="side-foot">
         <div class="who"><img src="img/flag.svg" alt="Flag of Rwanda"><b>Rwanda</b><span>Better data.<br>Greater food security.</span></div>
       </div>

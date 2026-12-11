@@ -1,0 +1,33 @@
+{
+  "settings": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 100,
+    "l2_regularization": 1.0
+  },
+  "quantiles": [
+    0.1,
+    0.9
+  ],
+  "coverage_target": 0.8,
+  "adjust_log": 0.08862669157782169,
+  "cv_coverage_raw": 0.7604546148644227,
+  "cv_coverage_adjusted": 0.8000043629065684,
+  "test": {
+    "MAE": 1936.660213883221,
+    "RMSE": 4013.750312492244,
+    "R2": 0.3374262446094882,
+    "R2_log": 0.4190554825997719,
+    "median_error_pct": 51.31402425428977
+  },
+  "test_baseline": {
+    "MAE": 2029.8942505458651,
+    "RMSE": 4093.111294495132,
+    "R2": 0.3109660327615238,
+    "R2_log": 0.35292074079952573,
+    "median_error_pct": 53.50988233387852
+  },
+  "test_coverage": 0.7955484360509232,
+  "test_rows": 11861,
+  "test_households": 743
+}

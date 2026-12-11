@@ -1,0 +1,17 @@
+{
+  "model": "HistGradientBoostingRegressor",
+  "settings": {
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 100,
+    "l2_regularization": 1.0
+  },
+  "cv_scores": {
+    "MAE": 1908.6250168323368,
+    "RMSE": 3963.0021564707176,
+    "R2": 0.3504663065569741,
+    "R2_log": 0.43162333484822,
+    "median_error_pct": 51.06303948770757
+  },
+  "trees_used_on_fold_0": 722
+}

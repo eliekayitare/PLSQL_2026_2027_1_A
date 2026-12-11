@@ -31,9 +31,11 @@ INTENTS = {
     "practice_effect": "Yield with and without fertilizer and irrigation for one crop.",
     "district_vs_national": "Yield of one crop in a district compared with its province and the country.",
     "top_crops": "Crops ranked by estimated production in a season.",
+    "predict_yield": "Expected yield of one crop in one district and season, from the prediction model "
+                     "(questions like 'what yield can I expect', 'predict', 'estimate').",
     "help": "The question is not about the data, or it cannot be answered with the reports above.",
 }
-NEEDS_CROP = {"yield_by_district", "average_yield", "practice_effect", "district_vs_national"}
+NEEDS_CROP = {"yield_by_district", "average_yield", "practice_effect", "district_vs_national", "predict_yield"}
 
 PLAN_SCHEMA = {
     "type": "object",
@@ -49,6 +51,7 @@ PLAN_SCHEMA = {
 }
 
 _ref_cache = {"at": 0.0, "data": None}
+_ollama_down = {"until": 0.0, "noted": False}
 
 
 # ----------------------------------------------------------------- reference lists
@@ -205,7 +208,9 @@ def plan_with_rules(message: str, history: list, refs: dict) -> dict:
                 if crop:
                     break
 
-    if any(w in t for w in ("fertili", "irrigat", "practice")):
+    if any(w in t for w in ("expect", "predict", "forecast", "will i get", "can i get", "how much will", "estimate for")):
+        intent = "predict_yield"
+    elif any(w in t for w in ("fertili", "irrigat", "practice")):
         intent = "practice_effect"
     elif any(w in t for w in ("change", "compare", "difference", "increase", "decrease", "grew", "fell")) \
             and len(seasons) >= 2:
@@ -397,6 +402,9 @@ def run_plan(db, username: str, plan: dict, refs: dict) -> dict:
         return _out(reply, chart, rows, ["level_name", "records_with_yield", "median_yield_kg_ha",
                                          "pct_with_fertilizer", "pct_irrigated"], [])
 
+    if intent == "predict_yield":
+        return _predict_answer(plan, crop, district, season, refs)
+
     if intent == "top_crops":
         rows = db.report(username, "AGRI_DASH_PKG.TOP_CROPS", [season, 10])
         s = season or (rows[0]["season_code"] if rows else "")
@@ -411,8 +419,43 @@ def run_plan(db, username: str, plan: dict, refs: dict) -> dict:
     return {"reply": "Sorry, I could not work that out.", "suggestions": []}
 
 
+def _predict_answer(plan, crop, district, season, refs):
+    from .predictor import ModelNotReady, get_predictor  # noqa: PLC0415
+    if not district:
+        return {"reply": f"In which district? For example: expected {crop['crop_name'].lower()} yield in Musanze.",
+                "suggestions": [f"Expected {crop['crop_name'].lower()} yield in {d}" for d in ("Musanze", "Huye", "Nyagatare")]}
+    letter = (season or "A")[-1]
+    form = {"crop_id": crop["crop_id"], "district_id": district["district_id"], "season_letter": letter,
+            "area_ha": 0.1, "seed_type_code": None, "organic_fertilizer": False, "pesticide": False, "irrigated": False}
+    try:
+        with_f = get_predictor().predict({**form, "inorganic_fertilizer": True})
+        no_f = get_predictor().predict({**form, "inorganic_fertilizer": False})
+    except ModelNotReady as e:
+        return {"reply": f"The prediction model is not ready yet: {e}", "suggestions": []}
+    except ValueError as e:
+        return {"reply": str(e), "suggestions": []}
+    name = crop["crop_name"]
+    chart = {"type": "bar", "unit": "kg/ha", "title": f"Expected {name.lower()} yield, {district['district_name']}, season {letter}",
+             "labels": ["Without fertilizer", "With fertilizer"],
+             "datasets": [{"label": "Low (likely)", "data": [no_f["low_kg_ha"], with_f["low_kg_ha"]]},
+                          {"label": "Estimate", "data": [no_f["predicted_yield_kg_ha"], with_f["predicted_yield_kg_ha"]]},
+                          {"label": "High (likely)", "data": [no_f["high_kg_ha"], with_f["high_kg_ha"]]}]}
+    reply = (f"For {name.lower()} in {district['district_name']}, season {letter}, the model expects about "
+             f"{_fmt(no_f['predicted_yield_kg_ha'], 'kg/ha')} without inorganic fertilizer "
+             f"(likely {_fmt(no_f['low_kg_ha'])} to {_fmt(no_f['high_kg_ha'])}) and about "
+             f"{_fmt(with_f['predicted_yield_kg_ha'], 'kg/ha')} with it. It is an estimate: 8 in 10 real yields fall in the range. "
+             "Use the Yield Prediction page to set all the details and save it.")
+    rows = [{"case": "No inorganic fertilizer", "estimate_kg_ha": no_f["predicted_yield_kg_ha"], "low_kg_ha": no_f["low_kg_ha"],
+             "high_kg_ha": no_f["high_kg_ha"]},
+            {"case": "With inorganic fertilizer", "estimate_kg_ha": with_f["predicted_yield_kg_ha"], "low_kg_ha": with_f["low_kg_ha"],
+             "high_kg_ha": with_f["high_kg_ha"]}]
+    return _out(reply, chart, rows, ["case", "estimate_kg_ha", "low_kg_ha", "high_kg_ha"],
+                [f"{name} yield in {district['district_name']} compared with the country"])
+
+
 INTENT_LABEL = {"yield_by_district": "Yield by district", "average_yield": "Average yield",
-                "practice_effect": "Practice effect", "district_vs_national": "District compared with the country"}
+                "practice_effect": "Practice effect", "district_vs_national": "District compared with the country",
+                "predict_yield": "Expected yield"}
 
 
 def _out(reply, chart, rows, cols, suggestions):
@@ -443,12 +486,18 @@ def answer(db, username: str, message: str, history: Optional[list] = None) -> d
     refs = load_refs(db, username)
     source, note = "rules", None
     plan = None
-    if ollama_available():
+    if ollama_available() and time.time() >= _ollama_down["until"]:
         try:
             plan = plan_with_ollama(message, history, refs)
             source = "ollama"
+            _ollama_down["noted"] = False
         except Exception as e:  # noqa: BLE001  (unreachable server, bad JSON, wrong key ...)
-            note = f"Ollama did not answer ({type(e).__name__}); used simple rules instead."
+            # do not wait for a missing server on every question: try again in 2 minutes
+            if isinstance(e, requests.exceptions.ConnectionError):
+                _ollama_down["until"] = time.time() + 120
+            if not _ollama_down["noted"]:
+                note = f"Ollama did not answer ({type(e).__name__}), so simple rules are used for now."
+                _ollama_down["noted"] = True
     if plan is None:
         plan = plan_with_rules(message, history, refs)
 

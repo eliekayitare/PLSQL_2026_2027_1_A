@@ -9,7 +9,7 @@ const App = {
     $("#userRole").textContent = roleName;
     $("#menuHead").textContent = `Signed in as ${s.username}`;
     $("#avatar").textContent = s.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?";
-    $$("#nav a[data-min-role]").forEach(a => { a.hidden = !Auth.can(a.dataset.minRole); });
+    this.buildMenu();
 
     // menu and user dropdown
     $("#navToggle").addEventListener("click", () => {
@@ -51,6 +51,14 @@ const App = {
     ChartBot.init();
     window.addEventListener("hashchange", () => this.route());
     this.route();
+  },
+
+  /* the sidebar comes from MENU in pages.js, so index.html never has to change */
+  buildMenu() {
+    $("#nav").innerHTML = MENU
+      .filter(([key, , , minRole]) => Pages[key] && (!minRole || Auth.can(minRole)))
+      .map(([key, icon, label]) => `<a href="#${key}" data-page="${key}"><i class="bx ${icon}"></i>${esc(label)}</a>`)
+      .join("");
   },
 
   async bell() {

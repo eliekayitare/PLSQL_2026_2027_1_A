@@ -1,0 +1,29 @@
+{
+  "1 baseline": {
+    "MAE": 2006.0608,
+    "RMSE": 4072.5818,
+    "R2": 0.3138,
+    "R2_log": 0.3581,
+    "median_error_pct": 53.9023,
+    "notes": "median of crop + district + season",
+    "saved_at": "2026-12-11T23:39:28"
+  },
+  "2 ridge": {
+    "MAE": 2030.5795,
+    "RMSE": 4244.7291,
+    "R2": 0.2548,
+    "R2_log": 0.3797,
+    "median_error_pct": 53.3202,
+    "notes": "linear, log target, alpha=10.0",
+    "saved_at": "2026-12-11T23:40:45"
+  },
+  "3 gradient boosting": {
+    "MAE": 1908.625,
+    "RMSE": 3963.0022,
+    "R2": 0.3505,
+    "R2_log": 0.4316,
+    "median_error_pct": 51.063,
+    "notes": "HistGradientBoosting, log target, tuned",
+    "saved_at": "2026-12-11T23:50:09"
+  }
+}

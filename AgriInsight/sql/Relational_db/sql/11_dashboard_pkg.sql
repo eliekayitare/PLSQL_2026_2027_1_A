@@ -1,5 +1,5 @@
 -- =====================================================================
--- 11_dashboard_pkg.sql - data for the web dashboard (AGRI_DASH_PKG)
+-- 11_dashboard_pkg.sql - data for the website (AGRI_DASH_PKG): dashboard, admin and predictions
 -- Run as AGRI, after install.sql. Safe to re-run.
 --
 -- Every function returns a ref cursor and checks the caller's role first,
@@ -37,6 +37,12 @@ CREATE OR REPLACE PACKAGE AGRI_DASH_PKG AS
 
     -- application users without password hashes (ADMINISTRATOR only)
     FUNCTION LIST_USERS RETURN SYS_REFCURSOR;
+
+    -- registered model versions with their scores (any user: the scores are public on purpose)
+    FUNCTION MODEL_VERSIONS RETURN SYS_REFCURSOR;
+
+    -- the caller's own predictions, with the likely range saved in INPUT_JSON
+    FUNCTION PREDICTION_HISTORY (p_limit IN NUMBER DEFAULT 50) RETURN SYS_REFCURSOR;
 
 END AGRI_DASH_PKG;
 /
@@ -153,7 +159,7 @@ CREATE OR REPLACE PACKAGE BODY AGRI_DASH_PKG AS
                    ROUND(100 * SUM(CASE WHEN EROS = 'Y' THEN W ELSE 0 END) / NULLIF(SUM(CASE WHEN EROS IS NOT NULL THEN W END), 0), 1),
                    COUNT(EROS), 5
               FROM ps
-             ORDER BY SORT_ORDER;
+             ORDER BY 5;   -- 5th column = SORT_ORDER (a name fails after UNION ALL here)
         RETURN c;
     END INDICATORS;
 
@@ -267,6 +273,44 @@ CREATE OR REPLACE PACKAGE BODY AGRI_DASH_PKG AS
              ORDER BY u.USERNAME;
         RETURN c;
     END LIST_USERS;
+
+    FUNCTION MODEL_VERSIONS RETURN SYS_REFCURSOR IS
+        c SYS_REFCURSOR;
+    BEGIN
+        AGRI_SEC_PKG.ASSERT_ROLE(AGRI_SEC_PKG.C_GENERAL_USER);
+        OPEN c FOR
+            SELECT m.MODEL_ID, m.VERSION_LABEL, m.ALGORITHM, m.TRAINED_AT, m.TRAINING_ROWS,
+                   m.MAE, m.RMSE, m.R2, m.ARTIFACT_PATH, m.IS_ACTIVE, m.NOTES, m.CREATED_BY,
+                   (SELECT COUNT(*) FROM MODEL_FEATURE f WHERE f.MODEL_ID = m.MODEL_ID)    AS FEATURE_COUNT,
+                   (SELECT COUNT(*) FROM YIELD_PREDICTION p WHERE p.MODEL_ID = m.MODEL_ID) AS PREDICTIONS
+              FROM MODEL_VERSION m
+             ORDER BY m.MODEL_ID DESC;
+        RETURN c;
+    END MODEL_VERSIONS;
+
+    FUNCTION PREDICTION_HISTORY (p_limit IN NUMBER DEFAULT 50) RETURN SYS_REFCURSOR IS
+        c         SYS_REFCURSOR;
+        v_user_id NUMBER;
+    BEGIN
+        AGRI_SEC_PKG.ASSERT_ROLE(AGRI_SEC_PKG.C_GENERAL_USER);
+        v_user_id := AGRI_SEC_PKG.ACTOR_USER_ID;
+        OPEN c FOR
+            SELECT * FROM (
+                SELECT p.PREDICTION_ID, p.PREDICTION_DATE, c2.CROP_NAME, d.DISTRICT_NAME, p.SEASON_LETTER,
+                       p.AREA_HA, p.SEED_TYPE_CODE, p.INORGANIC_FERTILIZER, p.ORGANIC_FERTILIZER, p.PESTICIDE, p.IRRIGATED,
+                       p.PREDICTED_YIELD_KG_HA, p.PREDICTED_PRODUCTION_KG,
+                       JSON_VALUE(p.INPUT_JSON, '$.range_kg_ha.low' RETURNING NUMBER)  AS LOW_KG_HA,
+                       JSON_VALUE(p.INPUT_JSON, '$.range_kg_ha.high' RETURNING NUMBER) AS HIGH_KG_HA,
+                       m.VERSION_LABEL AS MODEL_VERSION
+                  FROM YIELD_PREDICTION p
+                  JOIN CROP c2         ON c2.CROP_ID = p.CROP_ID
+                  JOIN DISTRICT d      ON d.DISTRICT_ID = p.DISTRICT_ID
+                  JOIN MODEL_VERSION m ON m.MODEL_ID = p.MODEL_ID
+                 WHERE p.REQUESTED_BY = v_user_id
+                 ORDER BY p.PREDICTION_DATE DESC)
+             WHERE ROWNUM <= NVL(p_limit, 50);
+        RETURN c;
+    END PREDICTION_HISTORY;
 
 END AGRI_DASH_PKG;
 /

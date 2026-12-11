@@ -49,7 +49,10 @@ const Fmt = {
       pct_with_fertilizer: "With fertilizer %", pct_irrigated: "Irrigated %", inorganic_fertilizer: "Fertilizer", irrigated: "Irrigated",
       p25_yield_kg_ha: "25th pct (kg/ha)", p75_yield_kg_ha: "75th pct (kg/ha)", est_area_ha: "Est. area (ha)",
       total_harvest_kg: "Harvest (kg)", yield_kg_ha: "Yield (kg/ha)", cultivated_area_ha: "Area (ha)", plot_area_ha: "Plot area (ha)",
-      inorganic_fertilizer_used: "Fertilizer", is_yield_outlier: "Outlier", farmer_code: "Farmer", plot_code: "Plot" };
+      inorganic_fertilizer_used: "Fertilizer", is_yield_outlier: "Outlier", farmer_code: "Farmer", plot_code: "Plot",
+      predicted_yield_kg_ha: "Estimate (kg/ha)", predicted_production_kg: "Production (kg)", low_kg_ha: "Low (kg/ha)",
+      high_kg_ha: "High (kg/ha)", estimate_kg_ha: "Estimate (kg/ha)", prediction_date: "Date", area_ha: "Area (ha)",
+      season_letter: "Season", model_version: "Model", case: "Case" };
     if (special[col]) return special[col];
     const s = col.replace(/_/g, " ");
     return s.charAt(0).toUpperCase() + s.slice(1);
@@ -116,8 +119,9 @@ const KG_TO_T = new Set(["est_production_kg", "est_production_kg_from", "est_pro
 function cellValue(col, v) {
   if (v === null || v === undefined) return "";
   if (KG_TO_T.has(col)) return Fmt.num(v / 1000, 0);
-  if (/_at$|^last_detected$/.test(col)) return Fmt.date(v);
+  if (/_at$|_date$|^last_detected$/.test(col)) return Fmt.date(v);
   if (typeof v === "number") {
+    if (/kg_ha$|_kg$/.test(col)) return Fmt.num(v, 0);
     if (/_pct$|_ha$/.test(col) && !/yield/.test(col)) return v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: col.endsWith("_ha") ? 3 : 1 });
     if (/yield|_kg$/.test(col)) return Fmt.num(v, 0);
     return Fmt.num(v, Number.isInteger(v) ? 0 : 1);

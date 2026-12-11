@@ -8,6 +8,7 @@ The API connects to Oracle as AGRI_APP. For every request it acts for the
 logged-in user (AGRI_SEC_PKG.SET_ACTOR), so the database applies that user's
 role and records their name in the audit trail.
 """
+import json
 from contextlib import asynccontextmanager
 from typing import Optional
 
@@ -20,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import chatbot
+from .predictor import ModelNotReady, get_predictor
 from .config import settings
 from .db import AppDbError, Database, db as oracle_db
 from .security import create_token, decode_token, hash_password, verify_password
@@ -58,6 +60,7 @@ STATUS_FOR_CODE = {
     20201: status.HTTP_409_CONFLICT,          # duplicate record
     20105: status.HTTP_404_NOT_FOUND, 20208: status.HTTP_404_NOT_FOUND, 20209: status.HTTP_404_NOT_FOUND,
     20216: status.HTTP_404_NOT_FOUND, 20218: status.HTTP_404_NOT_FOUND, 20403: status.HTTP_404_NOT_FOUND,
+    20405: status.HTTP_409_CONFLICT,          # no active model version
 }
 
 
@@ -300,9 +303,115 @@ def register_farmer(body: FarmerIn, user: CurrentUser = Depends(current_user), d
     return {"farmer_id": farmer_id, "farmer_code": farmer_code}
 
 
-@app.get("/predictions/mine", tags=["predictions"])
-def my_predictions(user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
-    return database.report(user.username, "AGRI_ML_PKG.MY_PREDICTIONS", [])
+# ----------------------------------------------------------------- yield predictions (rules 16 to 18)
+class PredictIn(BaseModel):
+    """What a farmer or officer knows before harvest. No harvest or yield value is accepted (rule 17)."""
+    crop_id: int
+    district_id: int
+    season_letter: str = Field(pattern="^[ABC]$")
+    area_ha: float = Field(gt=0, le=100, description="Area of the crop in hectares")
+    seed_type_code: Optional[int] = Field(default=None, ge=1, le=3, description="1 traditional, 2 improved, 3 both")
+    inorganic_fertilizer: bool = False
+    organic_fertilizer: bool = False
+    pesticide: bool = False
+    irrigated: bool = False
+    area_share_pct: Optional[float] = Field(default=None, gt=0, le=100, description="Share of the plot under this crop")
+    anti_erosion: Optional[bool] = None
+    mechanisation: Optional[bool] = None
+
+
+def _model_or_409():
+    try:
+        return get_predictor()
+    except ModelNotReady as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e))
+
+
+def _estimate(body: PredictIn) -> dict:
+    predictor = get_predictor()
+    try:
+        out = predictor.predict(body.model_dump())
+    except ModelNotReady as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e))
+    except ValueError as e:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e))
+    out["area_ha"] = body.area_ha
+    out["predicted_production_kg"] = round(out["predicted_yield_kg_ha"] * body.area_ha, 1)
+    out["production_range_kg"] = [round(out["low_kg_ha"] * body.area_ha, 1), round(out["high_kg_ha"] * body.area_ha, 1)]
+    return out
+
+
+@app.get("/predictions/model", tags=["predictions"], summary="The active yield model: version, scores, crops")
+def prediction_model(user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    try:
+        info = get_predictor().info()
+    except ModelNotReady as e:
+        return {"ready": False, "message": str(e)}
+    active_id = database.scalar(user.username, "AGRI_ML_PKG.ACTIVE_MODEL_ID", [])
+    in_sync = info.get("demo") or (info.get("model_id") is not None and info["model_id"] == active_id)
+    return {"ready": bool(in_sync), "active_model_id_in_oracle": active_id, **info,
+            "message": None if in_sync else
+            "The model file and Oracle disagree on the active version. An administrator can fix this in Data Management."}
+
+
+@app.post("/predictions/estimate", tags=["predictions"], summary="Estimate only, not saved (for what-if comparisons)")
+def prediction_estimate(body: PredictIn, user: CurrentUser = Depends(current_user)):
+    return _estimate(body)
+
+
+@app.post("/predictions", tags=["predictions"], status_code=201,
+          summary="Estimate the yield and save the prediction with its model version (rules 16, 18)")
+def prediction_create(body: PredictIn, user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    out = _estimate(body)
+    active_id = database.scalar(user.username, "AGRI_ML_PKG.ACTIVE_MODEL_ID", [])
+    if out.get("model_id") is None or out["model_id"] != active_id:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            "The model file is not the active version in Oracle. Ask an administrator to activate it.")
+    yn = lambda v: None if v is None else ("Y" if v else "N")  # noqa: E731
+    record = {"inputs": body.model_dump(),
+              "range_kg_ha": {"low": out["low_kg_ha"], "high": out["high_kg_ha"]}, "coverage": out["coverage"]}
+    input_json = json.dumps(record)
+    assert "YIELD" not in input_json.upper() and "HARVEST" not in input_json.upper()   # rule 17, checked again in Oracle
+    (prediction_id,) = database.proc_with_out(
+        user.username, "AGRI_ML_PKG.RECORD_PREDICTION",
+        [body.crop_id, body.district_id, body.season_letter, body.area_ha, body.seed_type_code,
+         yn(body.inorganic_fertilizer), yn(body.organic_fertilizer), yn(body.pesticide), yn(body.irrigated),
+         out["predicted_yield_kg_ha"], input_json, out["model_id"]],
+        [oracledb.DB_TYPE_NUMBER])
+    return {"prediction_id": prediction_id, **out}
+
+
+@app.get("/predictions/mine", tags=["predictions"], summary="Your own saved predictions, newest first")
+def my_predictions(limit: int = 50, user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    return database.report(user.username, "AGRI_DASH_PKG.PREDICTION_HISTORY", [limit])
+
+
+@app.get("/models", tags=["predictions"], summary="Registered model versions and their test scores")
+def model_versions(user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    rows = database.report(user.username, "AGRI_DASH_PKG.MODEL_VERSIONS", [])
+    predictor = get_predictor()
+    for r in rows:
+        r["file_on_server"] = bool(predictor.file_for(r.get("artifact_path"))) or getattr(predictor, "crops", None) is not None
+    return rows
+
+
+@app.put("/admin/models/{model_id}/activate", tags=["admin"], summary="Make a registered version the active model (ADMINISTRATOR)")
+def activate_model(model_id: int, user: CurrentUser = Depends(current_user), database: Database = Depends(get_db)):
+    require_role(user, "ADMINISTRATOR")
+    rows = database.report(user.username, "AGRI_DASH_PKG.MODEL_VERSIONS", [])
+    row = next((r for r in rows if r["model_id"] == model_id), None)
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Model {model_id} is not registered")
+    predictor = get_predictor()
+    demo = getattr(predictor, "crops", None) is not None
+    file = predictor.file_for(row.get("artifact_path"))
+    if file is None and not demo:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            f"The file for {row['version_label']} is not in notebooks/models on this server.")
+    database.proc(user.username, "AGRI_ML_PKG.ACTIVATE_MODEL", [model_id])
+    if file is not None and not demo:
+        predictor.set_active(file, model_id, row["version_label"])
+    return {"active_model_id": model_id, "version": row["version_label"]}
 
 
 # ----------------------------------------------------------------- dashboard (any logged-in user)

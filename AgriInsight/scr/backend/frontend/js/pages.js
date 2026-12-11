@@ -1,4 +1,19 @@
-/* One function per page. Each gets the page element and the shared State. */
+/* One function per page. Each gets the page element and the shared State.
+
+   MENU is the only place where pages are listed for the sidebar. To add a page:
+   1. add an entry to Pages below,  2. add one line to MENU.  index.html never changes. */
+const MENU = [
+  // page key     icon               label                 minimum role
+  ["dashboard",  "bx-home",          "Dashboard"],
+  ["crops",      "bx-leaf",          "Crop Analytics"],
+  ["districts",  "bx-location",      "District Overview"],
+  ["explorer",   "bx-search",        "Data Explorer"],
+  ["reports",    "bx-file",          "Reports"],
+  ["predict",    "bx-trending-up",   "Yield Prediction"],
+  ["insights",   "bx-light-bulb",    "Insights"],
+  ["manage",     "bx-database",      "Data Management",    "DATA_OFFICER"],
+  ["settings",   "bx-cog",           "Settings"],
+];
 const State = { seasons: [], crops: [], districts: [], season: null, session: null };
 
 const cropOptions = (sel, withAll = "All crops") =>
@@ -410,7 +425,7 @@ const Pages = {
 
   /* ================================================================ DATA MANAGEMENT */
   manage: {
-    title: "Data Management", sub: "Data quality, dataset loads, farmers and user accounts", season: false, minRole: "DATA_OFFICER",
+    title: "Data Management", sub: "Data quality, dataset loads, farmers, model versions and user accounts", season: false, minRole: "DATA_OFFICER",
     async render(el) {
       const admin = Auth.can("ADMINISTRATOR");
       el.innerHTML = `
@@ -429,6 +444,9 @@ const Pages = {
             <div class="field" style="min-width:100px"><label>Age</label><input class="input" name="age" type="number" min="10" max="120"></div>
             <button class="btn btn-primary" type="submit"><i class="bx bx-plus"></i>Register</button>
           </form><div class="form-error" id="fErr"></div></div>
+        ${admin ? `<div class="card"><div class="card-head"><h3><i class="bx bx-brain"></i>Yield model versions</h3></div>
+          <div class="card-sub">Registered by notebook 6. Only one version is active: the one used for new predictions.</div>
+          <div id="mModels">${loadingHTML()}</div></div>` : ""}
         ${admin ? `<div class="card"><div class="card-head"><h3><i class="bx bx-group"></i>User accounts</h3><span class="grow"></span>
             <button class="btn btn-primary btn-sm" id="uNew"><i class="bx bx-user-plus"></i>New user</button></div>
           <div id="mUsers">${loadingHTML()}</div></div>` : ""}`;
@@ -459,9 +477,32 @@ const Pages = {
         } catch (ex) { $("#fErr").textContent = ex.message; }
       });
       if (admin) {
+        this.loadModels();
         this.loadUsers();
         $("#uNew").addEventListener("click", () => this.newUser());
       }
+    },
+
+    async loadModels() {
+      guard($("#mModels"), async () => {
+        const rows = await api("/models");
+        if (!rows.length) { $("#mModels").innerHTML = '<div class="empty"><i class="bx bx-brain"></i>No model registered yet. Run the notebooks, ending with notebook 6.</div>'; return; }
+        $("#mModels").innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th>Version</th><th>Status</th><th>Trained</th>
+          <th>Rows</th><th>MAE (kg/ha)</th><th>R2 (log)</th><th>Inputs</th><th>Predictions</th><th></th></tr></thead><tbody>
+          ${rows.map(m => `<tr><td><b>${esc(m.version_label)}</b></td>
+            <td><span class="pill ${m.is_active === "Y" ? "" : "off"}">${m.is_active === "Y" ? "Active" : "Inactive"}</span></td>
+            <td>${esc(Fmt.date(m.trained_at))}</td><td class="num">${Fmt.num(m.training_rows)}</td>
+            <td class="num">${Fmt.num(m.mae)}</td><td class="num">${Fmt.num(m.r2, 3)}</td>
+            <td class="num">${Fmt.num(m.feature_count)}</td><td class="num">${Fmt.num(m.predictions)}</td>
+            <td style="text-align:right">${m.is_active === "Y" ? "" : m.file_on_server
+              ? `<button class="btn btn-sm m-act" data-id="${m.model_id}"><i class="bx bx-check"></i>Activate</button>`
+              : '<span class="hint" title="The model file is not in notebooks/models on this server">File missing</span>'}</td></tr>`).join("")}
+          </tbody></table></div>`;
+        $$("#mModels .m-act").forEach(b => b.addEventListener("click", async () => {
+          try { const r = await api(`/admin/models/${b.dataset.id}/activate`, { method: "PUT" }); toast(`Active model: ${r.version}`); this.loadModels(); }
+          catch (e) { toast(e.message, true); }
+        }));
+      });
     },
 
     async loadUsers() {
@@ -511,6 +552,182 @@ const Pages = {
         toast(`User ${f.username} created`);
         this.loadUsers();
       });
+    },
+  },
+
+  /* ================================================================ YIELD PREDICTION */
+  predict: {
+    title: "Yield Prediction", sub: "Estimate the yield of a plot before harvest, with a likely range", season: false,
+    model: null,
+
+    async render(el) {
+      el.innerHTML = `<div class="card">${loadingHTML("Loading the model")}</div>`;
+      let model;
+      try { model = await api("/predictions/model"); } catch (e) { el.innerHTML = errorHTML(e); return; }
+      this.model = model;
+      if (!model.ready && !model.crops) {
+        el.innerHTML = `<div class="notice warn"><i class="bx bx-alert-circle"></i><span>${esc(model.message)}
+          ${Auth.can("ADMINISTRATOR") ? " Run the notebooks in backend/notebooks, ending with notebook 6." : " Ask an administrator."}</span></div>`;
+        return;
+      }
+      const crops = model.crops;
+      const maize = (crops.find(c => c.crop_name === "Maize") || crops[0]).crop_id;
+      const t = model.test_scores || {};
+      el.innerHTML = `
+        ${model.ready ? "" : `<div class="notice warn"><i class="bx bx-alert-circle"></i><span>${esc(model.message)} Estimates work, but saving is disabled.</span></div>`}
+        <div class="grid-2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <div class="card">
+            <div class="card-head"><h3><i class="bx bx-plant-pot"></i>Describe the plot</h3></div>
+            <form id="pForm" style="display:grid;gap:14px">
+              <div class="row-2">
+                <div class="field"><label for="pCrop">Crop</label><select class="select" id="pCrop" name="crop_id">
+                  ${crops.map(c => `<option value="${c.crop_id}" ${c.crop_id === maize ? "selected" : ""}>${esc(c.crop_name)}</option>`).join("")}</select></div>
+                <div class="field"><label for="pDist">District</label><select class="select" id="pDist" name="district_id">${districtOptions(43, null)}</select></div>
+              </div>
+              <div class="row-2">
+                <div class="field"><label for="pSeason">Season</label><select class="select" id="pSeason" name="season_letter">
+                  <option value="A">Season A (Sep to Feb)</option><option value="B">Season B (Mar to Jun)</option><option value="C">Season C (Jul to Aug)</option></select></div>
+                <div class="field"><label for="pArea">Area of the crop (ha)</label>
+                  <input class="input" id="pArea" name="area_ha" type="number" min="0.001" max="100" step="0.001" value="0.25" required></div>
+              </div>
+              <div class="field"><label for="pSeed">Seed</label><select class="select" id="pSeed" name="seed_type_code">
+                <option value="">Not sure</option><option value="1">Traditional</option><option value="2" selected>Improved</option><option value="3">Both</option></select></div>
+              <div class="field"><label>Practices on this plot</label>
+                <div class="toggles">
+                  <label class="toggle"><input type="checkbox" name="inorganic_fertilizer" checked>Inorganic fertilizer</label>
+                  <label class="toggle"><input type="checkbox" name="organic_fertilizer">Organic fertilizer</label>
+                  <label class="toggle"><input type="checkbox" name="pesticide">Pesticide</label>
+                  <label class="toggle"><input type="checkbox" name="irrigated">Irrigation</label>
+                </div></div>
+              <details class="advanced"><summary>More details (optional)</summary>
+                <div style="display:grid;gap:12px;margin-top:10px">
+                  <div class="field"><label for="pShare">Share of the plot under this crop (%)</label>
+                    <input class="input" id="pShare" name="area_share_pct" type="number" min="1" max="100" step="1" placeholder="100"></div>
+                  <div class="toggles">
+                    <label class="toggle"><input type="checkbox" name="anti_erosion">Anti-erosion measures</label>
+                    <label class="toggle"><input type="checkbox" name="mechanisation">Mechanisation</label>
+                  </div></div></details>
+              <div class="form-error" id="pErr"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-primary" type="submit" ${model.ready ? "" : "disabled"}><i class="bx bx-check"></i>Estimate and save</button>
+                <button class="btn" type="button" id="pTry"><i class="bx bx-calculator"></i>Estimate only</button>
+              </div>
+              <p class="hint" style="margin:0">Only facts known before harvest are used. Saved predictions are kept apart from real production records.</p>
+            </form>
+          </div>
+          <div class="card" id="pResult"><div class="empty"><i class="bx bx-trending-up"></i>Fill in the plot and press Estimate.</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3><i class="bx bx-git-compare"></i>What if?</h3></div>
+            <div class="card-sub">The same plot with one practice changed</div><div id="pWhatIf"><div class="empty">Shown after an estimate.</div></div></div>
+          <div class="card"><div class="card-head"><h3><i class="bx bx-shield-alt"></i>About this model</h3></div>
+            <div class="stat-row">
+              <div class="stat"><small>Version</small><b style="font-size:15px">${esc(model.version_label)}</b></div>
+              <div class="stat"><small>Typical miss (test)</small><b>${Fmt.num(t.median_error_pct, 0)}%</b></div>
+              <div class="stat"><small>Real yields inside the range</small><b>${Fmt.pct(100 * (model.test_coverage || 0), 0)}</b></div>
+              <div class="stat"><small>R2 on log yield (test)</small><b>${Fmt.num(t.R2_log, 2)}</b></div></div>
+            <p class="hint" style="margin-bottom:0">Gradient boosting trained on ${Fmt.num(model.training_rows)} crop records from the AHS 2024 survey, tested on
+              farmers it never saw. It has no rainfall, soil or price data, so treat the result as an estimate, not a forecast.
+              Effects of practices are associations in survey data, not proof of cause.${model.demo ? " <b>Demo mode: made-up formula.</b>" : ""}</p></div>
+        </div>
+        <div class="card"><div class="card-head"><h3><i class="bx bx-history"></i>Your saved predictions</h3><span class="grow"></span>
+          <button class="btn btn-sm" id="pCsv"><i class="bx bx-arrow-to-bottom"></i>Download CSV</button></div>
+          <div id="pHistory">${loadingHTML()}</div></div>`;
+
+      const form = $("#pForm");
+      const read = () => {
+        const f = new FormData(form);
+        return {
+          crop_id: Number(f.get("crop_id")), district_id: Number(f.get("district_id")), season_letter: f.get("season_letter"),
+          area_ha: Number(f.get("area_ha")), seed_type_code: f.get("seed_type_code") ? Number(f.get("seed_type_code")) : null,
+          inorganic_fertilizer: f.has("inorganic_fertilizer"), organic_fertilizer: f.has("organic_fertilizer"),
+          pesticide: f.has("pesticide"), irrigated: f.has("irrigated"),
+          area_share_pct: f.get("area_share_pct") ? Number(f.get("area_share_pct")) : null,
+          anti_erosion: f.has("anti_erosion") || null, mechanisation: f.has("mechanisation") || null,
+        };
+      };
+      const run = async (save) => {
+        $("#pErr").textContent = "";
+        const body = read();
+        if (!(body.area_ha > 0 && body.area_ha <= 100)) { $("#pErr").textContent = "Enter an area between 0.001 and 100 ha."; return; }
+        $("#pResult").innerHTML = loadingHTML(save ? "Estimating and saving" : "Estimating");
+        try {
+          const res = await api(save ? "/predictions" : "/predictions/estimate", { method: "POST", body });
+          this.showResult(res, body, save);
+          this.whatIf(body, res);
+          if (save) { toast("Prediction saved"); this.history(); }
+        } catch (e) {
+          $("#pResult").innerHTML = errorHTML(e);
+        }
+      };
+      form.addEventListener("submit", (e) => { e.preventDefault(); run(true); });
+      $("#pTry").addEventListener("click", () => run(false));
+      this.history();
+    },
+
+    async showResult(res, body, saved) {
+      const lo = res.low_kg_ha, hi = res.high_kg_ha, mid = res.predicted_yield_kg_ha;
+      const dname = (State.districts.find(d => d.district_id === body.district_id) || {}).district_name || "";
+      $("#pResult").innerHTML = `
+        <div class="card-head"><h3><i class="bx bx-trending-up"></i>Estimated yield</h3><span class="grow"></span>
+          ${saved ? `<span class="pill">Saved as #${esc(res.prediction_id)}</span>` : '<span class="pill off">Not saved</span>'}</div>
+        <div class="card-sub">${esc(res.crop_name)}, ${esc(dname)}, season ${esc(body.season_letter)}, ${Fmt.num(body.area_ha, 3)} ha</div>
+        <div class="result-big">${Fmt.num(mid)} <small>kg/ha</small></div>
+        <div style="color:var(--muted);margin-top:4px">About <b>${Fmt.num(res.predicted_production_kg)} kg</b> on this plot
+          (likely ${Fmt.num(res.production_range_kg[0])} to ${Fmt.num(res.production_range_kg[1])} kg)</div>
+        <div class="range" id="pRange"><div class="track"></div></div>
+        <div class="range-labels"><span>Low ${Fmt.num(lo)}</span><span>8 in 10 real yields fall in the green band</span><span>High ${Fmt.num(hi)}</span></div>
+        <div id="pContext" class="hint" style="margin-top:12px"></div>`;
+      let ctx = [];
+      try { ctx = await api("/reports/yield-context", { query: { crop_id: body.crop_id, district_id: body.district_id } }); } catch (e) { /* optional */ }
+      const district = ctx.find(r => r.level_name === "DISTRICT"), national = ctx.find(r => r.level_name === "NATIONAL");
+      const refs = [district && district.median_yield_kg_ha ? { v: district.median_yield_kg_ha, t: `${dname} median` } : null,
+                    national && national.median_yield_kg_ha ? { v: national.median_yield_kg_ha, t: "Rwanda median" } : null].filter(Boolean);
+      const top = Math.max(hi, ...refs.map(r => r.v)) * 1.08;
+      const x = (v) => `${Math.max(0, Math.min(100, 100 * v / top))}%`;
+      $("#pRange").innerHTML = `<div class="track"></div>
+        <div class="band" style="left:${x(lo)};width:calc(${x(hi)} - ${x(lo)})"></div>
+        <div class="mark" style="left:${x(mid)}" title="Estimate"></div>
+        ${refs.map((r, i) => `<div class="ref" style="left:${x(r.v)}" title="${esc(r.t)}: ${Fmt.num(r.v)} kg/ha">${i + 1}</div>`).join("")}`;
+      if (refs.length) {
+        $("#pContext").innerHTML = "Real survey medians for this crop (orange marks): " +
+          refs.map((r, i) => `${i + 1} ${esc(r.t)} <b>${Fmt.num(r.v)} kg/ha</b>`).join(", ") + ".";
+      }
+    },
+
+    async whatIf(body, base) {
+      const box = $("#pWhatIf");
+      const cases = [
+        ["As described", body],
+        [body.inorganic_fertilizer ? "Without inorganic fertilizer" : "With inorganic fertilizer", { ...body, inorganic_fertilizer: !body.inorganic_fertilizer }],
+        [body.organic_fertilizer ? "Without organic fertilizer" : "With organic fertilizer", { ...body, organic_fertilizer: !body.organic_fertilizer }],
+        [body.irrigated ? "Without irrigation" : "With irrigation", { ...body, irrigated: !body.irrigated }],
+        [body.seed_type_code === 2 ? "With traditional seed" : "With improved seed", { ...body, seed_type_code: body.seed_type_code === 2 ? 1 : 2 }],
+      ];
+      box.innerHTML = loadingHTML("Comparing");
+      try {
+        const results = await Promise.all(cases.map(([, b], i) => i === 0 ? base : api("/predictions/estimate", { method: "POST", body: b })));
+        const max = Math.max(...results.map(r => r.predicted_yield_kg_ha), 1);
+        box.innerHTML = `<div class="whatif">${results.map((r, i) => {
+          const diff = i === 0 ? "" : ` (${r.predicted_yield_kg_ha >= base.predicted_yield_kg_ha ? "+" : ""}${Fmt.num(100 * (r.predicted_yield_kg_ha / Math.max(base.predicted_yield_kg_ha, 1) - 1), 0)}%)`;
+          return `<div class="whatif-row"><span>${esc(cases[i][0])}<span class="hint">${diff}</span></span>
+            <div class="bar" style="width:${100 * r.predicted_yield_kg_ha / max}%;${i === 0 ? "background:var(--green-800)" : ""}"></div>
+            <span class="v">${Fmt.num(r.predicted_yield_kg_ha)}</span></div>`;
+        }).join("")}</div><p class="hint">kg/ha. Associations learned from survey data, not guaranteed effects.</p>`;
+      } catch (e) { box.innerHTML = errorHTML(e); }
+    },
+
+    async history() {
+      const cols = ["prediction_date", "crop_name", "district_name", "season_letter", "area_ha",
+                    "predicted_yield_kg_ha", "low_kg_ha", "high_kg_ha", "predicted_production_kg", "model_version"];
+      let rows = [];
+      guard($("#pHistory"), async () => {
+        rows = await api("/predictions/mine", { query: { limit: 100 } });
+        $("#pHistory").innerHTML = rows.length ? tableHTML(cols.filter(c => c in rows[0]), rows)
+          : '<div class="empty"><i class="bx bx-history"></i>No saved predictions yet.</div>';
+      });
+      const btn = $("#pCsv");
+      if (btn) btn.onclick = () => rows.length ? downloadCSV("my_predictions.csv", cols.filter(c => c in rows[0]), rows) : toast("No saved predictions yet.");
     },
   },
 

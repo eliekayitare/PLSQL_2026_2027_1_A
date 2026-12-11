@@ -12,8 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.db import AppDbError, Database, _clean, get_db, rows  # noqa: E402
-from app.main import app  # noqa: E402
+from app.db import AppDbError, Database, _clean, rows  # noqa: E402
+from app.main import app, get_db  # noqa: E402
 from app.security import hash_password, verify_password  # noqa: E402
 
 LEVEL = {"GENERAL_USER": 1, "DATA_OFFICER": 2, "ADMINISTRATOR": 3}

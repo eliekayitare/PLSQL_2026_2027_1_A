@@ -1,97 +1,129 @@
-# AgriInsight Rwanda API (Python / FastAPI)
+# AgriInsight Rwanda: API and website
 
-A web API over the AGRI Oracle schema. It connects as **AGRI_APP** and, for each request,
-acts for the logged-in user (`AGRI_SEC_PKG.SET_ACTOR`). Oracle therefore checks that user's
-role and writes their name into the audit trail. The API itself never touches tables directly.
+This folder holds the whole application layer:
 
-## 1. Install
+- `app/` is the Python API (FastAPI). It logs in to Oracle as **AGRI_APP** and, for each request,
+  acts for the logged-in user, so Oracle checks that user's role and audits their changes.
+- `frontend/` is the website (plain HTML, CSS and JavaScript). The API serves it, so there is
+  only one server to start.
+- `app/chatbot.py` is ChartBot, which answers questions with charts, using Ollama when it is available.
+- `notebooks/` trains the yield model (6 notebooks). `app/predictor.py` loads the model they save and
+  serves predictions on the Yield Prediction page.
 
-```bash
-cd agri_api
-python -m venv .venv
-.venv\Scripts\activate            # Windows   (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
-copy .env.example .env            # macOS/Linux: cp .env.example .env
+```
+browser  --->  uvicorn (app/main.py)  --->  Oracle (AGRI_APP runs AGRI's packages)
+                 |  serves frontend/ at /ui/
+                 '--> Ollama (optional, for ChartBot)
 ```
 
-Edit `.env`: set `DB_PASSWORD` (the AGRI_APP password), `DB_DSN` (e.g. `localhost:1521/XEPDB1`)
-and `JWT_SECRET` (any long random string).
+## 1. Install (once)
 
-## 2. Give the admin account a real password (once)
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate             # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env             # macOS/Linux: cp .env.example .env
+```
 
-The `admin` account created by the database install has a placeholder password.
+Open `.env` and set `DB_PASSWORD` (the AGRI_APP password, in double quotes) and `JWT_SECRET`.
+
+## 2. Add the dashboard package to the database (once)
+
+The website needs one more package, `AGRI_DASH_PKG`. In SQL Developer, **connected as AGRI**,
+open `database/11_dashboard_pkg.sql` (in this zip, next to the backend folder) and run it with F5. The last query
+should show `AGRI_DASH_PKG` as `VALID` twice (package and body). A fresh `install.sql` now
+includes it.
+
+## 3. Give the admin account a real password (once)
 
 ```bash
 python make_hash.py
 ```
 
-Type a password. The script prints an `EXEC AGRI_SEC_PKG.SET_PASSWORD_HASH('admin', '...')` line:
-run it in SQL Developer **connected as AGRI**.
+Run the printed `EXEC AGRI_SEC_PKG.SET_PASSWORD_HASH('admin', '...')` line in SQL Developer as AGRI.
 
-## 3. Start the API
-
-```bash
-uvicorn app.main:app --reload
-```
-
-- `http://127.0.0.1:8000/health` should return `{"status":"ok","database":"reachable"}`.
-- `http://127.0.0.1:8000/docs` is the interactive documentation. Click **Authorize**, log in, then try any endpoint.
-
-## 4. Create a user and fetch data from Python
-
-In a second terminal:
+## 4. Start
 
 ```bash
-python client_example.py --admin-password "<admin password>"
+python -m uvicorn app.main:app --reload
 ```
 
-The script logs in as admin and creates `analyst1` as a General User; if it already exists,
-the password is reset. It then logs in as analyst1, prints Q1, Q3, Q6 and a records search,
-and shows that the audit trail is refused (HTTP 403).
+Open **http://127.0.0.1:8000** in your browser. You get the login page; log in as `admin`,
+or create a new account with "Create an account" (new accounts are General Users and can log in at once).
 
-The same steps by hand with `requests`:
+- `http://127.0.0.1:8000/health` checks the database connection.
+- `http://127.0.0.1:8000/docs` lists every API endpoint.
 
-```python
-import requests
-api = "http://127.0.0.1:8000"
-tok = requests.post(f"{api}/auth/token", data={"username": "analyst1", "password": "Analyst#2026"}).json()["access_token"]
-h = {"Authorization": f"Bearer {tok}"}
-print(requests.get(f"{api}/reports/top-districts", headers=h, params={"crop_id": 101, "season": "2024A"}).json())
+**Just want to see the website without Oracle?** Set `AGRI_DEMO=1` in `.env` and restart.
+The numbers are made up and every page shows a "Demo data" badge. Demo logins:
+`admin` / `Admin#2026`, `officer` / `Officer#2026`, `viewer` / `Viewer#2026`.
+
+## 5. ChartBot and Ollama
+
+ChartBot always works. With Ollama it understands free questions; without it, it uses keyword rules
+(the panel header then says "Quick mode").
+
+**Ollama on your computer:** install Ollama, run `ollama pull llama3.2`, keep the default
+`OLLAMA_HOST=http://localhost:11434` and leave `OLLAMA_API_KEY` empty.
+
+**Ollama cloud with an API key:** create a key at https://ollama.com/settings/keys, then in `.env`:
+
+```
+OLLAMA_HOST=https://ollama.com
+OLLAMA_API_KEY=your_key
+OLLAMA_MODEL=gpt-oss:20b
 ```
 
-## Endpoints
+Restart uvicorn. Settings > ChartBot in the website tells you whether Ollama is reachable.
 
-| Method and path | Who | Database call |
-|---|---|---|
-| `POST /auth/register` | anyone | `AGRI_SEC_PKG.REGISTER_USER` (always GENERAL_USER) |
-| `POST /auth/token` | anyone | `GET_LOGIN_INFO` + bcrypt check + `RECORD_LOGIN`, returns a token |
-| `GET /me`, `PUT /me/password` | logged in | current user and role / `SET_PASSWORD_HASH` |
-| `POST /admin/users`, `PUT /admin/users/{u}/role`, `/active`, `/password` | Administrator | `CREATE_USER`, `CHANGE_ROLE`, `SET_ACTIVE`, `SET_PASSWORD_HASH` |
-| `GET /ref/crops`, `/ref/districts`, `/ref/seasons` | logged in | reference tables |
-| `GET /reports/top-districts` … `/reports/yield-context` | logged in | questions 1–7 (`AGRI_REPORT_PKG`) |
-| `GET /audit/{table}/{id}` | Data Officer (own changes), Administrator (all) | question 8 |
-| `GET /production` | logged in | `SEARCH_PRODUCTION` |
-| `POST /farmers` | Data Officer | `AGRI_DATA_PKG.REGISTER_FARMER` |
-| `GET /predictions/mine` | logged in | `AGRI_ML_PKG.MY_PREDICTIONS` |
+How it stays safe: the model only picks one of eight fixed reports and fills in crop, district
+or season. It never writes SQL, and the report still runs as the logged-in user, so roles apply.
+It then sees only the aggregated numbers to write its short answer. The API key stays in `.env`
+on the server and never reaches the browser.
 
-Database errors become HTTP codes: ORA-20101 (no permission) → 403, ORA-20100 (unknown or
-inactive user) → 401, duplicates → 409, missing records → 404, other business rules → 400.
-Every error response includes the Oracle error number.
+## 6. What each role sees
 
-## Tests
+| Page | General User | Data Officer | Administrator |
+|---|---|---|---|
+| Dashboard, Crop Analytics, District Overview, Data Explorer, Insights, ChartBot | yes | yes | yes |
+| Yield Prediction (estimate, save, see your own history) | yes | yes | yes |
+| Data Management: yield model versions (activate a version) | no | no | yes |
+| Reports Q1 to Q7 | yes | yes | yes |
+| Report Q8 (audit trail) | no | own changes | everything |
+| Data Management: data quality, loads, register farmers | no | yes | yes |
+| Data Management: user accounts (create, role, activate, reset password) | no | no | yes |
+
+## 7. Tests
 
 ```bash
 python -m pytest -q
 ```
 
-These run the whole API against an in-memory stand-in for Oracle, so they work without a
-database. They cover registration, login, tokens, role refusals, admin user management and
-error mapping.
+No database or Ollama is needed: the tests use the demo database, a stand-in for Ollama and a small
+model trained on the spot for the prediction endpoints.
 
-## Adding an endpoint
+## Files
 
-1. Add or choose a package procedure or function in the AGRI schema (role check inside it).
-2. Grant it to AGRI_APP if it is in a new package (`09_grants_app.sql`).
-3. Add a route in `app/main.py` that calls `database.report(...)` for ref cursors,
-   `database.proc(...)` for procedures, or `database.proc_with_out(...)` for procedures
-   with OUT parameters, always passing `user.username`.
+| Path | What it is |
+|---|---|
+| `app/main.py` | All API endpoints, and serving the website |
+| `app/chatbot.py` | ChartBot: plan with Ollama or rules, run the report, build the chart |
+| `app/predictor.py` | Loads the active model file from `notebooks/models/` and makes predictions |
+| `notebooks/` | The 6 notebooks that train, test and register the yield model, and `agri_ml.py` shared with the API |
+| `app/demo_db.py` | Made-up data for demo mode |
+| `app/db.py`, `app/security.py`, `app/config.py` | Oracle pool, passwords and tokens, settings |
+| `frontend/login.html`, `register.html` | Login and account creation |
+| `frontend/index.html` | The app: sidebar, top bar, ChartBot panel |
+| `frontend/js/pages.js` | The eight pages |
+| `frontend/js/api.js` | Calls the API and keeps the login token |
+| `frontend/js/rwanda-districts.js` | District outlines for the map (geoBoundaries, CC BY 4.0) |
+| `frontend/vendor/` | Boxicons font and Chart.js, stored locally so the site works offline |
+
+**Opening the pages from VS Code Live Server instead?** That works too: the pages notice port 5500
+and call the API at `http://127.0.0.1:8000`. Keep uvicorn running.
+
+**Icons:** the site uses the free Boxicons set (Basic, regular weight). The "rounded" style and the
+thin weight on boxicons.com are part of Boxicons Pro, which is paid. With a Pro licence, replace the
+files in `frontend/vendor/boxicons/` with the Pro rounded thin font and change the class prefix
+from `bx` to the Pro one (`bxr`); the icon names stay the same.

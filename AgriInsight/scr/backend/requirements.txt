@@ -1,5 +1,3 @@
-requests>=2.31
-httpx2
 fastapi>=0.110
 uvicorn[standard]>=0.29
 oracledb>=2.0
@@ -8,4 +6,8 @@ PyJWT>=2.8
 python-multipart>=0.0.9
 python-dotenv>=1.0
 requests>=2.31
-
+# yield predictions (the API loads the model trained in notebooks/)
+scikit-learn>=1.4
+pandas>=2.1
+numpy>=1.26
+joblib>=1.3

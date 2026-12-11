@@ -112,6 +112,13 @@ class Database:
             return [int(v) if isinstance(v, (Decimal, float)) and float(v).is_integer() else v for v in vals]
         return self.run(username, call)
 
+    def scalar(self, username: Optional[str], function: str, args: list, return_type=None):
+        """Call a package function that returns one value (a number by default)."""
+        def call(cur):
+            v = cur.callfunc(function, return_type or oracledb.DB_TYPE_NUMBER, args)
+            return int(v) if isinstance(v, (Decimal, float)) and float(v).is_integer() else v
+        return self.run(username, call)
+
     def proc(self, username: Optional[str], procedure: str, args: list) -> None:
         self.run(username, lambda cur: cur.callproc(procedure, args))
 
