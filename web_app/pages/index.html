@@ -310,16 +310,18 @@
       <div>
         <div class="brand-row">
           <h1>AgriHub Rwanda Dashboard</h1>
-          <span class="live-pill"><span class="live-dot"></span>AGRIHUB_RW · LIVE</span>
+          <!-- <span class="live-pill"><span class="live-dot"></span>AGRIHUB_RW · LIVE</span> -->
         </div>
-        <p>Live AGRIHUB_RW visual charts, 7-day predictive forecast, and offline AI advisor</p>
+        <!-- <p>Live AGRIHUB_RW visual charts, 7-day predictive forecast, and offline AI advisor</p> -->
       </div>
       <div class="actions">
         <select id="roleSelect" onchange="applyRoleView()">
           <option value="farmer">Farmer View</option>
-          <option value="extension">Extension Officer</option>
+          <option value="extension">Agronomist</option>
           <option value="admin">Administrator</option>
         </select>
+        <select id="farmerSelect" onchange="applyRoleView()" title="Select logged-in smallholder household"></select>
+        <select id="districtSelect" onchange="applyRoleView()" title="Select assigned district for agronomist triage" style="display:none;"></select>
         <button class="warn" id="btnDrySpell" onclick="runDrySpell()">14-Day Dry Spell</button>
         <button class="primary" onclick="loadDashboard()">Refresh</button>
       </div>
@@ -425,6 +427,118 @@
       if (charts[key]) { charts[key].destroy(); delete charts[key]; }
     }
 
+    function populateFarmerSelect() {
+      const sel = document.getElementById("farmerSelect");
+      if (!sel || !latestData) return;
+      const profiles = latestData.farmer_profiles || [];
+      const prev = sel.value;
+      sel.innerHTML = profiles.map(fp =>
+        `<option value="${fp.household_id}">${fp.farmer_name} — ${fp.district} (${fp.plots.length} plots)</option>`
+      ).join("");
+      if (prev && profiles.some(fp => String(fp.household_id) === String(prev))) {
+        sel.value = prev;
+      }
+    }
+
+    function renderRoleCharts(plotRows) {
+      if (typeof Chart === "undefined") return;
+      const labels = plotRows.map(r => `Plot ${r.plot_id}`);
+      const rainVals = plotRows.map(r => Number(r.rain_last_7d_mm ?? r.expected_rain_7d_mm ?? 0));
+      const et0Vals = plotRows.map(r => Number(r.et0_last_7d_mm ?? r.et0_next_7d_mm ?? 0));
+      const needVals = plotRows.map(r => Number(r.recommended_water_mm ?? r.proj_water_need_mm ?? 0));
+      const phVals = plotRows.map(r => Number(r.latest_soil_ph ?? r.soil_ph ?? 6.0));
+
+      destroyChart("water");
+      const cw = document.getElementById("chartWater");
+      if (cw) {
+        charts.water = new Chart(cw, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              { label: "7d Rain (mm)", data: rainVals, backgroundColor: "#16a34a", borderRadius: 6 },
+              { label: "7d ET0 (mm)", data: et0Vals, backgroundColor: "#f59e0b", borderRadius: 6 },
+              { label: "Water Need (mm)", data: needVals, backgroundColor: "#0284c7", borderRadius: 6 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+        });
+      }
+
+      destroyChart("soil");
+      const cs = document.getElementById("chartSoil");
+      if (cs) {
+        charts.soil = new Chart(cs, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Soil pH",
+                data: phVals,
+                backgroundColor: phVals.map(v => v < 5.5 ? "#dc2626" : "#15803d"),
+                borderRadius: 6
+              },
+              {
+                label: "Target pH (5.5)",
+                data: labels.map(() => 5.5),
+                type: "line",
+                borderColor: "#d97706",
+                borderDash: [5, 5],
+                pointRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { min: 4, max: 8 } },
+            plugins: { legend: { position: "bottom" } }
+          }
+        });
+      }
+    }
+
+    function renderForecastTable(preds) {
+      const tbody = document.getElementById("tblPredictions");
+      const summary = document.getElementById("forecastSummary");
+      if (!tbody) return;
+      const high = preds.filter(p => p.risk_level === "HIGH").length;
+      const med = preds.filter(p => p.risk_level === "MEDIUM").length;
+      const totalWater = preds.reduce((acc, p) => acc + Number(p.proj_water_need_mm || 0), 0);
+      if (summary) {
+        summary.textContent = `Forecast across ${preds.length} plot${preds.length === 1 ? "" : "s"}: ${high} HIGH risk, ${med} MEDIUM risk, and ${totalWater.toFixed(1)} mm total irrigation water projected for the next 7 days.`;
+      }
+      tbody.innerHTML = preds.map(p => {
+        const cls = p.risk_level === "HIGH" ? "badge-danger" : (p.risk_level === "MEDIUM" ? "badge-warn" : "badge-ok");
+        return `<tr>
+          <td><strong>Plot ${p.plot_id}</strong></td>
+          <td>${p.district || "—"}</td>
+          <td>${p.crop_name || "—"}</td>
+          <td>${Number(p.expected_rain_7d_mm || 0).toFixed(1)} mm</td>
+          <td>${Number(p.et0_next_7d_mm || 0).toFixed(1)} mm</td>
+          <td>${Number(p.proj_deficit_next_7d_mm || 0).toFixed(1)} mm</td>
+          <td><strong>${Number(p.proj_water_need_mm || 0).toFixed(1)} mm</strong></td>
+          <td>${Number(p.soil_ph || 0).toFixed(1)}</td>
+          <td><span class="badge ${cls}">${p.risk_level}</span></td>
+        </tr>`;
+      }).join("");
+      if (typeof filterForecastRows === "function") filterForecastRows();
+    }
+
+    function populateDistrictSelect() {
+      const sel = document.getElementById("districtSelect");
+      if (!sel || !latestData) return;
+      const dists = latestData.district_profiles || [];
+      const prev = sel.value;
+      sel.innerHTML = dists.map(d =>
+        `<option value="${d.district}">${d.district} District (${d.district_plots} plots)</option>`
+      ).join("");
+      if (prev && dists.some(d => d.district === prev)) {
+        sel.value = prev;
+      }
+    }
+
     function applyRoleView() {
       const chatCard = document.querySelector(".chat-card");
       if (chatCard) {
@@ -434,7 +548,12 @@
       }
 
       if (!latestData) return;
+      populateFarmerSelect();
+      populateDistrictSelect();
+
       const role = document.getElementById("roleSelect").value;
+      const farmerSel = document.getElementById("farmerSelect");
+      const districtSel = document.getElementById("districtSelect");
       const badge = document.getElementById("roleBadge");
       const desc = document.getElementById("roleDesc");
       const extra = document.getElementById("roleExtraStat");
@@ -447,28 +566,61 @@
       let preds = latestData.predictions || [];
 
       if (role === "farmer") {
-        badge.textContent = "Smallholder Farmer View";
-        desc.textContent = "Focused on your plots, irrigation schedule, and soil lime needs.";
-        const topFarmer = (latestData.profits || [])[0];
-        extra.textContent = topFarmer ? `Sample Household: ${topFarmer.farmer_name} (${topFarmer.district})` : "";
+        farmerSel.style.display = "none";
+        districtSel.style.display = "none";
+
+        const profiles = latestData.farmer_profiles || [];
+        const activeFarmer = profiles[0] || null;
+        if (activeFarmer && farmerSel) {
+          farmerSel.value = String(activeFarmer.household_id);
+        }
+        const myPlots = activeFarmer ? (activeFarmer.plots || []) : [];
+
+        badge.textContent = "Farmer View";
+        desc.textContent = activeFarmer
+          ? `My farm overview for ${activeFarmer.farmer_name} (${activeFarmer.district} District).`
+          : "Your personal plots, soil pH, water forecast, and seasonal profit in RWF.";
+        extra.textContent = activeFarmer
+          ? `My District: ${activeFarmer.district} · Household #${activeFarmer.household_id}`
+          : "";
 
         btnDrySpell.style.display = "none";
         cardAudit.style.display = "none";
         kpiCardFarmers.style.display = "none";
         kpiCardBlocked.style.display = "none";
 
-        document.getElementById("lblPlots").textContent = "My Monitored Plots";
-        document.getElementById("lblProfit").textContent = "Household Profit (RWF)";
-        document.getElementById("kpiPlots").textContent = Math.min(4, preds.length);
-        if (document.getElementById("kpiProfit")) document.getElementById("kpiProfit").textContent = topFarmer ? fmtRwf(topFarmer.net_profit_rwf) : fmtRwf(0);
+        const myAcidic = myPlots.filter(p => Number(p.soil_ph || 6.0) < 5.5).length;
+        const myIrrig = myPlots.filter(p => Number(p.proj_water_need_mm || 0) > 0).length;
 
-        preds = preds.slice(0, 4);
-        document.getElementById("forecastTitle").textContent = "My Plots — Next-7-Day Forecast";
+        document.getElementById("lblPlots").textContent = "My Farm Plots";
+        document.getElementById("lblProfit").textContent = "My Seasonal Profit";
+        document.getElementById("kpiPlots").textContent = myPlots.length;
+        document.getElementById("kpiProfit").textContent = activeFarmer ? fmtRwf(activeFarmer.net_profit_rwf) : fmtRwf(0);
+        document.getElementById("kpiAcidic").textContent = myAcidic;
+        document.getElementById("kpiIrrigation").textContent = myIrrig;
+
+        document.getElementById("forecastTitle").textContent = activeFarmer
+          ? `${activeFarmer.farmer_name}'s Plots — Next-7-Day Forecast`
+          : "My Plots — Next-7-Day Forecast";
+
+        renderRoleCharts(myPlots);
+        renderForecastTable(myPlots);
       } else if (role === "extension") {
-        badge.textContent = "Extension Officer View";
-        desc.textContent = "District agronomy triage prioritizing plots with high water deficit or acidic soil.";
-        const highRisk = preds.filter(p => p.risk_level === "HIGH" || p.risk_level === "MEDIUM").length;
-        extra.textContent = `Priority Field Visits Needed: ${highRisk} plots`;
+        farmerSel.style.display = "none";
+        districtSel.style.display = "inline-block";
+
+        const dProfiles = latestData.district_profiles || [];
+        const activeDist = dProfiles.find(d => d.district === districtSel.value) || dProfiles[0];
+        const distPlots = activeDist ? (activeDist.plots || []) : preds;
+
+        badge.textContent = "Agronomist View";
+        desc.textContent = activeDist
+          ? `Agronomy triage for ${activeDist.district} District — prioritizing high water deficit and acidic soils.`
+          : "District agronomy triage prioritizing plots with high water deficit or acidic soil.";
+        const highRisk = distPlots.filter(p => p.risk_level === "HIGH" || p.risk_level === "MEDIUM").length;
+        extra.textContent = activeDist
+          ? `${activeDist.district} Priority Visits: ${highRisk} of ${distPlots.length} plots`
+          : `Priority Field Visits Needed: ${highRisk} plots`;
 
         btnDrySpell.style.display = "inline-block";
         cardAudit.style.display = "none";
@@ -476,18 +628,25 @@
         kpiCardBlocked.style.display = "none";
 
         document.getElementById("lblPlots").textContent = "District Plots";
-        document.getElementById("lblProfit").textContent = "Regional Net Profit";
-        document.getElementById("kpiPlots").textContent = Number(latestData.kpis.total_plots).toLocaleString();
-        if (document.getElementById("kpiProfit")) document.getElementById("kpiProfit").textContent = fmtRwf(latestData.kpis.total_net_profit_rwf);
+        document.getElementById("lblProfit").textContent = "District Net Profit";
+        document.getElementById("kpiFarmers").textContent = Number(activeDist ? activeDist.district_farmers : latestData.kpis.total_farmers || 0).toLocaleString();
+        document.getElementById("kpiPlots").textContent = Number(activeDist ? activeDist.district_plots : latestData.kpis.total_plots || 0).toLocaleString();
+        document.getElementById("kpiProfit").textContent = fmtRwf(activeDist ? activeDist.district_profit_rwf : latestData.kpis.total_net_profit_rwf);
+        document.getElementById("kpiAcidic").textContent = Number(activeDist ? activeDist.acidic_count : latestData.kpis.acidic_plots || 0).toLocaleString();
+        document.getElementById("kpiIrrigation").textContent = Number(activeDist ? activeDist.irrigation_count : latestData.kpis.urgent_irrigation_plots || 0).toLocaleString();
 
-        // Sort highest risk first for Extension Officer triage
-        const rank = { HIGH: 0, MEDIUM: 1, LOW: 2 };
-        preds = [...preds].sort((a, b) => (rank[a.risk_level] ?? 9) - (rank[b.risk_level] ?? 9));
-        document.getElementById("forecastTitle").textContent = "District Triage — Next-7-Day Predictive Forecast";
+        document.getElementById("forecastTitle").textContent = activeDist
+          ? `${activeDist.district} District Triage — Next-7-Day Forecast`
+          : "District Agronomy Triage — Next-7-Day Forecast";
+
+        renderRoleCharts(distPlots.slice(0, 12));
+        renderForecastTable(distPlots);
       } else {
+        farmerSel.style.display = "none";
+        districtSel.style.display = "none";
         badge.textContent = "Administrator View";
-        desc.textContent = "Full platform oversight: database KPIs, dry-spell batch execution, and compliance audit logs.";
-        extra.textContent = `Blocked Policy Violations: ${latestData.kpis.blocked_violations}`;
+        desc.textContent = "System-wide oversight, compliance audit log, and batch dry-spell simulation.";
+        extra.textContent = `Blocked Rule Violations: ${Number(latestData.kpis.blocked_violations || 0)}`;
 
         btnDrySpell.style.display = "inline-block";
         cardAudit.style.display = "block";
@@ -495,102 +654,18 @@
         kpiCardBlocked.style.display = "block";
 
         document.getElementById("lblPlots").textContent = "Total Farm Plots";
-        document.getElementById("lblProfit").textContent = "Total Seasonal Net Profit";
-        document.getElementById("kpiPlots").textContent = Number(latestData.kpis.total_plots).toLocaleString();
-        if (document.getElementById("kpiProfit")) document.getElementById("kpiProfit").textContent = fmtRwf(latestData.kpis.total_net_profit_rwf);
-        document.getElementById("forecastTitle").textContent = "All Regions — Next-7-Day Predictive Forecast";
+        document.getElementById("lblProfit").textContent = "Total Net Profit";
+        document.getElementById("kpiFarmers").textContent = Number(latestData.kpis.total_farmers || 0).toLocaleString();
+        document.getElementById("kpiPlots").textContent = Number(latestData.kpis.total_plots || 0).toLocaleString();
+        document.getElementById("kpiProfit").textContent = fmtRwf(latestData.kpis.total_net_profit_rwf);
+        document.getElementById("kpiAcidic").textContent = Number(latestData.kpis.acidic_plots || 0).toLocaleString();
+        document.getElementById("kpiIrrigation").textContent = Number(latestData.kpis.urgent_irrigation_plots || 0).toLocaleString();
+        document.getElementById("kpiBlocked").textContent = Number(latestData.kpis.blocked_violations || 0).toLocaleString();
+        document.getElementById("forecastTitle").textContent = "System-Wide Next-7-Day Predictive Forecast";
+
+        renderRoleCharts(latestData.irrigation || preds);
+        renderForecastTable(preds);
       }
-
-      renderPredictions(preds);
-    }
-
-    function renderCharts(data) {
-      if (typeof Chart === "undefined") return;
-
-      destroyChart("water");
-      const irr = (data.irrigation || []).slice(0, 6);
-      charts.water = new Chart(document.getElementById("chartWater"), {
-        type: "bar",
-        data: {
-          labels: irr.map(r => `Plot ${r.plot_id}`),
-          datasets: [
-            { label: "Rain 7d (mm)", data: irr.map(r => r.rain_last_7d_mm || 0), backgroundColor: "#2563eb" },
-            { label: "ET0 7d (mm)", data: irr.map(r => r.et0_last_7d_mm || 0), backgroundColor: "#f59e0b" },
-            { label: "Water Need (mm)", data: irr.map(r => r.recommended_water_mm || 0), backgroundColor: "#dc2626" }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
-      });
-
-      destroyChart("soil");
-      const soil = (data.agronomy_risk || []).slice(0, 6);
-      charts.soil = new Chart(document.getElementById("chartSoil"), {
-        type: "bar",
-        data: {
-          labels: soil.map(r => `Plot ${r.plot_id}`),
-          datasets: [
-            {
-              label: "Soil pH",
-              data: soil.map(r => r.latest_soil_ph || 0),
-              backgroundColor: soil.map(r => Number(r.latest_soil_ph) < 5.5 ? "#dc2626" : "#15803d")
-            },
-            {
-              label: "Target 5.5",
-              data: soil.map(() => 5.5),
-              type: "line",
-              borderColor: "#d97706",
-              borderDash: [5, 5],
-              pointRadius: 0
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: { y: { min: 3.5, max: 8.0 } },
-          plugins: { legend: { position: "bottom" } }
-        }
-      });
-    }
-
-    function renderPredictions(predictions) {
-      if (!predictions.length) {
-        document.getElementById("forecastSummary").textContent = "No plot forecast records available in AGRIHUB_RW.";
-        document.getElementById("tblPredictions").innerHTML = "";
-        return;
-      }
-
-      let highCount = 0;
-      let medCount = 0;
-      let totalWater = 0;
-
-      document.getElementById("tblPredictions").innerHTML = predictions.map(p => {
-        const risk = String(p.risk_level || "LOW").toUpperCase();
-        let badge = `<span class="badge badge-ok">LOW</span>`;
-        if (risk === "HIGH") {
-          badge = `<span class="badge badge-danger">HIGH</span>`;
-          highCount += 1;
-        } else if (risk === "MEDIUM") {
-          badge = `<span class="badge badge-warn">MEDIUM</span>`;
-          medCount += 1;
-        }
-        totalWater += Number(p.proj_water_need_mm || 0);
-
-        return `<tr>
-          <td>Plot ${p.plot_id}</td>
-          <td>${p.district || ""}</td>
-          <td>${p.crop_name || ""}</td>
-          <td>${Number(p.expected_rain_7d_mm || 0).toFixed(1)} mm</td>
-          <td>${Number(p.et0_next_7d_mm || 0).toFixed(1)} mm</td>
-          <td><strong>${Number(p.proj_deficit_next_7d_mm || 0).toFixed(1)} mm</strong></td>
-          <td>${Number(p.proj_water_need_mm || 0).toFixed(1)} mm</td>
-          <td>${Number(p.soil_ph || 0).toFixed(1)}</td>
-          <td>${badge}</td>
-        </tr>`;
-      }).join("");
-
-      document.getElementById("forecastSummary").textContent =
-        `Forecast across ${predictions.length} plots: ${highCount} HIGH risk, ${medCount} MEDIUM risk, and ${totalWater.toFixed(1)} mm total irrigation water projected for the next 7 days.`;
     }
 
     async function loadDashboard() {
@@ -618,7 +693,6 @@
         </tr>`;
       }).join("");
 
-      renderCharts(data);
       applyRoleView();
     }
 
@@ -627,23 +701,9 @@
       const data = await res.json();
       if (data.ok) {
         alert(`Dry-spell check complete. Alerts created: ${data.alerts_created}`);
-    
-    function filterForecastRows() {
-      const q = (document.getElementById("forecastFilter")?.value || "").trim().toLowerCase();
-      const rows = document.querySelectorAll("#tblPredictions tr");
-      rows.forEach((tr) => {
-        const text = tr.textContent.toLowerCase();
-        tr.style.display = !q || text.includes(q) ? "" : "none";
-      });
-    }
-
-    function quickAsk(promptText) {
-      const input = document.getElementById("chatInput");
-      input.value = promptText;
-      input.form.requestSubmit();
-    }
-
-    loadDashboard();
+        await loadDashboard();
+      } else {
+        alert(data.error || "Dry-spell evaluation failed.");
       }
     }
 
@@ -687,7 +747,16 @@
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, history: chatHistory })
+          body: JSON.stringify({
+            message: text,
+            history: chatHistory,
+            household_id: document.getElementById("roleSelect").value === "farmer"
+              ? document.getElementById("farmerSelect").value
+              : null,
+            district: document.getElementById("roleSelect").value === "extension"
+              ? document.getElementById("districtSelect").value
+              : null
+          })
         });
         const data = await res.json();
         clearInterval(timer);
@@ -718,6 +787,7 @@
       input.form.requestSubmit();
     }
 
+    document.getElementById("roleSelect").value = "farmer";
     loadDashboard();
   </script>
 </body>

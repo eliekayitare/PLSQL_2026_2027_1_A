@@ -5,7 +5,7 @@ import urllib.request
 from flask import Flask, jsonify, render_template, request
 import oracledb
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder="pages")
 
 DB_USER = os.getenv("AGRIHUB_DB_USER", "agrihub_rw")
 DB_PASS = os.getenv("AGRIHUB_DB_PASS", "AgriHub2026")
@@ -242,6 +242,167 @@ def dashboard_data():
                 "risk_level": risk_level
             })
 
+        # Load real smallholder households with their exact plots, soil pH, irrigation, and RWF profit
+        farmer_profiles = query_all("""
+            SELECT f.household_id,
+                   COALESCE(pr.farmer_name, 'Household ' || f.household_id) AS farmer_name,
+                   f.district,
+                   NVL(ROUND(pr.net_profit_rwf, 0), 0) AS net_profit_rwf
+              FROM farmers f
+              LEFT JOIN vw_household_seasonal_profit_rwf pr ON f.household_id = pr.household_id
+             WHERE EXISTS (SELECT 1 FROM farm_plots p WHERE p.household_id = f.household_id)
+             ORDER BY NVL(pr.net_profit_rwf, 0) DESC, f.household_id
+             FETCH FIRST 12 ROWS ONLY
+        """)
+
+        hh_ids = [fp["household_id"] for fp in farmer_profiles]
+        farmer_plots_map = {hid: [] for hid in hh_ids}
+        if hh_ids:
+            in_clause = ",".join(str(int(h)) for h in hh_ids)
+            hh_rows = query_all(f"""
+                SELECT p.plot_id, p.household_id, f.district,
+                       COALESCE(i.crop_name, p.primary_crop_a, 'Crop') AS crop_name,
+                       ROUND(NVL(i.rain_last_7d_mm, 4.0), 1) AS rain_last_7d_mm,
+                       ROUND(NVL(i.rain_last_14d_mm, 8.0), 1) AS rain_last_14d_mm,
+                       ROUND(NVL(i.et0_last_7d_mm, 24.0), 1) AS et0_last_7d_mm,
+                       ROUND(NVL(i.water_deficit_7d_mm, 0.0), 1) AS water_deficit_7d_mm,
+                       ROUND(NVL(i.recommended_water_mm, 0.0), 1) AS recommended_water_mm,
+                       NVL(r.latest_soil_ph, 6.0) AS latest_soil_ph,
+                       NVL(r.lime_applied, 'N') AS lime_applied,
+                       NVL(r.dry_spell_days, 0) AS dry_spell_days
+                  FROM farm_plots p
+                  JOIN farmers f ON p.household_id = f.household_id
+                  LEFT JOIN vw_irrigation_forecast_advisory i ON p.plot_id = i.plot_id
+                  LEFT JOIN vw_plot_agronomy_climate_risk r ON p.plot_id = r.plot_id
+                 WHERE p.household_id IN ({in_clause})
+                 ORDER BY p.household_id, p.plot_id
+            """)
+            for item in hh_rows:
+                rain7 = float(item.get("rain_last_7d_mm") or 0)
+                rain14 = float(item.get("rain_last_14d_mm") or rain7 * 2)
+                expected_rain_7d = round((0.7 * rain7) + (0.3 * (rain14 / 2.0)), 1)
+                et0_7 = float(item.get("et0_last_7d_mm") or 0)
+                curr_def = float(item.get("water_deficit_7d_mm") or 0)
+                if et0_7 <= 0:
+                    et0_7 = round(max(0.0, curr_def + rain7), 1)
+                ph = float(item.get("latest_soil_ph") or 6.0)
+                lime_done = str(item.get("lime_applied") or "N").upper() in ("Y", "YES", "1", "TRUE")
+                dry_days = int(item.get("dry_spell_days") or 0)
+                proj_deficit_next_7d = round(max(0.0, curr_def + et0_7 - expected_rain_7d), 1)
+                proj_water_need_mm = round(proj_deficit_next_7d * 1.15, 1)
+                if proj_deficit_next_7d >= 20 or dry_days >= 14 or (ph < 5.5 and not lime_done):
+                    risk_level = "HIGH"
+                elif proj_deficit_next_7d >= 10 or dry_days >= 7 or ph < 5.8:
+                    risk_level = "MEDIUM"
+                else:
+                    risk_level = "LOW"
+                farmer_plots_map[item["household_id"]].append({
+                    "plot_id": item["plot_id"],
+                    "household_id": item["household_id"],
+                    "district": item.get("district"),
+                    "crop_name": item.get("crop_name"),
+                    "rain_last_7d_mm": rain7,
+                    "et0_last_7d_mm": et0_7,
+                    "recommended_water_mm": float(item.get("recommended_water_mm") or proj_water_need_mm),
+                    "expected_rain_7d_mm": expected_rain_7d,
+                    "et0_next_7d_mm": et0_7,
+                    "proj_deficit_next_7d_mm": proj_deficit_next_7d,
+                    "proj_water_need_mm": proj_water_need_mm,
+                    "soil_ph": ph,
+                    "lime_applied": "Yes" if lime_done else "No",
+                    "risk_level": risk_level
+                })
+
+        for fp in farmer_profiles:
+            fp["plots"] = farmer_plots_map.get(fp["household_id"], [])
+
+        # District profiles for Agronomist triage view
+        district_profiles = query_all("""
+            SELECT f.district,
+                   COUNT(DISTINCT f.household_id) AS district_farmers,
+                   COUNT(DISTINCT p.plot_id) AS district_plots,
+                   NVL(ROUND(SUM(pr.net_profit_rwf), 0), 0) AS district_profit_rwf
+              FROM farmers f
+              LEFT JOIN farm_plots p ON f.household_id = p.household_id
+              LEFT JOIN (
+                  SELECT household_id, SUM(net_profit_rwf) AS net_profit_rwf
+                    FROM vw_household_seasonal_profit_rwf
+                   GROUP BY household_id
+              ) pr ON f.household_id = pr.household_id
+             WHERE f.district IS NOT NULL
+             GROUP BY f.district
+             ORDER BY f.district
+        """)
+
+        dist_rows = query_all("""
+            SELECT p.plot_id, p.household_id, f.district,
+                   COALESCE(i.crop_name, p.primary_crop_a, 'Crop') AS crop_name,
+                   ROUND(NVL(i.rain_last_7d_mm, 4.0), 1) AS rain_last_7d_mm,
+                   ROUND(NVL(i.rain_last_14d_mm, 8.0), 1) AS rain_last_14d_mm,
+                   ROUND(NVL(i.et0_last_7d_mm, 24.0), 1) AS et0_last_7d_mm,
+                   ROUND(NVL(i.water_deficit_7d_mm, 0.0), 1) AS water_deficit_7d_mm,
+                   ROUND(NVL(i.recommended_water_mm, 0.0), 1) AS recommended_water_mm,
+                   NVL(r.latest_soil_ph, 6.0) AS latest_soil_ph,
+                   NVL(r.lime_applied, 'N') AS lime_applied,
+                   NVL(r.dry_spell_days, 0) AS dry_spell_days
+              FROM farm_plots p
+              JOIN farmers f ON p.household_id = f.household_id
+              LEFT JOIN vw_irrigation_forecast_advisory i ON p.plot_id = i.plot_id
+              LEFT JOIN vw_plot_agronomy_climate_risk r ON p.plot_id = r.plot_id
+             WHERE f.district IS NOT NULL
+             ORDER BY f.district, NVL(i.recommended_water_mm, 0) DESC, NVL(r.latest_soil_ph, 6.0) ASC, p.plot_id
+        """)
+
+        dist_plots_map = {d["district"]: [] for d in district_profiles}
+        for item in dist_rows:
+            dname = item["district"]
+            if dname not in dist_plots_map:
+                continue
+            rain7 = float(item.get("rain_last_7d_mm") or 0)
+            rain14 = float(item.get("rain_last_14d_mm") or rain7 * 2)
+            expected_rain_7d = round((0.7 * rain7) + (0.3 * (rain14 / 2.0)), 1)
+            et0_7 = float(item.get("et0_last_7d_mm") or 0)
+            curr_def = float(item.get("water_deficit_7d_mm") or 0)
+            if et0_7 <= 0:
+                et0_7 = round(max(0.0, curr_def + rain7), 1)
+            ph = float(item.get("latest_soil_ph") or 6.0)
+            lime_done = str(item.get("lime_applied") or "N").upper() in ("Y", "YES", "1", "TRUE")
+            dry_days = int(item.get("dry_spell_days") or 0)
+            proj_deficit_next_7d = round(max(0.0, curr_def + et0_7 - expected_rain_7d), 1)
+            proj_water_need_mm = round(proj_deficit_next_7d * 1.15, 1)
+            if proj_deficit_next_7d >= 20 or dry_days >= 14 or (ph < 5.5 and not lime_done):
+                risk_level = "HIGH"
+            elif proj_deficit_next_7d >= 10 or dry_days >= 7 or ph < 5.8:
+                risk_level = "MEDIUM"
+            else:
+                risk_level = "LOW"
+            dist_plots_map[dname].append({
+                "plot_id": item["plot_id"],
+                "household_id": item["household_id"],
+                "district": dname,
+                "crop_name": item.get("crop_name"),
+                "rain_last_7d_mm": rain7,
+                "et0_last_7d_mm": et0_7,
+                "recommended_water_mm": float(item.get("recommended_water_mm") or proj_water_need_mm),
+                "expected_rain_7d_mm": expected_rain_7d,
+                "et0_next_7d_mm": et0_7,
+                "proj_deficit_next_7d_mm": proj_deficit_next_7d,
+                "proj_water_need_mm": proj_water_need_mm,
+                "soil_ph": ph,
+                "lime_applied": "Yes" if lime_done else "No",
+                "risk_level": risk_level
+            })
+
+        rank_map = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
+        for dp in district_profiles:
+            dplots = sorted(
+                dist_plots_map.get(dp["district"], []),
+                key=lambda x: (rank_map.get(x["risk_level"], 9), -x["proj_water_need_mm"], x["soil_ph"])
+            )
+            dp["plots"] = dplots
+            dp["acidic_count"] = sum(1 for x in dplots if x["soil_ph"] < 5.5)
+            dp["irrigation_count"] = sum(1 for x in dplots if x["proj_water_need_mm"] > 0)
+
         return jsonify({
             "ok": True,
             "kpis": kpis,
@@ -250,7 +411,9 @@ def dashboard_data():
             "agronomy_risk": agronomy_risk,
             "irrigation": irrigation,
             "predictions": predictions,
-            "audit_logs": audit_logs
+            "audit_logs": audit_logs,
+            "farmer_profiles": farmer_profiles,
+            "district_profiles": district_profiles
         })
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 500
@@ -288,6 +451,8 @@ def api_chat():
     payload = request.get_json(silent=True) or {}
     user_msg = (payload.get("message") or "").strip()
     history = payload.get("history") or []
+    active_hh = payload.get("household_id")
+    active_district = (payload.get("district") or "").strip()
     if not user_msg:
         return jsonify({"ok": False, "reply": "Please type a question."}), 400
 
@@ -305,17 +470,55 @@ def api_chat():
               FROM dual
         """) or {}
 
-        plots_context = query_all("""
-            SELECT p.plot_id, f.district, p.primary_crop_a,
-                   r.latest_soil_ph, r.dry_spell_days,
-                   i.rain_last_7d_mm, i.recommended_water_mm
-              FROM farm_plots p
-              LEFT JOIN farmers f ON p.household_id = f.household_id
-              LEFT JOIN vw_plot_agronomy_climate_risk r ON p.plot_id = r.plot_id
-              LEFT JOIN vw_irrigation_forecast_advisory i ON p.plot_id = i.plot_id
-             ORDER BY p.plot_id
-             FETCH FIRST 3 ROWS ONLY
-        """)
+        if active_hh:
+            plots_context = query_all("""
+                SELECT p.plot_id, f.district, p.primary_crop_a,
+                       r.latest_soil_ph, r.dry_spell_days,
+                       i.rain_last_7d_mm, i.recommended_water_mm
+                  FROM farm_plots p
+                  LEFT JOIN farmers f ON p.household_id = f.household_id
+                  LEFT JOIN vw_plot_agronomy_climate_risk r ON p.plot_id = r.plot_id
+                  LEFT JOIN vw_irrigation_forecast_advisory i ON p.plot_id = i.plot_id
+                 WHERE p.household_id = :hh
+                 ORDER BY p.plot_id
+            """, {"hh": int(active_hh)})
+            profits_context = query_all("""
+                SELECT household_id, district, net_profit_rwf
+                  FROM vw_household_seasonal_profit_rwf
+                 WHERE household_id = :hh
+            """, {"hh": int(active_hh)})
+        elif active_district:
+            plots_context = query_all("""
+                SELECT p.plot_id, f.district, p.primary_crop_a,
+                       r.latest_soil_ph, r.dry_spell_days,
+                       i.rain_last_7d_mm, i.recommended_water_mm
+                  FROM farm_plots p
+                  JOIN farmers f ON p.household_id = f.household_id
+                  LEFT JOIN vw_plot_agronomy_climate_risk r ON p.plot_id = r.plot_id
+                  LEFT JOIN vw_irrigation_forecast_advisory i ON p.plot_id = i.plot_id
+                 WHERE UPPER(f.district) = UPPER(:dist)
+                 ORDER BY NVL(i.recommended_water_mm, 0) DESC, NVL(r.latest_soil_ph, 6.0) ASC
+                 FETCH FIRST 5 ROWS ONLY
+            """, {"dist": active_district})
+            profits_context = query_all("""
+                SELECT household_id, farmer_name, district, net_profit_rwf
+                  FROM vw_household_seasonal_profit_rwf
+                 WHERE UPPER(district) = UPPER(:dist)
+                 ORDER BY net_profit_rwf DESC NULLS LAST
+                 FETCH FIRST 3 ROWS ONLY
+            """, {"dist": active_district})
+        else:
+            plots_context = query_all("""
+                SELECT p.plot_id, f.district, p.primary_crop_a,
+                       r.latest_soil_ph, r.dry_spell_days,
+                       i.rain_last_7d_mm, i.recommended_water_mm
+                  FROM farm_plots p
+                  LEFT JOIN farmers f ON p.household_id = f.household_id
+                  LEFT JOIN vw_plot_agronomy_climate_risk r ON p.plot_id = r.plot_id
+                  LEFT JOIN vw_irrigation_forecast_advisory i ON p.plot_id = i.plot_id
+                 ORDER BY p.plot_id
+                 FETCH FIRST 3 ROWS ONLY
+            """)
 
         profits_context = query_all("""
             SELECT household_id, district, net_profit_rwf
