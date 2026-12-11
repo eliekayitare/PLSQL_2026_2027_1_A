@@ -44,6 +44,7 @@ page = st.sidebar.radio(
         "3. AI / NLP Listing Inspector",
         "4. Natural Language Municipal Q&A",
         "5. RBAC Security & Audit Console",
+        "6. Risk Forecasting & Early Warnings",
     ],
 )
 
@@ -160,3 +161,71 @@ elif page == "5. RBAC Security & Audit Console":
                 except oracledb.Error as exc:
                     st.error(f"BLOCKED BY ORACLE TRIGGER/RBAC: {exc}")
     st.dataframe(query_df("SELECT audit_id, table_name, operation_type, record_key, changed_by, status FROM audit_log ORDER BY audit_id DESC FETCH FIRST 25 ROWS ONLY"), use_container_width=True, hide_index=True)
+
+
+# --- PREDICTIVE ANALYTICS & EARLY WARNINGS ---
+elif page == "6. Risk Forecasting & Early Warnings":
+    st.markdown("---")
+    st.subheader("6. Two-Method Risk Forecasting & Municipal Early-Warning System")
+    st.caption("Compares 3-Month Simple Moving Average (SMA-3) vs. OLS Linear Trend Regression on monthly guest risk flags and issues ward inspection warnings.")
+
+    try:
+        df_pred = query_df("""
+            SELECT year_month, total_reviews, risk_flag_reviews, risk_rate_pct
+            FROM vw_review_sentiment_trends
+            WHERE year_month >= '2023-01'
+            ORDER BY year_month
+        """)
+        if not df_pred.empty and len(df_pred) >= 4:
+            import numpy as np
+            df_pred.columns = [c.upper() for c in df_pred.columns]
+            y_vals = df_pred["RISK_FLAG_REVIEWS"].astype(float).values
+            t_vals = np.arange(len(y_vals))
+            sma_preds = [np.nan]*3 + [float(np.mean(y_vals[i-3:i])) for i in range(3, len(y_vals))]
+            slope, intercept = np.polyfit(t_vals, y_vals, 1)
+            ols_preds = intercept + slope * t_vals
+
+            df_pred["SMA_3_FORECAST"] = sma_preds
+            df_pred["OLS_TREND_FORECAST"] = ols_preds
+            valid_p = df_pred.dropna(subset=["SMA_3_FORECAST"])
+
+            mae_sma = float(np.mean(np.abs(valid_p["RISK_FLAG_REVIEWS"] - valid_p["SMA_3_FORECAST"])))
+            rmse_sma = float(np.sqrt(np.mean((valid_p["RISK_FLAG_REVIEWS"] - valid_p["SMA_3_FORECAST"])**2)))
+            mae_ols = float(np.mean(np.abs(valid_p["RISK_FLAG_REVIEWS"] - valid_p["OLS_TREND_FORECAST"])))
+            rmse_ols = float(np.sqrt(np.mean((valid_p["RISK_FLAG_REVIEWS"] - valid_p["OLS_TREND_FORECAST"])**2)))
+
+            next_sma = round(float(np.mean(y_vals[-3:])), 1)
+            next_ols = round(float(intercept + slope * len(y_vals)), 1)
+
+            c1, c2 = st.columns(2)
+            c1.metric("Method A: SMA-3 Next-Month Forecast", f"{next_sma} risk flags", f"MAE: {mae_sma:.2f} | RMSE: {rmse_sma:.2f}")
+            c2.metric("Method B: OLS Linear Next-Month Forecast", f"{next_ols} risk flags", f"MAE: {mae_ols:.2f} | RMSE: {rmse_ols:.2f}")
+
+            comp_df = pd.DataFrame({
+                "Forecasting Method": ["Method A: 3-Month Simple Moving Average (SMA-3)", "Method B: OLS Linear Trend Regression"],
+                "MAE (Flags/Mo)": [round(mae_sma, 2), round(mae_ols, 2)],
+                "RMSE (Flags/Mo)": [round(rmse_sma, 2), round(rmse_ols, 2)],
+                "Next-Month Projection": [next_sma, next_ols]
+            })
+            st.dataframe(comp_df, use_container_width=True)
+
+            growth_buf = max(max(next_sma, next_ols) / max(float(y_vals[-1]), 1.0), 1.05)
+            df_early = query_df("""
+                SELECT ward_name, zoning_tier, total_listings,
+                       (unlicensed_listings + over_cap_listings) AS active_violations,
+                       compliance_rate_pct
+                FROM vw_ward_compliance_executive
+                ORDER BY (unlicensed_listings + over_cap_listings) DESC
+                FETCH FIRST 8 ROWS ONLY
+            """)
+            df_early.columns = [c.upper() for c in df_early.columns]
+            df_early["PROJECTED_NEXT_MONTH_LOAD"] = (df_early["ACTIVE_VIOLATIONS"] * growth_buf).round(0).astype(int)
+            df_early["SYSTEM_WARNING_ALERT"] = np.where(
+                (df_early["COMPLIANCE_RATE_PCT"] <= 35.0) | (df_early["PROJECTED_NEXT_MONTH_LOAD"] >= 1000),
+                "CRITICAL_INSPECTION_WARNING",
+                "ELEVATED_WATCH"
+            )
+            st.warning("Early-Warning Alert Active: Wards below 35% compliance or above 1,000 projected violations are queued for field audit.")
+            st.dataframe(df_early, use_container_width=True)
+    except Exception as ex:
+        st.info(f"Prediction module notice: {ex}")
