@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Products</title>
+</head>
+<body style="margin: 0; padding: 36px 16px; font-family: Arial, sans-serif; background-color: #f1f5f9; color: #0f172a;">
+
+  <div style="max-width: 900px; margin: 0 auto; background-color: #ffffff; padding: 28px 32px; border-radius: 12px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0;">
+
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px;">
+      <div>
+        <h1 style="margin: 0 0 4px 0; font-size: 24px; font-weight: 700;">All Products</h1>
+        <p style="margin: 0; font-size: 14px; color: #64748b;">Records loaded from your Oracle database.</p>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="{% url 'add_product' %}" style="padding: 10px 14px; background-color: #f8fafc; color: #0f172a; border: 1.5px solid #cbd5e1; text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: 600;">
+          Back
+        </a>
+        <a href="{% url 'add_product' %}" style="padding: 10px 16px; background-color: #16a34a; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">
+          + Add Product
+        </a>
+      </div>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+      <thead>
+        <tr style="background-color: #f8fafc; text-align: left; border-bottom: 2px solid #e2e8f0;">
+          <th style="padding: 12px;">ID</th>
+          <th style="padding: 12px;">Name</th>
+          <th style="padding: 12px;">Category</th>
+          <th style="padding: 12px;">Brand</th>
+          <th style="padding: 12px;">Price</th>
+          <th style="padding: 12px;">Stock</th>
+          <th style="padding: 12px;">Reorder</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in products %}
+          <tr style="border-bottom: 1px solid #e2e8f0;">
+            <td style="padding: 12px;">{{ item.product_id }}</td>
+            <td style="padding: 12px; font-weight: 600;">{{ item.name }}</td>
+            <td style="padding: 12px;">{{ item.category.name }}</td>
+            <td style="padding: 12px;">{{ item.brand.name }}</td>
+            <td style="padding: 12px;">{{ item.price }}</td>
+            <td style="padding: 12px;">{{ item.stock_qty }}</td>
+            <td style="padding: 12px;">{{ item.reorder_level }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" style="padding: 16px; text-align: center; color: #64748b;">No products found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+
+</body>
+</html>
