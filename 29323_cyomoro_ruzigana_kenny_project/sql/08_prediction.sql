@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Name         : Cyomoro Ruzigana Kenny
 -- ID           : 29323
--- Document     : 08_prediction.sql  —  Prediction Package (Two Methods)
+-- Document     : 08_prediction.sql  —  Prediction Package (Two Methods) 
 -- Description  : Implements and compares two prediction methods entirely
 --                in Oracle PL/SQL:
 --                  Method A – 4-Week Moving Average
