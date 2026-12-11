@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Ask the system</h1>
+<p class="lead">Ask anything about rainfall, crop advice, alerts or predictions in the six districts.</p>
+
+<form method="post" class="card form">
+  <div class="field wide">
+    <label for="question">Your question</label>
+    <input id="question" name="question" type="text" value="{{ question }}" placeholder="Which crops should I plant in Huye in Season A 2026?">
+  </div>
+  <button type="submit">Ask</button>
+</form>
+
+{% if error %}
+  <div class="message error">
+    <strong>Could not answer</strong>
+    <span>{{ error }}</span>
+  </div>
+{% endif %}
+
+{% if result %}
+  <div class="message ok">
+    <strong>Answer</strong>
+    <span>{{ result.answer }}</span>
+  </div>
+  {% if result.sources %}
+    <p class="hint">Based on: {{ result.sources | map(attribute='label') | join(', ') }}</p>
+    <details class="card how">
+      <summary>How this answer was found</summary>
+      <p class="hint">The local AI read only these Oracle views, as the read-only user <code>agrirain_ai</code>.</p>
+      <table>
+        <tr><th>View</th><th>Rows read</th><th>Query</th></tr>
+        {% for s in result.sources %}
+          <tr><td>{{ s.view }}</td><td>{{ s.rows }}</td><td><code>{{ s.sql }}</code></td></tr>
+        {% endfor %}
+      </table>
+    </details>
+  {% endif %}
+{% endif %}
+{% endblock %}

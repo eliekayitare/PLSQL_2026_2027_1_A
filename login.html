@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Welcome</h1>
+  <p class="lead">A rain risk and planting advice system for Rwandan farmers, cooperative officers and administrators.</p>
+  <form method="post">
+    <label for="user_id">Choose a demo user</label>
+    <select id="user_id" name="user_id">
+      {% for value, label in users %}
+        <option value="{{ value }}">{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Sign in</button>
+  </form>
+  <p class="hint">Demo sign-in has no password. Every action still checks the user's role and active status inside Oracle.</p>
+</section>
+{% endblock %}
