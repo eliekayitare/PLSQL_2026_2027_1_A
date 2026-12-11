@@ -1,4 +1,5 @@
 
+
 -- =====================================================
 -- RWANDA HOUSEHOLD POVERTY AND SOCIAL SUPPORT SYSTEM
 -- FILE: _02_system_tables.sql
@@ -14,11 +15,13 @@ CREATE TABLE PM_SYSTEM_USERS (
     ACCOUNT_STATUS VARCHAR2(10) DEFAULT 'ACTIVE' NOT NULL,
     CREATED_AT    DATE DEFAULT SYSDATE NOT NULL,
 
+    -- Roles defined in the approved project proposal
     CONSTRAINT CK_SYSTEM_USER_ROLE
         CHECK (ROLE_CODE IN (
-            'ADMIN',
+            'GOVERNMENT_OFFICER',
             'SOCIAL_SUPPORT_OFFICER',
-            'VIEWER'
+            'DATA_ANALYST',
+            'SYSTEM_ADMINISTRATOR'
         )),
 
     CONSTRAINT CK_SYSTEM_USER_STATUS
@@ -127,32 +130,47 @@ CREATE TABLE PM_ACTIVITY_LOG (
 -- =====================================================
 -- INSERT DEMO APPLICATION USERS
 -- These are fictional accounts for project testing.
+-- Roles match the approved project proposal.
 -- =====================================================
 
+-- System Administrator
 INSERT INTO PM_SYSTEM_USERS
     (USER_ID, USERNAME, FULL_NAME, ROLE_CODE, ACCOUNT_STATUS)
 VALUES
-    ('USR001', 'admin_demo', 'Demo Administrator',
-     'ADMIN', 'ACTIVE');
+    ('USR001', 'system_admin', 'Demo Administrator',
+     'SYSTEM_ADMINISTRATOR', 'ACTIVE');
 
+
+-- Social Support Officer
 INSERT INTO PM_SYSTEM_USERS
     (USER_ID, USERNAME, FULL_NAME, ROLE_CODE, ACCOUNT_STATUS)
 VALUES
-    ('USR002', 'officer_demo', 'Demo Support Officer',
+    ('USR002', 'social_support_officer', 'Demo Support Officer',
      'SOCIAL_SUPPORT_OFFICER', 'ACTIVE');
 
-INSERT INTO PM_SYSTEM_USERS
-    (USER_ID, USERNAME, FULL_NAME, ROLE_CODE, ACCOUNT_STATUS)
-VALUES
-    ('USR003', 'viewer_demo', 'Demo Viewer',
-     'VIEWER', 'ACTIVE');
 
--- Inactive officer account for access-control testing
+-- Data Analyst
 INSERT INTO PM_SYSTEM_USERS
     (USER_ID, USERNAME, FULL_NAME, ROLE_CODE, ACCOUNT_STATUS)
 VALUES
-    ('USR004', 'inactive_officer', 'Inactive Demo Officer',
+    ('USR003', 'data_analyst', 'Demo Data Analyst',
+     'DATA_ANALYST', 'ACTIVE');
+
+
+-- Inactive Social Support Officer for access-control testing
+INSERT INTO PM_SYSTEM_USERS
+    (USER_ID, USERNAME, FULL_NAME, ROLE_CODE, ACCOUNT_STATUS)
+VALUES
+    ('USR004', 'inactive_support_officer', 'Inactive Demo Officer',
      'SOCIAL_SUPPORT_OFFICER', 'INACTIVE');
+
+
+-- Government Officer
+INSERT INTO PM_SYSTEM_USERS
+    (USER_ID, USERNAME, FULL_NAME, ROLE_CODE, ACCOUNT_STATUS)
+VALUES
+    ('USR005', 'government_officer', 'Demo Government Officer',
+     'GOVERNMENT_OFFICER', 'ACTIVE');
 
 
 -- =====================================================
@@ -183,10 +201,12 @@ COMMIT;
 -- VERIFY THE NEW TABLES AND SAMPLE DATA
 -- =====================================================
 
-SELECT * FROM PM_SYSTEM_USERS
+SELECT *
+FROM PM_SYSTEM_USERS
 ORDER BY USER_ID;
 
-SELECT * FROM PM_ASSISTANCE_TYPES
+SELECT *
+FROM PM_ASSISTANCE_TYPES
 ORDER BY ASSISTANCE_TYPE_ID;
 
 SELECT TABLE_NAME
@@ -199,3 +219,12 @@ WHERE TABLE_NAME IN (
     'PM_ACTIVITY_LOG'
 )
 ORDER BY TABLE_NAME;
+
+
+-- Verify the four approved roles
+SELECT
+    ROLE_CODE,
+    COUNT(*) AS TOTAL_USERS
+FROM PM_SYSTEM_USERS
+GROUP BY ROLE_CODE
+ORDER BY ROLE_CODE;
