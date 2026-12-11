@@ -1,9 +1,14 @@
-"""Action pages of the app: records, alerts and thresholds, user accounts, history and the ask box. Every change goes through a PL/SQL package, which checks the rules and the user's role."""
+"""Action pages of the app: records, alerts and thresholds, user accounts, history and the Ask Alma chat. Every change goes through a PL/SQL package, which checks the rules and the user's role."""
+
+import html
 
 import streamlit as st
 
 import ask as asker
 from db import RuleError, call, read
+from ui import header, source
+
+MEASURE_WORD = {'YIELD': 'yield', 'PRODUCTION': 'production', 'STOCKS': 'number of animals'}
 
 
 def show_result(action):
@@ -22,8 +27,10 @@ def number(label, key, value=None):
 
 
 def records(user):
-    st.header('Production records')
-    tabs = [t for t, need in [('Add a record', 'ADD_RECORD'), ('Change a record', 'UPDATE_RECORD'),
+    header('Records', 'Add new yearly figures, correct existing ones, and approve records once they have been checked. '
+           'Almanac checks every value against the rules before saving it, works out crop yields by itself, '
+           'and raises an alert when a new value falls sharply.')
+    tabs = [t for t, need in [('Add a record', 'ADD_RECORD'), ('Correct a record', 'UPDATE_RECORD'),
                               ('Approve records', 'APPROVE_RECORD')] if need in user['actions']]
     items = read("""SELECT item_id, item_name, item_type, main_unit FROM items
                     WHERE is_total = 'N' ORDER BY item_name""")
@@ -34,7 +41,7 @@ def records(user):
         with tab:
             if name == 'Add a record':
                 add_record(user, labels, types)
-            elif name == 'Change a record':
+            elif name == 'Correct a record':
                 change_record(user, labels, types)
             else:
                 approve_records(user)
@@ -44,12 +51,12 @@ def value_inputs(item_type, prefix, current=None):
     current = current or {}
     area = production = stocks = None
     if item_type == 'CROP':
-        area = number('Area harvested (ha)', f'{prefix}_area', current.get('area_harvested'))
-        production = number('Production (t)', f'{prefix}_prod', current.get('production'))
+        area = number('Area harvested (hectares)', f'{prefix}_area', current.get('area_harvested'))
+        production = number('Production (tonnes)', f'{prefix}_prod', current.get('production'))
     elif item_type == 'LIVE_ANIMAL':
         stocks = number('Number of animals', f'{prefix}_stocks', current.get('stocks'))
     else:
-        production = number('Production (t)', f'{prefix}_prod', current.get('production'))
+        production = number('Production (tonnes)', f'{prefix}_prod', current.get('production'))
     return area, production, stocks
 
 
@@ -57,9 +64,9 @@ def alerts_for(record_id):
     found = read("""SELECT alert_type, measure, compared_value, current_value, drop_pct
                     FROM alerts WHERE record_id = :r AND status = 'OPEN'""", r=record_id)
     for a in found.itertuples():
-        what = 'the previous year' if a.alert_type == 'YEARLY_DROP' else 'the forecast'
-        st.warning(f'The alert trigger created a {a.alert_type} alert: {a.measure.lower()} is {a.drop_pct:.1f}% below '
-                   f'{what} ({a.current_value:,.2f} against {a.compared_value:,.2f}).', icon='⚠️')
+        what = 'last year' if a.alert_type == 'YEARLY_DROP' else 'its forecast'
+        st.warning(f'Alert raised: the {MEASURE_WORD.get(a.measure, a.measure.lower())} is {a.drop_pct:.1f}% '
+                   f'below {what} ({a.current_value:,.2f} against {a.compared_value:,.2f}).', icon='⚠️')
 
 
 def saved_summary(record_id):
@@ -67,6 +74,13 @@ def saved_summary(record_id):
                 FROM production_records WHERE record_id = :r""", r=record_id)
     st.dataframe(r, hide_index=True)
     alerts_for(record_id)
+
+
+def record_status(record_id):
+    status = read('SELECT status FROM production_records WHERE record_id = :r', r=record_id).status[0]
+    return {'PENDING_REVIEW': 'It is waiting for approval.',
+            'NEEDS_REVIEW': 'Its yield changed unusually sharply, so it is marked for a closer check.',
+            'APPROVED': 'It is approved.'}.get(status, '')
 
 
 def add_record(user, labels, types):
@@ -79,7 +93,7 @@ def add_record(user, labels, types):
         def save():
             result['id'] = call('pkg_records.add_record', user['user_id'], int(item_id), int(year),
                                 area, production, stocks, out=(int,))
-            return f'Record {result["id"]} saved by pkg_records.add_record. Its status is set by the status trigger.'
+            return f'Saved {labels[item_id].split(" (")[0]} for {int(year)}. {record_status(result["id"])}'
 
         if show_result(save):
             saved_summary(result['id'])
@@ -94,12 +108,13 @@ def change_record(user, labels, types):
     year = st.selectbox('Year', years.tolist(), key='upd_year')
     current = read("""SELECT record_id, area_harvested, production, yield, stocks, status FROM production_records
                       WHERE item_id = :i AND year = :y""", i=int(item_id), y=int(year)).iloc[0]
-    st.caption(f'Record {int(current.record_id)}, status {current.status}')
+    st.caption(f'Current status: {current.status.replace("_", " ").lower()}')
     area, production, stocks = value_inputs(types[item_id], f'upd_{item_id}_{year}', current.to_dict())
-    if st.button('Save changes', type='primary', key='upd_save'):
+    if st.button('Save correction', type='primary', key='upd_save'):
         record_id = int(current.record_id)
         if show_result(lambda: call('pkg_records.update_record', user['user_id'], record_id, area, production, stocks)
-                       or f'Record {record_id} changed by pkg_records.update_record. It goes back to review.'):
+                       or f'Corrected {labels[item_id].split(" (")[0]} for {int(year)}. '
+                          'A corrected record goes back for approval.'):
             saved_summary(record_id)
 
 
@@ -109,33 +124,71 @@ def approve_records(user):
                       WHERE p.status IN ('PENDING_REVIEW', 'NEEDS_REVIEW')
                       ORDER BY CASE p.status WHEN 'NEEDS_REVIEW' THEN 0 ELSE 1 END, p.year DESC, i.item_name
                       FETCH FIRST 300 ROWS ONLY""")
-    st.write('Records waiting for approval (NEEDS_REVIEW first: their yield jumped more than 3 times):')
+    st.write('Records waiting for approval. Records marked "needs review" had an unusual jump in yield '
+             '(more than three times up or down) and are listed first.')
     st.dataframe(waiting, hide_index=True, height=260)
     if waiting.empty:
         return
     record_id = st.selectbox('Record to approve', waiting.record_id.tolist(), key='appr_id',
-                             format_func=lambda r: '{} - {} {} ({})'.format(
+                             format_func=lambda r: '{1} {2} ({3})'.format(
                                  r, *waiting.loc[waiting.record_id == r, ['item_name', 'year', 'status']].iloc[0]))
     if st.button('Approve', type='primary', key='appr_save'):
+        row = waiting.loc[waiting.record_id == record_id].iloc[0]
         show_result(lambda: call('pkg_records.approve_record', user['user_id'], int(record_id))
-                    or f'Record {record_id} approved by pkg_records.approve_record.')
+                    or f'Approved {row.item_name} for {int(row.year)}.')
+
+
+def recent_alerts(latest_year):
+    recent = read("""SELECT i.item_name, i.main_unit, a.alert_year, a.alert_type, a.measure,
+                            a.compared_value, a.current_value, a.drop_pct
+                     FROM alerts a JOIN items i ON i.item_id = a.item_id
+                     WHERE a.status = 'OPEN' AND a.alert_year >= :y
+                     ORDER BY a.alert_year DESC, a.created_at DESC, a.drop_pct DESC""", y=latest_year)
+    count = len(recent)
+    st.markdown(f'#### Recent open alerts &nbsp; <span class="pill">🔔 {count} new</span>', unsafe_allow_html=True)
+    if recent.empty:
+        st.write(f'No open alerts from {latest_year} onwards.')
+        return
+    lines = []
+    for a in recent.head(8).itertuples():
+        what = MEASURE_WORD.get(a.measure, a.measure.lower())
+        compared = 'the year before' if a.alert_type == 'YEARLY_DROP' else 'its forecast'
+        animals = a.main_unit == 'An'
+        unit = 'animals' if animals else a.main_unit
+        digits = ',.0f' if animals else ',.2f'
+        lines.append(f'<div class="alert-line"><span class="dot">●</span><b>{html.escape(a.item_name)}</b>: '
+                     f'{what} {a.drop_pct:.1f}% below {compared} '
+                     f'({a.current_value:{digits}} against {a.compared_value:{digits}} {html.escape(unit)})'
+                     f'<span class="when">{int(a.alert_year)}</span></div>')
+    st.markdown(''.join(lines), unsafe_allow_html=True)
+    if count > 8:
+        st.caption(f'Showing the 8 most recent of {count}. All alerts are listed below.')
 
 
 def alerts(user):
-    st.header('Alerts')
+    header('Alerts', 'Almanac raises an alert by itself when an item\'s yield, production or number of animals falls '
+           'by more than the set threshold compared with the year before, or falls well below its forecast. '
+           'Analysts look into each alert and close it with a note on what was done.')
     counts = read('SELECT status, COUNT(*) AS n FROM alerts GROUP BY status')
     count = dict(zip(counts.status, counts.n))
     settings = read("""SELECT drop_threshold_pct, forecast_gap_pct FROM alert_settings
                        ORDER BY setting_id DESC FETCH FIRST 1 ROW ONLY""").iloc[0]
+    latest = int(read('SELECT MAX(year) AS y FROM production_records WHERE run_id IS NOT NULL').y[0])
+
+    recent_alerts(latest)
+
     c1, c2, c3, c4 = st.columns(4)
     c1.metric('Open alerts', f'{count.get("OPEN", 0):,}')
     c2.metric('Closed alerts', f'{count.get("CLOSED", 0):,}')
-    c3.metric('Yearly drop threshold', f'{settings.drop_threshold_pct:g}%')
-    c4.metric('Below-forecast gap', f'{settings.forecast_gap_pct:g}%')
+    c3.metric('Alert when a value falls by', f'{settings.drop_threshold_pct:g}%')
+    c4.metric('Alert when below forecast by', f'{settings.forecast_gap_pct:g}%')
 
+    st.markdown('#### All alerts')
     f1, f2, f3 = st.columns(3)
     status = f1.selectbox('Status', ['OPEN', 'CLOSED', 'All'])
-    kind = f2.selectbox('Type', ['All', 'YEARLY_DROP', 'BELOW_FORECAST'])
+    kind = f2.selectbox('Type', ['All', 'YEARLY_DROP', 'BELOW_FORECAST'],
+                        format_func=lambda k: {'All': 'All', 'YEARLY_DROP': 'Fall from the year before',
+                                               'BELOW_FORECAST': 'Below the forecast'}[k])
     search = f3.text_input('Item contains')
     shown = read("""SELECT alert_id, item_name, alert_year, alert_type, measure, compared_value, current_value,
                            drop_pct, status, action_note, closed_by
@@ -145,34 +198,36 @@ def alerts(user):
                     ORDER BY alert_year DESC, drop_pct DESC FETCH FIRST 500 ROWS ONLY""",
                  s=status, k=kind, q=search or '')
     st.dataframe(shown, hide_index=True, height=300)
-    st.caption('Source: v_alerts (at most 500 rows shown)')
+    source('Almanac alerts (at most 500 shown)', 'v_alerts')
 
     if 'CLOSE_ALERT' in user['actions']:
-        st.subheader('Close an alert')
+        st.markdown('#### Close an alert')
         open_ids = shown.loc[shown.status == 'OPEN', 'alert_id'].tolist()
         if open_ids:
-            alert_id = st.selectbox('Alert', open_ids, format_func=lambda a: '{} - {} {} ({:.1f}% {})'.format(
-                a, *shown.loc[shown.alert_id == a, ['item_name', 'alert_year', 'drop_pct', 'alert_type']].iloc[0]))
+            alert_id = st.selectbox('Alert', open_ids, format_func=lambda a: '{} {} ({:.1f}% fall)'.format(
+                *shown.loc[shown.alert_id == a, ['item_name', 'alert_year', 'drop_pct']].iloc[0]))
             note = st.text_area('What was done (at least 10 characters)')
             if st.button('Close alert', type='primary'):
                 show_result(lambda: call('pkg_alerts.close_alert', user['user_id'], int(alert_id), note)
-                            or f'Alert {alert_id} closed by pkg_alerts.close_alert. The status trigger set it to CLOSED.')
+                            or 'Alert closed with your note.')
         else:
             st.info('No open alerts match the filters.')
 
     if 'SET_THRESHOLD' in user['actions']:
-        st.subheader('Alert thresholds')
+        st.markdown('#### Alert settings')
         t1, t2 = st.columns(2)
-        drop = t1.number_input('Yearly drop that raises an alert (%)', value=float(settings.drop_threshold_pct), step=1.0)
-        gap = t2.number_input('Gap below the forecast that raises an alert (%)', value=float(settings.forecast_gap_pct),
-                              step=1.0)
-        if st.button('Save thresholds', type='primary'):
+        drop = t1.number_input('Raise an alert when a value falls by more than (%)',
+                               value=float(settings.drop_threshold_pct), step=1.0)
+        gap = t2.number_input('Raise an alert when a value is below its forecast by more than (%)',
+                              value=float(settings.forecast_gap_pct), step=1.0)
+        if st.button('Save settings', type='primary'):
             show_result(lambda: call('pkg_alerts.set_thresholds', user['user_id'], drop, gap)
-                        or f'Thresholds saved by pkg_alerts.set_thresholds: drop {drop:g}%, forecast gap {gap:g}%.')
+                        or f'Settings saved: a fall of {drop:g}% or a gap of {gap:g}% below the forecast now raises an alert.')
 
 
 def users(user):
-    st.header('User accounts')
+    header('User accounts', 'Create accounts for MINAGRI, RAB and cooperative staff, and switch an account off when '
+           'someone no longer needs access. A switched-off account cannot log in or do anything in Almanac.')
     accounts = read("""SELECT u.user_id, u.username, u.full_name, u.organisation, r.role_name AS role, u.status,
                               u.created_at
                        FROM users u JOIN roles r ON r.role_id = u.role_id ORDER BY u.user_id""")
@@ -180,38 +235,52 @@ def users(user):
 
     left, right = st.columns(2)
     with left:
-        st.subheader('Create an account')
+        st.markdown('#### Create an account')
         username = st.text_input('Username')
         full_name = st.text_input('Full name')
         organisation = st.text_input('Organisation')
-        role = st.selectbox('Role', ['ANALYST', 'COOPERATIVE_LEADER', 'ADMIN'])
+        role = st.selectbox('Role', ['ANALYST', 'COOPERATIVE_LEADER', 'ADMIN'],
+                            format_func=lambda r: r.replace('_', ' ').title())
         if st.button('Create account', type='primary'):
-            show_result(lambda: 'Account {} created by pkg_users.create_user.'.format(
-                call('pkg_users.create_user', user['user_id'], username, full_name, organisation, role, out=(int,))))
+            show_result(lambda: call('pkg_users.create_user', user['user_id'], username, full_name, organisation, role,
+                                     out=(int,)) and f'Account created for {username.strip().lower()}.')
     with right:
-        st.subheader('Activate or deactivate')
+        st.markdown('#### Switch an account on or off')
         target = st.selectbox('Account', accounts.user_id.tolist(), format_func=lambda u: '{} ({}, {})'.format(
-            *accounts.loc[accounts.user_id == u, ['username', 'role', 'status']].iloc[0]))
-        status = st.radio('New status', ['INACTIVE', 'ACTIVE'], horizontal=True)
-        if st.button('Save status', type='primary'):
+            *accounts.loc[accounts.user_id == u, ['username', 'role', 'status']].iloc[0]).lower())
+        status = st.radio('New status', ['INACTIVE', 'ACTIVE'], horizontal=True,
+                          format_func=lambda s: 'Switch off' if s == 'INACTIVE' else 'Switch on')
+        if st.button('Save', type='primary'):
+            name = accounts.loc[accounts.user_id == target, 'username'].iloc[0]
             show_result(lambda: call('pkg_users.set_status', user['user_id'], int(target), status)
-                        or f'Account {target} set to {status} by pkg_users.set_status.')
+                        or f'Account {name} is now {"switched off" if status == "INACTIVE" else "switched on"}.')
 
 
 def history(user):
-    st.header('History')
-    table = st.selectbox('Table', ['All', 'PRODUCTION_RECORDS', 'ALERTS', 'USERS', 'ALERT_SETTINGS'])
-    changes = read("""SELECT h.changed_at, u.username AS changed_by, h.db_user, h.action, h.table_name, h.record_id,
+    header('Change history', 'A log of every change made in Almanac: records added, corrected and approved, alerts '
+           'raised and closed, accounts created or switched off, and alert settings changed. It shows who made each '
+           'change, what changed and when. The log is written by the database itself and cannot be edited.')
+    tables = {'All': 'All changes', 'PRODUCTION_RECORDS': 'Records', 'ALERTS': 'Alerts', 'USERS': 'User accounts',
+              'ALERT_SETTINGS': 'Alert settings'}
+    c1, c2 = st.columns([1, 2])
+    table = c1.selectbox('Show', list(tables), format_func=tables.get)
+    with_setup = c2.toggle('Include the automatic checks run when the data was first loaded')
+    changes = read("""WITH setup AS (SELECT MIN(changed_at) + INTERVAL '2' MINUTE AS setup_end FROM change_history)
+                      SELECT h.changed_at, u.username AS changed_by, h.db_user, h.action, h.table_name, h.record_id,
                              h.old_value, h.new_value
-                      FROM change_history h LEFT JOIN users u ON u.user_id = h.changed_by
-                      WHERE :t = 'All' OR h.table_name = :t
-                      ORDER BY h.history_id DESC FETCH FIRST 200 ROWS ONLY""", t=table)
-    st.dataframe(changes, hide_index=True)
-    st.caption('Source: change_history, written by the history triggers. changed_by is the app user, db_user the Oracle user.')
+                      FROM change_history h CROSS JOIN setup s LEFT JOIN users u ON u.user_id = h.changed_by
+                      WHERE (:t = 'All' OR h.table_name = :t)
+                      AND (:w = 1 OR h.changed_at > s.setup_end)
+                      ORDER BY h.history_id DESC FETCH FIRST 200 ROWS ONLY""", t=table, w=int(with_setup))
+    if changes.empty:
+        st.info('No changes yet. Changes made in Almanac will appear here.')
+    else:
+        st.dataframe(changes, hide_index=True)
+    source('the Almanac change log (latest 200 changes)', 'change_history')
 
-    st.subheader('Load report')
+    st.markdown('#### Data loads')
+    st.write('How many FAOSTAT rows each data load read, saved and rejected, and why rows were rejected.')
     st.dataframe(read('SELECT * FROM v_load_report ORDER BY run_id DESC, reason_code'), hide_index=True)
-    st.caption('Source: v_load_report')
 
 
 @st.cache_data(ttl=600, show_spinner=False)
@@ -223,30 +292,54 @@ def reader_identity():
         conn.close()
 
 
+def bubble(text, kind):
+    body, _, src = text.partition('\n\nSource: ')
+    body = html.escape(body).replace('\n', '<br>')
+    extra = f'<span class="src">Source: {html.escape(src)}</span>' if src else ''
+    return f'<div class="bubble {kind}">{body}{extra}</div>'
+
+
 def ask_page(user):
-    st.header('Ask Almanac')
+    header('Ask Alma', 'Alma answers your questions about Rwanda\'s crop and livestock figures in plain words. '
+           'You can ask about yields, production, numbers of animals, changes over the years, next year\'s forecast '
+           'and alerts, for example <i>"How did bean yield change over the last five years?"</i> or '
+           '<i>"Which items are expected to fall next year?"</i> Alma only reads Almanac\'s figures: it cannot change '
+           'anything, and when the figures are not in Almanac it says so instead of guessing.')
     try:
         me = reader_identity()
-        st.info(f"The ask feature connects to Oracle as **{me['user']}**, a read-only user. "
-                f"System rights: {', '.join(me['system_rights'])}. It can SELECT from {len(me['views'])} views: "
-                f"{', '.join(v.lower() for v in me['views'])}. Other rights: {', '.join(me['other_rights']) or 'none'}.",
-                icon='🔒')
     except Exception as error:
-        st.error(f'The read-only AI_READER connection failed: {error}', icon='⛔')
+        st.error(f'Alma cannot reach the data right now: {error}', icon='⛔')
         return
+    st.info(f"🔒 Alma uses a read-only account (**{me['user']}**). It can look up Almanac's figures to answer "
+            "your questions, but it can never add, change or delete anything, so please only ask questions.")
+    with st.expander('What Alma is allowed to do'):
+        st.write(f"Alma connects to the database as **{me['user']}**, which can only log in "
+                 f"({', '.join(me['system_rights'])}) and read {len(me['views'])} published views: "
+                 f"{', '.join(v.lower() for v in me['views'])}. Other rights: {', '.join(me['other_rights']) or 'none'}.")
 
-    question = st.text_input('Your question', placeholder='Which crops lost the most yield in the last five years?')
-    if st.button('Ask', type='primary') and question.strip():
-        with st.spinner('Asking Gemini and reading the views...'):
+    chat = st.session_state.setdefault('chat', [])
+    question = st.chat_input('Ask Alma a question')
+    if question and question.strip():
+        with st.spinner('Asking Alma and reading the data...'):
             try:
                 result = asker.ask(question)
             except Exception as error:
-                st.error(f'The ask feature failed: {error}', icon='⛔')
-                return
-        box = {'answered': st.success, 'no_data': st.warning, 'refused': st.error}.get(result.outcome, st.error)
-        box(result.answer)
+                result = asker.AskResult(question, 'error', f'Alma could not answer right now: {error}')
+        chat.append(result)
+
+    if not chat:
+        st.caption('Type your question in the box at the bottom of the page.')
+        return
+    for result in chat:
+        kind = 'a' if result.outcome == 'answered' else 'a warn'
+        st.markdown(f'<div class="chat"><div class="chat-label">You</div>{bubble(result.question, "q")}'
+                    f'<div class="chat-label a">Alma</div>{bubble(result.answer, kind)}</div>',
+                    unsafe_allow_html=True)
         if result.sql:
-            with st.expander('The SELECT that was run as the read-only user'):
+            with st.expander('How Alma found this'):
                 st.code(result.sql, language='sql')
                 if not result.rows.empty:
                     st.dataframe(result.rows, hide_index=True)
+    if st.button('Clear the conversation'):
+        st.session_state.chat = []
+        st.rerun()

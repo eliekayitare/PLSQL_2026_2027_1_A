@@ -17,7 +17,15 @@ MAX_ROWS = 100
 ROWS_FOR_ANSWER = 40
 NO_DATA = "I don't have that data in Almanac, so I can't answer it."
 REFUSED = "I can only read Almanac's data. I can't add, change or delete anything."
-BLOCKED = "That query was blocked: the ask feature may only read the v_ai_ views."
+BLOCKED = "I can't answer that one: I can only read Almanac's published figures."
+SOURCES = {'v_ai_item_yearly': 'yearly crop and livestock figures',
+           'v_ai_yearly_change': 'change from the year before',
+           'v_ai_five_year_change': 'change over the last five years',
+           'v_ai_forecasts': "next year's forecast",
+           'v_ai_production_share': 'share of total production',
+           'v_ai_dependence': 'dependence on the largest items',
+           'v_ai_low_output_years': 'years when many items fell',
+           'v_ai_alerts': 'Almanac alerts'}
 
 CHANGE_REQUEST = re.compile(
     r'^\s*(please\s+)?(delete|remove|drop|update|insert|add|change|modify|edit|set|approve|close|create|'
@@ -211,7 +219,7 @@ def ask(question, conn=None, client=None):
         try:
             sql, used = check_sql(plan['sql'], views.keys())
         except ValueError as problem:
-            return AskResult(question, 'refused', f'{BLOCKED} {problem}', sql=plan['sql'])
+            return AskResult(question, 'refused', BLOCKED, sql=f"-- blocked: {problem}\n{plan['sql']}")
 
         rows = run_select(conn, sql)
         if rows.empty:
@@ -222,7 +230,8 @@ def ask(question, conn=None, client=None):
                                       cut=f', first {len(shown)} shown' if len(rows) > len(shown) else '',
                                       rows=shown.to_csv(index=False))
         answer = ask_gemini(client, prompt)
-        return AskResult(question, 'answered', f"{answer}\n\nSource: {', '.join(used)}", sql=sql, views=used, rows=rows)
+        named = '; '.join(f'{SOURCES.get(v, v)} (view {v})' for v in used)
+        return AskResult(question, 'answered', f'{answer}\n\nSource: {named}', sql=sql, views=used, rows=rows)
     except GeminiError as problem:
         return AskResult(question, 'error', str(problem))
     except oracledb.DatabaseError as problem:
