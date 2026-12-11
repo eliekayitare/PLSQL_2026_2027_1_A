@@ -105,5 +105,4 @@ def main():
 
 
 if __name__ == "__main__":
-    # run from repo root: python python/predict.py
     main()
