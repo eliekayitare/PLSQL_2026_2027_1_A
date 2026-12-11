@@ -30,14 +30,17 @@ Module 6 queries monthly risk-flag trends from `vw_review_sentiment_trends` and 
 - **Method B (OLS Linear Trend Regression):** `11.3` projected risk flags (`MAE: 5.21`, `RMSE: 6.05`)
 - **Early-Warning Queue:** Wards below `35%` compliance or exceeding `1,000` projected next-month violations (led by Ward 115, Ward 54, Ward 77, Ward 23, Ward 64, and Ward 74) receive `CRITICAL_INSPECTION_WARNING` field-audit alerts.
 
-## 7. Live Application Screenshots (`docs/screenshots/`)
+﻿## 7. Live Application Screenshots (`docs/screenshots/`)
 1. **Executive Ward Analytics:**  
-   ![Executive Ward KPIs](docs/screenshots/01a_executive_ward_kpis.png)  
-   ![Executive Ward Charts](docs/screenshots/01b_executive_ward_charts.png)
+   ![Executive Ward KPIs](docs/screenshots/01a_executive_kpis.png)  
+   ![Executive Ward Charts](docs/screenshots/01b_executive_ward_charts.png)  
+   ![Executive Ward Table](docs/screenshots/01c_executive_ward_table.png)
 2. **Commercial Operators & Portfolio-Cap Violations:**  
-   ![Commercial Operators](docs/screenshots/02_commercial_operators.png)
+   ![Commercial Operators](docs/screenshots/02a_commercial_operators_table.png)  
+   ![Review Risk Trend](docs/screenshots/02b_review_risk_trend.png)
 3. **AI / NLP Listing & Review Risk Inspector:**  
-   ![AI NLP Inspector](docs/screenshots/03_ai_nlp_inspector.png)
+   ![AI Enforcement Brief](docs/screenshots/03a_ai_enforcement_brief.png)  
+   ![AI JSON Payload](docs/screenshots/03b_ai_json_payload.png)
 4. **Natural Language Municipal Q&A (Read-Only View):**  
    ![Natural Language QA](docs/screenshots/04_nl_qa_assistant.png)
 5. **RBAC Security & Autonomous Audit Console:**  
