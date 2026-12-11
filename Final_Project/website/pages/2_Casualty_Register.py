@@ -123,7 +123,6 @@ if submitted:
             connection=get_registration_connection()
             try:
                 context_message=set_user_context(connection, st.session_state["user_id"])
-
                 if context_message == "User context established successfully.":
 
                     feedback=registerCasualty(connection,user_id,collision_idx,casualty_ref,vehicle_ref,casualty_class,severity,sex,age,ped_loc,ped_movement,road_work)
@@ -131,6 +130,8 @@ if submitted:
                         st.success(feedback)
                     else:
                         st.warning(feedback)
+                else:
+                    st.warning(context_message);
             finally:
                 try:
                     clear_user_context(connection)
