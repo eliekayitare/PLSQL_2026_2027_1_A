@@ -1,7 +1,8 @@
--- 05: one package per kind of user. Every public procedure begins with pkg_security.require_role.
+-- 05: Business logic packages grouped by user role.
+-- Every public procedure starts with pkg_security.require_role.
 
 CREATE OR REPLACE PACKAGE pkg_donor AS
-  FUNCTION  fn_gap_days RETURN NUMBER;   -- lets views read rule R1 (package constants are not visible to SQL)
+  FUNCTION  fn_gap_days RETURN NUMBER;   -- exposed for SQL views (package constants aren't visible)
   FUNCTION  fn_next_eligible(p_donor_id IN NUMBER) RETURN DATE;
   PROCEDURE register_donor(p_user_id IN NUMBER, p_national_ref IN VARCHAR2, p_full_name IN VARCHAR2,
                            p_gender IN VARCHAR2, p_birth_date IN DATE, p_blood_type IN VARCHAR2,
@@ -43,7 +44,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_donor AS
       SELECT district_id INTO l_dist FROM districts WHERE UPPER(district_name) = UPPER(TRIM(p_district));
     EXCEPTION WHEN NO_DATA_FOUND THEN l_dist := NULL;
     END;
-    -- age rule R6 is enforced by trigger trg_donor_rules
+    -- R6 (age) handled by trg_donor_rules
     INSERT INTO donors (user_id, national_ref, full_name, gender, birth_date, blood_type_id, district_id, phone)
     VALUES (CASE WHEN pkg_security.g_role = 'DONOR' THEN p_user_id END,
             TRIM(p_national_ref), TRIM(p_full_name), UPPER(p_gender), p_birth_date, l_bt, l_dist, p_phone)
@@ -70,7 +71,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_donor AS
     IF l_n > 0 THEN
       RAISE_APPLICATION_ERROR(-20018, 'Donor ' || p_donor_id || ' already has a donation waiting for verification.');
     END IF;
-    -- rules R1 (90-day gap) and R7 (volume) are enforced by trigger trg_donation_rules
+    -- R1 (gap) and R7 (volume) handled by trg_donation_rules
     INSERT INTO donations (donor_id, hospital_id, donation_date, volume_ml)
     VALUES (p_donor_id, p_hospital_id, TRUNC(NVL(p_donation_date, SYSDATE)), p_volume_ml)
     RETURNING donation_id INTO p_donation_id;
@@ -130,7 +131,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_hospital AS
       RAISE_APPLICATION_ERROR(-20020, 'Unknown blood type "' || p_blood_type || '".');
     END;
     SELECT hospital_id INTO l_sup FROM hospitals WHERE hospital_type = 'BLOOD_BANK' FETCH FIRST 1 ROWS ONLY;
-    -- rule R2 (zero stock) is enforced by trigger trg_request_rules
+    -- R2 (zero stock) handled by trg_request_rules
     INSERT INTO blood_requests (hospital_id, supplier_id, blood_type_id, units_requested, urgency, requested_by)
     VALUES (l_hosp, l_sup, l_bt, p_units, UPPER(p_urgency), p_user_id)
     RETURNING request_id INTO p_request_id;
@@ -206,7 +207,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_officer AS
       RAISE_APPLICATION_ERROR(-20015, 'Only ' || l_avail || ' usable unit(s) of ' || l_code ||
                               ' in stock, ' || l_req.units_requested || ' requested. (rule R8)');
     END IF;
-    -- issue oldest units first (FIFO by expiry date); trigger trg_unit_stock_sync lowers the stock
+    -- FIFO issue, oldest expiring units go first. trg_unit_stock_sync updates the total.
     UPDATE blood_units SET status = 'ISSUED', request_id = p_request_id
      WHERE unit_id IN (SELECT unit_id FROM blood_units
                         WHERE hospital_id = l_req.supplier_id AND blood_type_id = l_req.blood_type_id
@@ -282,7 +283,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_admin AS
   PROCEDURE delete_donor(p_admin_id IN NUMBER, p_donor_id IN NUMBER) IS
   BEGIN
     pkg_security.require_role(p_admin_id, 'ADMIN', 'delete donors');
-    DELETE FROM donors WHERE donor_id = p_donor_id;   -- trigger trg_donor_no_delete double-checks the role
+    DELETE FROM donors WHERE donor_id = p_donor_id;   -- trg_donor_no_delete double-checks the role
     IF SQL%ROWCOUNT = 0 THEN
       RAISE_APPLICATION_ERROR(-20017, 'Donor ' || p_donor_id || ' not found.');
     END IF;
@@ -298,8 +299,7 @@ END pkg_forecast;
 /
 
 CREATE OR REPLACE PACKAGE BODY pkg_forecast AS
-  -- Uses the Python forecast (average donations per day, per ABO group): warn when the next forecast
-  -- month is more than c_forecast_drop_pct below the usual level.
+  -- warn when the upcoming forecast drops significantly below historical levels
   PROCEDURE raise_forecast_alerts(p_user_id IN NUMBER) IS
     l_n NUMBER := 0;
   BEGIN

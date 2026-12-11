@@ -1,6 +1,6 @@
--- 06: triggers. Two kinds: (a) rules that BLOCK an action, (b) automatic actions, plus the audit history.
+-- 06: triggers. Two types: (a) rules that block actions, (b) automatic side-effects, plus audit history.
 
--- (a) R1 90-day gap + R7 volume. Skipped for historical LOADED rows.
+-- (a) R1 90-day gap + R7 volume. Skipped for LOADED rows.
 CREATE OR REPLACE TRIGGER trg_donation_rules
 BEFORE INSERT ON donations
 FOR EACH ROW
@@ -21,7 +21,7 @@ BEGIN
 END;
 /
 
--- (a) R6 donor age 18-65 (only for new registrations; loaded data is cleaned by pkg_load)
+-- (a) R6 donor age 18-65. Only new registrations; loaded data is handled by pkg_load.
 CREATE OR REPLACE TRIGGER trg_donor_rules
 BEFORE INSERT ON donors
 FOR EACH ROW
@@ -36,7 +36,7 @@ BEGIN
 END;
 /
 
--- (a) R3 only an Admin can delete a donor, even from SQL Developer
+-- (a) R3 only an Admin can delete a donor, even directly in SQL
 CREATE OR REPLACE TRIGGER trg_donor_no_delete
 BEFORE DELETE ON donors
 FOR EACH ROW
@@ -47,7 +47,7 @@ BEGIN
 END;
 /
 
--- (a) R2 a hospital cannot request a blood type whose stock is zero
+-- (a) R2 cannot request a blood type if stock is 0
 CREATE OR REPLACE TRIGGER trg_request_rules
 BEFORE INSERT ON blood_requests
 FOR EACH ROW
@@ -64,7 +64,7 @@ BEGIN
 END;
 /
 
--- (b) AUTOMATIC ACTION 1: a verified donation becomes a blood unit and updates the donor's last donation date
+-- (b) On verify: create the blood unit and update the donor's last donation date
 CREATE OR REPLACE TRIGGER trg_donation_verified
 AFTER UPDATE OF status ON donations
 FOR EACH ROW
@@ -80,7 +80,7 @@ BEGIN
 END;
 /
 
--- (b) AUTOMATIC ACTION 2: stock total follows the units (new unit +1, issued/expired -1)
+-- (b) Keep stock totals in sync with unit inserts/updates
 CREATE OR REPLACE TRIGGER trg_unit_stock_sync
 AFTER INSERT OR UPDATE OF status ON blood_units
 FOR EACH ROW
@@ -103,7 +103,7 @@ BEGIN
 END;
 /
 
--- (b) AUTOMATIC ACTION 3: alert when stock falls to the critical level
+-- (b) Fire alert when stock drops to critical level
 CREATE OR REPLACE TRIGGER trg_stock_low_alert
 AFTER UPDATE OF units_available ON blood_stock
 FOR EACH ROW
@@ -120,7 +120,7 @@ BEGIN
 END;
 /
 
--- (b) AUTOMATIC ACTION 4: an urgent/emergency request alerts donors of that blood type
+-- (b) Fire alert for urgent/emergency requests
 CREATE OR REPLACE TRIGGER trg_request_urgent_alert
 AFTER INSERT ON blood_requests
 FOR EACH ROW
@@ -136,7 +136,7 @@ BEGIN
 END;
 /
 
--- (b) AUTOMATIC ACTION 5: fill the fulfilment time when a request is fulfilled
+-- (b) Set fulfilment time when status becomes FULFILLED
 CREATE OR REPLACE TRIGGER trg_request_times
 BEFORE UPDATE OF status ON blood_requests
 FOR EACH ROW
@@ -146,7 +146,7 @@ BEGIN
 END;
 /
 
--- HISTORY: who, what, when (application user comes from pkg_security, set at the start of every action)
+-- Audit history
 CREATE OR REPLACE TRIGGER trg_audit_donors
 AFTER INSERT OR UPDATE OR DELETE ON donors
 FOR EACH ROW

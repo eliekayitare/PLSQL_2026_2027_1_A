@@ -1,7 +1,6 @@
--- 09: DEMO operational data (not part of the real dataset). Run after the real data is loaded.
--- Registers 15 demo donors per blood type ("Demo Donor 0001"...), and 12 of each give blood today,
--- all through the normal procedures, so every rule and trigger fires. Stock is created by the triggers.
--- The other 3 donors per type stay eligible for the demo of rule R1 and Q2.
+-- 09: Demo operational data (not the real dataset). Run after the real data.
+-- Registers 15 donors per blood type. 12 of each donate today through the normal 
+-- procedures to test triggers and build stock. Leaves 3 per type eligible to test the 90-day gap.
 DECLARE
   TYPE t_codes IS TABLE OF VARCHAR2(3);
   l_codes   t_codes := t_codes('A+','A-','B+','B-','AB+','AB-','O+','O-');
