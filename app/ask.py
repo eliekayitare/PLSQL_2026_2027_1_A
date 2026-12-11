@@ -29,6 +29,10 @@ CLAUSE_END = (r'(?=\bwhere\b|\bgroup\b|\border\b|\bhaving\b|\bfetch\b|\bunion\b|
               r'\bjoin\b|\binner\b|\bleft\b|\bright\b|\bfull\b|\bcross\b|\bconnect\b|\bstart\b|\)|$)')
 
 
+class GeminiError(Exception):
+    pass
+
+
 @dataclass
 class AskResult:
     question: str
@@ -168,12 +172,15 @@ def gemini_client():
 
 
 def ask_gemini(client, prompt, system=None, as_json=False):
-    from google.genai import types
+    from google.genai import errors, types
     config = types.GenerateContentConfig(system_instruction=system, temperature=0,
                                          response_mime_type='application/json' if as_json else 'text/plain')
-    response = client.models.generate_content(model=os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash'),
-                                              contents=prompt, config=config)
-    return response.text.strip()
+    try:
+        response = client.models.generate_content(model=os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+                                                  contents=prompt, config=config)
+    except errors.APIError as problem:
+        raise GeminiError(f'Gemini refused the request ({problem.code}): {problem.message}') from None
+    return (response.text or '').strip()
 
 
 def ask(question, conn=None, client=None):
@@ -216,6 +223,8 @@ def ask(question, conn=None, client=None):
                                       rows=shown.to_csv(index=False))
         answer = ask_gemini(client, prompt)
         return AskResult(question, 'answered', f"{answer}\n\nSource: {', '.join(used)}", sql=sql, views=used, rows=rows)
+    except GeminiError as problem:
+        return AskResult(question, 'error', str(problem))
     except oracledb.DatabaseError as problem:
         return AskResult(question, 'error', f'The database refused the query: {problem.args[0].message}')
     finally:
