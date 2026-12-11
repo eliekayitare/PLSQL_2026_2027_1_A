@@ -17,7 +17,7 @@ Using `pkg_stayguard_etl.run_full_etl` (`BULK COLLECT` + `FORALL ... SAVE EXCEPT
 - `pkg_stayguard_core.pr_run_compliance_scan` audited all `24,950` listings and flagged **`25,142` violations** (`16,222` `R01_UNLICENSED`, `5,364` `CRITICAL` & `3,299` `HIGH` `R02_PORTFOLIO_CAP`, and `257` `R04_SAFETY_RISK`).
 - Triggers `trg_listings_audit_and_guard` and `trg_compliance_rules_guard` enforce 4-tier RBAC (`CITIZEN`, `ANALYST`, `OFFICER`, `ADMIN`) and persist both `ALLOWED` and `BLOCKED` (`ORA-20001`) attempts into `AUDIT_LOG` via `PRAGMA AUTONOMOUS_TRANSACTION`.
 
-## 4. Analytical Insights & Oracle AI/NLP (`04_analytics_and_ai/`)
+## 4. Analytical Questions Answered (Q1-Q5: Ward 115/54 Hotspots, 50.6%/53.0% Commercial Share, R2,972 Median Rate, 257 Safety Flags, Top 6 Inspection Wards) & & Oracle AI/NLP (`04_analytics_and_ai/`)
 - **Top Hotspot Wards (`vw_ward_compliance_executive`):** Ward 115 (`5,609` listings, `0.12%` compliance), Ward 54 (`3,982` listings, `R2,972` median rate), and Ward 77 (`1,414` listings).
 - **Native Oracle AI (`pkg_stayguard_ai`):** `fn_analyze_listing_nlp_json` mines `CLOB` reviews into native `JSON_OBJECT` telemetry, and `fn_generate_enforcement_brief` generates automated inspector memos.
 
@@ -48,6 +48,11 @@ Module 6 queries monthly risk-flag trends from `vw_review_sentiment_trends` and 
 6. **Two-Method Risk Forecasting & Early-Warning Alerts:**  
    ![Forecasting Methods](docs/screenshots/06a_prediction_methods.png)  
    ![Early Warning Wards](docs/screenshots/06b_early_warning_wards.png)
+7. **Oracle SQL Developer Database Verification:**  
+   ![SQL Constraints](docs/screenshots/07a_sql_constraints.png)  
+   ![SQL Triggers](docs/screenshots/07b_sql_triggers.png)  
+   ![SQL ETL Quarantine Report](docs/screenshots/08_sql_etl_quarantine_report.png)  
+   ![SQL RBAC Block ORA-20001](docs/screenshots/09_sql_rbac_block_ora20001.png)
 
 ## 8. Database ER Diagram & Project Structure
 
@@ -67,5 +72,11 @@ PLSQL_2026_2027_1_A/
 |-- .env.example            # Environment variable template (credentials excluded via .gitignore)
 |-- requirements.txt        # Python dependencies
 |-- README.md               # Project documentation
-`-- report.pdf              # Final academic project report
+`-- report.pdf                      # Final academic project report
+-- 28417_Kelly_Tuyisenge_report.pdf  # Student-ID named copy of final report
 ```
+
+## 9. Known Limits & Reproducibility Notes
+- **Point-in-Time Public Snapshot:** Cape Town Inside Airbnb records represent a static public snapshot rather than a live municipal registration feed.
+- **Demonstration Role Switcher:** The Streamlit interface uses an active database user-role selector mapped to APP_USERS; all role checks and blocks (ORA-20001) execute inside Oracle PL/SQL triggers.
+- **Deterministic NLP Rules:** Review risk scoring uses deterministic Oracle PL/SQL keyword rules over CLOB text rather than a fine-tuned neural language model.
