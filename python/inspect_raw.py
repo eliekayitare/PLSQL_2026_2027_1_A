@@ -2,6 +2,7 @@ import glob
 import os
 import pandas as pd
 
+
 csv_files = sorted(glob.glob("data/raw/*.csv"))
 print(f"Found {len(csv_files)} CSV files in data/raw/:\n")
 
