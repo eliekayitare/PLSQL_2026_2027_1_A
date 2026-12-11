@@ -35,11 +35,10 @@ DB_DSN  = "localhost:1521/xe"
 def get_conn():
     return oracledb.connect(user=DB_USER, password=DB_PASS, dsn=DB_DSN)
 
-# Show any queued pop-up notification across reruns
+# Pop-up notification handler (runs right after login, registration, logout, or recording)
 if "toast_msg" in st.session_state:
     st.toast(st.session_state.pop("toast_msg"), icon="✅")
 
-# Logout confirmation pop-up dialog
 @st.dialog("🚪 Confirm Logout")
 def confirm_logout():
     st.warning("Are you sure you want to log out of your dashboard?")
@@ -61,7 +60,7 @@ else:
     st.query_params["page"] = "dashboard"
 
 # ==========================================================
-# PAGE 1: STANDALONE LOGIN & REGISTRATION PAGE (?page=login)
+# PAGE 1: AUTHENTICATED LOGIN & REGISTRATION (?page=login)
 # ==========================================================
 if st.query_params.get("page") == "login":
     st.markdown("<br>", unsafe_allow_html=True)
@@ -69,7 +68,7 @@ if st.query_params.get("page") == "login":
 
     with col_card:
         st.title("💧 Water Infrastructure Portal")
-        st.caption("Sign in with your account to access your role dashboard.")
+        st.caption("Select your account and enter your password to access your role dashboard.")
 
         tab_login, tab_reg = st.tabs(["🔐 Sign In", "📝 New Citizen Registration"])
 
@@ -84,11 +83,11 @@ if st.query_params.get("page") == "login":
                 }
             except Exception:
                 user_choices = {
-                    "admin_alliance (System Administrator)": "admin_alliance",
-                    "citizen_jean (Community Member)": "citizen_jean",
-                    "officer_grace (Maintenance Officer)": "officer_grace",
-                    "officer_eric (Inactive Officer)": "officer_eric",
-                    "tech_paul (Technician)": "tech_paul"
+                    "admin_alliance — Uwimbabazi Alliance (System Administrator)": "admin_alliance",
+                    "citizen_jean — Jean Bosco (Community Member)": "citizen_jean",
+                    "officer_grace — Grace Uwase (Maintenance Officer)": "officer_grace",
+                    "officer_eric — Eric Mugabo (INACTIVE)": "officer_eric",
+                    "tech_paul — Paul Niyonzima (Technician)": "tech_paul"
                 }
 
             selected_option = st.selectbox(
@@ -97,10 +96,13 @@ if st.query_params.get("page") == "login":
                 index=None,
                 placeholder="Choose a user..."
             )
+            password_input = st.text_input("Password", type="password", placeholder="Enter your password")
 
             if st.button("Login to Dashboard →", type="primary", use_container_width=True):
                 if not selected_option:
                     st.warning("Please choose a user account first.")
+                elif not password_input.strip():
+                    st.warning("Please enter your password.")
                 else:
                     chosen_username = user_choices[selected_option]
                     try:
@@ -109,7 +111,7 @@ if st.query_params.get("page") == "login":
                         out_id = cur.var(int)
                         out_name = cur.var(str)
                         out_role = cur.var(str)
-                        cur.callproc("app_login_user", [chosen_username, out_id, out_name, out_role])
+                        cur.callproc("app_login_user", [chosen_username, password_input, out_id, out_name, out_role])
                         conn.close()
 
                         st.session_state.logged_in_user = {
@@ -120,6 +122,7 @@ if st.query_params.get("page") == "login":
                             "STATUS": "ACTIVE"
                         }
                         st.session_state["toast_msg"] = f"Login successful! Welcome, {out_name.getvalue()}."
+                        st.session_state["welcome_banner"] = f"✅ Login successful! Welcome back, **{out_name.getvalue()}** ({out_role.getvalue()})."
                         st.query_params["page"] = "dashboard"
                         st.rerun()
                     except oracledb.DatabaseError as e:
@@ -128,16 +131,17 @@ if st.query_params.get("page") == "login":
         with tab_reg:
             new_full = st.text_input("Full Name", placeholder="e.g., Claudine Mukamana")
             new_user = st.text_input("Choose Username", placeholder="e.g., citizen_claudine")
+            new_pass = st.text_input("Create Password", type="password", placeholder="Choose a strong password")
 
             if st.button("Create Account & Go to Dashboard →", type="primary", use_container_width=True):
-                if not new_full.strip() or not new_user.strip():
-                    st.warning("Please enter both your full name and username.")
+                if not new_full.strip() or not new_user.strip() or not new_pass.strip():
+                    st.warning("Please fill in your full name, username, and password.")
                 else:
                     try:
                         conn = get_conn()
                         cur = conn.cursor()
                         out_id = cur.var(int)
-                        cur.callproc("pkg_admin_ops.register_citizen", [new_user, new_full, out_id])
+                        cur.callproc("pkg_admin_ops.register_citizen", [new_user, new_full, new_pass, out_id])
                         conn.close()
 
                         st.session_state.logged_in_user = {
@@ -147,7 +151,8 @@ if st.query_params.get("page") == "login":
                             "ROLE_NAME": "Community Member",
                             "STATUS": "ACTIVE"
                         }
-                        st.session_state["toast_msg"] = f"User '{new_user.strip()}' recorded & logged in!"
+                        st.session_state["toast_msg"] = f"Account '{new_user.strip()}' created & logged in!"
+                        st.session_state["welcome_banner"] = f"✅ Registration & Login successful! Welcome, **{new_full.strip()}**."
                         st.query_params["page"] = "dashboard"
                         st.rerun()
                     except oracledb.DatabaseError as e:
@@ -160,11 +165,15 @@ if st.query_params.get("page") == "login":
 user_row = st.session_state.logged_in_user
 role = user_row["ROLE_NAME"]
 
+# Show one-time login success banner right at the top of the dashboard
+if "welcome_banner" in st.session_state:
+    st.success(st.session_state.pop("welcome_banner"))
+
 top_title, top_user, top_btn = st.columns([2.5, 1.8, 0.7])
 with top_title:
     st.title("💧 Water Infrastructure Dashboard")
 with top_user:
-    st.success(f"**{user_row['FULL_NAME']}** (`{role}`)")
+    st.info(f"**{user_row['FULL_NAME']}** (`{role}`)")
 with top_btn:
     st.write("")
     if st.button("🚪 Logout", use_container_width=True):

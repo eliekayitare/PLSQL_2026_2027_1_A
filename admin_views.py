@@ -15,17 +15,18 @@ def confirm_popup(message, proc_name, params, success_text, get_conn):
             st.session_state["toast_msg"] = success_text
             st.rerun()
         except oracledb.DatabaseError as e:
-            st.error(e.args[0].message.splitlines()[0])
+            st.error(e.args[0].message)
     if c_no.button("❌ Cancel", use_container_width=True):
         st.rerun()
 
 def show_officer_view(get_conn, user_row):
     uid = int(user_row["USER_ID"])
     st.subheader(f"🛠️ Maintenance Officer Desk — {user_row['FULL_NAME']}")
+    st.info("📌 **Strict Workflow Rule:** You can only dispatch a Technician to reports whose status is **`CONFIRMED`** by a Technician.")
 
     c1, c2 = st.columns([1, 1.4])
     with c1:
-        rid = st.number_input("Fault Report ID", min_value=1, value=1)
+        rid = st.number_input("Confirmed Fault Report ID", min_value=1, value=1)
         tid = st.number_input("Technician ID (e.g., 21 = Paul)", min_value=1, value=21)
         if st.button("Approve & Assign Technician", type="primary"):
             try:
@@ -33,7 +34,7 @@ def show_officer_view(get_conn, user_row):
                 cur = conn.cursor()
                 cur.callproc("pkg_water_ops.assign_technician", [uid, rid, tid])
                 conn.close()
-                st.session_state["toast_msg"] = f"Technician #{tid} assigned to Report #{rid}!"
+                st.session_state["toast_msg"] = f"Technician #{tid} assigned to Confirmed Report #{rid}!"
                 st.rerun()
             except oracledb.DatabaseError as e:
                 st.error(e.args[0].message.splitlines()[0])
@@ -51,7 +52,7 @@ def show_officer_view(get_conn, user_row):
             )
     with c2:
         conn = get_conn()
-        df = pd.read_sql("SELECT report_id, facility_id, severity, priority_score, status, description FROM fault_reports ORDER BY priority_score DESC FETCH FIRST 8 ROWS ONLY", conn)
+        df = pd.read_sql("SELECT report_id, facility_id, severity, priority_score, status, description FROM fault_reports ORDER BY CASE WHEN status='CONFIRMED' THEN 1 ELSE 2 END, priority_score DESC FETCH FIRST 10 ROWS ONLY", conn)
         conn.close()
         st.dataframe(df, use_container_width=True, hide_index=True)
 
@@ -59,23 +60,32 @@ def show_admin_view(get_conn, user_row, df_users):
     uid = int(user_row["USER_ID"])
     st.subheader("⚙️ System Administrator — Full CRUD & Audit Control")
 
-    tu, tf, tr, ta = st.tabs(["Users CRUD", "Facilities CRUD", "All System Reports", "System Audit Log"])
+    conn = get_conn()
+    df_types = pd.read_sql("SELECT type_id, type_name FROM facility_types ORDER BY type_id", conn)
+    df_locs  = pd.read_sql("SELECT location_id, district FROM locations ORDER BY location_id", conn)
+    conn.close()
+
+    type_map = {f"{r['TYPE_ID']} - {r['TYPE_NAME']}": int(r['TYPE_ID']) for _, r in df_types.iterrows()}
+    loc_map  = {f"{r['LOCATION_ID']} - {r['DISTRICT']}": int(r['LOCATION_ID']) for _, r in df_locs.iterrows()}
+
+    tu, tf, tr, ta = st.tabs(["Users Management (Soft-Delete)", "Facilities CRUD", "All System Reports", "System Audit Log"])
 
     with tu:
         c1, c2 = st.columns([1.1, 1.4])
         with c1:
-            op = st.selectbox("User Action", ["Create User", "Update Full User Info", "Delete User"])
+            op = st.selectbox("User Action", ["Create User", "Update Full User Info", "Deactivate User (Soft Delete)"])
             if op == "Create User":
                 rl = st.selectbox("Role", ["1 - System Administrator", "2 - Community Member", "3 - Maintenance Officer", "4 - Technician"])
                 un = st.text_input("Username")
                 fn = st.text_input("Full Name")
+                pw = st.text_input("Initial Password", type="password", value="Water@2026")
                 if st.button("Create User", type="primary"):
                     try:
                         conn = get_conn()
                         cur = conn.cursor()
-                        cur.callproc("pkg_admin_ops.admin_create_user", [uid, int(rl.split(" - ")[0]), un, fn])
+                        cur.callproc("pkg_admin_ops.admin_create_user", [uid, int(rl.split(" - ")[0]), un, fn, pw])
                         conn.close()
-                        st.session_state["toast_msg"] = f"User '{un}' recorded successfully!"
+                        st.session_state["toast_msg"] = f"User '{un}' created with SHA-256 password!"
                         st.rerun()
                     except oracledb.DatabaseError as e:
                         st.error(e.args[0].message.splitlines()[0])
@@ -100,14 +110,15 @@ def show_admin_view(get_conn, user_row, df_users):
                         get_conn
                     )
 
-            elif op == "Delete User":
-                duid = st.number_input("User ID to Delete", min_value=1, value=30)
-                if st.button("Delete User", type="primary"):
+            elif op == "Deactivate User (Soft Delete)":
+                st.caption("Sets status to INACTIVE instead of deleting rows, preserving all fault reports and audit history.")
+                duid = st.number_input("User ID to Deactivate", min_value=1, value=48)
+                if st.button("Deactivate User", type="primary"):
                     confirm_popup(
-                        f"Are you sure you want to permanently DELETE User #{duid} and all linked records?",
-                        "pkg_admin_ops.admin_delete_user",
+                        f"Are you sure you want to set User #{duid} to INACTIVE (preserving their historical reports)?",
+                        "pkg_admin_ops.admin_deactivate_user",
                         [uid, duid],
-                        f"User #{duid} deleted successfully!",
+                        f"User #{duid} set to INACTIVE — historical records preserved!",
                         get_conn
                     )
         with c2:
@@ -116,69 +127,66 @@ def show_admin_view(get_conn, user_row, df_users):
     with tf:
         c1, c2 = st.columns([1.1, 1.4])
         with c1:
-            fop = st.selectbox("Facility Action", ["Create Facility", "Update Full Facility Info", "Delete Facility"])
+            fop = st.selectbox("Facility Action", ["Create Facility", "Update Full Facility Info", "Delete Unused Facility"])
             if fop == "Create Facility":
                 fc = st.text_input("WPdx Code", value="WPDX-RW-NEW01")
-                ft = st.number_input("Type ID (1-4)", min_value=1, max_value=4, value=1)
-                fl = st.number_input("Location ID (1-4)", min_value=1, max_value=4, value=1)
+                ft_label = st.selectbox("Facility Type (from FACILITY_TYPES)", list(type_map.keys()))
+                fl_label = st.selectbox("Location (from LOCATIONS)", list(loc_map.keys()))
                 fp = st.number_input("Population Served", min_value=0, value=500, step=50)
                 if st.button("Create Facility", type="primary"):
                     try:
                         conn = get_conn()
                         cur = conn.cursor()
-                        cur.callproc("pkg_admin_ops.admin_create_facility", [uid, fc, ft, fl, fp])
+                        cur.callproc("pkg_admin_ops.admin_create_facility", [uid, fc, type_map[ft_label], loc_map[fl_label], fp])
                         conn.close()
-                        st.session_state["toast_msg"] = f"Facility '{fc}' recorded successfully!"
+                        st.session_state["toast_msg"] = f"Facility '{fc}' created successfully!"
                         st.rerun()
                     except oracledb.DatabaseError as e:
                         st.error(e.args[0].message.splitlines()[0])
 
             elif fop == "Update Full Facility Info":
                 ufid = st.number_input("Facility ID to Update", min_value=1, value=1)
-                uf_code = st.text_input("New WPdx Code", value="WPDX-RW-001")
-                uf_type = st.number_input("New Type ID (1-4)", min_value=1, max_value=4, value=1)
-                uf_loc  = st.number_input("New Location ID (1-4)", min_value=1, max_value=4, value=1)
-                uf_st   = st.selectbox("New Status", ["FUNCTIONAL", "PARTIAL", "NON_FUNCTIONAL"])
-                uf_pp   = st.number_input("New Population Served", min_value=0, value=3500, step=100)
+                uf_code  = st.text_input("New WPdx Code", value="WPDX-RW-001")
+                uf_t_lbl = st.selectbox("New Facility Type", list(type_map.keys()))
+                uf_l_lbl = st.selectbox("New Location", list(loc_map.keys()))
+                uf_st    = st.selectbox("New Status", ["FUNCTIONAL", "PARTIAL", "NON_FUNCTIONAL"])
+                uf_pp    = st.number_input("New Population Served", min_value=0, value=3500, step=100)
 
                 if st.button("Update Facility", type="primary"):
                     confirm_popup(
                         f"Are you sure you want to update Facility #{ufid} ({uf_code})?",
                         "pkg_admin_ops.admin_update_facility",
-                        [uid, ufid, uf_code, uf_type, uf_loc, uf_st, uf_pp],
+                        [uid, ufid, uf_code, type_map[uf_t_lbl], loc_map[uf_l_lbl], uf_st, uf_pp],
                         f"Facility #{ufid} updated successfully!",
                         get_conn
                     )
 
-            elif fop == "Delete Facility":
-                dfid = st.number_input("Facility ID to Delete", min_value=1, value=2759)
+            elif fop == "Delete Unused Facility":
+                dfid = st.number_input("Unused Facility ID to Delete", min_value=1, value=2759)
                 if st.button("Delete Facility", type="primary"):
                     confirm_popup(
-                        f"Are you sure you want to permanently DELETE Facility #{dfid}?",
+                        f"Are you sure you want to delete Facility #{dfid}?",
                         "pkg_admin_ops.admin_delete_facility",
                         [uid, dfid],
-                        f"Facility #{dfid} deleted successfully!",
+                        f"Facility #{dfid} deleted!",
                         get_conn
                     )
         with c2:
             conn = get_conn()
-            dff = pd.read_sql("SELECT facility_id, wpdx_code, type_id, location_id, status, population_served FROM water_facilities ORDER BY facility_id DESC FETCH FIRST 10 ROWS ONLY", conn)
+            dff = pd.read_sql("""
+                SELECT w.facility_id, w.wpdx_code, ft.type_name, l.district, w.status, w.population_served
+                FROM water_facilities w
+                JOIN facility_types ft ON w.type_id = ft.type_id
+                JOIN locations l ON w.location_id = l.location_id
+                ORDER BY w.facility_id DESC FETCH FIRST 10 ROWS ONLY
+            """, conn)
             conn.close()
             st.dataframe(dff, use_container_width=True, hide_index=True)
 
-    with tr:
-        st.markdown("**All Submitted Fault Reports & Current Status (`FAULT_REPORTS`)**")
+        with tr:
+         st.markdown("**All Submitted Fault Reports & Current Status (`FAULT_REPORTS`)**")
         conn = get_conn()
-        df_rep = pd.read_sql("""
-            SELECT r.report_id, u.username AS reported_by, w.wpdx_code, l.district,
-                   ft.fault_name, r.severity, r.priority_score, r.status, r.reported_at
-            FROM fault_reports r
-            JOIN app_users u ON r.reported_by = u.user_id
-            JOIN water_facilities w ON r.facility_id = w.facility_id
-            JOIN locations l ON w.location_id = l.location_id
-            JOIN fault_types ft ON r.fault_type_id = ft.fault_type_id
-            ORDER BY r.report_id DESC
-        """, conn)
+        df_rep = pd.read_sql("SELECT r.report_id, u.username AS reported_by, w.wpdx_code, l.district, ft.fault_name, r.severity, r.priority_score, r.status, r.reported_at FROM fault_reports r JOIN app_users u ON r.reported_by = u.user_id JOIN water_facilities w ON r.facility_id = w.facility_id JOIN locations l ON w.location_id = l.location_id JOIN fault_types ft ON r.fault_type_id = ft.fault_type_id ORDER BY r.report_id DESC", conn)
         conn.close()
         st.dataframe(df_rep, use_container_width=True, hide_index=True)
 
