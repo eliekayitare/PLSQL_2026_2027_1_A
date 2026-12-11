@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Streamlit local settings
+.streamlit/secrets.toml
+
+# Oracle files created inside the container / backups
+*.dmp
+*.bad
+*.log
+*.dsc
+
+# macOS
+.DS_Store
