@@ -113,10 +113,48 @@ def get_collision_summary():
 
         return results
     except oracledb.Error as e:
-        return f"{e}"
+        return f"unexpected error"
     finally:
         if cursor:
             cursor.close()
         if connection:
             connection.close()
-        
+
+def get_road_conditions():
+    connection=None
+    try:
+        connection=get_ai_connection()
+        cursor=connection.cursor()
+        query ="""
+        select * from rshms.v_ai_road_conditions fetch first 20 rows only
+        """
+        cursor.execute(query)
+        columns=[column[0].lower() for column in cursor.description]
+        results=[dict(zip(columns,row)) for row in cursor.fetchall()]
+        return results
+    
+    except oracledb.Error as e:
+        return f"Unexpected error"
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
+
+def get_vehicle_summary():
+    connection=None
+    try:
+        connection=get_ai_connection()
+        cursor=connection.cursor()
+        query = """select * from rshms.v_ai_vehicle_summary fetch first 20 rows only"""
+        cursor.execute(query)
+        columns=[column[0].lower() for column in cursor.description]
+        results=[dict(zip(columns,row)) for row in cursor.fetchall()]
+        return results
+    except oracledb.Error as e:
+        return "Unexpected error"
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.cursor()

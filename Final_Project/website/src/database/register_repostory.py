@@ -104,7 +104,7 @@ def registerCasualty(connection,user_id,collision_idx,casualty_ref,vehicle_ref,c
           cursor = connection.cursor()
           out_message=cursor.var(oracledb.DB_TYPE_VARCHAR)
           cursor.callproc("PKG_REGISTRATION.PR_REGISTER_CASUALTY",[user_id,collision_idx,casualty_ref,vehicle_ref,casualty_class,severity,sex,age,ped_loc,ped_move,road_work,out_message])
-          connection.commit()
+          #connection.commit()
           return out_message.getvalue()
      except oracledb.IntegrityError as e:
           connection.rollback()

@@ -38,10 +38,42 @@ tools = [
 },
 {
     "type": "function",
-    "function": {
+    "function":
+    {
         "name": "get_collision_summary",
         "description": "Retrieves the collisions summary in the RSHMS 2025 Great Britain dataset.",
-        "parameters": {
+        "parameters":
+        {
+            "type": "object",
+            "properties": {},
+            "required": []
+        }
+    }
+}
+,
+{
+    "type": "function",
+    "function":
+    {
+        "name": "get_road_conditions",
+        "description": "Retrieves road conditions in the RSHMS 2025 Great Britain dataset.",
+        "parameters":
+        {
+            "type": "object",
+            "properties": {},
+            "required": []
+        }
+    }
+}
+,
+{
+    "type": "function",
+    "function":
+    {
+        "name": "get_vehicle_summary",
+        "description": "Retrieves get_vehicle_summary in the RSHMS 2025 Great Britain dataset.",
+        "parameters":
+        {
             "type": "object",
             "properties": {},
             "required": []
