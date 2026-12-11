@@ -1,0 +1,11 @@
+# Almanac colours: blue for actions, white pages, dark text.
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f5f7"
+textColor = "#191919"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
