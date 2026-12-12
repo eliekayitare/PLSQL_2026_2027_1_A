@@ -1,0 +1,71 @@
+
+{% extends "base.html" %}
+
+{% block title %}Bus Stops | Smart Transit Kigali{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+    <div>
+        <h2>Bus Stops</h2>
+        <p>Explore registered bus stops across the imported datasets.</p>
+    </div>
+</header>
+
+<section class="welcome">
+    <div>
+        <span class="eyebrow">TRANSIT NETWORK</span>
+        <h1>Explore bus stops.</h1>
+        <p>Find stop names, IDs and geographical coordinates.</p>
+    </div>
+    <div class="welcome-icon">⌖</div>
+</section>
+
+{% if error %}
+<div class="error">Database error: {{ error }}</div>
+{% endif %}
+
+<section class="data-section">
+    <div class="section-heading">
+        <div>
+            <h2>Registered Bus Stops</h2>
+            <p>Showing up to 100 matching records</p>
+        </div>
+        <span class="section-tag">{{ stops|length }} records</span>
+    </div>
+
+    <form method="GET" action="{{ url_for('stops_page') }}" class="search-form">
+        <input type="text" name="search" placeholder="Search stop name or ID..." value="{{ search }}">
+        <button type="submit">Search</button>
+        <a class="action-link" href="{{ url_for('stops_page') }}">Clear</a>
+    </form>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Stop ID</th>
+                    <th>Stop Name</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stop in stops %}
+                <tr>
+                    <td>{{ stop[0] }}</td>
+                    <td><strong>{{ stop[1] or 'Unnamed stop' }}</strong></td>
+                    <td>{{ stop[2] or 'N/A' }}</td>
+                    <td>{{ stop[3] or 'N/A' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No matching stops found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

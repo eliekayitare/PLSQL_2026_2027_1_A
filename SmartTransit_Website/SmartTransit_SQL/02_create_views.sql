@@ -1,0 +1,78 @@
+-- ========================================================
+-- FINAL PROJECT: SMART TRANSIT KIGALI
+-- PUBLIC BUS ROUTE DELAY AND PASSENGER OPTIMIZATION SYSTEM
+--
+-- Student Name: MUTWARE Shammah
+-- Student ID: 20253SEN015
+-- Course: PL/SQL
+-- Project: Final Project
+-- File: CREATE DATABASE VIEWS
+-- Source: Original Oracle Database Export
+-- ========================================================
+
+--  DDL for View V_OVERCROWDING
+--------------------------------------------------------
+
+  CREATE OR REPLACE FORCE EDITIONABLE VIEW "SMART_TRANSIT"."V_OVERCROWDING" ("PASSENGER_COUNT_ID", "TRIP_ID", "ROUTE_SHORT_NAME", "STOP_NAME", "COUNT_DATE", "PASSENGERS_ONBOARD", "MAX_CAPACITY", "EXCESS_PASSENGERS", "CAPACITY_STATUS", "RECORD_TYPE") AS
+  SELECT
+    pc.PASSENGER_COUNT_ID,
+    t.TRIP_ID,
+    r.ROUTE_SHORT_NAME,
+    s.STOP_NAME,
+    pc.COUNT_DATE,
+    pc.PASSENGERS_ONBOARD,
+    bc.MAX_CAPACITY,
+    pc.PASSENGERS_ONBOARD - bc.MAX_CAPACITY
+        AS EXCESS_PASSENGERS,
+    CASE
+        WHEN pc.PASSENGERS_ONBOARD > bc.MAX_CAPACITY
+            THEN 'OVER_CAPACITY'
+        ELSE 'WITHIN_CAPACITY'
+    END AS CAPACITY_STATUS,
+    pc.RECORD_TYPE
+FROM PASSENGER_COUNTS pc
+JOIN TRIPS t
+    ON pc.TRIP_KEY = t.TRIP_KEY
+JOIN ROUTES r
+    ON t.ROUTE_KEY = r.ROUTE_KEY
+JOIN STOPS s
+    ON pc.STOP_KEY = s.STOP_KEY
+JOIN BUS_CAPACITY bc
+    ON bc.ROUTE_KEY = r.ROUTE_KEY
+   AND bc.EFFECTIVE_DATE <= pc.COUNT_DATE
+--------------------------------------------------------
+--  DDL for View V_TRIP_DELAYS
+--------------------------------------------------------
+
+  CREATE OR REPLACE FORCE EDITIONABLE VIEW "SMART_TRANSIT"."V_TRIP_DELAYS" ("ACTUAL_TIME_ID", "TRIP_ID", "ROUTE_SHORT_NAME", "STOP_NAME", "SERVICE_DATE", "SCHEDULED_ARRIVAL", "ACTUAL_ARRIVAL", "DELAY_MINUTES", "RECORD_TYPE") AS
+  SELECT
+    a.ACTUAL_TIME_ID,
+    t.TRIP_ID,
+    r.ROUTE_SHORT_NAME,
+    s.STOP_NAME,
+    a.SERVICE_DATE,
+    st.ARRIVAL_TIME AS SCHEDULED_ARRIVAL,
+    a.ACTUAL_ARRIVAL,
+    ROUND(
+        (
+            CAST(a.ACTUAL_ARRIVAL AS DATE)
+            -
+            (
+                a.SERVICE_DATE
+                + TO_NUMBER(SUBSTR(st.ARRIVAL_TIME, 1, 2)) / 24
+                + TO_NUMBER(SUBSTR(st.ARRIVAL_TIME, 4, 2)) / 1440
+                + TO_NUMBER(SUBSTR(st.ARRIVAL_TIME, 7, 2)) / 86400
+            )
+        ) * 1440
+    , 2) AS DELAY_MINUTES,
+    a.RECORD_TYPE
+FROM ACTUAL_TRIP_TIMES a
+JOIN STOP_TIMES st
+    ON st.STOP_TIME_KEY = a.STOP_TIME_KEY
+JOIN TRIPS t
+    ON t.TRIP_KEY = st.TRIP_KEY
+JOIN ROUTES r
+    ON r.ROUTE_KEY = t.ROUTE_KEY
+JOIN STOPS s
+    ON s.STOP_KEY = st.STOP_KEY
+WHERE a.ACTUAL_ARRIVAL IS NOT NULL

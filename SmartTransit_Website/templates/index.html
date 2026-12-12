@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Transit Kigali</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">ST</div>
+            <div>
+                <h2>SMART TRANSIT</h2>
+                <small>KIGALI OPERATIONS</small>
+            </div>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+            <a class="nav-link active" href="/">▦ Dashboard</a>
+            <a class="nav-link" href="#routes">⇄ Routes</a>
+            <a class="nav-link" href="#stops">⌖ Bus Stops</a>
+            <a class="nav-link" href="#delays">◷ Delay Monitoring</a>
+            <a class="nav-link" href="#passengers">♙ Passengers</a>
+            <a class="nav-link" href="#alerts">⚠ Alerts</a>
+            <a class="nav-link" href="#chatbot">▤ Transit Assistant</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            Database monitoring
+            <small>Oracle connection</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Transit Dashboard</h2>
+                <p>Welcome to Smart Transit Kigali operations.</p>
+            </div>
+            <div class="system-status">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <span class="eyebrow">TRANSPORT INTELLIGENCE PLATFORM</span>
+                <h1>Monitor your transit network.</h1>
+                <p>Track routes, passenger demand, delays and transit alerts.</p>
+            </div>
+            <div class="welcome-icon">🚌</div>
+        </section>
+
+        <!-- DASHBOARD STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Total Routes</span>
+                    <span class="stat-icon">⇄</span>
+                </div>
+                <h2>{{ stats.routes }}</h2>
+                <small>Across imported datasets</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Total Stops</span>
+                    <span class="stat-icon">⌖</span>
+                </div>
+                <h2>{{ stats.stops }}</h2>
+                <small>Registered bus stops</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Total Trips</span>
+                    <span class="stat-icon">🚌</span>
+                </div>
+                <h2>{{ stats.trips }}</h2>
+                <small>Scheduled trips</small>
+            </div>
+
+            <div class="stat-card alert-card">
+                <div class="stat-top">
+                    <span>Open Alerts</span>
+                    <span class="stat-icon">⚠</span>
+                </div>
+                <h2>{{ stats.alerts }}</h2>
+                <small>Require attention</small>
+            </div>
+
+        </section>
+
+        <section class="content-panel">
+            <div>
+                <h3>Network Overview</h3>
+                <p>Your transit database is connected and providing live statistics.</p>
+            </div>
+            <div class="connection-badge">
+                <span class="status-dot"></span>
+                Oracle Database Connected
+            </div>
+        </section>
+
+        {% if error %}
+        <div class="error">
+            Database error: {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- ROUTES SECTION -->
+        <section class="data-section" id="routes">
+            <div class="section-heading">
+                <div>
+                    <h2>Bus Routes</h2>
+                    <p>Routes retrieved from the Oracle database</p>
+                </div>
+                <span class="section-tag">First 20 records</span>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Route Number</th>
+                            <th>Route Name</th>
+                            <th>Route Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for route in routes %}
+                        <tr>
+                            <td>Dataset {{ route[0] }}</td>
+                            <td><strong>{{ route[1] or 'N/A' }}</strong></td>
+                            <td>{{ route[2] or 'Not specified' }}</td>
+                            <td>{{ route[3] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4">No routes found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- BUS STOPS SECTION -->
+        <section class="data-section" id="stops">
+            <div class="section-heading">
+                <div>
+                    <h2>Bus Stops</h2>
+                    <p>Registered bus stops from the imported datasets</p>
+                </div>
+                <span class="section-tag">First 20 records</span>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Stop ID</th>
+                            <th>Stop Name</th>
+                            <th>Latitude</th>
+                            <th>Longitude</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stop in stops %}
+                        <tr>
+                            <td>{{ stop[0] }}</td>
+                            <td><strong>{{ stop[1] or 'Unnamed stop' }}</strong></td>
+                            <td>{{ stop[2] or 'N/A' }}</td>
+                            <td>{{ stop[3] or 'N/A' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4">No stops found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            Smart Transit Kigali · AUCA Software Engineering Project
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

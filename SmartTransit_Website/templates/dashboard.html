@@ -1,0 +1,795 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Smart Transit Kigali{% endblock %}
+{% block heading %}Transportation Overview{% endblock %}
+
+{% block content %}
+
+<style>
+.dashboard-page {
+    width: 100%;
+    color: var(--text);
+}
+
+.welcome-banner {
+    position: relative;
+    overflow: hidden;
+    padding: 35px;
+    border-radius: 17px;
+    color: white;
+    background: linear-gradient(115deg, #123b70, #2563eb 65%, #60a5fa);
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(37,99,235,.16);
+}
+
+.welcome-banner:after {
+    content: "🚌";
+    position: absolute;
+    right: 45px;
+    top: 15px;
+    font-size: 100px;
+    opacity: .16;
+}
+
+.welcome-banner h2 {
+    font-size: 29px;
+    margin: 0 0 10px;
+    color: white;
+}
+
+.welcome-banner p {
+    margin: 0;
+    color: #dbeafe;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.banner-tag {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 7px 12px;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 27px 0 15px;
+    flex-wrap: wrap;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: 19px;
+    color: var(--text);
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(37,99,235,.10);
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 22px;
+}
+
+.stat-label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 16px;
+}
+
+.stat-number {
+    font-size: 29px;
+    font-weight: bold;
+    margin: 5px 0;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.stat-description {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 18px;
+}
+
+.content-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+
+.content-card h3 {
+    margin: 0 0 7px;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.card-description {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0 0 18px;
+    line-height: 1.5;
+}
+
+.chart-container {
+    position: relative;
+    height: 275px;
+    width: 100%;
+}
+
+.chart-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.chart-empty {
+    display: none;
+    height: 275px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.chart-empty span {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.map-card {
+    margin-top: 22px;
+}
+
+.map-card h3 {
+    margin-bottom: 7px;
+}
+
+#transitMap {
+    height: 420px;
+    width: 100%;
+    border-radius: 12px;
+    z-index: 1;
+    background: #eaf2ff;
+}
+
+.map-note {
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.alert-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+.alert-table th {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    padding: 13px;
+    text-align: left;
+    font-size: 12px;
+}
+
+.alert-table td {
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text);
+}
+
+.alert-table tr:hover td {
+    background: var(--bg);
+}
+
+.severity {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.severity-HIGH {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.severity-MEDIUM {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.severity-LOW {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-label {
+    font-weight: bold;
+}
+
+.empty-alerts {
+    padding: 25px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--bg);
+    border-radius: 10px;
+}
+
+.dashboard-error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 14px;
+    border-radius: 9px;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+@media(max-width: 1050px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 700px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-banner {
+        padding: 25px 20px;
+    }
+
+    .welcome-banner h2 {
+        font-size: 23px;
+    }
+
+    .welcome-banner:after {
+        right: 15px;
+        font-size: 65px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-number {
+        font-size: 24px;
+    }
+
+    #transitMap {
+        height: 330px;
+    }
+}
+</style>
+
+<div class="dashboard-page">
+
+    {% if error %}
+    <div class="dashboard-error">
+        Dashboard data could not be fully loaded. Please check the application terminal for details.
+    </div>
+    {% endif %}
+
+    <!-- WELCOME BANNER -->
+
+    <section class="welcome-banner">
+        <h2>Smart Transit Kigali</h2>
+
+        <p>
+            Intelligent public transportation insights for Rwanda.
+            Explore routes, understand passenger demand and monitor
+            public transport service performance.
+        </p>
+
+        <span class="banner-tag">
+            RWANDA TRANSPORT INTELLIGENCE
+        </span>
+    </section>
+
+    <!-- STATISTICS -->
+
+    <div class="section-heading">
+        <div>
+            <h2>Transport Overview</h2>
+            <p>Summary of the available transportation database.</p>
+        </div>
+    </div>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon">🚌</div>
+            </div>
+            <span class="stat-label">TOTAL ROUTES</span>
+            <div class="stat-number">
+                {{ "{:,}".format(stats.routes) if stats else "—" }}
+            </div>
+            <div class="stat-description">Available bus routes</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon">📍</div>
+            </div>
+            <span class="stat-label">BUS STOPS</span>
+            <div class="stat-number">
+                {{ "{:,}".format(stats.stops) if stats else "—" }}
+            </div>
+            <div class="stat-description">Registered stop locations</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon">◷</div>
+            </div>
+            <span class="stat-label">SCHEDULED TRIPS</span>
+            <div class="stat-number">
+                {{ "{:,}".format(stats.trips) if stats else "—" }}
+            </div>
+            <div class="stat-description">Trips in imported schedules</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon">⚠</div>
+            </div>
+            <span class="stat-label">OPEN ALERTS</span>
+            <div class="stat-number">
+                {{ "{:,}".format(stats.alerts) if stats else "—" }}
+            </div>
+            <div class="stat-description">Alerts requiring attention</div>
+        </div>
+
+    </section>
+
+    <!-- ANALYTICS -->
+
+    <div class="section-heading">
+        <div>
+            <h2>Transport Analytics</h2>
+            <p>Visual analysis of schedules, routes and operational observations.</p>
+        </div>
+    </div>
+
+    <section class="dashboard-grid">
+
+        <div class="content-card">
+            <h3>Route Distribution by Type</h3>
+            <p class="card-description">
+                Distribution of registered bus routes according to their GTFS route type.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="routeChart"></canvas>
+                <div class="chart-empty" id="routeEmpty">
+                    <span>📊</span>
+                    No route classification data available.
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h3>Scheduled Trips by Dataset</h3>
+            <p class="card-description">
+                Comparison of scheduled trips imported from the two datasets.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="datasetChart"></canvas>
+                <div class="chart-empty" id="datasetEmpty">
+                    <span>🚌</span>
+                    No scheduled trip data available.
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h3>Average Delay by Route</h3>
+            <p class="card-description">
+                Average recorded delay in minutes for each route.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="delayChart"></canvas>
+                <div class="chart-empty" id="delayEmpty">
+                    <span>◷</span>
+                    No delay observations available yet.
+                </div>
+            </div>
+
+            <p class="map-note">
+                Includes recorded demonstration observations where applicable.
+            </p>
+        </div>
+
+        <div class="content-card">
+            <h3>Passenger Demand by Route</h3>
+            <p class="card-description">
+                Recorded passengers onboard, grouped by route.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="passengerChart"></canvas>
+                <div class="chart-empty" id="passengerEmpty">
+                    <span>👥</span>
+                    No passenger observations available yet.
+                </div>
+            </div>
+
+            <p class="map-note">
+                Demonstration observations are simulated, not live passenger counts.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- MAP -->
+
+    <div class="section-heading">
+        <div>
+            <h2>Geographical Transport Coverage</h2>
+            <p>Explore available bus-stop coordinates in Kigali.</p>
+        </div>
+    </div>
+
+    <section class="content-card map-card">
+        <h3>Kigali Bus Stop Map</h3>
+
+        <p class="card-description">
+            Geographic locations of bus stops with recorded coordinates.
+        </p>
+
+        <div id="transitMap"></div>
+
+        <p class="map-note">
+            This map displays available bus-stop locations, not live bus positions
+            or complete bus route paths. The dashboard loads up to 500 stops.
+        </p>
+    </section>
+
+    <!-- RECENT ALERTS -->
+
+    <div class="section-heading">
+        <div>
+            <h2>Recent Transit Alerts</h2>
+            <p>Latest recorded operational alerts.</p>
+        </div>
+    </div>
+
+    <section class="content-card">
+
+        {% if recent_alerts %}
+
+        <div class="table-container">
+            <table class="alert-table">
+                <thead>
+                    <tr>
+                        <th>Alert Type</th>
+                        <th>Description</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for alert in recent_alerts %}
+                    <tr>
+                        <td><strong>{{ alert[0] }}</strong></td>
+                        <td>{{ alert[1] }}</td>
+                        <td>
+                            <span class="severity severity-{{ alert[2] }}">
+                                {{ alert[2] }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-label">{{ alert[3] }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-alerts">
+            No transit alerts are currently available.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // DATA FROM FLASK
+
+    const routeLabels = {{ route_type_labels | default([], true) | tojson }};
+    const routeValues = {{ route_type_values | default([], true) | tojson }};
+
+    const datasetLabels = {{ trip_source_labels | default([], true) | tojson }};
+    const datasetValues = {{ trip_source_values | default([], true) | tojson }};
+
+    const delayLabels = {{ delay_labels | default([], true) | tojson }};
+    const delayValues = {{ delay_values | default([], true) | tojson }};
+
+    const passengerLabels = {{ passenger_labels | default([], true) | tojson }};
+    const passengerValues = {{ passenger_values | default([], true) | tojson }};
+
+    // CHART CONFIGURATION
+
+    const chartColors = [
+        "#2563eb",
+        "#14b8a6",
+        "#f59e0b",
+        "#8b5cf6",
+        "#ec4899",
+        "#06b6d4",
+        "#64748b"
+    ];
+
+    function createChart(id, emptyId, type, labels, values, label) {
+
+        const canvas = document.getElementById(id);
+        const empty = document.getElementById(emptyId);
+
+        if (!canvas || !empty) return;
+
+        if (
+            typeof Chart === "undefined" ||
+            !labels.length ||
+            !values.length ||
+            values.every(value => Number(value) === 0)
+        ) {
+            canvas.style.display = "none";
+            empty.style.display = "flex";
+            return;
+        }
+
+        new Chart(canvas, {
+            type: type,
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: label,
+                    data: values,
+
+                    backgroundColor: type === "doughnut"
+                        ? chartColors
+                        : "rgba(37, 99, 235, 0.78)",
+
+                    borderColor: type === "doughnut"
+                        ? "#ffffff"
+                        : "#2563eb",
+
+                    borderWidth: type === "doughnut" ? 3 : 1,
+
+                    borderRadius: type === "bar" ? 7 : 0,
+
+                    hoverBackgroundColor: type === "doughnut"
+                        ? chartColors
+                        : "#123b70"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: type === "doughnut",
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            padding: 18
+                        }
+                    },
+
+                    tooltip: {
+                        enabled: true
+                    }
+                },
+
+                scales: type === "doughnut" ? {} : {
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: "rgba(120,140,160,.15)"
+                        },
+
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    createChart(
+        "routeChart",
+        "routeEmpty",
+        "doughnut",
+        routeLabels,
+        routeValues,
+        "Routes"
+    );
+
+    createChart(
+        "datasetChart",
+        "datasetEmpty",
+        "bar",
+        datasetLabels,
+        datasetValues,
+        "Scheduled Trips"
+    );
+
+    createChart(
+        "delayChart",
+        "delayEmpty",
+        "bar",
+        delayLabels,
+        delayValues,
+        "Average delay (minutes)"
+    );
+
+    createChart(
+        "passengerChart",
+        "passengerEmpty",
+        "bar",
+        passengerLabels,
+        passengerValues,
+        "Passengers onboard"
+    );
+
+    // KIGALI BUS STOP MAP
+
+    const stops = {{ map_stops | default([], true) | tojson }};
+
+    const mapElement = document.getElementById("transitMap");
+
+    if (mapElement && typeof L !== "undefined") {
+
+        const map = L.map("transitMap").setView(
+            [-1.9441, 30.0619],
+            12
+        );
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution: "&copy; OpenStreetMap contributors",
+                maxZoom: 19
+            }
+        ).addTo(map);
+
+        const markerGroup = L.featureGroup();
+
+        stops.forEach(stop => {
+
+            const lat = Number(stop.latitude);
+            const lon = Number(stop.longitude);
+
+            if (
+                Number.isFinite(lat) &&
+                Number.isFinite(lon) &&
+                lat >= -90 && lat <= 90 &&
+                lon >= -180 && lon <= 180 &&
+                (lat !== 0 || lon !== 0)
+            ) {
+
+                L.marker([lat, lon])
+                    .bindPopup(
+                        "<strong>" +
+                        String(stop.name || "Bus stop").replace(/[&<>"']/g, "") +
+                        "</strong>"
+                    )
+                    .addTo(markerGroup);
+            }
+        });
+
+        markerGroup.addTo(map);
+
+        if (markerGroup.getLayers().length > 0) {
+            map.fitBounds(markerGroup.getBounds(), {
+                padding: [25, 25]
+            });
+        }
+
+        setTimeout(function () {
+            map.invalidateSize();
+        }, 300);
+    }
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register | Smart Transit Kigali{% endblock %}
+
+{% block content %}
+<style>
+.auth-container {
+    max-width: 460px;
+    margin: 35px auto;
+    padding: 32px;
+    background: var(--surface, white);
+    border: 1px solid var(--border, #ddd);
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+}
+.auth-container h2 {
+    text-align: center;
+    margin-bottom: 8px;
+}
+.auth-description {
+    text-align: center;
+    color: var(--muted, #68758a);
+    margin-bottom: 24px;
+}
+.auth-container label {
+    display: block;
+    margin: 14px 0 7px;
+    font-weight: bold;
+}
+.auth-container input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 8px;
+    background: var(--bg, white);
+    color: var(--text, #172033);
+}
+.auth-submit {
+    width: 100%;
+    margin-top: 22px;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary, #2563eb);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+.auth-footer {
+    text-align: center;
+    margin-top: 20px;
+}
+.auth-footer a {
+    color: var(--primary, #2563eb);
+    text-decoration: none;
+}
+</style>
+
+<div class="auth-container">
+    <h2>Create Account</h2>
+
+    <p class="auth-description">
+        Join Smart Transit Kigali
+    </p>
+
+    <form method="POST">
+
+        <label for="full_name">Full Name</label>
+        <input
+            type="text"
+            id="full_name"
+            name="full_name"
+            placeholder="Enter your full name"
+            maxlength="100"
+            required
+        >
+
+        <label for="email">Email Address</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            maxlength="150"
+            required
+        >
+
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="At least 8 characters"
+            minlength="8"
+            required
+        >
+
+        <label for="confirm_password">Confirm Password</label>
+        <input
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            placeholder="Confirm your password"
+            minlength="8"
+            required
+        >
+
+        <button class="auth-submit" type="submit">
+            Create Account
+        </button>
+
+    </form>
+
+    <div class="auth-footer">
+        Already registered?
+        <a href="{{ url_for('login') }}">Login here</a>
+    </div>
+</div>
+{% endblock %}

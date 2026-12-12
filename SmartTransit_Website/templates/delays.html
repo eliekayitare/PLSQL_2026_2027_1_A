@@ -1,0 +1,71 @@
+
+{% extends "base.html" %}
+
+{% block title %}Delay Monitoring | Smart Transit Kigali{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+    <div>
+        <h2>Delay Monitoring</h2>
+        <p>Compare scheduled bus arrivals with recorded arrival times.</p>
+    </div>
+</header>
+
+<section class="welcome">
+    <div>
+        <span class="eyebrow">OPERATIONAL PERFORMANCE</span>
+        <h1>Monitor transit delays.</h1>
+        <p>Identify differences between scheduled and actual arrival times.</p>
+    </div>
+    <div class="welcome-icon">◷</div>
+</section>
+
+{% if error %}
+<div class="error">Database error: {{ error }}</div>
+{% endif %}
+
+<section class="data-section">
+    <div class="section-heading">
+        <div>
+            <h2>Recorded Arrival Delays</h2>
+            <p>Information retrieved from the delay monitoring view.</p>
+        </div>
+        <span class="section-tag">{{ delays|length }} records</span>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Route</th>
+                    <th>Bus Stop</th>
+                    <th>Service Date</th>
+                    <th>Scheduled Arrival</th>
+                    <th>Actual Arrival</th>
+                    <th>Delay (Minutes)</th>
+                    <th>Record Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for delay in delays %}
+                <tr>
+                    <td><strong>{{ delay[0] }}</strong></td>
+                    <td>{{ delay[1] }}</td>
+                    <td>{{ delay[2] }}</td>
+                    <td>{{ delay[3] }}</td>
+                    <td>{{ delay[4] }}</td>
+                    <td>{{ delay[5] }}</td>
+                    <td>{{ delay[6] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">No arrival delay records available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

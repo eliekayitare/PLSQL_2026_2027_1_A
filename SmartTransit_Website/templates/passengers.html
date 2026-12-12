@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.page-intro{margin-bottom:25px}
+.page-intro h1{font-size:27px;color:#183153;margin-bottom:7px}
+.page-intro p{color:#718096}
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:24px}
+.summary-card{background:white;padding:22px;border:1px solid #e5eaf1;border-radius:14px;box-shadow:0 4px 12px rgba(20,40,80,.04)}
+.summary-card span{color:#718096;font-size:13px}
+.summary-card strong{display:block;font-size:27px;color:#183153;margin-top:9px}
+.panel{background:white;border:1px solid #e5eaf1;border-radius:14px;padding:23px;box-shadow:0 4px 12px rgba(20,40,80,.04)}
+.panel h2{font-size:18px;color:#183153;margin:0 0 18px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{background:#f1f5fb;color:#53657c;text-align:left;padding:14px;font-size:12px;text-transform:uppercase}
+td{padding:14px;border-bottom:1px solid #edf1f6;color:#40516a;font-size:13px}
+tbody tr:hover{background:#f7faff}
+.pill{display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.good{background:#dcfce7;color:#15803d}
+.warning{background:#ffedd5;color:#c2410c}
+.simulated{background:#ede9fe;color:#6d28d9}
+@media(max-width:700px){.summary-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="page-intro">
+    <h1>Passenger Monitoring</h1>
+    <p>Monitor passenger demand, bus capacity and overcrowding across recorded trips.</p>
+</div>
+
+<div class="summary-grid">
+    <div class="summary-card">
+        <span>Passenger Records</span>
+        <strong>{{ passengers|length }}</strong>
+    </div>
+    <div class="summary-card">
+        <span>Monitoring</span>
+        <strong>Capacity</strong>
+    </div>
+    <div class="summary-card">
+        <span>System</span>
+        <strong style="color:#0d9488">Active</strong>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Passenger Demand Records</h2>
+    {% if error %}
+        <p>{{ error }}</p>
+    {% elif passengers %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Route</th>
+                    <th>Bus Stop</th>
+                    <th>Date</th>
+                    <th>Passengers</th>
+                    <th>Capacity</th>
+                    <th>Excess</th>
+                    <th>Status</th>
+                    <th>Data Type</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for passenger in passengers %}
+                <tr>
+                    <td><strong>{{ passenger[0] }}</strong></td>
+                    <td>{{ passenger[1] }}</td>
+                    <td>{{ passenger[2] }}</td>
+                    <td>{{ passenger[3] }}</td>
+                    <td>{{ passenger[4] }}</td>
+                    <td>{{ passenger[5] }}</td>
+                    <td>
+                        {% if passenger[6] == 'OVER_CAPACITY' %}
+                            <span class="pill warning">Over capacity</span>
+                        {% else %}
+                            <span class="pill good">{{ passenger[6] }}</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="pill simulated">{{ passenger[7] }}</span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No passenger records are currently available.</p>
+    {% endif %}
+</div>
+{% endblock %}

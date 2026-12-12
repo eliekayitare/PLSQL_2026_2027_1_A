@@ -1,0 +1,95 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | Smart Transit Kigali{% endblock %}
+
+{% block content %}
+<style>
+.auth-container {
+    max-width: 440px;
+    margin: 45px auto;
+    padding: 32px;
+    background: var(--surface, white);
+    border: 1px solid var(--border, #ddd);
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+}
+.auth-container h2 {
+    text-align: center;
+    margin-bottom: 8px;
+}
+.auth-description {
+    text-align: center;
+    color: var(--muted, #68758a);
+    margin-bottom: 25px;
+}
+.auth-container label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+}
+.auth-container input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 8px;
+    background: var(--bg, white);
+    color: var(--text, #172033);
+}
+.auth-submit {
+    width: 100%;
+    margin-top: 22px;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary, #2563eb);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+.auth-footer {
+    text-align: center;
+    margin-top: 20px;
+}
+.auth-footer a {
+    color: var(--primary, #2563eb);
+    text-decoration: none;
+}
+</style>
+
+<div class="auth-container">
+    <h2>Welcome Back</h2>
+    <p class="auth-description">
+        Sign in to Smart Transit Kigali
+    </p>
+
+    <form method="POST">
+        <label for="email">Email Address</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            required
+        >
+
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+        >
+
+        <button class="auth-submit" type="submit">
+            Login
+        </button>
+    </form>
+
+    <div class="auth-footer">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Create an account</a>
+    </div>
+</div>
+{% endblock %}

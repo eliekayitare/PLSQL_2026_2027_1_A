@@ -1,0 +1,538 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Smart Transit Kigali{% endblock %}</title>
+
+    <script>
+        const savedTheme = localStorage.getItem("smartTransitTheme") || "light";
+        document.documentElement.classList.toggle(
+            "dark-mode",
+            savedTheme === "dark"
+        );
+    </script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --bg: #f3f6fb;
+            --surface: #ffffff;
+            --text: #17243a;
+            --muted: #718096;
+            --border: #e5eaf2;
+            --primary: #2563eb;
+            --primary-dark: #123b70;
+            --primary-light: #eaf2ff;
+            --sidebar: #123b70;
+            --sidebar-text: #dbeafe;
+            --sidebar-hover: #24528b;
+            --shadow: 0 5px 20px rgba(20, 50, 90, 0.06);
+        }
+
+        html.dark-mode {
+            --bg: #101827;
+            --surface: #1b2738;
+            --text: #edf3fc;
+            --muted: #a8b5c8;
+            --border: #344256;
+            --primary: #60a5fa;
+            --primary-dark: #0b1d36;
+            --primary-light: #203650;
+            --sidebar: #0b1d36;
+            --sidebar-text: #dbeafe;
+            --sidebar-hover: #1c3555;
+            --shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            overflow-x: hidden;
+            transition: background .2s, color .2s;
+        }
+
+        a { text-decoration: none; }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 255px;
+            min-width: 255px;
+            background: var(--sidebar);
+            color: white;
+            padding: 25px 16px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 9px 28px;
+            border-bottom: 1px solid rgba(255,255,255,.15);
+            margin-bottom: 25px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            background: rgba(255,255,255,.15);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 25px;
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: bold;
+            line-height: 1.4;
+            letter-spacing: .3px;
+        }
+
+        .nav-heading {
+            color: #9db9df;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.3px;
+            padding: 0 12px;
+            margin-bottom: 12px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            color: var(--sidebar-text);
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: .2s;
+        }
+
+        .nav-icon {
+            width: 22px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .nav-link:hover {
+            background: var(--sidebar-hover);
+            color: white;
+            transform: translateX(2px);
+        }
+
+        .nav-link.active {
+            background: #ffffff;
+            color: #123b70;
+            font-weight: bold;
+            box-shadow: 0 3px 12px rgba(0,0,0,.12);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 20px 10px 5px;
+            color: #c4d7f0;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .rwanda-flag {
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .user-panel {
+            padding: 17px 10px;
+            margin-top: 25px;
+            border-top: 1px solid rgba(255,255,255,.18);
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .user-avatar {
+            width: 39px;
+            height: 39px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #123b70;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .user-name {
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .user-role {
+            color: #b9d1ee;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .logout-link {
+            color: #fecaca;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .logout-link:hover { color: white; }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 0 28px 30px;
+            overflow-x: hidden;
+        }
+
+        .topbar {
+            min-height: 78px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 26px;
+        }
+
+        .topbar-left {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .topbar h1 {
+            font-size: 22px;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .topbar-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .system-status {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 9px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .theme-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .theme-button:hover { opacity: .88; }
+
+        .flash-message {
+            padding: 13px 16px;
+            margin-bottom: 15px;
+            border-radius: 9px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            font-size: 13px;
+        }
+
+        .content {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .content > * { max-width: 100%; }
+
+        img, canvas, iframe { max-width: 100%; }
+
+        @media (max-width: 950px) {
+            .sidebar {
+                width: 220px;
+                min-width: 220px;
+            }
+
+            .main { padding: 0 19px 25px; }
+        }
+
+        @media (max-width: 650px) {
+            .layout { display: block; }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                min-height: auto;
+                padding: 13px;
+            }
+
+            .brand {
+                padding: 5px 8px 13px;
+                margin-bottom: 14px;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav-link {
+                padding: 9px 10px;
+                font-size: 12px;
+                gap: 6px;
+            }
+
+            .nav-icon {
+                font-size: 15px;
+                width: auto;
+            }
+
+            .sidebar-footer { display: none; }
+
+            .user-panel {
+                margin-top: 12px;
+                padding: 10px;
+            }
+
+            .main { padding: 0 13px 20px; }
+
+            .topbar {
+                min-height: 70px;
+                margin-bottom: 18px;
+            }
+
+            .topbar h1 { font-size: 18px; }
+
+            .system-status { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🚌</div>
+            <div class="brand-name">
+                SMART TRANSIT<br>KIGALI
+            </div>
+        </div>
+
+        {% if session.get('user_id') %}
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav>
+            <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+               href="{{ url_for('dashboard') }}">
+                <span class="nav-icon">▦</span> Dashboard
+            </a>
+
+            <a class="nav-link {% if request.endpoint == 'routes_page' %}active{% endif %}"
+               href="{{ url_for('routes_page') }}">
+                <span class="nav-icon">↗</span> Bus Routes
+            </a>
+
+            <a class="nav-link {% if request.endpoint == 'stops_page' %}active{% endif %}"
+               href="{{ url_for('stops_page') }}">
+                <span class="nav-icon">📍</span> Bus Stops
+            </a>
+
+            {% if session.get('user_role') in ['COMPANY', 'ADMIN'] %}
+
+            <div class="nav-heading" style="margin-top:20px;">
+                OPERATIONS
+            </div>
+
+            <a class="nav-link {% if request.endpoint == 'delays_page' %}active{% endif %}"
+               href="{{ url_for('delays_page') }}">
+                <span class="nav-icon">◷</span> Delay Monitoring
+            </a>
+
+            <a class="nav-link {% if request.endpoint == 'passengers_page' %}active{% endif %}"
+               href="{{ url_for('passengers_page') }}">
+                <span class="nav-icon">♙</span> Passenger Analysis
+            </a>
+
+            <a class="nav-link {% if request.endpoint == 'alerts_page' %}active{% endif %}"
+               href="{{ url_for('alerts_page') }}">
+                <span class="nav-icon">⚠</span> Transit Alerts
+            </a>
+
+            {% endif %}
+
+            {% if session.get('user_role') == 'ADMIN' %}
+            <div class="nav-heading" style="margin-top:20px;">
+                ADMINISTRATION
+            </div>
+
+            <a class="nav-link {% if request.endpoint == 'admin_users' %}active{% endif %}"
+               href="{{ url_for('admin_users') }}">
+                <span class="nav-icon">♙</span> User Management
+            </a>
+            {% endif %}
+
+            <div class="nav-heading" style="margin-top:20px;">
+                ASSISTANCE
+            </div>
+
+            <a class="nav-link {% if request.endpoint == 'chatbot_page' %}active{% endif %}"
+               href="{{ url_for('chatbot_page') }}">
+                <span class="nav-icon">✧</span> Transit Assistant
+            </a>
+        </nav>
+
+        <div class="user-panel">
+            <div class="user-avatar">
+                {{ session.get('full_name', 'U')[:1]|upper }}
+            </div>
+
+            <div class="user-details">
+                <div class="user-name">
+                    {{ session.get('full_name') }}
+                </div>
+
+                <div class="user-role">
+                    {{ session.get('user_role') }}
+                </div>
+            </div>
+
+            <a class="logout-link" href="{{ url_for('logout') }}">
+                Exit
+            </a>
+        </div>
+
+        {% else %}
+
+        <div class="nav-heading">ACCOUNT</div>
+
+        <nav>
+            <a class="nav-link" href="{{ url_for('login') }}">
+                <span class="nav-icon">→</span> Login
+            </a>
+
+            <a class="nav-link" href="{{ url_for('register') }}">
+                <span class="nav-icon">＋</span> Register
+            </a>
+        </nav>
+
+        {% endif %}
+
+        <div class="sidebar-footer">
+            <div class="rwanda-flag">🇷🇼</div>
+            <strong>RWANDA</strong><br>
+            Smarter journeys.<br>
+            Better connections.
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <h1>{% block heading %}Smart Transit Dashboard{% endblock %}</h1>
+                <div class="topbar-subtitle">
+                    Intelligent Public Transportation Insights
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+
+                {% if session.get('user_id') %}
+                <span class="system-status">● SYSTEM ACTIVE</span>
+                {% endif %}
+
+                <button class="theme-button" onclick="toggleTheme()">
+                    ☼ Theme
+                </button>
+
+            </div>
+
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="content">
+            {% block content %}{% endblock %}
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle("dark-mode");
+
+        localStorage.setItem(
+            "smartTransitTheme",
+            isDark ? "dark" : "light"
+        );
+    }
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

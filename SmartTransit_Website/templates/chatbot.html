@@ -1,0 +1,262 @@
+
+{% extends "base.html" %}
+
+{% block title %}Transit Assistant | Smart Transit Kigali{% endblock %}
+
+{% block content %}
+
+<style>
+.chat-heading {
+    margin-bottom: 23px;
+}
+
+.chat-heading h1 {
+    font-size: 27px;
+    color: var(--text);
+    margin-bottom: 7px;
+}
+
+.chat-heading p {
+    color: var(--muted);
+}
+
+.chat-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    max-width: 950px;
+    box-shadow: 0 5px 20px rgba(20,40,80,.05);
+}
+
+.chat-top {
+    background: linear-gradient(120deg,#1d4ed8,#0d9488);
+    padding: 24px;
+    color: white;
+}
+
+.chat-top h2 {
+    font-size: 20px;
+    margin: 0 0 7px;
+    color: white;
+}
+
+.chat-top p {
+    font-size: 13px;
+    margin: 0;
+    color: white;
+}
+
+.chat-content {
+    padding: 25px;
+}
+
+.bot-message {
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    color: #24466e;
+    padding: 17px;
+    border-radius: 13px 13px 13px 3px;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+.user-message {
+    background: #e0f2fe;
+    color: #075985;
+    padding: 15px;
+    border-radius: 13px 13px 3px 13px;
+    margin: 15px 0 15px auto;
+    max-width: 85%;
+    line-height: 1.5;
+}
+
+.chat-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.chat-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.chat-form button {
+    background: #2563eb;
+    color: white;
+    border: 0;
+    padding: 0 25px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.chat-form button:hover {
+    background: #1d4ed8;
+}
+
+.suggestions {
+    margin-top: 27px;
+}
+
+.suggestions h3 {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 13px;
+}
+
+.suggestion-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.suggestion {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #40516a;
+    padding: 10px 14px;
+    border-radius: 22px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.suggestion:hover {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1d4ed8;
+}
+
+.chat-tip {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 18px;
+}
+
+@media(max-width:550px) {
+    .chat-form {
+        flex-direction: column;
+    }
+
+    .chat-form button {
+        padding: 14px;
+    }
+}
+</style>
+
+<div class="chat-heading">
+    <h1>Transit Assistant</h1>
+    <p>Your interactive assistant for Kigali public transport information.</p>
+</div>
+
+<div class="chat-panel">
+
+    <div class="chat-top">
+        <h2>Smart Transit Assistant</h2>
+        <p>Ask questions about routes, stops, delays and passenger demand.</p>
+    </div>
+
+    <div class="chat-content">
+
+        <div class="bot-message">
+            <strong>Transit Assistant</strong><br>
+            Welcome! How can I help you today?
+            You can select a suggested question or type your own question.
+        </div>
+
+        {% if question %}
+        <div class="user-message">
+            <strong>You</strong><br>
+            {{ question }}
+        </div>
+        {% endif %}
+
+        {% if answer %}
+        <div class="bot-message">
+            <strong>Transit Assistant</strong><br>
+            {{ answer }}
+        </div>
+        {% endif %}
+
+        <form class="chat-form" method="POST" id="chatForm">
+
+            <input
+                type="text"
+                name="question"
+                id="questionInput"
+                placeholder="Type your own question here..."
+                maxlength="500"
+                required
+                autocomplete="off"
+            >
+
+            <button type="submit">Send Message</button>
+
+        </form>
+
+        <div class="suggestions">
+
+            <h3>Suggested questions — click to use</h3>
+
+            <div class="suggestion-list">
+
+                <button type="button" class="suggestion" data-question="How many routes are available?">
+                    How many routes are available?
+                </button>
+
+                <button type="button" class="suggestion" data-question="Which buses are late?">
+                    Which buses are late?
+                </button>
+
+                <button type="button" class="suggestion" data-question="Are there overcrowded buses?">
+                    Are there overcrowded buses?
+                </button>
+
+                <button type="button" class="suggestion" data-question="How many bus stops are available?">
+                    How many bus stops are available?
+                </button>
+
+                <button type="button" class="suggestion" data-question="What are the open alerts?">
+                    What are the open alerts?
+                </button>
+
+                <button type="button" class="suggestion" data-question="How many passengers are travelling?">
+                    How many passengers are travelling?
+                </button>
+
+            </div>
+
+        </div>
+
+        <p class="chat-tip">
+            Tip: You can write your own question. Suggested questions fill the message box so you can edit them before sending.
+        </p>
+
+    </div>
+</div>
+
+<script>
+const questionInput = document.getElementById("questionInput");
+
+document.querySelectorAll(".suggestion").forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        questionInput.value = this.dataset.question;
+
+        questionInput.focus();
+
+    });
+
+});
+</script>
+
+{% endblock %}

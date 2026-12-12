@@ -1,0 +1,98 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.page-intro{margin-bottom:25px}
+.page-intro h1{font-size:27px;color:#183153;margin-bottom:7px}
+.page-intro p{color:#718096}
+.alert-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:24px}
+.alert-card{background:white;border:1px solid #e5eaf1;border-radius:14px;padding:22px}
+.alert-card span{font-size:13px;color:#718096}
+.alert-card strong{display:block;font-size:27px;color:#183153;margin-top:9px}
+.panel{background:white;border:1px solid #e5eaf1;border-radius:14px;padding:23px}
+.panel h2{font-size:18px;color:#183153;margin:0 0 18px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:#f1f5fb;color:#53657c;text-align:left;padding:14px;font-size:12px;text-transform:uppercase}
+td{padding:14px;border-bottom:1px solid #edf1f6;color:#40516a;font-size:13px}
+tbody tr:hover{background:#f7faff}
+.pill{display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.high{background:#fee2e2;color:#b91c1c}
+.medium{background:#ffedd5;color:#c2410c}
+.low{background:#dcfce7;color:#15803d}
+.open{background:#dbeafe;color:#1d4ed8}
+.resolved{background:#dcfce7;color:#15803d}
+@media(max-width:700px){.alert-summary{grid-template-columns:1fr}}
+</style>
+
+<div class="page-intro">
+    <h1>Transit Alerts</h1>
+    <p>Monitor service delays, overcrowding and other operational alerts.</p>
+</div>
+
+<div class="alert-summary">
+    <div class="alert-card">
+        <span>Total Alerts</span>
+        <strong>{{ alerts|length }}</strong>
+    </div>
+    <div class="alert-card">
+        <span>Open Alerts</span>
+        <strong>{{ alerts|selectattr(4, 'equalto', 'OPEN')|list|length }}</strong>
+    </div>
+    <div class="alert-card">
+        <span>Resolved Alerts</span>
+        <strong>{{ alerts|selectattr(4, 'equalto', 'RESOLVED')|list|length }}</strong>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Alert History</h2>
+    {% if error %}
+        <p>{{ error }}</p>
+    {% elif alerts %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Alert Type</th>
+                    <th>Description</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for alert in alerts %}
+                <tr>
+                    <td>{{ alert[0] }}</td>
+                    <td><strong>{{ alert[1] }}</strong></td>
+                    <td>{{ alert[2] }}</td>
+                    <td>
+                        {% if alert[3] == 'HIGH' %}
+                            <span class="pill high">HIGH</span>
+                        {% elif alert[3] == 'MEDIUM' %}
+                            <span class="pill medium">MEDIUM</span>
+                        {% else %}
+                            <span class="pill low">{{ alert[3] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if alert[4] == 'OPEN' %}
+                            <span class="pill open">OPEN</span>
+                        {% else %}
+                            <span class="pill resolved">{{ alert[4] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ alert[5] }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No transit alerts are currently available.</p>
+    {% endif %}
+</div>
+{% endblock %}

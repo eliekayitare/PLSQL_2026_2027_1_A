@@ -1,0 +1,77 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid">
+    <h2>User Management</h2>
+    <p>Administrator view of registered Smart Transit accounts.</p>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h5>Registered Users</h5>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user[0] }}</td>
+                            <td>{{ user[1] }}</td>
+                            <td>{{ user[2] }}</td>
+                            <td>{{ user[3] }}</td>
+                            <td>{{ user[4] }}</td>
+                            <td>{{ user[5] }}</td>
+                            <td>
+                                {% if user[0] != session.get('user_id') %}
+                                <form method="POST"
+                                      action="{{ url_for('update_user_status', user_id=user[0]) }}">
+
+                                    {% if user[4] == 'ACTIVE' %}
+                                    <input type="hidden"
+                                           name="account_status"
+                                           value="DISABLED">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-danger">
+                                        Disable
+                                    </button>
+                                    {% else %}
+                                    <input type="hidden"
+                                           name="account_status"
+                                           value="ACTIVE">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-success">
+                                        Activate
+                                    </button>
+                                    {% endif %}
+                                </form>
+                                {% else %}
+                                Current account
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7">No users found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
