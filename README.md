@@ -183,3 +183,9 @@ python Python/prediction.py
 The project demonstrates how database development, PL/SQL programming, analytics, machine learning, and artificial intelligence can be combined to support school performance monitoring and early identification of potential student dropout risks.
 
 It provides a foundation for a more comprehensive education monitoring and decision-support system.
+##  Project Demonstration Video
+
+Watch the full demonstration of the Rwanda School Performance & Dropout Early-Warning System:
+
+[Watch Project Demonstration on Loom](https://www.loom.com/share/de558608f928496dad7481043d85795c)
+
