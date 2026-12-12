@@ -1,0 +1,91 @@
+# EcoTrail: National Park Visitation & Seasonal Trend Analyzer
+**Student:** GAJU Belyse | **ID:** 28915 | **Course:** INSY 8311 Database Development with PL/SQL
+
+## Problem
+Park agencies collect monthly visitor counts, but raw spreadsheets do not show seasonal spikes, yearly growth or decline, or overcrowding early.
+
+## Users and roles
+- **Ranger:** views alerts
+- **Planner:** runs analytics and predictions
+- **Admin:** manages users, thresholds and data loads
+
+## Data
+NPS Visitor Use Statistics Data Package, 2025 (U.S. Department of the Interior)
+https://catalog.data.gov/dataset/nps-visitor-use-statistics-data-package-2025
+- `Main_Data.csv`: 2,905,440 rows = 15 statistics x 193,696 park-month records, 406 parks, 1979-2025
+- Analyzed statistic: `TRV` = Recreation Visits (from the dataset's metadata XML)
+- `Main_State_Data.csv`: 743,040 rows, used only as a park-to-state lookup
+
+## 1. Setup (`01_setup_user.sql`)
+Schema `ECOTRAIL` created in the pluggable database XEPDB1.
+
+![Connection](screenshots/01_connection_ecotrail.png)
+
+## 2. Staging with external tables (`02`, `03`)
+The raw CSV is read as text through an external table, so nothing is rejected on load.
+
+![Staging count](screenshots/02_staging_count.png)
+![Statistic codes](screenshots/03_statistic_codes.png)
+
+## 3. Database design (`04_create_tables.sql`)
+12 tables with primary keys, foreign keys and CHECK constraints, plus 2 staging tables.
+
+![Tables](screenshots/04_tables_list.png)
+![Constraints per table](screenshots/04_tables_constraints.png)
+
+## 4. Data cleaning and loading (`05_load_data.sql`)
+Loaded with BULK COLLECT (LIMIT 20000) and FORALL. Rejected rows are kept with the reason.
+
+| Problem | Rows | Decision |
+|---|---|---|
+| Negative visits | 4 | Rejected, kept in `rejected_rows` with the reason |
+| Zero visits | 3,581 | Loaded and flagged (seasonal closures are real) |
+| NULL / non-numeric values | 0 | Checked, nothing to reject |
+
+Load result: 193,696 read, 193,692 loaded, 4 rejected.
+
+![Load run](screenshots/05_load_run.png)
+![Rejected rows by reason](screenshots/05_load_report.png)
+![Negative rows](screenshots/05_negative_rows.png)
+
+## 5. Business rules, roles and access (`06_packages.sql`)
+Packages: `pkg_access`, `pkg_load`, `pkg_planner`, `pkg_admin`. Every action first checks the user.
+- Inactive users are blocked (ORA-20001)
+- A role can only do its allowed actions (ORA-20002)
+- Only an admin can set thresholds, and the limit must be above 0 (ORA-20005)
+
+![Packages compiled](screenshots/06_packages_compiled.png)
+![Role blocked and inactive user](screenshots/06_role_blocked.png)
+![Rule broken on purpose](screenshots/06_rule_broken.png)
+
+## 6. Triggers and prediction (`07_triggers_prediction.sql`)
+- `trg_vs_zero_flag`: fills the zero flag
+- `trg_vs_capacity_alert`: creates an alert when a month passes the limit
+- `trg_vs_alert_close`: closes the alert when visits fall back under the limit
+- `trg_ct_block`: blocks non-admin threshold changes
+- `trg_audit_thresholds`, `trg_audit_users`: history in `audit_log`
+- `pkg_predict`: moving average vs linear regression, back-tested on 2025
+
+![Triggers compiled](screenshots/07_triggers.png)
+![Alert trigger: YELL July 2025 passes a limit of 100](screenshots/07_trigger_alert.png)
+![Audit history](screenshots/07_audit_log.png)
+
+## 7. Analytics views and findings (`08_findings_views.sql`)
+Views answer the 5 questions and feed the AI feature (`v_ai_*`).
+
+![Views created](screenshots/08_views_created.png)
+
+**Finding 1: the busiest units are parkways and recreation areas.** The top 10 by total recreation visits since 1979 are BLRI (777.1 million), GOGA (727.2 million), GRSM (463.4 million), GATE (371.3 million) and LAKE (352.5 million), followed by NATR, GWMP, GUIS, CACO and LINC. The dataset has no park names, only unit codes.
+
+![Finding 1](screenshots/08_finding1_top_parks.png)
+
+**Finding 2: visits are strongly seasonal.** Nationally, July is the busiest month (1.92 billion visits) and January the quietest (0.51 billion), so July has about 3.8 times the visits of January. June, July and August together hold about 40% of all visits.
+
+![Finding 2](screenshots/08_finding2_seasonality.png)
+
+**Overcrowding:** capacity limits are my own assumption (each park's 95th-percentile month), not official NPS figures, so about 5% of months exceed them by design.
+
+![Overcrowding](screenshots/08_overcrowding.png)
+
+## Interface
+Option B: PL/SQL packages, one procedure per user action, run in SQL Developer.
