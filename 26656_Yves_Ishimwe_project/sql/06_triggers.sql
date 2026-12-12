@@ -95,23 +95,19 @@ END;
 -- 6. History: who changed what and when (cases and users)
 CREATE OR REPLACE TRIGGER trg_cases_audit
 AFTER INSERT OR UPDATE ON cases FOR EACH ROW
+DECLARE
+  v_action VARCHAR2(10);
+  v_old    VARCHAR2(500);
 BEGIN
+  IF INSERTING THEN
+    v_action := 'INSERT';
+  ELSE
+    v_action := 'UPDATE';
+    v_old := 'status=' || :OLD.status || ', counsellor=' || :OLD.counsellor_id;
+  END IF;
   INSERT INTO audit_log (table_name, record_id, action, old_value, new_value, changed_by)
-  VALUES ('CASES', :NEW.case_id,
-          CASE WHEN INSERTING THEN 'INSERT' ELSE 'UPDATE' END,
-          CASE WHEN UPDATING THEN 'status=' || :OLD.status || ', counsellor=' || :OLD.counsellor_id END,
+  VALUES ('CASES', :NEW.case_id, v_action, v_old,
           'status=' || :NEW.status || ', counsellor=' || :NEW.counsellor_id,
-          NVL(SYS_CONTEXT('USERENV','CLIENT_IDENTIFIER'), USER));
-END;
-/
-
-CREATE OR REPLACE TRIGGER trg_users_audit
-AFTER UPDATE OF is_active, role_id ON users FOR EACH ROW
-BEGIN
-  INSERT INTO audit_log (table_name, record_id, action, old_value, new_value, changed_by)
-  VALUES ('USERS', :NEW.user_id, 'UPDATE',
-          'active=' || :OLD.is_active || ', role=' || :OLD.role_id,
-          'active=' || :NEW.is_active || ', role=' || :NEW.role_id,
           NVL(SYS_CONTEXT('USERENV','CLIENT_IDENTIFIER'), USER));
 END;
 /
