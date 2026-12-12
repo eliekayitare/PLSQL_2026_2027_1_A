@@ -1,5 +1,3 @@
--- pkg_lending.sql
-
 create or replace package pkg_context as
     procedure set_actor (p_user_id in number);
     function  get_actor return number;
@@ -48,6 +46,8 @@ create or replace package body pkg_lending as
         l_status   book_copies.status%type;
         l_loan_id  loans.loan_id%type;
         l_due      loans.due_date%type;
+        l_book     book_copies.book_id%type;
+        l_held     number;
     begin
         pkg_security.require_role(p_actor_id, 'LIBRARIAN');
         pkg_context.set_actor(p_actor_id);
@@ -96,10 +96,22 @@ create or replace package body pkg_lending as
                 'Copy ' || p_copy_id || ' is not available (status: ' || l_status || ').');
         end if;
 
+        -- rule 5: book held for another student cannot be lent to someone else
+        select book_id into l_book from book_copies where copy_id = p_copy_id;
+        select count(*) into l_held from reservations
+         where book_id = l_book and status = 'READY' and user_id <> p_student_id;
+        if l_held > 0 then
+            raise_application_error(-20027, 'Book ' || l_book || ' is held for another student.');
+        end if;
+
         -- due date is filled in by the trigger (rule 2)
         insert into loans (copy_id, user_id, issued_by, loan_date, status, source)
         values (p_copy_id, p_student_id, p_actor_id, sysdate, 'ACTIVE', 'SYSTEM')
         returning loan_id, due_date into l_loan_id, l_due;
+
+        -- the holder has the book now, so the reservation is done
+        update reservations set status = 'FULFILLED'
+         where book_id = l_book and user_id = p_student_id and status = 'READY';
 
         commit;
         dbms_output.put_line('Loan ' || l_loan_id || ' issued. Due on ' || to_char(l_due, 'DD-MON-YYYY') || '.');
@@ -138,3 +150,4 @@ create or replace package body pkg_lending as
 end pkg_lending;
 
 /
+show errors
