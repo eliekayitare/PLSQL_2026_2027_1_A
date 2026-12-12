@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Operations</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6f4;
+            color: #26382e;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000012;
+        }
+
+        h1, h2 {
+            color: #174c35;
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #174c35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #226b4b;
+        }
+
+        .success, .error {
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            background: #e0f3e5;
+            color: #176b35;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #a00000;
+        }
+
+        .help {
+            color: #64736a;
+            font-size: 13px;
+        }
+
+        a {
+            color: #174c35;
+        }
+
+        @media(max-width: 600px) {
+            .fields {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>System Operations</h1>
+    <p>Use this page to access the existing Oracle PL/SQL procedures.</p>
+
+    {% if message %}
+        <div class="{{ message_type }}">{{ message }}</div>
+    {% endif %}
+
+    <form method="POST">
+
+        <h2>Select Operation</h2>
+
+        <label>PL/SQL Procedure</label>
+        <select name="action" required>
+            <option value="">Choose an operation</option>
+
+            <optgroup label="Household Management">
+                <option value="register_household">Register Household</option>
+                <option value="register_member">Register Household Member</option>
+                <option value="display_household">Display Household</option>
+            </optgroup>
+
+            <optgroup label="Household Assessment">
+                <option value="record_assessment">Record Assessment</option>
+                <option value="check_assessment">Check Assessment</option>
+                <option value="display_assessment">Display Assessment</option>
+            </optgroup>
+
+            <optgroup label="Social Assistance">
+                <option value="register_assistance">Register Assistance</option>
+                <option value="display_assistance">Display Assistance</option>
+                <option value="update_assistance_status">Update Assistance Status</option>
+            </optgroup>
+
+            <optgroup label="Reports and Analysis">
+                <option value="registered_households">Registered Households Report</option>
+                <option value="poverty_category_summary">Poverty Category Summary</option>
+                <option value="assessment_summary">Assessment Summary</option>
+                <option value="assistance_summary">Assistance Summary</option>
+                <option value="assistance_by_district_type">Assistance by District and Type</option>
+                <option value="display_activity_history">System Activity History</option>
+                <option value="run_prediction">Run Poverty Prediction</option>
+            </optgroup>
+        </select>
+
+        <h2>Application User</h2>
+
+        <label>Application User ID</label>
+        <input type="text" name="user_id" placeholder="Enter your application user ID" required>
+
+        <p class="help">Oracle PL/SQL checks whether this user has permission to perform the selected operation.</p>
+
+        <h2>Household Information</h2>
+
+        <div class="fields">
+
+            <div>
+                <label>Household ID</label>
+                <input type="text" name="hhid">
+            </div>
+
+            <div>
+                <label>District ID</label>
+                <input type="number" name="district_id">
+            </div>
+
+            <div>
+                <label>Person ID</label>
+                <input type="number" name="pid">
+            </div>
+
+            <div>
+                <label>Sex Code</label>
+                <input type="number" name="sex">
+            </div>
+
+            <div>
+                <label>Age</label>
+                <input type="number" name="age">
+            </div>
+
+            <div>
+                <label>Relationship to Head Code</label>
+                <input type="number" name="relation">
+            </div>
+
+            <div>
+                <label>Poverty Category Code</label>
+                <input type="number" name="poverty_category">
+            </div>
+
+            <div>
+                <label>Quintile</label>
+                <input type="number" name="quintile">
+            </div>
+
+        </div>
+
+        <h2>Assessment Information</h2>
+
+        <label>Eligibility Decision</label>
+        <select name="eligibility">
+            <option value="">Select decision</option>
+            <option value="ELIGIBLE">Eligible</option>
+            <option value="NOT_ELIGIBLE">Not Eligible</option>
+            <option value="PENDING">Pending</option>
+        </select>
+
+        <h2>Social Assistance Information</h2>
+
+        <div class="fields">
+
+            <div>
+                <label>Assessment ID</label>
+                <input type="number" name="assessment_id">
+            </div>
+
+            <div>
+                <label>Assistance Type ID</label>
+                <input type="number" name="assistance_type_id">
+            </div>
+
+            <div>
+                <label>Date Provided</label>
+                <input type="date" name="date_provided">
+            </div>
+
+            <div>
+                <label>Amount Provided</label>
+                <input type="number" step="0.01" name="amount">
+            </div>
+
+            <div>
+                <label>Assistance ID</label>
+                <input type="number" name="assistance_id">
+            </div>
+
+            <div>
+                <label>New Assistance Status</label>
+                <select name="new_status">
+                    <option value="">Select status</option>
+                    <option value="PROVIDED">Provided</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
+            </div>
+
+        </div>
+
+        <label>Notes</label>
+        <textarea name="notes" rows="4" placeholder="Enter additional notes"></textarea>
+
+        <button type="submit">Execute PL/SQL Operation</button>
+
+    </form>
+
+    <p><a href="/">Back to Homepage</a></p>
+    <p><a href="/dashboard">Open Analytical Dashboard</a></p>
+
+</div>
+
+</body>
+</html>

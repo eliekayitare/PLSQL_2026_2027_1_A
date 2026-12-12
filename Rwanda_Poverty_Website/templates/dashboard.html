@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rwanda Poverty Monitoring Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f3f6f4;
+            color: #26382e;
+        }
+
+        header {
+            background: #174c35;
+            color: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .summary-card h3 {
+            color: #64736a;
+            font-size: 14px;
+        }
+
+        .summary-card p {
+            color: #174c35;
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 22px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+            min-width: 0;
+        }
+
+        .chart-card h2 {
+            font-size: 19px;
+            margin-top: 0;
+            color: #174c35;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+        }
+
+        .chart-card.wide {
+            grid-column: 1 / -1;
+        }
+
+        .chart-card.wide .chart-container {
+            height: 520px;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #a00000;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64736a;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-card.wide {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Rwanda Poverty Monitoring System</h1>
+    <h2>Analytical and Prediction Dashboard</h2>
+    <p>Household poverty, service access and social support analysis</p>
+    <a href="/">← Back to Homepage</a>
+<a href="/operations">Household Operations</a>
+</header>
+
+{% if error %}
+
+    <div class="error">
+        <h2>Dashboard Database Error</h2>
+        <p>{{ error }}</p>
+    </div>
+
+{% else %}
+
+<section class="summary">
+
+    <div class="summary-card">
+        <h3>Households in Poverty Categories View</h3>
+        <p>{{ "{:,.0f}".format(poverty_total) }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Districts Analysed</h3>
+        <p>{{ district_total }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Predicted Support Households (2025)</h3>
+        <p>{{ "{:,.0f}".format(forecast_total) }}</p>
+    </div>
+
+</section>
+
+<section class="charts-grid">
+
+    {% for key, chart in charts.items() %}
+
+    <div class="chart-card {% if key in ['district', 'barriers', 'coverage', 'priorities', 'forecast'] %}wide{% endif %}">
+        <h2>{{ chart.title }}</h2>
+
+        <div class="chart-container">
+            <canvas id="chart_{{ key }}"></canvas>
+        </div>
+    </div>
+
+    {% endfor %}
+
+</section>
+
+<script>
+    const charts = {{ charts | tojson }};
+
+    Object.entries(charts).forEach(([key, chart]) => {
+
+        const canvas = document.getElementById("chart_" + key);
+
+        if (!canvas) return;
+
+        const configuration = {
+            type: chart.type,
+
+            data: {
+                labels: chart.labels,
+                datasets: chart.datasets
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                indexAxis: chart.horizontal ? "y" : "x",
+
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: "bottom"
+                    }
+                },
+
+                scales: chart.type === "doughnut" ? {} : {
+                    x: {
+                        beginAtZero: true
+                    },
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        };
+
+        new Chart(canvas, configuration);
+    });
+</script>
+
+{% endif %}
+
+<footer>
+    <p>Rwanda Household Poverty and Social Support Monitoring System</p>
+    <p>Oracle PL/SQL Database | Flask Website | Analytical Dashboard</p>
+</footer>
+
+</body>
+</html>

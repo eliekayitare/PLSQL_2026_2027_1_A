@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Household Assessment</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6f4;
+            color: #26382e;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000015;
+        }
+
+        h1 {
+            color: #174c35;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #174c35;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .success {
+            background: #e0f3e5;
+            color: #176b35;
+            padding: 14px;
+            margin-top: 20px;
+            border-radius: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #a00000;
+            padding: 14px;
+            margin-top: 20px;
+            border-radius: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        a {
+            color: #174c35;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Household Assessment</h1>
+    <p>Record an eligibility assessment for a household.</p>
+
+    {% if message %}
+        <div class="{{ message_type }}">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+
+        <label>Household ID</label>
+        <input type="text" name="hhid" required>
+
+        <label>Application User ID</label>
+        <input type="text" name="user_id" required>
+
+        <label>Eligibility Decision</label>
+        <select name="eligibility" required>
+            <option value="">Select decision</option>
+            <option value="ELIGIBLE">Eligible</option>
+            <option value="NOT_ELIGIBLE">Not Eligible</option>
+            <option value="PENDING">Pending</option>
+        </select>
+
+        <label>Assessment Notes</label>
+        <textarea name="notes" rows="4"></textarea>
+
+        <button type="submit">Submit Assessment</button>
+
+    </form>
+
+    <p><a href="/">Back to Homepage</a></p>
+
+</div>
+
+</body>
+</html>
