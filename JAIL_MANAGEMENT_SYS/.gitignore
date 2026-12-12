@@ -1,0 +1,8 @@
+# the full JDI file is 235 MB - above GitHub's 100 MB limit; download it again (see data/README.md)
+data/jdi_full_data.csv
+data/*.bad
+data/*.log
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.env
