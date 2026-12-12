@@ -26,7 +26,7 @@ This system addresses the problem of unpredictable bus arrivals and unmonitored 
 | Converted to CSV | `ttc_bus_delays_2023.csv` |
 
 
-
+![Alttext"](screenshots/dataset.png)
 ---
 
 ## Run Order (SQL Developer)
@@ -67,7 +67,7 @@ Run every script in order, connected as your project schema user.
 | `STG_BUS_DELAYS` | Raw staging area for CSV data |
 | `REJECTED_RECORDS` | Bad rows kept with rejection reasons |
 
-
+![Alttext"](screenshots/01_database_schema.png)
 ---
 
 ## Data Cleaning & Loading
