@@ -221,6 +221,13 @@ For the notebook, open `analysis.ipynb`. Passwords are typed into a prompt box a
 
 ---
 
+### Web page
+
+`ai_web.py` shows the same assistant in a browser at http://localhost:5000. Start it with `python ai_web.py`; the ai_reader password is typed in the terminal and is never stored. The page shows the answer, the SQL and the rows, and refuses anything that is not a read of the approved views.
+
+![AI web page answer](screenshots/12_ai_web_answer.png)
+![AI web page blocked delete](screenshots/13_ai_web_blocked.png)
+
 ## 9. Git history
 
 I committed the work step by step on the branch `28418_Uwingeli_Romeo_project`: tables, load, security, lending, triggers, services, views and analysis, forecast, AI assistant, interface, and reservation hold.
