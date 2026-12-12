@@ -72,8 +72,9 @@ Run every script in order, connected as your project schema user.
 
 ## Data Cleaning & Loading
 
-
-
+![Alttext"](screenshots/loading_stage.png)
+![Alttext"](screenshots/rows_in_staging.png)
+![Alttext"](screenshots/06_data_loading.png)
 
 ---
 
@@ -112,7 +113,7 @@ Run every script in order, connected as your project schema user.
 | 6 | Delays > 15 min must reference a valid incident code | `BUS_OPS_PKG.log_delay` + `TRG_VALIDATE_DELAY_LOG` |
 | 7 | Delays > 30 min auto-generate a SERVICE_ALERT | `TRG_HIGH_DELAY_ALERT` |
 | 8 | 3+ mechanical delays in 30 days → flag NEEDS_INSPECTION | `TRG_FLEET_INSPECTION` |
-
+![Alttext"](screenshots/10_business_rule_violation_demo.png)
 
 
 ---
@@ -127,7 +128,7 @@ Run every script in order, connected as your project schema user.
 | 4 | 10 stations with longest average waiting gaps | `V_STATION_RELIABILITY` / `SHOW_Q4_WORST_STATIONS` |
 | 5 | Weekday vs weekend reliability on major corridors | `V_WEEKDAY_VS_WEEKEND` / `SHOW_Q5_WEEKDAY_VS_WEEKEND` |
 
-![Alttext"](screenshots/07_prediction_warning.png)
+![Alttext"](screenshots/most_delayed.png)
 
 ### Key Findings
 1. **Top-3 routes by total annual delay minutes** account for a disproportionate share of all delay minutes, confirming that interventions should be route-specific.
