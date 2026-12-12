@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import oracledb
 
+
 @st.dialog("⚠️ Confirm Action")
 def confirm_popup(message, proc_name, params, success_text, get_conn):
     st.warning(message)
@@ -19,6 +20,7 @@ def confirm_popup(message, proc_name, params, success_text, get_conn):
     if c_no.button("❌ Cancel", use_container_width=True):
         st.rerun()
 
+
 def show_officer_view(get_conn, user_row):
     uid = int(user_row["USER_ID"])
     st.subheader(f"🛠️ Maintenance Officer Desk — {user_row['FULL_NAME']}")
@@ -27,7 +29,7 @@ def show_officer_view(get_conn, user_row):
     c1, c2 = st.columns([1, 1.4])
     with c1:
         rid = st.number_input("Confirmed Fault Report ID", min_value=1, value=1)
-        tid = st.number_input("Technician ID (e.g., 21 = Paul)", min_value=1, value=21)
+        tid = st.number_input("Technician ID (e.g., 42 = Jean)", min_value=1, value=42)
         if st.button("Approve & Assign Technician", type="primary"):
             try:
                 conn = get_conn()
@@ -56,17 +58,18 @@ def show_officer_view(get_conn, user_row):
         conn.close()
         st.dataframe(df, use_container_width=True, hide_index=True)
 
+
 def show_admin_view(get_conn, user_row, df_users):
     uid = int(user_row["USER_ID"])
     st.subheader("⚙️ System Administrator — Full CRUD & Audit Control")
 
     conn = get_conn()
     df_types = pd.read_sql("SELECT type_id, type_name FROM facility_types ORDER BY type_id", conn)
-    df_locs  = pd.read_sql("SELECT location_id, district FROM locations ORDER BY location_id", conn)
+    df_locs = pd.read_sql("SELECT location_id, district FROM locations ORDER BY location_id", conn)
     conn.close()
 
     type_map = {f"{r['TYPE_ID']} - {r['TYPE_NAME']}": int(r['TYPE_ID']) for _, r in df_types.iterrows()}
-    loc_map  = {f"{r['LOCATION_ID']} - {r['DISTRICT']}": int(r['LOCATION_ID']) for _, r in df_locs.iterrows()}
+    loc_map = {f"{r['LOCATION_ID']} - {r['DISTRICT']}": int(r['LOCATION_ID']) for _, r in df_locs.iterrows()}
 
     tu, tf, tr, ta = st.tabs(["Users Management (Soft-Delete)", "Facilities CRUD", "All System Reports", "System Audit Log"])
 
@@ -146,11 +149,11 @@ def show_admin_view(get_conn, user_row, df_users):
 
             elif fop == "Update Full Facility Info":
                 ufid = st.number_input("Facility ID to Update", min_value=1, value=1)
-                uf_code  = st.text_input("New WPdx Code", value="WPDX-RW-001")
+                uf_code = st.text_input("New WPdx Code", value="WPDX-RW-001")
                 uf_t_lbl = st.selectbox("New Facility Type", list(type_map.keys()))
                 uf_l_lbl = st.selectbox("New Location", list(loc_map.keys()))
-                uf_st    = st.selectbox("New Status", ["FUNCTIONAL", "PARTIAL", "NON_FUNCTIONAL"])
-                uf_pp    = st.number_input("New Population Served", min_value=0, value=3500, step=100)
+                uf_st = st.selectbox("New Status", ["FUNCTIONAL", "PARTIAL", "NON_FUNCTIONAL"])
+                uf_pp = st.number_input("New Population Served", min_value=0, value=3500, step=100)
 
                 if st.button("Update Facility", type="primary"):
                     confirm_popup(
@@ -173,25 +176,74 @@ def show_admin_view(get_conn, user_row, df_users):
                     )
         with c2:
             conn = get_conn()
-            dff = pd.read_sql("""
-                SELECT w.facility_id, w.wpdx_code, ft.type_name, l.district, w.status, w.population_served
-                FROM water_facilities w
-                JOIN facility_types ft ON w.type_id = ft.type_id
-                JOIN locations l ON w.location_id = l.location_id
-                ORDER BY w.facility_id DESC FETCH FIRST 10 ROWS ONLY
-            """, conn)
+            dff = pd.read_sql("SELECT w.facility_id, w.wpdx_code, ft.type_name, l.district, w.status, w.population_served FROM water_facilities w JOIN facility_types ft ON w.type_id = ft.type_id JOIN locations l ON w.location_id = l.location_id ORDER BY w.facility_id DESC FETCH FIRST 10 ROWS ONLY", conn)
             conn.close()
             st.dataframe(dff, use_container_width=True, hide_index=True)
 
-        with tr:
-         st.markdown("**All Submitted Fault Reports & Current Status (`FAULT_REPORTS`)**")
-        conn = get_conn()
-        df_rep = pd.read_sql("SELECT r.report_id, u.username AS reported_by, w.wpdx_code, l.district, ft.fault_name, r.severity, r.priority_score, r.status, r.reported_at FROM fault_reports r JOIN app_users u ON r.reported_by = u.user_id JOIN water_facilities w ON r.facility_id = w.facility_id JOIN locations l ON w.location_id = l.location_id JOIN fault_types ft ON r.fault_type_id = ft.fault_type_id ORDER BY r.report_id DESC", conn)
-        conn.close()
-        st.dataframe(df_rep, use_container_width=True, hide_index=True)
+    with tr:
+        st.markdown("**All Submitted Fault Reports & Current Status (`FAULT_REPORTS`)**")
+
+        c_del1, c_del2 = st.columns([1, 2.5])
+
+        with c_del1:
+            del_rep_id = st.number_input(
+                "Report ID to Delete",
+                min_value=1,
+                value=1
+            )
+
+            if st.button("🗑️ Delete Report", type="primary"):
+                confirm_popup(
+                    f"Are you sure you want to permanently DELETE Fault Report #{del_rep_id}?",
+                    "pkg_admin_ops.admin_delete_report",
+                    [uid, del_rep_id],
+                    f"Fault Report #{del_rep_id} deleted successfully!",
+                    get_conn
+                )
+
+        with c_del2:
+            conn = get_conn()
+            df_rep = pd.read_sql(
+                """
+                SELECT r.report_id,
+                       NVL(u.username, 'User #' || r.reported_by) AS reported_by,
+                       NVL(w.wpdx_code, 'Facility #' || r.facility_id) AS wpdx_code,
+                       NVL(l.district, 'Unknown') AS district,
+                       NVL(ft.fault_name, 'Type #' || r.fault_type_id) AS fault_name,
+                       r.severity,
+                       r.priority_score,
+                       r.status,
+                       r.reported_at
+                FROM fault_reports r
+                LEFT JOIN app_users u ON r.reported_by = u.user_id
+                LEFT JOIN water_facilities w ON r.facility_id = w.facility_id
+                LEFT JOIN locations l ON w.location_id = l.location_id
+                LEFT JOIN fault_types ft ON r.fault_type_id = ft.fault_type_id
+                ORDER BY r.report_id DESC
+                """,
+                conn
+            )
+            conn.close()
+            st.dataframe(df_rep, use_container_width=True, hide_index=True)
 
     with ta:
+        st.markdown("Recent Database & User Audit Trail (`AUDIT_LOG`)")
+
         conn = get_conn()
-        dfa = pd.read_sql("SELECT changed_at, changed_by, action, table_name, record_id, new_value FROM audit_log ORDER BY audit_id DESC FETCH FIRST 12 ROWS ONLY", conn)
+        dfa = pd.read_sql(
+            """
+            SELECT audit_id,
+                   changed_at,
+                   changed_by,
+                   action,
+                   table_name,
+                   record_id,
+                   new_value
+            FROM audit_log
+            ORDER BY audit_id DESC
+            FETCH FIRST 15 ROWS ONLY
+            """,
+            conn
+        )
         conn.close()
         st.dataframe(dfa, use_container_width=True, hide_index=True)

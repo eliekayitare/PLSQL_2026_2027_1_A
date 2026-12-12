@@ -248,3 +248,173 @@ CREATE OR REPLACE PACKAGE BODY pkg_water_ops AS
     END complete_repair;
 END pkg_water_ops;
 /
+-- 1. Add procedure declaration to PKG_ADMIN_OPS specification
+CREATE OR REPLACE PACKAGE pkg_admin_ops AS
+    PROCEDURE register_citizen(p_username IN VARCHAR2, p_full_name IN VARCHAR2, p_password IN VARCHAR2, p_new_id OUT NUMBER);
+    PROCEDURE verify_fault(p_user_id IN NUMBER, p_report_id IN NUMBER, p_decision IN VARCHAR2);
+    PROCEDURE update_priority(p_user_id IN NUMBER, p_report_id IN NUMBER, p_new_score IN NUMBER);
+    PROCEDURE admin_create_user(p_admin_id IN NUMBER, p_role_id IN NUMBER, p_username IN VARCHAR2, p_full_name IN VARCHAR2, p_password IN VARCHAR2);
+    PROCEDURE admin_update_user(p_admin_id IN NUMBER, p_target_user_id IN NUMBER, p_role_id IN NUMBER, p_username IN VARCHAR2, p_full_name IN VARCHAR2, p_status IN VARCHAR2);
+    PROCEDURE admin_deactivate_user(p_admin_id IN NUMBER, p_target_user_id IN NUMBER);
+    PROCEDURE admin_create_facility(p_admin_id IN NUMBER, p_wpdx_code IN VARCHAR2, p_type_id IN NUMBER, p_location_id IN NUMBER, p_pop IN NUMBER);
+    PROCEDURE admin_update_facility(p_admin_id IN NUMBER, p_facility_id IN NUMBER, p_wpdx_code IN VARCHAR2, p_type_id IN NUMBER, p_location_id IN NUMBER, p_status IN VARCHAR2, p_pop IN NUMBER);
+    PROCEDURE admin_delete_facility(p_admin_id IN NUMBER, p_facility_id IN NUMBER);
+    PROCEDURE admin_delete_report(p_admin_id IN NUMBER, p_report_id IN NUMBER);
+END pkg_admin_ops;
+/
+
+-- 2. Add implementation to PKG_ADMIN_OPS body (appending admin_delete_report)
+CREATE OR REPLACE PACKAGE BODY pkg_admin_ops AS
+
+    PROCEDURE register_citizen(p_username IN VARCHAR2, p_full_name IN VARCHAR2, p_password IN VARCHAR2, p_new_id OUT NUMBER) IS
+        v_role_id NUMBER;
+        v_hash    VARCHAR2(128);
+    BEGIN
+        SELECT role_id INTO v_role_id FROM user_roles WHERE role_name = 'Community Member';
+        SELECT RAWTOHEX(STANDARD_HASH(TRIM(p_password), 'SHA256')) INTO v_hash FROM DUAL;
+
+        INSERT INTO app_users (role_id, username, full_name, status, password_hash)
+        VALUES (v_role_id, LOWER(TRIM(p_username)), TRIM(p_full_name), 'ACTIVE', v_hash)
+        RETURNING user_id INTO p_new_id;
+
+        INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
+        VALUES (LOWER(TRIM(p_username)), 'INSERT', 'APP_USERS', p_new_id, 'Self-registered Citizen with SHA256 password');
+        COMMIT;
+    END;
+
+    PROCEDURE verify_fault(p_user_id IN NUMBER, p_report_id IN NUMBER, p_decision IN VARCHAR2) IS
+        v_actor VARCHAR2(50);
+    BEGIN
+        pkg_security.check_access(p_user_id, 'Technician', v_actor);
+        IF p_decision NOT IN ('CONFIRMED', 'REJECTED') THEN
+            RAISE_APPLICATION_ERROR(-20020, 'Decision must be CONFIRMED or REJECTED.');
+        END IF;
+        UPDATE fault_reports SET status = p_decision WHERE report_id = p_report_id;
+        INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
+        VALUES (v_actor, 'UPDATE', 'FAULT_REPORTS', p_report_id, 'Verified: ' || p_decision);
+        COMMIT;
+    END;
+
+    PROCEDURE update_priority(p_user_id IN NUMBER, p_report_id IN NUMBER, p_new_score IN NUMBER) IS
+        v_actor VARCHAR2(50);
+    BEGIN
+        pkg_security.check_access(p_user_id, 'Maintenance Officer', v_actor);
+        UPDATE fault_reports SET priority_score = p_new_score WHERE report_id = p_report_id;
+        INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
+        VALUES (v_actor, 'UPDATE', 'FAULT_REPORTS', p_report_id, 'New Priority: ' || p_new_score);
+        COMMIT;
+    END;
+
+    PROCEDURE admin_create_user(p_admin_id IN NUMBER, p_role_id IN NUMBER, p_username IN VARCHAR2, p_full_name IN VARCHAR2, p_password IN VARCHAR2) IS
+        v_actor VARCHAR2(50);
+        v_id    NUMBER;
+        v_hash  VARCHAR2(128);
+    BEGIN
+        pkg_security.check_access(p_admin_id, 'System Administrator', v_actor);
+        SELECT RAWTOHEX(STANDARD_HASH(TRIM(p_password), 'SHA256')) INTO v_hash FROM DUAL;
+
+        INSERT INTO app_users (role_id, username, full_name, status, password_hash)
+        VALUES (p_role_id, LOWER(TRIM(p_username)), TRIM(p_full_name), 'ACTIVE', v_hash)
+        RETURNING user_id INTO v_id;
+
+        IF p_role_id = 4 THEN
+            INSERT INTO technicians (user_id, availability) VALUES (v_id, 'AVAILABLE');
+        END IF;
+
+        INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
+        VALUES (v_actor, 'INSERT', 'APP_USERS', v_id, 'Created user: ' || p_username);
+        COMMIT;
+    END;
+
+    PROCEDURE admin_update_user(p_admin_id IN NUMBER, p_target_user_id IN NUMBER, p_role_id IN NUMBER, p_username IN VARCHAR2, p_full_name IN VARCHAR2, p_status IN VARCHAR2) IS
+        v_actor VARCHAR2(50);
+    BEGIN
+        pkg_security.check_access(p_admin_id, 'System Administrator', v_actor);
+        UPDATE app_users
+        SET role_id   = p_role_id,
+            username  = LOWER(TRIM(p_username)),
+            full_name = TRIM(p_full_name),
+            status    = p_status
+        WHERE user_id = p_target_user_id;
+
+        IF p_role_id = 4 THEN
+            INSERT INTO technicians (user_id, availability)
+            SELECT p_target_user_id, 'AVAILABLE' FROM dual
+            WHERE NOT EXISTS (SELECT 1 FROM technicians WHERE user_id = p_target_user_id);
+        END IF;
+
+        INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
+        VALUES (v_actor, 'UPDATE', 'APP_USERS', p_target_user_id, 'User=' || p_username || ', Role=' || p_role_id || ', Status=' || p_status);
+        COMMIT;
+    END;
+
+    PROCEDURE admin_deactivate_user(p_admin_id IN NUMBER, p_target_user_id IN NUMBER) IS
+        v_actor VARCHAR2(50);
+    BEGIN
+        pkg_security.check_access(p_admin_id, 'System Administrator', v_actor);
+        UPDATE app_users SET status = 'INACTIVE' WHERE user_id = p_target_user_id;
+
+        INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
+        VALUES (v_actor, 'DEACTIVATE', 'APP_USERS', p_target_user_id, 'Soft-deleted (INACTIVE) user ID ' || p_target_user_id || ' — history preserved');
+        COMMIT;
+    END;
+
+    PROCEDURE admin_create_facility(p_admin_id IN NUMBER, p_wpdx_code IN VARCHAR2, p_type_id IN NUMBER, p_location_id IN NUMBER, p_pop IN NUMBER) IS
+        v_actor VARCHAR2(50);
+        v_id    NUMBER;
+    BEGIN
+        pkg_security.check_access(p_admin_id, 'System Administrator', v_actor);
+        INSERT INTO water_facilities (wpdx_code, type_id, location_id, status, population_served, install_year)
+        VALUES (TRIM(p_wpdx_code), p_type_id, p_location_id, 'FUNCTIONAL', p_pop, 2026)
+        RETURNING facility_id INTO v_id;
+
+        INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
+        VALUES (v_actor, 'INSERT', 'WATER_FACILITIES', v_id, 'Created facility: ' || p_wpdx_code);
+        COMMIT;
+    END;
+
+    PROCEDURE admin_update_facility(p_admin_id IN NUMBER, p_facility_id IN NUMBER, p_wpdx_code IN VARCHAR2, p_type_id IN NUMBER, p_location_id IN NUMBER, p_status IN VARCHAR2, p_pop IN NUMBER) IS
+        v_actor VARCHAR2(50);
+    BEGIN
+        pkg_security.check_access(p_admin_id, 'System Administrator', v_actor);
+        UPDATE water_facilities
+        SET wpdx_code         = TRIM(p_wpdx_code),
+            type_id           = p_type_id,
+            location_id       = p_location_id,
+            status            = p_status,
+            population_served = p_pop
+        WHERE facility_id = p_facility_id;
+
+        INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
+        VALUES (v_actor, 'UPDATE', 'WATER_FACILITIES', p_facility_id, 'Code=' || p_wpdx_code || ', Status=' || p_status || ', Pop=' || p_pop);
+        COMMIT;
+    END;
+
+    PROCEDURE admin_delete_facility(p_admin_id IN NUMBER, p_facility_id IN NUMBER) IS
+        v_actor VARCHAR2(50);
+    BEGIN
+        pkg_security.check_access(p_admin_id, 'System Administrator', v_actor);
+        DELETE FROM water_facilities WHERE facility_id = p_facility_id;
+
+        INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
+        VALUES (v_actor, 'DELETE', 'WATER_FACILITIES', p_facility_id, 'Deleted unused facility ID ' || p_facility_id);
+        COMMIT;
+    END;
+
+    PROCEDURE admin_delete_report(p_admin_id IN NUMBER, p_report_id IN NUMBER) IS
+        v_actor VARCHAR2(50);
+    BEGIN
+        pkg_security.check_access(p_admin_id, 'System Administrator', v_actor);
+        DELETE FROM repair_records WHERE task_id IN (SELECT task_id FROM maintenance_tasks WHERE report_id = p_report_id);
+        DELETE FROM maintenance_tasks WHERE report_id = p_report_id;
+        DELETE FROM fault_alerts WHERE report_id = p_report_id;
+        DELETE FROM fault_reports WHERE report_id = p_report_id;
+
+        INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
+        VALUES (v_actor, 'DELETE', 'FAULT_REPORTS', p_report_id, 'Admin deleted test/duplicate fault report #' || p_report_id);
+        COMMIT;
+    END;
+
+END pkg_admin_ops;
+/
+
