@@ -1,0 +1,36 @@
+{# Original product drawings, so the shop needs no image files. #}
+{% macro product_art(name) %}
+  {% set key = name|lower %}
+  <svg viewBox="0 0 120 120" role="img" aria-label="{{ name }}" fill="none" stroke="#40302a"
+       stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    {% if key == "desk lamp" %}
+      <path d="M38 98h38M57 98V80L42 56l22-22"/><path d="M60 24l28 18-8 16-30-30z" fill="#ff7a29"/>
+      <path d="M86 62l8 10M76 66l3 12" stroke="#f5a300"/>
+    {% elif key == "laptop stand" %}
+      <path d="M30 28h60v40H30z" fill="#9fd8d2"/><path d="M20 74h80l-8 8H28zM42 82l-10 18M78 82l10 18M30 100h60" />
+    {% elif key == "travel mug" %}
+      <path d="M40 34h40l-6 68H46z" fill="#ff7a29"/><path d="M36 24h48v10H36zM44 58h32M46 76h28"/>
+    {% elif key == "wireless mouse" %}
+      <rect x="40" y="30" width="40" height="70" rx="20" fill="#b9a7e8"/><path d="M60 30v24M60 40v8M50 20q10-8 20 0"/>
+    {% elif key == "compact keyboard" %}
+      <rect x="14" y="40" width="92" height="42" rx="7" fill="#9fd8d2"/>
+      <path d="M26 52h2M42 52h2M58 52h2M74 52h2M90 52h2M32 62h2M48 62h2M64 62h2M80 62h2M42 72h36"/>
+    {% elif key == "usb-c charger" %}
+      <rect x="38" y="40" width="44" height="46" rx="9" fill="#ffd35a"/><path d="M50 40V24M70 40V24M60 86v8q0 10 18 8"/>
+      <path d="M63 50l-9 15h12l-9 13"/>
+    {% elif key == "notebook set" %}
+      <rect x="44" y="22" width="46" height="66" rx="5" fill="#9fd8d2"/><rect x="30" y="34" width="46" height="66" rx="5" fill="#ff7a29"/>
+      <path d="M40 34v66M50 52h18M50 62h14"/>
+    {% elif key == "canvas backpack" %}
+      <path d="M44 36q0-18 16-18t16 18"/><rect x="30" y="34" width="60" height="68" rx="20" fill="#8fbf7f"/>
+      <rect x="40" y="66" width="40" height="26" rx="6" fill="#fff3d9"/><path d="M52 66v8M68 66v8"/>
+    {% elif key == "insulated water bottle" %}
+      <path d="M50 32q-8 8-8 18v46q0 6 6 6h24q6 0 6-6V50q0-10-8-18z" fill="#7fc4ee"/><path d="M48 18h24v14H48zM42 62h36M42 82h36"/>
+    {% elif key == "phone stand" %}
+      <rect x="44" y="20" width="38" height="66" rx="7" fill="#b9a7e8" transform="rotate(10 63 53)"/>
+      <path d="M26 100h68M36 100l16-24M78 88h-34"/>
+    {% else %}
+      <path d="M24 42l36-18 36 18v40l-36 18-36-18z" fill="#ffd35a"/><path d="M24 42l36 18 36-18M60 60v40"/>
+    {% endif %}
+  </svg>
+{% endmacro %}

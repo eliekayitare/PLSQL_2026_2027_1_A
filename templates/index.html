@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Olist Online Shop</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% from "icons.html" import product_art %}
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+{% macro data_table(headers, rows) %}
+  <div class="scroll"><table>
+    <thead><tr>{% for h in headers %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>
+      {% else %}<tr><td colspan="{{ headers|length }}">No records in this date range.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+{% endmacro %}
+
+<div class="topbar"><div class="wrap">
+  <span>Welcome to Olist Online Shop</span>
+  <label>Language
+    <select id="shop-language">
+      <option value="en">English</option><option value="fr">Français</option><option value="rw">Kinyarwanda</option>
+    </select>
+  </label>
+</div></div>
+
+<header class="brandbar"><div class="wrap">
+  <a class="logo" href="{{ url_for('home') }}"><span class="mark">O</span> Olist <em>Online Shop</em></a>
+  {% if page == "shop" and not error %}
+    <input id="product-search" type="search" placeholder="e.g. desk lamp" aria-label="Search products">
+  {% endif %}
+  {% if username %}
+    <div class="account">
+      <span><span>Signed in as</span> <strong>{{ username }}</strong></span>
+      <form method="post" action="{{ url_for('logout') }}">{{ token() }}<button class="light">Sign out</button></form>
+    </div>
+  {% endif %}
+</div></header>
+
+{% if username %}
+<nav class="menu" aria-label="Dashboard"><div class="wrap">
+  {% if role in ["CUSTOMER", "PLATFORM_ADMIN"] %}<a href="{{ url_for('shop') }}#products">Products</a>{% endif %}
+  {% if role == "PLATFORM_ADMIN" %}
+    <a href="{{ url_for('shop') }}#customers">Customers</a>
+    <a href="{{ url_for('shop') }}#orders">Orders</a>
+    <a href="{{ url_for('inventory_report') }}" {% if page == "inventory" %}aria-current="page"{% endif %}>Inventory Report</a>
+  {% elif role == "CUSTOMER" %}<a href="{{ url_for('shop') }}#orders">My Orders</a>{% endif %}
+  {% if role in ["PLATFORM_ADMIN", "LOGISTIC_OFFICER"] %}
+    <a href="{{ url_for('home') }}" {% if page == "reviews" %}aria-current="page"{% endif %}>Seller Reviews</a>
+  {% endif %}
+</div></nav>
+{% endif %}
+
+<main class="wrap">
+  {% for message in get_flashed_messages() %}<p class="message" role="status">{{ message }}</p>{% endfor %}
+  {% if error %}<p class="message" role="alert">{{ error }}</p>{% endif %}
+
+  {% if not username %}
+    <div class="welcome">
+      <section class="hero">
+        <h1>Everything for your desk and your day</h1>
+        <p>Olist Online Shop is a marketplace where you browse products, place orders and follow each one until it reaches you.</p>
+        <div class="showcase">
+          {% for name in ["Desk lamp", "Canvas backpack", "Travel mug"] %}
+            <figure>{{ product_art(name) }}<figcaption>{{ name }}</figcaption></figure>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="panel auth">
+        <nav class="tabs" aria-label="Account">
+          <a href="{{ url_for('home') }}" {% if not registering %}aria-current="page"{% endif %}>Sign In</a>
+          <a href="{{ url_for('home', tab='register') }}" {% if registering %}aria-current="page"{% endif %}>Create Customer Account</a>
+        </nav>
+        {% if registering %}
+          <form method="post" action="{{ url_for('register') }}">
+            {{ token() }}
+            <label for="full_name">Full name</label>
+            <input id="full_name" name="full_name" required maxlength="100" autocomplete="name">
+            <label for="new_username">Username</label>
+            <input id="new_username" name="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_]+" autocomplete="username">
+            <label for="new_password">Password</label>
+            <input id="new_password" name="password" type="password" required minlength="{{ password_min }}" maxlength="512" autocomplete="new-password">
+            <small class="muted">At least {{ password_min }} characters.</small>
+            <label for="confirmation">Confirm password</label>
+            <input id="confirmation" name="confirmation" type="password" required minlength="{{ password_min }}" maxlength="512" autocomplete="new-password">
+            <button class="wide">Create Account</button>
+          </form>
+        {% else %}
+          <form method="post" action="{{ url_for('login') }}">
+            {{ token() }}
+            <label for="username">Username</label>
+            <input id="username" name="username" required maxlength="50" autocomplete="username">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" required maxlength="512" autocomplete="current-password">
+            <button class="wide">Sign In</button>
+          </form>
+        {% endif %}
+      </section>
+    </div>
+
+  {% elif page == "shop" and not error %}
+    {% set show_stock = role == "PLATFORM_ADMIN" or (accounts and accounts[0][4] == "Y") %}
+    {% set categories = {
+      "desk lamp": "Office", "laptop stand": "Office", "notebook set": "Office",
+      "wireless mouse": "Electronics", "compact keyboard": "Electronics",
+      "usb-c charger": "Electronics", "phone stand": "Electronics",
+      "travel mug": "Travel", "canvas backpack": "Travel", "insulated water bottle": "Travel"} %}
+
+    <section class="hero slim">
+      <h1>Shop products</h1>
+      <p>Choose your quantities, check the cart and place your order. Prices are in Brazilian reais (R$).</p>
+    </section>
+
+    <section id="products">
+      <div class="chips" role="group" aria-label="Categories">
+        {% for c in ["All", "Office", "Electronics", "Travel"] %}
+          <button type="button" class="chip" data-category="{{ c }}" aria-pressed="{{ 'true' if c == 'All' else 'false' }}">{{ c }}</button>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{{ url_for('place_order') }}">
+        {{ token() }}
+        <div class="market {% if role == 'CUSTOMER' and catalog %}has-cart{% endif %}">
+          <div>
+            <div class="grid">
+              {% for product in catalog %}
+                <article class="card" data-name="{{ product[1]|lower }}" data-cents="{{ (product[2] * 100)|round|int }}"
+                         data-category="{{ categories.get(product[1]|lower, 'Other') }}">
+                  <div class="art">{{ product_art(product[1]) }}</div>
+                  <div class="info">
+                    <h3>{{ product[1] }}</h3>
+                    <p class="price">R$ {{ "%.2f"|format(product[2]) }}</p>
+                    {% if show_stock %}<p class="stock {% if product[3] != 'Available' %}none{% endif %}">{{ product[3] }}</p>{% endif %}
+                    {% if role == "CUSTOMER" %}
+                      <div class="stepper">
+                        <button type="button" data-step="-1" aria-label="Less {{ product[1] }}">−</button>
+                        <input name="qty_{{ product[0] }}" type="number" min="0" max="99" step="1" value="0" aria-label="Quantity for {{ product[1] }}">
+                        <button type="button" data-step="1" aria-label="More {{ product[1] }}">+</button>
+                      </div>
+                    {% endif %}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+            <p id="no-results" role="status" hidden>No matching products.</p>
+          </div>
+          {% if role == "CUSTOMER" and catalog %}
+            <aside class="cart" aria-label="Shopping cart">
+              <h3>Shopping cart</h3>
+              <p id="cart-empty">Your cart is empty.</p>
+              <ul id="cart-items" aria-live="polite"></ul>
+              <p class="total"><span>Total</span> <output id="cart-total">R$ 0.00</output></p>
+              <button class="wide" id="cart-order">Place order</button>
+            </aside>
+          {% endif %}
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="orders">
+      <h2>{{ "All orders" if role == "PLATFORM_ADMIN" else "My orders" }}</h2>
+      {% set steps = ["PLACED", "SHIPPED", "DELIVERED", "RECEIVED"] %}
+      {% for order_id, lines in orders.items() %}
+        {% set first = lines[0] %}
+        <article class="order">
+          <h3>Order #{{ order_id }} <span class="badge {{ first[2]|lower }}">{{ first[2] }}</span></h3>
+          <p class="muted">{% if role == "PLATFORM_ADMIN" %}Customer: {{ first[1] }} · {% endif %}{{ first[3].strftime("%Y-%m-%d %H:%M") }}</p>
+          {% if first[2] in steps %}
+            <ol class="track">
+              {% for step in steps %}<li {% if loop.index0 <= steps.index(first[2]) %}class="done"{% endif %}>{{ step }}</li>{% endfor %}
+            </ol>
+          {% endif %}
+          <ul>{% for line in lines %}<li><span>{{ line[4] }}</span> × {{ line[5] }} · R$ {{ "%.2f"|format(line[7]) }}</li>{% endfor %}</ul>
+          <p><strong>Total</strong> <strong class="price">R$ {{ "%.2f"|format(lines|sum(attribute=7)) }}</strong></p>
+          {% for next_status, label in order_buttons.get((role, first[2]), ()) %}
+            <form class="inline" method="post" action="{{ url_for('change_status', order_id=order_id, next_status=next_status) }}">
+              {{ token() }}<button>{{ label }}</button>
+            </form>
+          {% endfor %}
+        </article>
+      {% else %}<p>No orders yet.</p>{% endfor %}
+    </section>
+
+    {% if role == "PLATFORM_ADMIN" %}
+      <section class="panel" id="customers">
+        <h2>Customers</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Username</th><th>Status</th><th>Stock access</th><th>Manage</th></tr></thead>
+          <tbody>
+            {% for account in accounts %}
+              <tr>
+                <td>{{ account[1] }}</td><td>{{ account[3] }}</td>
+                <td>{{ "Granted" if account[4] == "Y" else "Not granted" }}</td>
+                <td>
+                  <form class="inline" method="post" action="{{ url_for('manage_customer', user_id=account[0], action='UPDATE') }}">
+                    {{ token() }}<input name="value" value="{{ account[2] }}" required maxlength="100" aria-label="Full name for {{ account[1] }}">
+                    <button>Update name</button>
+                  </form>
+                  <form class="inline" method="post" action="{{ url_for('manage_customer', user_id=account[0], action='STOCK') }}">
+                    {{ token() }}<input type="hidden" name="value" value="{{ 'N' if account[4] == 'Y' else 'Y' }}">
+                    <button class="light">{{ "Revoke stock access" if account[4] == "Y" else "Grant stock access" }}</button>
+                  </form>
+                  {% if account[3] == "ACTIVE" %}
+                    <form class="inline" method="post" action="{{ url_for('manage_customer', user_id=account[0], action='DELETE') }}"
+                          onsubmit="return confirm('Deactivate this customer? Their orders will be kept.')">
+                      {{ token() }}<button class="danger">Deactivate</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}<tr><td colspan="4">No customer accounts yet.</td></tr>{% endfor %}
+          </tbody>
+        </table></div>
+      </section>
+    {% endif %}
+
+  {% elif page == "reviews" and not error %}
+    <section class="panel">
+      <h2>Open review flags</h2>
+      <p class="muted">Sellers with at least 10 delivered orders and an on-time rate below 85%.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Flag</th><th>Seller</th><th>On time</th><th>Rate</th>{% if role == "PLATFORM_ADMIN" %}<th>Decision</th>{% endif %}</tr></thead>
+        <tbody>
+          {% for flag in flags %}
+            <tr>
+              <td>{{ flag[0] }}</td><td>{{ flag[1] }}</td><td>{{ flag[2] }}</td><td>{{ flag[3] }}</td>
+              {% if role == "PLATFORM_ADMIN" %}
+                <td>
+                  <form class="inline" method="post" action="{{ url_for('review_decision', flag_id=flag[0], action='clear') }}">{{ token() }}<button>Clear</button></form>
+                  <form class="inline" method="post" action="{{ url_for('review_decision', flag_id=flag[0], action='suspend') }}"
+                        onsubmit="return confirm('Suspend this seller?')">{{ token() }}<button class="danger">Suspend</button></form>
+                </td>
+              {% endif %}
+            </tr>
+          {% else %}<tr><td colspan="5">No open review flags for active sellers.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+  {% elif page == "inventory" and not error %}
+    <section class="panel">
+      <h2>Inventory Report</h2>
+      <form class="filters" method="get" action="{{ url_for('inventory_report') }}">
+        <div><label for="start">From date</label><input id="start" type="date" name="start" value="{{ start_day }}" required></div>
+        <div><label for="end">To date</label><input id="end" type="date" name="end" value="{{ end_day }}" required></div>
+        <button>Apply dates</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Current stock</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Product</th><th>Units in stock</th><th>Restock</th></tr></thead>
+        <tbody>
+          {% for product in inventory_products %}
+            <tr><td>{{ product[1] }}</td><td>{{ product[2] }}</td><td>
+              <form method="post" action="{{ url_for('restock', product_id=product[0]) }}">
+                {{ token() }}
+                <input type="hidden" name="start" value="{{ start_day }}"><input type="hidden" name="end" value="{{ end_day }}">
+                <input type="number" name="quantity" min="1" max="10000" required aria-label="Units to add for {{ product[1] }}">
+                <button>Add stock</button>
+              </form>
+            </td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+    <section class="panel">
+      <h2>Goods in and out</h2>
+      <p><strong class="in">{{ units_in }} units in</strong> · <strong class="out">{{ units_out }} units out</strong></p>
+      {{ data_table(["Date and time", "Product", "Movement", "Units", "Stock after"], movements) }}
+    </section>
+    <section class="panel">
+      <h2>Customer order dates</h2>
+      {{ data_table(["Order placed", "Order", "Customer", "Product", "Quantity", "Status"], order_report) }}
+    </section>
+
+  {% elif role == "MARKETPLACE_SELLER" and not error %}
+    <section class="panel"><h2>Seller account</h2><p>Your seller account is active.</p></section>
+  {% endif %}
+</main>
+
+<footer><div class="wrap">
+  <div><h4>About the shop</h4><p>A student database project built with Oracle, PL/SQL, Python and Flask.</p></div>
+  <div><h4>What you can do</h4><p>Browse products, place orders and confirm when they arrive.</p></div>
+  <div><h4>Developer</h4><p>AHISHAKIYE Levis · 27972<br>Adventist University of Central Africa</p></div>
+</div></footer>
+<script src="{{ url_for('static', filename='shop.js') }}"></script>
+</body>
+</html>
