@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="login">
+  <h1>Retail Sales &amp; Inventory Control</h1>
+  <p class="muted">Log in with your Oracle user. What you can see and do depends on your role.</p>
+  <form method="post">
+    <label>Username <input name="username" autofocus required></label>
+    <label>Password <input name="password" type="password" required></label>
+    <button type="submit">Log in</button>
+  </form>
+  <p class="muted small">Demo users: cashier1, manager1, analyst1, admin1</p>
+</div>
+{% endblock %}

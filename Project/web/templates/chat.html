@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Chatbot{% endblock %}
+{% block content %}
+<h1>Chatbot</h1>
+<p class="muted">Ask in plain English. A free local AI (Ollama) writes a read-only query on approved views, Oracle runs it, and the answer is based only on the rows returned. The query is shown under each answer.</p>
+<div class="card chat">
+  <div id="log" class="log">
+    <div class="msg bot">Hello! Ask me anything about stock, sales, returns or forecasts. Click an example below or type your own question.</div>
+  </div>
+  <form id="f" class="chatform">
+    <input id="q" placeholder="Type your question..." autocomplete="off" required>
+    <button type="submit">Send</button>
+  </form>
+  <div class="chips">
+    {% for e in examples %}<button type="button" class="chip">{{ e }}</button>{% endfor %}
+  </div>
+</div>
+<script>
+  const log = document.getElementById('log'), q = document.getElementById('q');
+  function add(text, who) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + who; d.textContent = text;       // textContent: never inserts HTML
+    log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+  }
+  async function ask(text) {
+    add(text, 'user'); const wait = add('...', 'bot');
+    try {
+      const r = await fetch('{{ url_for("chat_ask") }}', {method: 'POST',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: text})});
+      wait.textContent = (await r.json()).answer;
+    } catch (e) { wait.textContent = 'Could not reach the server.'; }
+    log.scrollTop = log.scrollHeight;
+  }
+  document.getElementById('f').addEventListener('submit', e => {
+    e.preventDefault(); const t = q.value.trim(); if (t) { q.value = ''; ask(t); }
+  });
+  document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => ask(b.textContent)));
+</script>
+{% endblock %}

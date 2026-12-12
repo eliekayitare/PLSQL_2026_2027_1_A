@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1>History</h1>
+<p class="muted">Every important change is recorded by the database itself: who did it, what changed and when (last 100 entries).</p>
+<div class="card">
+  <table>
+    <tr><th>When</th><th>Who</th><th>Table</th><th>Action</th><th>Record</th><th>Before</th><th>After</th></tr>
+    {% for e in entries %}
+    <tr><td>{{ e.changed_at }}</td><td>{{ e.changed_by }}</td><td>{{ e.table_name }}</td><td>{{ e.action }}</td>
+        <td>{{ e.record_id }}</td><td>{{ e.old_value or '' }}</td><td>{{ e.new_value or '' }}</td></tr>
+    {% else %}
+    <tr><td colspan="7">No changes recorded yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

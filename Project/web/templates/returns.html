@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Record a return{% endblock %}
+{% block content %}
+<h1>Record a return</h1>
+<p class="muted">A return must match a sale line and cannot be more than was sold. Approved returns put stock back.</p>
+{% if result %}<div class="ok">{{ result }}</div>{% endif %}
+<div class="card formcard">
+  <form method="post">
+    <label>Invoice number <input name="invoice_no" value="{{ form.get('invoice_no', '') }}" placeholder="e.g. WEB261205101500" required></label>
+    <label>Product code <input name="stock_code" value="{{ form.get('stock_code', '') }}" placeholder="e.g. 85123A" required></label>
+    <label>Quantity returned <input name="quantity" type="number" min="1" value="{{ form.get('quantity', '1') }}" required></label>
+    <label>Reason <input name="reason" value="{{ form.get('reason', '') }}" placeholder="optional"></label>
+    <button type="submit">Record return</button>
+  </form>
+</div>
+{% endblock %}

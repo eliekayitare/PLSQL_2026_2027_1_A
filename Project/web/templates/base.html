@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Retail Control{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if s %}
+<header class="top">
+  <div class="brand">Retail Sales &amp; Inventory Control</div>
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('chat') }}">Chatbot</a>
+    {% if s.role in ['RETAIL_CASHIER', 'RETAIL_MANAGER'] %}
+      <a href="{{ url_for('sales') }}">Sales</a>
+      <a href="{{ url_for('returns') }}">Returns</a>
+    {% endif %}
+    {% if s.role == 'RETAIL_ADMIN' %}<a href="{{ url_for('history') }}">History</a>{% endif %}
+  </nav>
+  <div class="who">{{ s.user }} ({{ role_label }}) &nbsp;<a href="{{ url_for('logout') }}">Log out</a></div>
+</header>
+{% endif %}
+<main>
+  {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

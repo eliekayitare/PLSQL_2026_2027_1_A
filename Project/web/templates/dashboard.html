@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+
+{% if cashier %}
+  <div class="card">
+    <p>Cashiers record sales and returns. The analytics dashboard is for analysts, managers and admins.</p>
+  </div>
+{% elif data %}
+
+<section class="kpis">
+  <div class="kpi"><span>Total sales</span><strong>{{ data.kpi.revenue | money }}</strong></div>
+  <div class="kpi"><span>Invoices</span><strong>{{ data.kpi.invoices | money }}</strong></div>
+  <div class="kpi"><span>Units sold</span><strong>{{ data.kpi.units | money }}</strong></div>
+  <div class="kpi warn"><span>Products below reorder level</span><strong>{{ data.alerts | money }}</strong></div>
+</section>
+
+{% if data.warnings %}
+<section class="card warnbox">
+  <h2>Stock warnings from the prediction
+    {% for w in data.warning_count %}<span class="badge {{ w.severity | lower }}">{{ w.n }} {{ w.severity }}</span>{% endfor %}
+  </h2>
+  <table>
+    <tr><th></th><th>Code</th><th>Product</th><th>In stock</th><th>Predicted next 30 days</th><th>Days left</th></tr>
+    {% for w in data.warnings %}
+    <tr><td><span class="badge {{ w.severity | lower }}">{{ w.severity }}</span></td><td>{{ w.stock_code }}</td>
+        <td>{{ w.description }}</td><td class="n">{{ w.qty_on_hand | money }}</td>
+        <td class="n">{{ w.predicted_30d | money }}</td><td class="n">{{ w.days_of_stock_left | num1 }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="note"><b>Reading it:</b> the system predicts demand for the next 30 days and warns when stock will not last 14 days.
+  CRITICAL means less than 7 days. Order these products first.</p>
+</section>
+{% endif %}
+
+{% if data.findings %}
+<section class="card">
+  <h2>Findings</h2>
+  <ol class="findings">{% for f in data.findings %}<li>{{ f }}</li>{% endfor %}</ol>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Monthly sales and 3-month forecast</h2>
+  <canvas id="salesChart" height="110"></canvas>
+  <p class="note"><b>Reading it:</b> sales grow through the year and peak in November (Christmas stock).
+  The dashed line is a straight-line trend; it does not model seasonality, so for January and February
+  compare it with the same month last year (grey points) and treat it as an upper estimate.
+  December 2011 is incomplete in the data, so it is left out of the trend.</p>
+</section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Low stock (most short first)</h2>
+    <table>
+      <tr><th>Code</th><th>Product</th><th>In stock</th><th>Reorder at</th><th>Short by</th></tr>
+      {% for r in data.low_stock %}
+      <tr><td>{{ r.stock_code }}</td><td>{{ r.description }}</td><td class="n">{{ r.qty_on_hand | money }}</td>
+          <td class="n">{{ r.reorder_level | money }}</td><td class="n">{{ r.shortfall | money }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="note"><b>Reading it:</b> best sellers have the highest reorder levels, so they alert first. Reorder these first.</p>
+  </section>
+
+  <section class="card">
+    <h2>Days of stock left (lowest first)</h2>
+    <table>
+      <tr><th>Code</th><th>Product</th><th>In stock</th><th>Sold / day</th><th>Days left</th><th>Order</th></tr>
+      {% for r in data.stockout %}
+      <tr><td>{{ r.stock_code }}</td><td>{{ r.description }}</td><td class="n">{{ r.qty_on_hand | money }}</td>
+          <td class="n">{{ r.avg_daily_units | num1 }}</td><td class="n">{{ r.days_of_stock_left | num1 }}</td>
+          <td class="n">{{ r.suggested_order_qty | money }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="note"><b>Reading it:</b> based on the last 90 days of sales. "Order" covers 30 days of sales.
+    Stock levels are generated for this project.</p>
+  </section>
+
+  <section class="card">
+    <h2>Top 10 products, {{ data.top_month[0].month if data.top_month else '' }}</h2>
+    <table>
+      <tr><th>#</th><th>Code</th><th>Product</th><th>Units</th><th>Sales</th></tr>
+      {% for r in data.top_month %}
+      <tr><td>{{ r.rank_in_month }}</td><td>{{ r.stock_code }}</td><td>{{ r.description }}</td>
+          <td class="n">{{ r.units | money }}</td><td class="n">{{ r.revenue | money }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="note"><b>Reading it:</b> the latest complete month is dominated by Christmas items, so seasonal stock should be ordered early.</p>
+  </section>
+
+  <section class="card">
+    <h2>Sales by country (top 5)</h2>
+    <table>
+      <tr><th>Country</th><th>Invoices</th><th>Sales</th><th>Share %</th></tr>
+      {% for r in data.countries %}
+      <tr><td>{{ r.country_name }}</td><td class="n">{{ r.invoices | money }}</td>
+          <td class="n">{{ r.revenue | money }}</td><td class="n">{{ r.pct_of_revenue | num1 }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="note"><b>Reading it:</b> the business depends heavily on one market; export markets are small but present.</p>
+  </section>
+</div>
+
+{% if data.methods %}
+<section class="card">
+  <h2>Prediction: two methods compared (back-test on the last 30 days)</h2>
+  <table>
+    <tr><th>Method</th><th>Products tested</th><th>Average error (units)</th><th>Total error (WAPE %)</th></tr>
+    {% for m in data.methods %}
+    <tr><td>{{ m.method }}</td><td class="n">{{ m.products | money }}</td><td class="n">{{ m.mae_units | num1 }}</td>
+        <td class="n">{{ m.wape_pct | num1 }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="note"><b>Reading it:</b> we pretended to be 30 days before the end of the data, predicted each product's
+  sales with both methods and compared with what really sold. The method with the lower error is used for the warnings above.</p>
+</section>
+{% endif %}
+
+<div class="grid2">
+  <section class="card"><h2>Sales by country (top 5)</h2><canvas id="countryChart" height="150"></canvas></section>
+  <section class="card"><h2>Sales by day of the week</h2><canvas id="weekChart" height="150"></canvas></section>
+</div>
+
+<section class="card">
+  <h2>Slow-moving products (not sold for 90+ days before the end of the data)</h2>
+  <table>
+    <tr><th>Code</th><th>Product</th><th>In stock</th><th>Last sale</th><th>Days since</th></tr>
+    {% for r in data.slow %}
+    <tr><td>{{ r.stock_code }}</td><td>{{ r.description }}</td><td class="n">{{ r.qty_on_hand | money }}</td>
+        <td>{{ r.last_sale_date.strftime('%Y-%m-%d') if r.last_sale_date else '-' }}</td>
+        <td class="n">{{ r.days_since_last_sale | money }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="note"><b>Reading it:</b> these are seasonal or discontinued items with little stock left; candidates for clearance or delisting.</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  const f = {{ data.forecast | tojson }};
+  new Chart(document.getElementById('salesChart'), {
+    type: 'line',
+    data: {
+      labels: f.map(r => r.month),
+      datasets: [
+        {label: 'Actual sales', data: f.map(r => r.revenue), borderColor: '#1f6feb', backgroundColor: '#1f6feb', tension: 0.2},
+        {label: 'Trend / forecast', data: f.map(r => r.trend_value), borderColor: '#d9480f', borderDash: [6, 4], pointRadius: 3},
+        {label: 'Same month last year', data: f.map(r => r.same_month_last_year), borderColor: '#868e96',
+         backgroundColor: '#868e96', showLine: false, pointRadius: 5}
+      ]
+    },
+    options: {responsive: true, scales: {y: {beginAtZero: true}}}
+  });
+  const c5 = {{ data.countries | tojson }}, wd = {{ data.weekday | tojson }};
+  new Chart(document.getElementById('countryChart'), {type: 'bar',
+    data: {labels: c5.map(r => r.country_name), datasets: [{label: 'Sales', data: c5.map(r => r.revenue), backgroundColor: '#1f6feb'}]},
+    options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true}}}});
+  new Chart(document.getElementById('weekChart'), {type: 'bar',
+    data: {labels: wd.map(r => r.weekday.charAt(0) + r.weekday.slice(1).toLowerCase()),
+           datasets: [{label: 'Sales', data: wd.map(r => r.revenue), backgroundColor: '#12324d'}]},
+    options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true}}}});
+</script>
+{% endif %}
+{% endblock %}
