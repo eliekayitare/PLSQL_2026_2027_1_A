@@ -1,0 +1,378 @@
+-- ============================================================
+-- RWANDA HOUSEHOLD POVERTY AND SOCIAL SUPPORT MONITORING SYSTEM
+-- FILE: _08_prediction.sql
+-- PURPOSE: Compare Moving Average and Linear Trend forecasts
+-- ============================================================
+
+-- ============================================================
+-- VIEW 1: ANNUAL SOCIAL SUPPORT DEMAND BY DISTRICT
+-- PERIOD: 2008-2024
+-- ============================================================
+
+CREATE OR REPLACE VIEW VW_ANNUAL_SUPPORT_DEMAND AS
+
+WITH YEARS AS (
+    SELECT
+        2007 + LEVEL AS SUPPORT_YEAR
+    FROM DUAL
+    CONNECT BY LEVEL <= 17
+),
+
+ANNUAL_COUNTS AS (
+    SELECT
+        hh.DISTRICT_ID,
+        ss.JOIN_YEAR AS SUPPORT_YEAR,
+        COUNT(DISTINCT ss.HHID) AS SUPPORT_HOUSEHOLDS
+    FROM PM_SOCIAL_SUPPORT ss
+    JOIN PM_HOUSEHOLDS hh
+        ON ss.HHID = hh.HHID
+    WHERE ss.BENEFICIARY_FLAG = 1
+      AND ss.JOIN_YEAR BETWEEN 2008 AND 2024
+    GROUP BY
+        hh.DISTRICT_ID,
+        ss.JOIN_YEAR
+)
+
+SELECT
+    d.DISTRICT_ID,
+    d.DISTRICT_NAME,
+    p.PROVINCE_NAME,
+    y.SUPPORT_YEAR,
+    NVL(a.SUPPORT_HOUSEHOLDS, 0) AS SUPPORT_HOUSEHOLDS
+
+FROM PM_DISTRICTS d
+
+JOIN PM_PROVINCES p
+    ON d.PROVINCE_ID = p.PROVINCE_ID
+
+CROSS JOIN YEARS y
+
+LEFT JOIN ANNUAL_COUNTS a
+    ON a.DISTRICT_ID = d.DISTRICT_ID
+   AND a.SUPPORT_YEAR = y.SUPPORT_YEAR;
+   
+--testing
+SELECT
+    COUNT(*) AS TOTAL_RECORDS,
+    COUNT(DISTINCT DISTRICT_ID) AS TOTAL_DISTRICTS,
+    COUNT(DISTINCT SUPPORT_YEAR) AS TOTAL_YEARS
+FROM VW_ANNUAL_SUPPORT_DEMAND;
+
+SELECT
+    SUPPORT_YEAR,
+    SUM(SUPPORT_HOUSEHOLDS) AS TOTAL_HOUSEHOLDS
+FROM VW_ANNUAL_SUPPORT_DEMAND
+GROUP BY SUPPORT_YEAR
+ORDER BY SUPPORT_YEAR;
+
+--======================================================
+-- ============================================================
+-- VIEW 2: COMPARE MOVING AVERAGE AND LINEAR TREND
+-- TRAINING: 2008-2020 initially
+-- TESTING: 2021-2024
+-- FORECASTING: ROLLING ONE-YEAR-AHEAD
+-- ============================================================
+
+CREATE OR REPLACE VIEW VW_SUPPORT_DEMAND_PREDICTIONS AS
+
+WITH TEST_YEARS AS (
+    SELECT
+        2020 + LEVEL AS FORECAST_YEAR
+    FROM DUAL
+    CONNECT BY LEVEL <= 4
+),
+
+FORECAST_BASE AS (
+    SELECT
+        d.DISTRICT_ID,
+        d.DISTRICT_NAME,
+        p.PROVINCE_NAME,
+        y.FORECAST_YEAR,
+        NVL(a.SUPPORT_HOUSEHOLDS, 0) AS ACTUAL_HOUSEHOLDS
+
+    FROM PM_DISTRICTS d
+
+    JOIN PM_PROVINCES p
+        ON d.PROVINCE_ID = p.PROVINCE_ID
+
+    CROSS JOIN TEST_YEARS y
+
+    LEFT JOIN VW_ANNUAL_SUPPORT_DEMAND a
+        ON a.DISTRICT_ID = d.DISTRICT_ID
+       AND a.SUPPORT_YEAR = y.FORECAST_YEAR
+),
+
+FORECAST_CALCULATIONS AS (
+    SELECT
+        f.DISTRICT_ID,
+        f.DISTRICT_NAME,
+        f.PROVINCE_NAME,
+        f.FORECAST_YEAR,
+        f.ACTUAL_HOUSEHOLDS,
+
+        -- Method 1: Average of previous three years
+        AVG(
+            CASE
+                WHEN h.SUPPORT_YEAR BETWEEN
+                     f.FORECAST_YEAR - 3
+                     AND f.FORECAST_YEAR - 1
+                THEN h.SUPPORT_HOUSEHOLDS
+            END
+        ) AS MOVING_AVERAGE_RAW,
+
+        -- Method 2: Linear regression trend
+        REGR_INTERCEPT(
+            h.SUPPORT_HOUSEHOLDS,
+            h.SUPPORT_YEAR
+        )
+        +
+        REGR_SLOPE(
+            h.SUPPORT_HOUSEHOLDS,
+            h.SUPPORT_YEAR
+        ) * f.FORECAST_YEAR AS LINEAR_TREND_RAW
+
+    FROM FORECAST_BASE f
+
+    JOIN VW_ANNUAL_SUPPORT_DEMAND h
+        ON h.DISTRICT_ID = f.DISTRICT_ID
+       AND h.SUPPORT_YEAR < f.FORECAST_YEAR
+
+    GROUP BY
+        f.DISTRICT_ID,
+        f.DISTRICT_NAME,
+        f.PROVINCE_NAME,
+        f.FORECAST_YEAR,
+        f.ACTUAL_HOUSEHOLDS
+)
+
+SELECT
+    DISTRICT_ID,
+    DISTRICT_NAME,
+    PROVINCE_NAME,
+    FORECAST_YEAR,
+    ACTUAL_HOUSEHOLDS,
+
+    GREATEST(
+        0,
+        ROUND(MOVING_AVERAGE_RAW, 2)
+    ) AS MOVING_AVERAGE_FORECAST,
+
+    GREATEST(
+        0,
+        ROUND(LINEAR_TREND_RAW, 2)
+    ) AS LINEAR_TREND_FORECAST
+
+FROM FORECAST_CALCULATIONS;
+
+--testing
+SELECT
+    COUNT(*) AS TOTAL_TEST_RECORDS,
+    COUNT(DISTINCT DISTRICT_ID) AS TOTAL_DISTRICTS,
+    COUNT(DISTINCT FORECAST_YEAR) AS TEST_YEARS
+FROM VW_SUPPORT_DEMAND_PREDICTIONS;
+
+SELECT
+    DISTRICT_NAME,
+    FORECAST_YEAR,
+    ACTUAL_HOUSEHOLDS,
+    MOVING_AVERAGE_FORECAST,
+    LINEAR_TREND_FORECAST
+FROM VW_SUPPORT_DEMAND_PREDICTIONS
+WHERE DISTRICT_ID = 5
+ORDER BY FORECAST_YEAR;
+--===================================================
+-- ============================================================
+-- TEST 3: COMPARE MOVING AVERAGE AND LINEAR TREND
+-- METRICS: MAE AND RMSE
+-- ============================================================
+
+SELECT
+    COUNT(*) AS TEST_OBSERVATIONS,
+
+    ROUND(
+        AVG(ABS(
+            ACTUAL_HOUSEHOLDS - MOVING_AVERAGE_FORECAST
+        )),
+        2
+    ) AS MOVING_AVERAGE_MAE,
+
+    ROUND(
+        SQRT(AVG(POWER(
+            ACTUAL_HOUSEHOLDS - MOVING_AVERAGE_FORECAST,
+            2
+        ))),
+        2
+    ) AS MOVING_AVERAGE_RMSE,
+
+    ROUND(
+        AVG(ABS(
+            ACTUAL_HOUSEHOLDS - LINEAR_TREND_FORECAST
+        )),
+        2
+    ) AS LINEAR_TREND_MAE,
+
+    ROUND(
+        SQRT(AVG(POWER(
+            ACTUAL_HOUSEHOLDS - LINEAR_TREND_FORECAST,
+            2
+        ))),
+        2
+    ) AS LINEAR_TREND_RMSE
+
+FROM VW_SUPPORT_DEMAND_PREDICTIONS;
+--=================================================
+-- ============================================================
+-- VIEW 3: DISTRICT SOCIAL SUPPORT FORECAST FOR 2025
+-- SELECTED METHOD: LINEAR TREND
+-- REASON: LOWER MAE AND RMSE ON THE SAME TEST DATA
+-- ============================================================
+
+CREATE OR REPLACE VIEW VW_SUPPORT_DEMAND_FORECAST_2025 AS
+
+WITH FORECAST_CALCULATIONS AS (
+    SELECT
+        DISTRICT_ID,
+
+        -- Method 1: Moving average of the previous 3 years
+        AVG(
+            CASE
+                WHEN SUPPORT_YEAR BETWEEN 2022 AND 2024
+                THEN SUPPORT_HOUSEHOLDS
+            END
+        ) AS MOVING_AVERAGE_RAW,
+
+        -- Method 2: Linear trend using all historical years
+        REGR_INTERCEPT(
+            SUPPORT_HOUSEHOLDS,
+            SUPPORT_YEAR
+        )
+        +
+        REGR_SLOPE(
+            SUPPORT_HOUSEHOLDS,
+            SUPPORT_YEAR
+        ) * 2025 AS LINEAR_TREND_RAW
+
+    FROM VW_ANNUAL_SUPPORT_DEMAND
+    GROUP BY DISTRICT_ID
+),
+
+LATEST_ACTUAL AS (
+    SELECT
+        DISTRICT_ID,
+        SUPPORT_HOUSEHOLDS AS ACTUAL_HOUSEHOLDS_2024
+    FROM VW_ANNUAL_SUPPORT_DEMAND
+    WHERE SUPPORT_YEAR = 2024
+)
+
+SELECT
+    d.DISTRICT_ID,
+    d.DISTRICT_NAME,
+    p.PROVINCE_NAME,
+
+    NVL(l.ACTUAL_HOUSEHOLDS_2024, 0)
+        AS ACTUAL_HOUSEHOLDS_2024,
+
+    ROUND(
+        GREATEST(0, f.MOVING_AVERAGE_RAW),
+        2
+    ) AS MOVING_AVERAGE_FORECAST,
+
+    ROUND(
+        GREATEST(0, f.LINEAR_TREND_RAW),
+        2
+    ) AS LINEAR_TREND_FORECAST,
+
+    'LINEAR TREND' AS SELECTED_METHOD,
+
+    ROUND(
+        GREATEST(0, f.LINEAR_TREND_RAW),
+        0
+    ) AS PREDICTED_SUPPORT_HOUSEHOLDS
+
+FROM PM_DISTRICTS d
+
+JOIN PM_PROVINCES p
+    ON d.PROVINCE_ID = p.PROVINCE_ID
+
+JOIN FORECAST_CALCULATIONS f
+    ON d.DISTRICT_ID = f.DISTRICT_ID
+
+LEFT JOIN LATEST_ACTUAL l
+    ON d.DISTRICT_ID = l.DISTRICT_ID;
+    
+--testing
+SELECT
+    COUNT(*) AS TOTAL_DISTRICTS,
+    SUM(PREDICTED_SUPPORT_HOUSEHOLDS)
+        AS TOTAL_PREDICTED_HOUSEHOLDS
+FROM VW_SUPPORT_DEMAND_FORECAST_2025;
+
+SELECT
+    DISTRICT_NAME,
+    PROVINCE_NAME,
+    ACTUAL_HOUSEHOLDS_2024,
+    MOVING_AVERAGE_FORECAST,
+    LINEAR_TREND_FORECAST,
+    PREDICTED_SUPPORT_HOUSEHOLDS
+FROM VW_SUPPORT_DEMAND_FORECAST_2025
+ORDER BY PREDICTED_SUPPORT_HOUSEHOLDS DESC;
+--=======================================================
+-- ============================================================
+-- VIEW 4: PREDICTION MODEL ACCURACY COMPARISON
+-- ============================================================
+
+CREATE OR REPLACE VIEW VW_SUPPORT_DEMAND_MODEL_METRICS AS
+
+WITH MODEL_ERRORS AS (
+    SELECT
+        COUNT(*) AS TEST_OBSERVATIONS,
+
+        ROUND(
+            AVG(ABS(
+                ACTUAL_HOUSEHOLDS - MOVING_AVERAGE_FORECAST
+            )), 2
+        ) AS MA_MOVING,
+
+        ROUND(
+            SQRT(AVG(POWER(
+                ACTUAL_HOUSEHOLDS - MOVING_AVERAGE_FORECAST,
+                2
+            ))), 2
+        ) AS RMSE_MOVING,
+
+        ROUND(
+            AVG(ABS(
+                ACTUAL_HOUSEHOLDS - LINEAR_TREND_FORECAST
+            )), 2
+        ) AS MA_LINEAR,
+
+        ROUND(
+            SQRT(AVG(POWER(
+                ACTUAL_HOUSEHOLDS - LINEAR_TREND_FORECAST,
+                2
+            ))), 2
+        ) AS RMSE_LINEAR
+
+    FROM VW_SUPPORT_DEMAND_PREDICTIONS
+)
+
+SELECT
+    'MOVING AVERAGE' AS METHOD_NAME,
+    TEST_OBSERVATIONS,
+    MA_MOVING AS MAE,
+    RMSE_MOVING AS RMSE
+FROM MODEL_ERRORS
+
+UNION ALL
+
+SELECT
+    'LINEAR TREND',
+    TEST_OBSERVATIONS,
+    MA_LINEAR,
+    RMSE_LINEAR
+FROM MODEL_ERRORS;
+
+--testing
+SELECT *
+FROM VW_SUPPORT_DEMAND_MODEL_METRICS
+ORDER BY MAE;
