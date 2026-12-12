@@ -67,18 +67,13 @@ Run every script in order, connected as your project schema user.
 | `STG_BUS_DELAYS` | Raw staging area for CSV data |
 | `REJECTED_RECORDS` | Bad rows kept with rejection reasons |
 
-![Schema Created](screenshots/02_schema_created.png)
-*(Screenshot: Show the output of `SELECT table_name FROM user_tables;` proving all 12 tables exist)*
 
 ---
 
 ## Data Cleaning & Loading
 
-![Staging Loaded](screenshots/03_staging_loaded.png)
-*(Screenshot: Show the output of `SELECT COUNT(*) FROM STG_BUS_DELAYS;` proving 13,345 rows are in staging)*
 
-![Cleaning Report](screenshots/04_cleaning_report.png)
-*(Screenshot: Show the output of `06_run_cleaning.sql` displaying the BULK COLLECT batch progress and final loading report)*
+
 
 ---
 
@@ -118,8 +113,7 @@ Run every script in order, connected as your project schema user.
 | 7 | Delays > 30 min auto-generate a SERVICE_ALERT | `TRG_HIGH_DELAY_ALERT` |
 | 8 | 3+ mechanical delays in 30 days → flag NEEDS_INSPECTION | `TRG_FLEET_INSPECTION` |
 
-![Rule Violation](screenshots/05_rule_violation.png)
-*(Screenshot: Run Section 6 of `10_interface_demo.sql`. Show the output where it says "EXPECTED ERROR (Rule 1): Access denied: account is INACTIVE")*
+
 
 ---
 
@@ -133,8 +127,7 @@ Run every script in order, connected as your project schema user.
 | 4 | 10 stations with longest average waiting gaps | `V_STATION_RELIABILITY` / `SHOW_Q4_WORST_STATIONS` |
 | 5 | Weekday vs weekend reliability on major corridors | `V_WEEKDAY_VS_WEEKEND` / `SHOW_Q5_WEEKDAY_VS_WEEKEND` |
 
-![Analytical Output Q1](screenshots/06_analytical_q1.png)
-*(Screenshot: Show the output of `SHOW_Q1_TOP_ROUTES` displaying the top 10 routes and Finding 1)*
+![Alttext"](screenshots/07_prediction_warning.png)
 
 ### Key Findings
 1. **Top-3 routes by total annual delay minutes** account for a disproportionate share of all delay minutes, confirming that interventions should be route-specific.
@@ -154,8 +147,7 @@ Both methods predict next week's total delay minutes per route.
 
 Routes exceeding the threshold (default 500 min) are flagged `is_high_risk = 'YES'` in `ROUTE_PREDICTIONS` and surfaced as standby bus warnings.
 
-![Prediction Warning](screenshots/07_prediction_warning.png)
-*(Screenshot: Show the output of Section 8 of `10_interface_demo.sql` displaying the high-risk route warnings)*
+![Alttext"](screenshots/07_prediction_warning.png)
 
 ---
 
@@ -171,18 +163,9 @@ Routes exceeding the threshold (default 500 min) are flagged `is_high_risk = 'YE
 - `'Which routes are high risk next week?'`
 - `'When is the best time to travel?'`
 
-![AI Feature Output](screenshots/08_ai_output.png)
-*(Screenshot: Show the output of Section 7 of `10_interface_demo.sql` showing the AI answering "What are the most delayed routes?")*
-
+![Alttext"](screenshots/08_ai_output.png)
 ---
 
 ## Audit Log
-
-![Audit Log](screenshots/09_audit_log.png)
-*(Screenshot: Show the output of Section 9 of `10_interface_demo.sql` showing the most recent audit entries)*
-
-
-
-
-I encountered ORA-06502 at row 20,001 due to location names exceeding the defined VARCHAR2(200) limit.
+![Alt text](screenshots/09_audit_log.png)
 
