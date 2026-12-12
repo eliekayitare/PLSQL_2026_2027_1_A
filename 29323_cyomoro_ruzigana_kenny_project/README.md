@@ -113,9 +113,9 @@ Run every script in order, connected as your project schema user.
 | 6 | Delays > 15 min must reference a valid incident code | `BUS_OPS_PKG.log_delay` + `TRG_VALIDATE_DELAY_LOG` |
 | 7 | Delays > 30 min auto-generate a SERVICE_ALERT | `TRG_HIGH_DELAY_ALERT` |
 | 8 | 3+ mechanical delays in 30 days → flag NEEDS_INSPECTION | `TRG_FLEET_INSPECTION` |
+
+
 ![Alttext"](screenshots/10_business_rule_violation_demo.png)
-
-
 ---
 
 ## Analytical Questions Answered
