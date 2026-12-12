@@ -13,7 +13,7 @@ def conn(ro=False):
         user = os.getenv("DB_USER", "mindcheck")
         pw = os.getenv("DB_PASSWORD")
     c = oracledb.connect(user=user, password=pw,
-                         dsn=os.getenv("DB_DSN", "localhost:1521/XEPDB1"))
+                         dsn=os.getenv("DB_DSN", "localhost:1521/FREEPDB1"))
     if ro:
         c.cursor().execute("ALTER SESSION SET CURRENT_SCHEMA = MINDCHECK")
     return c

@@ -48,7 +48,7 @@ total = " + ".join(num(f"Q{i}E") for i in range(1, 43))
 valid = " + ".join(f"CASE WHEN b.a{i} IN (1,2,3,4) THEN 1 ELSE 0 END" for i in range(1, 43))
 outer_a = ", ".join(f"b.a{i}" for i in range(1, 43))
 
-d = f"""-- 00_directory_setup.sql  (GENERATED - run as SYS in XEPDB1)
+d = f"""-- 00_directory_setup.sql  (GENERATED - run as SYSTEM in FREEPDB1)
 -- 1) Copy data.csv into: {a.dir}
 --    (Oracle's service account usually cannot read your Downloads folder.)
 -- 2) Run this script.

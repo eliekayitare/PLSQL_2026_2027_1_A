@@ -15,7 +15,7 @@ def pool():
         _pool = oracledb.create_pool(
             user=os.getenv("DB_USER", "mindcheck"),
             password=os.getenv("DB_PASSWORD"),
-            dsn=os.getenv("DB_DSN", "localhost:1521/XEPDB1"),
+            dsn=os.getenv("DB_DSN", "localhost:1521/FREEPDB1"),
             min=1, max=4)
     return _pool
 

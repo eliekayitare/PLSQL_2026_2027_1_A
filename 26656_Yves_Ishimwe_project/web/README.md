@@ -7,7 +7,7 @@ The page only displays what PL/SQL (`chatbot_pkg`) returns. No rules live here.
 2. `pip install -r requirements.txt`
 3. Set the connection (Windows PowerShell shown):
    ```
-   $env:DB_USER="mindcheck"; $env:DB_PASSWORD="your_password"; $env:DB_DSN="localhost:1521/XEPDB1"
+   $env:DB_USER="mindcheck"; $env:DB_PASSWORD="your_password"; $env:DB_DSN="localhost:1521/FREEPDB1"
    ```
 4. `python app.py` then open http://127.0.0.1:5000
 

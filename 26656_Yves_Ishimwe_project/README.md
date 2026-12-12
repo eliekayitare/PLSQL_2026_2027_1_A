@@ -21,4 +21,4 @@ Mental health awareness and screening system built with Oracle PL/SQL (INSY 8311
 8. Website: see `web/README.md`.
 
 ## Environment variables
-`DB_USER`, `DB_PASSWORD`, `DB_DSN` (default `localhost:1521/XEPDB1`); optional `DB_RO_USER`, `DB_RO_PASSWORD`.
+`DB_USER`, `DB_PASSWORD`, `DB_DSN` (default `localhost:1521/FREEPDB1`); optional `DB_RO_USER`, `DB_RO_PASSWORD`.
