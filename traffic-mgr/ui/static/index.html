@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Traffic Manager — Oracle 23ai</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <style>
+    [x-cloak]{display:none!important}
+    body{background:#0f172a;color:#e2e8f0;font-family:'Inter',system-ui,sans-serif}
+    .card{background:#1e293b;border:1px solid #334155;border-radius:12px}
+    .pill{display:inline-flex;align-items:center;border-radius:9999px;font-size:.7rem;font-weight:600;padding:2px 10px}
+    .pill-green{background:#14532d44;color:#4ade80;border:1px solid #16a34a55}
+    .pill-red  {background:#7f1d1d44;color:#f87171;border:1px solid #dc262655}
+    .pill-blue {background:#1e3a5f44;color:#60a5fa;border:1px solid #2563eb55}
+    .pill-amber{background:#78350f44;color:#fbbf24;border:1px solid #d9770655}
+    .pill-gray {background:#1e293b;color:#94a3b8;border:1px solid #334155}
+    .pill-purple{background:#3b1f6044;color:#c084fc;border:1px solid #7c3aed55}
+    .nav-btn{padding:6px 16px;border-radius:8px;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .15s}
+    .nav-btn.active{background:#3b82f6;color:#fff}
+    .nav-btn:not(.active):hover{background:#334155}
+    input,select,textarea{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:6px 12px;color:#e2e8f0;font-size:.85rem;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:#3b82f6;box-shadow:0 0 0 2px #3b82f620}
+    .btn{padding:7px 18px;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .15s}
+    .btn-blue{background:#3b82f6;color:#fff} .btn-blue:hover{background:#2563eb}
+    .btn-red {background:#dc2626;color:#fff} .btn-red:hover{background:#b91c1c}
+    .btn-green{background:#059669;color:#fff} .btn-green:hover{background:#047857}
+    .btn-sm{padding:4px 12px;font-size:.75rem}
+    table{width:100%;border-collapse:collapse;font-size:.82rem}
+    th{text-transform:uppercase;font-size:.7rem;letter-spacing:.05em;color:#64748b;padding:8px 12px;text-align:left;border-bottom:1px solid #334155}
+    td{padding:8px 12px;border-bottom:1px solid #1e293b}
+    tr:last-child td{border-bottom:none}
+    .metric-val{font-size:1.6rem;font-weight:700;line-height:1}
+    .metric-label{font-size:.72rem;color:#64748b;text-transform:uppercase;letter-spacing:.06em}
+    ::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:#0f172a}
+    ::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+    .scenario-card{cursor:pointer;transition:all .2s;border:2px solid transparent}
+    .scenario-card:hover{border-color:#3b82f6;transform:translateY(-1px)}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    .finding-card{border-left:3px solid}
+    .dataset-link{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#0f172a;border-radius:8px;border:1px solid #334155;text-decoration:none;transition:border-color .15s}
+    .dataset-link:hover{border-color:#3b82f6}
+    .ai-bubble{background:#1e3a5f;border:1px solid #2563eb55;border-radius:12px;padding:14px;white-space:pre-wrap;line-height:1.6}
+    .sidebar{position:fixed;top:0;bottom:0;left:0;width:232px;z-index:40;display:flex;flex-direction:column;
+      background:linear-gradient(180deg,#0b1222,#0f172a);border-right:1px solid #1e293b;transition:transform .2s}
+    .side-btn{width:100%;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;font-size:.85rem;
+      font-weight:500;color:#94a3b8;transition:all .15s;text-align:left}
+    .side-btn svg{width:18px;height:18px;flex-shrink:0}
+    .side-btn:hover{background:#1e293b;color:#e2e8f0}
+    .side-btn.active{background:linear-gradient(90deg,#3b82f633,#8b5cf61a);color:#fff;box-shadow:inset 3px 0 0 #3b82f6}
+    .main-area{margin-left:232px}
+    @media (max-width:767px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none}.main-area{margin-left:0;padding-top:48px}}
+  </style>
+</head>
+<body class="h-full" x-data="app()" x-init="init()" x-cloak>
+
+<!-- ── SIDEBAR ── -->
+<button class="md:hidden fixed top-3 left-3 z-50 btn btn-sm" style="background:#1e293b;border:1px solid #334155" @click="sideOpen=!sideOpen">☰</button>
+<div x-show="sideOpen" class="md:hidden fixed inset-0 z-30 bg-black/50" @click="sideOpen=false"></div>
+<aside class="sidebar" :class="sideOpen?'open':''">
+  <div class="flex items-center gap-3 px-5 py-5 border-b border-slate-800">
+    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold shadow-lg"
+         style="background:linear-gradient(135deg,#3b82f6,#8b5cf6)">TM</div>
+    <div>
+      <div class="font-semibold text-sm text-white leading-tight">Traffic Manager</div>
+      <div class="text-[11px] text-slate-500">AI-driven DB scaling</div>
+    </div>
+  </div>
+  <nav class="flex-1 px-3 py-4 space-y-1">
+    <div class="px-3 pb-2 text-[10px] uppercase tracking-widest text-slate-600">Menu</div>
+    <button class="side-btn" :class="tab==='dashboard'?'active':''" @click="_stopRunPoller();tab='dashboard';sideOpen=false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="side-btn" :class="tab==='runs'?'active':''" @click="tab='runs';loadRuns();sideOpen=false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
+      <span>Runs</span>
+    </button>
+    <button class="side-btn" :class="tab==='ask'?'active':''" @click="_stopRunPoller();tab='ask';sideOpen=false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>
+      <span>Ask AI</span>
+    </button>
+    <button class="side-btn" :class="tab==='analytics'?'active':''" @click="_stopRunPoller();tab='analytics';loadAnalytics();sideOpen=false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>Analytics</span>
+    </button>
+    <button class="side-btn" :class="tab==='system'?'active':''" @click="_stopRunPoller();tab='system';loadSystem();sideOpen=false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <span>System</span>
+    </button>
+    <button class="side-btn" :class="tab==='about'?'active':''" @click="_stopRunPoller();tab='about';loadAbout();sideOpen=false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8h.01M11 12h1v5h1M12 22a10 10 0 110-20 10 10 0 010 20z"/></svg>
+      <span>About &amp; Data</span>
+    </button>
+  </nav>
+  <div class="m-3 p-3 rounded-xl text-xs" style="background:#0f172a;border:1px solid #1e293b">
+    <div class="flex items-center gap-2 text-slate-400">
+      <span class="w-2 h-2 rounded-full" :class="hasActiveRun?'bg-emerald-400':'bg-slate-500'" :style="hasActiveRun?'animation:pulse 1.5s infinite':''"></span>
+      <span x-text="hasActiveRun?'Run in progress':'Idle — ready'"></span>
+    </div>
+    <div class="text-slate-600 mt-1">Oracle 23ai · OML GLM</div>
+  </div>
+</aside>
+
+<div class="main-area min-h-screen flex flex-col">
+<div class="flex-1">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     DASHBOARD TAB
+═══════════════════════════════════════════════════════════════ -->
+<div x-show="tab==='dashboard'" class="p-6 max-w-7xl mx-auto">
+
+  <!-- Hero banner -->
+  <div class="card p-5 mb-6" style="background:linear-gradient(135deg,#1e293b,#1a1f35);border-color:#3b82f630">
+    <div class="flex items-start justify-between gap-6">
+      <div>
+        <h1 class="text-lg font-bold text-white mb-1">AI-Powered Web Traffic Management System</h1>
+        <p class="text-sm text-slate-400 max-w-2xl">
+          Replays <strong class="text-blue-300">3.46 million real NASA HTTP requests</strong> (July–August 1995)
+          across multiple Oracle replica databases, using a machine learning model trained on
+          <strong class="text-purple-300">4.52 million NYC taxi trips</strong> to <em>predict load spikes before they happen</em>
+          and automatically provision new servers before the load arrives.
+        </p>
+      </div>
+      <div class="shrink-0 text-right">
+        <div class="text-xs text-slate-500 mb-1">Student ID</div>
+        <div class="text-sm font-mono text-slate-300">28055 · David Iyera</div>
+        <div class="text-xs text-slate-500 mt-1">INSY 8311 · Oracle 23ai Free</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI row -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+    <template x-for="k in kpiKeys" :key="k.key">
+      <div class="card p-4 flex flex-col gap-1">
+        <div class="metric-label" x-text="k.label"></div>
+        <div class="metric-val" :style="'color:'+k.color" x-text="fmt(stats[k.key])"></div>
+      </div>
+    </template>
+  </div>
+
+  <!-- 3 Key Findings -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="card p-4 finding-card" style="border-left-color:#10b981">
+      <div class="text-xs text-emerald-400 font-semibold uppercase tracking-wide mb-1">Finding 1 — AI Saves Time</div>
+      <div class="text-2xl font-bold text-emerald-400 mb-1" x-text="finding1Label">—</div>
+      <div class="text-xs text-slate-400" x-text="finding1Detail">Computing…</div>
+    </div>
+    <div class="card p-4 finding-card" style="border-left-color:#f59e0b">
+      <div class="text-xs text-amber-400 font-semibold uppercase tracking-wide mb-1">Finding 2 — Traffic Peak</div>
+      <div class="text-2xl font-bold text-amber-400 mb-1" x-text="finding2Label">—</div>
+      <div class="text-xs text-slate-400" x-text="finding2Detail">Computing…</div>
+    </div>
+    <div class="card p-4 finding-card" style="border-left-color:#8b5cf6">
+      <div class="text-xs text-purple-400 font-semibold uppercase tracking-wide mb-1">Finding 3 — GLM Accuracy</div>
+      <div class="text-2xl font-bold text-purple-400 mb-1" x-text="finding3Label">—</div>
+      <div class="text-xs text-slate-400" x-text="finding3Detail">Computing…</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+
+    <!-- OML model -->
+    <div class="card p-5 col-span-1">
+      <div class="text-sm font-semibold text-slate-300 mb-1">AI Model Accuracy</div>
+      <div class="text-xs text-slate-500 mb-3">Lower MAE = better prediction. GLM is Oracle's in-database machine learning model.</div>
+      <div class="space-y-2">
+        <template x-for="m in modelEval" :key="m.algorithm">
+          <div class="flex items-center gap-2">
+            <span class="text-xs w-28 text-slate-400" x-text="m.algorithm"></span>
+            <div class="flex-1 h-2 rounded-full bg-slate-700 overflow-hidden">
+              <div class="h-full rounded-full transition-all"
+                   :style="'width:'+barW(m.mae)+'%;background:'+barC(m.algorithm)"></div>
+            </div>
+            <span class="text-xs font-mono w-16 text-right"
+                  :style="'color:'+barC(m.algorithm)" x-text="'MAE '+m.mae.toFixed(1)"></span>
+          </div>
+        </template>
+      </div>
+      <div class="mt-3 pt-3 border-t border-slate-700 flex items-center gap-2">
+        <span class="text-xs text-slate-500">GLM vs Naive improvement:</span>
+        <span class="font-bold text-emerald-400 text-sm" x-text="improvement()+'×'"></span>
+      </div>
+    </div>
+
+    <!-- AI Forecast -->
+    <div class="card p-5 col-span-1">
+      <div class="text-sm font-semibold text-slate-300 mb-1">AI Load Forecast</div>
+      <div class="text-xs text-slate-500 mb-3">Requests per minute the system expects. AI provisions servers before the peak hits.</div>
+      <template x-if="predict">
+        <div>
+          <div class="grid grid-cols-3 gap-3 mb-3">
+            <div class="bg-slate-800 rounded-lg p-3 text-center">
+              <div class="text-lg font-bold text-blue-400" x-text="predict.rpm_15"></div>
+              <div class="text-xs text-slate-500">RPM in 15 min</div>
+            </div>
+            <div class="bg-slate-800 rounded-lg p-3 text-center">
+              <div class="text-lg font-bold text-purple-400" x-text="predict.rpm_30"></div>
+              <div class="text-xs text-slate-500">RPM in 30 min</div>
+            </div>
+            <div class="bg-slate-800 rounded-lg p-3 text-center">
+              <div class="text-lg font-bold text-indigo-400" x-text="predict.rpm_60"></div>
+              <div class="text-xs text-slate-500">RPM in 60 min</div>
+            </div>
+          </div>
+          <div class="bg-slate-800 rounded-lg p-3 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Servers recommended right now</span>
+            <span class="text-xl font-bold text-emerald-400" x-text="predict.replicas"></span>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Replica status -->
+    <div class="card p-5 col-span-1">
+      <div class="text-sm font-semibold text-slate-300 mb-1">Database Servers (Replicas)</div>
+      <div class="text-xs text-slate-500 mb-3">Each replica is a full Oracle PDB. AI provisions or removes them based on forecast.</div>
+      <div class="space-y-2">
+        <template x-for="r in replicas.slice(0, configEdit.maxReplicas)" :key="r.pdb_name">
+          <div class="flex items-center gap-2 bg-slate-800 rounded-lg p-2">
+            <div class="w-2 h-2 rounded-full" :class="r.status==='ACTIVE'?'bg-emerald-400':'bg-slate-600'"></div>
+            <span class="text-xs font-mono flex-1" x-text="r.pdb_name"></span>
+            <span class="pill text-xs"
+                  :class="r.status==='ACTIVE'?'pill-green':r.status==='DOWN'?'pill-red':'pill-gray'"
+                  x-text="r.status"></span>
+            <span class="text-xs text-slate-500" x-text="r.heartbeat||''"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <!-- Run comparison -->
+  <div class="card p-5 mb-4">
+    <div class="text-sm font-semibold text-slate-300 mb-1">Experiment Results — Wait Time Comparison</div>
+    <div class="text-xs text-slate-500 mb-4">Each bar is one experiment run. Shorter bars = less waiting for users. AI scaling (Run 4) achieves the shortest p95 wait time.</div>
+    <div class="h-52"><canvas id="latencyChart"></canvas></div>
+  </div>
+
+  <!-- Recent events -->
+  <div class="card p-5">
+    <div class="text-sm font-semibold text-slate-300 mb-3">Recent System Events</div>
+    <div class="space-y-1 max-h-48 overflow-y-auto">
+      <template x-for="e in events.slice(0,10)" :key="e.ts+e.message">
+        <div class="flex gap-3 text-xs py-1 border-b border-slate-800">
+          <span class="text-slate-500 w-16 shrink-0" x-text="e.ts"></span>
+          <span class="pill btn-sm shrink-0"
+                :class="e.log_level==='WARN'?'pill-amber':e.log_level==='ERROR'?'pill-red':'pill-blue'"
+                x-text="e.log_level"></span>
+          <span class="text-slate-400 font-mono" x-text="e.source"></span>
+          <span class="text-slate-300 truncate" x-text="e.message"></span>
+        </div>
+      </template>
+      <div x-show="events.length===0" class="text-slate-500 text-xs py-2">No events yet.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     RUNS TAB
+═══════════════════════════════════════════════════════════════ -->
+<div x-show="tab==='runs'" class="p-6 max-w-7xl mx-auto">
+
+  <!-- Scenario cards -->
+  <div class="mb-6">
+    <div class="text-sm font-semibold text-slate-300 mb-1">Experiment Configurations</div>
+    <div class="text-xs text-slate-500 mb-3">Select a preset to load it into the form. Each configuration uses the August 7, 1995 NASA log window.</div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <template x-for="sc in scenarios" :key="sc.id">
+        <div class="card scenario-card p-4" @click="applyScenario(sc)">
+          <div class="text-base mb-1" x-text="sc.icon"></div>
+          <div class="text-sm font-semibold text-slate-200 mb-1" x-text="sc.name"></div>
+          <div class="text-xs text-slate-400 mb-2" x-text="sc.desc"></div>
+          <div class="flex flex-wrap gap-1 mt-auto">
+            <span class="pill pill-blue text-xs" x-text="sc.routing.replace('_LOADED','').replace('_','-')"></span>
+            <span class="pill pill-purple text-xs" x-text="sc.scaling"></span>
+            <span class="pill pill-amber text-xs" x-text="sc.speed+'× speed'"></span>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+
+    <!-- Start a new run -->
+    <div class="card p-5">
+      <div class="text-sm font-semibold text-slate-300 mb-1">Configure &amp; Start a Run</div>
+      <div class="text-xs text-slate-500 mb-4">A "run" replays real NASA traffic through the system. Choose how to distribute requests and whether the system scales automatically.</div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-500 mb-1 block">Traffic Distribution</label>
+          <select x-model="newRun.routing" class="w-full">
+            <option value="ROUND_ROBIN">Round Robin — even distribution</option>
+            <option value="LEAST_LOADED">Smart Routing — least busy server</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-500 mb-1 block">Auto-Scale Strategy</label>
+          <select x-model="newRun.scaling" class="w-full">
+            <option value="STATIC">Fixed Servers — no auto-scale</option>
+            <option value="AI">AI Predictive — scale before peak hits</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs text-slate-500 mb-1 block">Window Start</label>
+            <input x-model="newRun.window_from" class="w-full"
+                   :class="runValidation.wfrom ? 'border-red-500' : ''"
+                   placeholder="1995-08-07 06:00:00"
+                   @blur="validateRun()"/>
+            <div x-show="runValidation.wfrom" class="text-xs text-red-400 mt-0.5" x-text="runValidation.wfrom"></div>
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 mb-1 block">Window End</label>
+            <input x-model="newRun.window_to" class="w-full"
+                   :class="runValidation.wto ? 'border-red-500' : ''"
+                   placeholder="1995-08-07 12:00:00"
+                   @blur="validateRun()"/>
+            <div x-show="runValidation.wto" class="text-xs text-red-400 mt-0.5" x-text="runValidation.wto"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-1">
+            <label class="text-xs text-slate-500">Speed Multiplier <span class="text-slate-600">(higher = more load)</span></label>
+            <span class="text-xs font-mono" :class="newRun.speed>=900?'text-amber-400':newRun.speed>=500?'text-yellow-400':'text-slate-400'" x-text="newRun.speed+'×'"></span>
+          </div>
+          <input x-model.number="newRun.speed" type="number" min="1" max="999" class="w-full"
+                 :class="runValidation.speed ? 'border-red-500' : ''"
+                 @blur="validateRun()" @input="newRun.speed=Math.min(Math.max(parseInt($event.target.value)||1,1),999)"/>
+          <div x-show="runValidation.speed" class="text-xs text-red-400 mt-0.5" x-text="runValidation.speed"></div>
+          <div class="text-xs text-slate-600 mt-0.5">Valid range: 1 – 999. Values above 500 may trigger multi-replica scaling.</div>
+        </div>
+        <!-- Active-run warning + Reset button -->
+        <div x-show="hasActiveRun" class="flex items-center justify-between gap-2 bg-amber-900/30 border border-amber-700/40 text-amber-300 text-xs p-2 rounded">
+          <span x-text="runs.some(r=>!r.ended) ? '⚠ A run is active — stop it or reset before starting another.' : '⏳ Processing queue — wait for DONE, or reset to clear immediately.'"></span>
+          <button @click="resetSystem()" :disabled="resetLoading"
+                  class="btn btn-sm shrink-0"
+                  style="background:#7f1d1d55;border:1px solid #991b1b88;color:#fca5a5"
+                  x-text="resetLoading?'Resetting…':'⟳ Reset System'"></button>
+        </div>
+        <button @click="startRun()" class="btn btn-blue w-full"
+                :disabled="runLoading || !runIsValid || hasActiveRun"
+                :class="(!runLoading && runIsValid && !hasActiveRun) ? '' : 'opacity-50 cursor-not-allowed'"
+                x-text="runLoading?'Starting…':'▶ Start Run'"></button>
+        <div x-show="runMsg" class="text-xs mt-1 p-2 rounded"
+             :class="runError ? 'bg-red-900/30 border border-red-700/40 text-red-300' : 'bg-emerald-900/30 border border-emerald-700/40 text-emerald-300'"
+             x-text="runMsg"></div>
+        <div x-show="resetMsg" class="text-xs mt-1 p-2 rounded bg-slate-700/50 border border-slate-600/40 text-slate-300" x-text="resetMsg"></div>
+      </div>
+    </div>
+
+    <!-- Run list -->
+    <div class="card p-5 col-span-2">
+      <div class="text-sm font-semibold text-slate-300 mb-3">All Experiment Runs</div>
+      <div class="overflow-auto max-h-80">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Distribution</th><th>Auto-Scale</th><th>Speed</th>
+              <th>Requests</th><th>Done</th><th>Avg Service</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="r in runs" :key="r.run_id">
+              <tr class="hover:bg-slate-800/40 cursor-pointer" @click="openRun(r.run_id)">
+                <td class="text-blue-400 font-mono" x-text="r.run_id"></td>
+                <td x-text="r.routing_mode.replace('_LOADED','').replace('_','-')"></td>
+                <td><span class="pill text-xs"
+                      :class="r.scaling_mode==='AI'?'pill-purple':r.scaling_mode==='REACTIVE'?'pill-amber':'pill-gray'"
+                      x-text="r.scaling_mode"></span></td>
+                <td x-text="r.speed+'×'"></td>
+                <td x-text="fmt(r.total_req)"></td>
+                <td x-text="fmt(r.done)"></td>
+                <td x-text="(r.avg_svc_ms||0).toFixed(1)+' ms'"></td>
+                <td>
+                  <span class="pill"
+                        :class="!r.ended ? 'pill-green' : (r.queued > 0 ? 'pill-amber' : 'pill-gray')"
+                        x-text="!r.ended ? 'RUNNING' : (r.queued > 0 ? 'PROCESSING' : 'DONE')"></span>
+                </td>
+                <td>
+                  <button x-show="!r.ended" @click.stop="stopRun(r.run_id)"
+                          class="btn btn-red btn-sm">Stop</button>
+                </td>
+              </tr>
+            </template>
+            <tr x-show="runs.length===0"><td colspan="9" class="text-center text-slate-500 py-4">No runs yet. Start one above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Run detail panel -->
+  <div id="run-detail" x-show="selectedRun" class="card p-5">
+    <template x-if="selectedRun">
+      <div>
+        <div class="flex items-center gap-3 mb-4 flex-wrap">
+          <div class="text-base font-semibold text-slate-200">
+            Run <span class="text-blue-400" x-text="selectedRun.info.run_id"></span>
+          </div>
+          <span class="pill pill-blue" x-text="selectedRun.info.routing_mode.replace('_LOADED','').replace('_','-')"></span>
+          <span class="pill"
+                :class="selectedRun.info.scaling_mode==='AI'?'pill-purple':selectedRun.info.scaling_mode==='REACTIVE'?'pill-amber':'pill-gray'"
+                x-text="selectedRun.info.scaling_mode"></span>
+          <span class="text-xs text-slate-500">
+            <span x-text="selectedRun.info.win_from"></span> →
+            <span x-text="selectedRun.info.win_to"></span>
+          </span>
+          <span x-show="livePolling" class="pill pill-green text-xs" style="animation:pulse 1.5s infinite">● LIVE</span>
+          <span x-show="selectedRun.info.ended && !(selectedRun.info.queued > 0)" class="pill pill-gray text-xs">✓ Completed</span>
+          <span x-show="selectedRun.info.ended && selectedRun.info.queued > 0" class="pill pill-amber text-xs">⏳ Processing</span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+          <div class="bg-slate-800 rounded-lg p-3">
+            <div class="metric-label">Requests Sent</div>
+            <div class="metric-val text-blue-400" x-text="fmt(selectedRun.info.total_req)"></div>
+          </div>
+          <div class="bg-slate-800 rounded-lg p-3">
+            <div class="metric-label">Typical Wait (p50)</div>
+            <div class="metric-val text-emerald-400"
+                 x-text="((selectedRun.info.p50_ms||0)/1000).toFixed(0)+'s'"></div>
+          </div>
+          <div class="bg-slate-800 rounded-lg p-3">
+            <div class="metric-label">Worst-Case Wait (p95)</div>
+            <div class="metric-val text-amber-400"
+                 x-text="((selectedRun.info.p95_ms||0)/1000).toFixed(0)+'s'"></div>
+          </div>
+          <div class="bg-slate-800 rounded-lg p-3">
+            <div class="metric-label">Avg Database Time</div>
+            <div class="metric-val text-purple-400"
+                 x-text="(selectedRun.info.avg_svc_ms||0).toFixed(2)+' ms'"></div>
+          </div>
+        </div>
+
+        <!-- Live replica status -->
+        <div class="mb-4 p-3 rounded-lg" style="background:#0f172a;border:1px solid #334155">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs text-slate-500 uppercase tracking-wide">Replica Status</div>
+            <div class="flex items-center gap-2">
+              <span class="text-2xl font-bold text-emerald-400" x-text="replicas.slice(0,configEdit.maxReplicas).filter(r=>r.status==='ACTIVE').length"></span>
+              <span class="text-xs text-slate-500">/ <span x-text="Math.min(configEdit.maxReplicas, replicas.length)"></span> max active</span>
+            </div>
+          </div>
+          <div class="grid gap-2" :style="'grid-template-columns:repeat('+Math.min(configEdit.maxReplicas,replicas.length)+',1fr)'">
+            <template x-for="r in replicas.slice(0, configEdit.maxReplicas)" :key="r.pdb_name">
+              <div class="rounded-lg p-2 text-center transition-all duration-700"
+                   :style="r.status==='ACTIVE'
+                     ? 'background:#14532d44;border:1px solid #16a34a;box-shadow:0 0 8px #16a34a44'
+                     : 'background:#1e293b;border:1px solid #334155'">
+                <div class="text-xs font-mono font-semibold mb-0.5"
+                     :class="r.status==='ACTIVE'?'text-emerald-300':'text-slate-500'"
+                     x-text="r.pdb_name"></div>
+                <div class="text-xs"
+                     :class="r.status==='ACTIVE'?'text-emerald-400':(r.status==='DOWN'?'text-red-400':'text-slate-600')"
+                     x-text="r.status"></div>
+                <div x-show="r.status==='ACTIVE'" class="mt-1 w-2 h-2 rounded-full bg-emerald-400 mx-auto" style="animation:pulse 2s infinite"></div>
+              </div>
+            </template>
+          </div>
+          <div x-show="allDecisions.filter(d=>d.run_id===selectedRun.info.run_id).length===0 && !selectedRun.info.ended"
+               class="text-xs text-slate-600 mt-2 text-center">Waiting for first scaling decision…</div>
+        </div>
+
+        <!-- Replica load -->
+        <div class="mb-4" x-show="selectedRun.replica_load.length">
+          <div class="text-xs text-slate-500 mb-2 uppercase tracking-wide">Load per Database Server</div>
+          <div class="flex gap-3 flex-wrap">
+            <template x-for="rl in selectedRun.replica_load" :key="rl.pdb_name">
+              <div class="bg-slate-800 rounded-lg p-3 flex-1 min-w-32">
+                <div class="text-xs text-slate-400" x-text="rl.pdb_name"></div>
+                <div class="text-base font-bold text-blue-400" x-text="fmt(rl.requests)+' req'"></div>
+                <div class="text-xs text-slate-500" x-text="(rl.avg_ms||0).toFixed(1)+' ms avg'"></div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Scaling decisions -->
+        <div x-show="selectedRun.decisions.length">
+          <div class="text-xs text-slate-500 mb-2 uppercase tracking-wide">AI Scaling Decisions Made During This Run</div>
+          <div class="space-y-1">
+            <template x-for="d in selectedRun.decisions" :key="d.ts">
+              <div class="bg-slate-800 rounded px-3 py-2 flex items-center gap-3 text-xs">
+                <span class="text-slate-500 w-16" x-text="d.ts"></span>
+                <span class="font-semibold"
+                      :class="d.desired_replicas>d.current_replicas?'text-emerald-400':d.desired_replicas<d.current_replicas?'text-red-400':'text-slate-400'"
+                      x-text="d.current_replicas+'→'+d.desired_replicas+' servers'"></span>
+                <span class="text-blue-300" x-text="'~'+d.predicted_rpm+' req/min predicted'"></span>
+                <span class="text-slate-400 truncate" x-text="d.reason"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div x-show="!selectedRun.decisions.length" class="text-xs text-slate-500 italic">No scaling decisions in this run (static configuration or no threshold crossed).</div>
+      </div>
+    </template>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     ASK AI TAB
+═══════════════════════════════════════════════════════════════ -->
+<div x-show="tab==='ask'" class="p-6 max-w-4xl mx-auto">
+  <div class="flex items-center gap-3 mb-1">
+    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold"
+         style="background:linear-gradient(135deg,#8b5cf6,#3b82f6)">AI</div>
+    <div>
+      <h1 class="text-lg font-bold text-white leading-tight">Ask the System</h1>
+      <div class="text-xs text-slate-500">Local Ollama · llama3.2 · answers from your live Oracle data, read-only</div>
+    </div>
+  </div>
+  <div class="text-xs text-slate-500 mb-4 mt-2">Ask about runs, replicas, scaling decisions, the AI model or the data. Mention a run number (e.g. <span class="text-slate-300">"explain run 224"</span>) to get its full details. Questions unrelated to this system are declined.</div>
+
+  <div class="card p-4 mb-3 overflow-y-auto" style="height:52vh" x-ref="chatBox">
+    <template x-if="!chat.length">
+      <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 text-sm gap-3">
+        <div>Try one of these:</div>
+        <div class="flex flex-wrap justify-center gap-2 max-w-xl">
+          <template x-for="q in sampleQuestions" :key="q">
+            <button @click="askQuestion=q;askSystem()" class="text-xs px-3 py-1.5 rounded-full border border-slate-700 text-slate-400 hover:border-blue-500 hover:text-blue-400 transition-colors" x-text="q"></button>
+          </template>
+        </div>
+      </div>
+    </template>
+    <template x-for="(m,i) in chat" :key="i">
+      <div class="flex mb-3" :class="m.role==='user'?'justify-end':'justify-start'">
+        <div class="max-w-[85%] text-sm px-4 py-2.5 rounded-2xl whitespace-pre-wrap leading-relaxed"
+             :class="m.role==='user'?'bg-blue-600 text-white rounded-br-sm':'ai-bubble text-slate-200 rounded-bl-sm'"
+             x-text="m.content"></div>
+      </div>
+    </template>
+    <div x-show="askLoading" class="flex justify-start"><div class="ai-bubble text-sm text-slate-400" style="animation:pulse 1.5s infinite">Thinking…</div></div>
+  </div>
+
+  <div class="flex gap-2">
+    <input x-model="askQuestion" @keydown.enter="askSystem()" class="flex-1" :disabled="askLoading"
+           placeholder="e.g. What happened in run 224? How many servers did the AI add?"/>
+    <button @click="askSystem()" class="btn btn-blue" :disabled="askLoading || !askQuestion.trim()"
+            :class="(askLoading || !askQuestion.trim())?'opacity-50 cursor-not-allowed':''">Send</button>
+    <button x-show="chat.length" @click="chat=[]" class="btn btn-sm" style="background:#1e293b;border:1px solid #334155">Clear</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     ANALYTICS TAB
+═══════════════════════════════════════════════════════════════ -->
+<div x-show="tab==='analytics'" class="p-6 max-w-7xl mx-auto">
+
+  <!-- Findings banner -->
+  <div class="card p-4 mb-6" style="background:#1a1f35;border-color:#334155">
+    <div class="text-xs text-slate-500 uppercase tracking-wide mb-2">3 Key Findings from the Data</div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="flex gap-3">
+        <div class="text-2xl">🏆</div>
+        <div>
+          <div class="text-sm font-semibold text-emerald-400 mb-0.5" x-text="finding1Label">—</div>
+          <div class="text-xs text-slate-400" x-text="finding1Detail">Computing…</div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div class="text-2xl">⏰</div>
+        <div>
+          <div class="text-sm font-semibold text-amber-400 mb-0.5" x-text="finding2Label">—</div>
+          <div class="text-xs text-slate-400" x-text="finding2Detail">Computing…</div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <div class="text-2xl">🧠</div>
+        <div>
+          <div class="text-sm font-semibold text-purple-400 mb-0.5" x-text="finding3Label">—</div>
+          <div class="text-xs text-slate-400" x-text="finding3Detail">Computing…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+    <div class="card p-5">
+      <div class="text-sm font-semibold text-slate-300 mb-1">NASA Request Traffic — August 1995</div>
+      <div class="text-xs text-slate-500 mb-3">Average number of web requests every 5 minutes, by hour of day. Shows the daily traffic pattern the AI model learns.</div>
+      <div class="h-52"><canvas id="trafficChart"></canvas></div>
+    </div>
+    <div class="card p-5">
+      <div class="text-sm font-semibold text-slate-300 mb-1">NASA HTTP Error Rate by Hour</div>
+      <div class="text-xs text-slate-500 mb-3">Percentage of requests that returned a 4xx or 5xx error. High error rates at peak hours motivate the need for more servers.</div>
+      <div class="h-52"><canvas id="errorChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+    <div class="card p-5">
+      <div class="text-sm font-semibold text-slate-300 mb-1">NYC Taxi Revenue by Borough</div>
+      <div class="text-xs text-slate-500 mb-3">Total fare revenue from 4.52M taxi trips (1995). Used to verify data quality and demonstrate geographic analysis.</div>
+      <div class="h-52"><canvas id="boroughChart"></canvas></div>
+    </div>
+    <div class="card p-5">
+      <div class="text-sm font-semibold text-slate-300 mb-1">AI vs Baseline — Wait Time Comparison</div>
+      <div class="text-xs text-slate-500 mb-3">p50 = typical user wait; p95 = worst-case wait (1-in-20 users). AI scaling (R4) dramatically reduces worst-case wait.</div>
+      <div class="h-52"><canvas id="runLatencyChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Top zones table -->
+  <div class="card p-5">
+    <div class="text-sm font-semibold text-slate-300 mb-1">Top 15 NYC Pickup Zones by Trip Volume</div>
+    <div class="text-xs text-slate-500 mb-3">From the NYC TLC taxi dataset. Demonstrates geographic partitioning and interval-partitioned table design.</div>
+    <div class="overflow-auto">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Pickup Zone</th><th>Borough</th><th>Total Trips</th><th>Avg Fare</th><th>Share of Top 15</th></tr>
+        </thead>
+        <tbody>
+          <template x-for="(z,i) in zones" :key="z.zone_name">
+            <tr>
+              <td class="text-slate-500" x-text="i+1"></td>
+              <td class="font-medium" x-text="z.zone_name"></td>
+              <td><span class="pill pill-blue text-xs" x-text="z.borough"></span></td>
+              <td x-text="fmt(z.trip_count)"></td>
+              <td x-text="'$'+z.avg_fare.toFixed(2)"></td>
+              <td>
+                <div class="w-24 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-blue-500 rounded-full"
+                       :style="'width:'+zoneBarW(z.trip_count)+'%'"></div>
+                </div>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SYSTEM TAB
+═══════════════════════════════════════════════════════════════ -->
+<div x-show="tab==='system'" class="p-6 max-w-7xl mx-auto">
+
+  <!-- Data load report -->
+  <div class="card p-5 mb-4">
+    <div class="text-sm font-semibold text-slate-300 mb-1">Data Load Report</div>
+    <div class="text-xs text-slate-500 mb-3">Shows what was loaded into the system and what was rejected. All bad rows are kept with a reason — none are silently discarded.</div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div>
+        <div class="text-xs text-slate-500 uppercase tracking-wide mb-2">Successfully Loaded</div>
+        <table>
+          <thead><tr><th>Source</th><th>Rows Loaded</th><th>Date Range</th></tr></thead>
+          <tbody>
+            <template x-for="r in loadReport.loaded" :key="r.source">
+              <tr>
+                <td class="font-medium" x-text="r.source"></td>
+                <td class="text-emerald-400 font-mono" x-text="fmt(r.loaded)"></td>
+                <td class="text-xs text-slate-500" x-text="(r.first_dt&&r.last_dt)?r.first_dt+' → '+r.last_dt:'—'"></td>
+              </tr>
+            </template>
+            <tr x-show="!loadReport.loaded?.length">
+              <td colspan="3" class="text-slate-500 text-center py-3">Loading…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="text-xs text-slate-500 uppercase tracking-wide mb-2">Rejected Rows (kept with reason)</div>
+        <template x-if="loadReport.rejected?.length">
+          <table>
+            <thead><tr><th>Table</th><th>Reason</th><th>Count</th></tr></thead>
+            <tbody>
+              <template x-for="r in loadReport.rejected" :key="r.source_table+r.reason">
+                <tr>
+                  <td class="font-mono text-xs" x-text="r.source_table"></td>
+                  <td class="text-xs text-slate-400" x-text="r.reason"></td>
+                  <td class="text-red-400 font-mono" x-text="r.cnt"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </template>
+        <div x-show="!loadReport.rejected?.length" class="bg-slate-800 rounded-lg p-4 text-xs text-slate-400">
+          ✓ No rejected rows found — all source data passed validation, or the load_rejection table is empty.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scaling Config -->
+  <div class="card p-5 mb-4">
+    <div class="flex items-center gap-2 mb-1">
+      <div class="text-sm font-semibold text-slate-300">Scaling Configuration</div>
+      <span class="pill pill-amber text-xs">Live — controls when replicas are added or removed</span>
+    </div>
+    <div class="text-xs text-slate-500 mb-3">
+      <strong class="text-white">CAPACITY_RPM</strong> is the maximum requests per minute each replica handles.
+      The system adds a replica when <em>predicted_rpm × (1 + HEADROOM) &gt; active_replicas × CAPACITY_RPM</em>.
+      Lower CAPACITY_RPM to observe scaling at lower traffic levels.
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-4" x-show="systemConfig.length">
+      <template x-for="c in systemConfig" :key="c.name">
+        <div class="bg-slate-800 rounded-lg p-3">
+          <div class="text-xs text-slate-500 mb-1 font-mono" x-text="c.name"></div>
+          <div class="text-lg font-bold text-blue-400" x-text="c.num_value"></div>
+        </div>
+      </template>
+    </div>
+    <div class="flex flex-wrap gap-3 items-end">
+      <div>
+        <label class="text-xs text-slate-500 mb-1 block">Change CAPACITY_RPM <span class="text-slate-600">(5 – 200)</span></label>
+        <div class="flex gap-2">
+          <input x-model.number="configEdit.capacity" type="number" min="5" max="200"
+                 :class="(configEdit.capacity<5||configEdit.capacity>200)?'border-red-500':''"
+                 class="w-28" placeholder="80"/>
+          <button @click="saveConfig('CAPACITY_RPM', configEdit.capacity)" class="btn btn-blue btn-sm">Apply</button>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500 mb-1 block">Change MAX_REPLICAS <span class="text-slate-600">(1 – 4)</span></label>
+        <div class="flex gap-2">
+          <input x-model.number="configEdit.maxReplicas" type="number" min="1" max="4"
+                 :class="(configEdit.maxReplicas<1||configEdit.maxReplicas>4)?'border-red-500':''"
+                 class="w-20" placeholder="4"/>
+          <button @click="saveConfig('MAX_REPLICAS', configEdit.maxReplicas)" class="btn btn-blue btn-sm">Apply</button>
+        </div>
+      </div>
+      <div class="flex gap-2 ml-auto">
+        <button @click="saveConfig('CAPACITY_RPM',80)" class="btn btn-sm" style="background:#334155;color:#94a3b8">Reset to default (80)</button>
+      </div>
+    </div>
+    <div x-show="configMsg" class="text-xs mt-2" :class="configErr?'text-red-400':'text-emerald-400'" x-text="configMsg"></div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+
+    <!-- Jobs -->
+    <div class="card p-5">
+      <div class="text-sm font-semibold text-slate-300 mb-1">Oracle Scheduler Jobs</div>
+      <div class="text-xs text-slate-500 mb-3">Background jobs running inside Oracle. TM_HEALTH checks replica heartbeats; TM_SCALER applies AI decisions; TM_WORKER processes queued requests.</div>
+      <div class="overflow-auto max-h-72">
+        <table>
+          <thead><tr><th>Job Name</th><th>State</th><th>Total Runs</th><th>Last Run</th></tr></thead>
+          <tbody>
+            <template x-for="j in jobs" :key="j.job_name">
+              <tr>
+                <td class="font-mono text-xs" x-text="j.job_name"></td>
+                <td><span class="pill text-xs"
+                      :class="j.state==='RUNNING'?'pill-green':j.state==='SCHEDULED'?'pill-blue':'pill-gray'"
+                      x-text="j.state"></span></td>
+                <td x-text="j.run_count"></td>
+                <td class="text-slate-500 text-xs" x-text="j.last_run||'—'"></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Scaling decisions -->
+    <div class="card p-5">
+      <div class="text-sm font-semibold text-slate-300 mb-1">AI Scaling Decisions Log</div>
+      <div class="text-xs text-slate-500 mb-3">Every time the AI model decided to add or remove a database server. The reason column shows the exact logic used.</div>
+      <div class="overflow-auto max-h-72">
+        <table>
+          <thead><tr><th>Run</th><th>Mode</th><th>Time</th><th>Change</th><th>Predicted RPM</th><th>AI Reason</th></tr></thead>
+          <tbody>
+            <template x-for="d in allDecisions" :key="d.ts+d.run_id">
+              <tr>
+                <td x-text="d.run_id"></td>
+                <td><span class="pill text-xs"
+                      :class="d.scaling_mode==='AI'?'pill-purple':d.scaling_mode==='REACTIVE'?'pill-amber':'pill-gray'"
+                      x-text="d.scaling_mode"></span></td>
+                <td class="font-mono text-xs text-slate-400" x-text="d.ts"></td>
+                <td class="font-mono text-xs"
+                    :class="d.desired_replicas>d.current_replicas?'text-emerald-400':d.desired_replicas<d.current_replicas?'text-red-400':'text-slate-400'"
+                    x-text="d.current_replicas+'→'+d.desired_replicas+' servers'"></td>
+                <td x-text="d.predicted_rpm"></td>
+                <td class="text-xs text-slate-400 max-w-xs truncate" :title="d.reason" x-text="d.reason"></td>
+              </tr>
+            </template>
+            <tr x-show="allDecisions.length===0">
+              <td colspan="6" class="text-center text-slate-500 py-4">No scaling decisions yet. Run an AI-scaling experiment to see decisions here.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Replicas detail -->
+  <div class="card p-5 mb-4">
+    <div class="text-sm font-semibold text-slate-300 mb-1">Database Server Registry</div>
+    <div class="text-xs text-slate-500 mb-3">Each replica is a full Oracle Pluggable Database (PDB) cloned from the primary. The AI scaler provisions and removes these automatically.</div>
+    <table>
+      <thead><tr><th>Server Name</th><th>DB Link</th><th>Status</th><th>Worker Threads</th><th>Last Heartbeat</th><th>Down Since</th></tr></thead>
+      <tbody>
+        <template x-for="r in replicas.slice(0, configEdit.maxReplicas)" :key="r.pdb_name">
+          <tr>
+            <td class="font-mono" x-text="r.pdb_name"></td>
+            <td class="text-slate-400 text-xs" x-text="r.pdb_name+'_LINK'"></td>
+            <td><span class="pill text-xs"
+                      :class="r.status==='ACTIVE'?'pill-green':r.status==='DOWN'?'pill-red':r.status==='REMOVED'?'pill-gray':'pill-amber'"
+                      x-text="r.status"></span></td>
+            <td x-text="r.workers"></td>
+            <td class="text-slate-400 text-xs" x-text="r.heartbeat||'—'"></td>
+            <td class="text-red-400 text-xs" x-text="r.down_since||'—'"></td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Full event log -->
+  <div class="card p-5">
+    <div class="text-sm font-semibold text-slate-300 mb-1">Full Event Log (last 50 entries)</div>
+    <div class="text-xs text-slate-500 mb-3">Written by Oracle triggers and PL/SQL packages using autonomous transactions. Records every important system event.</div>
+    <div class="overflow-auto max-h-72">
+      <table>
+        <thead><tr><th>Time</th><th>Level</th><th>Source</th><th>Message</th></tr></thead>
+        <tbody>
+          <template x-for="e in events" :key="e.ts+e.message">
+            <tr>
+              <td class="font-mono text-xs text-slate-400" x-text="e.ts"></td>
+              <td><span class="pill text-xs"
+                        :class="e.log_level==='WARN'?'pill-amber':e.log_level==='ERROR'?'pill-red':'pill-blue'"
+                        x-text="e.log_level"></span></td>
+              <td class="font-mono text-xs text-slate-400" x-text="e.source"></td>
+              <td class="text-xs text-slate-300" x-text="e.message"></td>
+            </tr>
+          </template>
+          <tr x-show="events.length===0"><td colspan="4" class="text-center text-slate-500 py-4">No events.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     ABOUT & DATA TAB
+═══════════════════════════════════════════════════════════════ -->
+<div x-show="tab==='about'" class="p-6 max-w-5xl mx-auto">
+
+  <!-- System overview -->
+  <div class="card p-6 mb-5">
+    <h2 class="text-base font-bold text-white mb-3">What Does This System Do?</h2>
+    <p class="text-sm text-slate-300 mb-3 leading-relaxed">
+      This system solves a real problem: <strong class="text-blue-300">web traffic spikes are unpredictable</strong>.
+      When millions of people suddenly visit a website, traditional systems either add servers too late (after users already experience slowness)
+      or waste money keeping too many servers running when load is low.
+    </p>
+    <p class="text-sm text-slate-300 mb-3 leading-relaxed">
+      This Traffic Manager <strong class="text-emerald-300">replays real historical NASA web logs</strong> (3.46 million requests from July–August 1995)
+      through a cluster of Oracle replica databases. A <strong class="text-purple-300">machine learning model (Oracle OML GLM)</strong> —
+      trained on the same NASA traffic patterns combined with NYC taxi demand data —
+      <em>predicts how many requests will arrive in the next 15 minutes</em> and automatically
+      provisions or removes Oracle replica PDB servers before the peak arrives.
+    </p>
+    <div class="bg-slate-800 rounded-lg p-4 font-mono text-xs text-slate-300 leading-relaxed">
+      NASA HTTP logs → REQUEST_QUEUE → TM_ROUTER.pick_replica() → TM_REP1 / TM_REP2 PDB<br/>
+      TRAFFIC_5MIN → TM_AI.predict_rpm() → SCALING_DECISION → TM_OPS.reconcile()<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;clone / drop replica PDBs (CDB root)
+    </div>
+  </div>
+
+  <!-- Datasets -->
+  <div class="card p-6 mb-5">
+    <h2 class="text-base font-bold text-white mb-3">Datasets Used</h2>
+    <div class="space-y-3">
+      <a href="https://ita.ee.lbl.gov/html/contrib/NASA-HTTP.html" target="_blank" class="dataset-link">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-lg"
+             style="background:#1e3a5f">🚀</div>
+        <div class="flex-1">
+          <div class="text-sm font-semibold text-blue-300">NASA Kennedy Space Center HTTP Logs</div>
+          <div class="text-xs text-slate-400">July 1 – August 31, 1995 · 3.46 million requests · Source: ita.ee.lbl.gov</div>
+          <div class="text-xs text-slate-500 mt-0.5">Columns: timestamp, host, method, URL, HTTP status, bytes transferred</div>
+        </div>
+        <div class="text-blue-400 text-xs shrink-0">↗ Open dataset</div>
+      </a>
+      <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page" target="_blank" class="dataset-link">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 text-lg"
+             style="background:#14532d44">🚕</div>
+        <div class="flex-1">
+          <div class="text-sm font-semibold text-emerald-300">NYC Taxi & Limousine Commission — Trip Records</div>
+          <div class="text-xs text-slate-400">Year 1995 · 4.52 million trips · Source: nyc.gov/site/tlc</div>
+          <div class="text-xs text-slate-500 mt-0.5">Columns: pickup/dropoff datetime, zone IDs, fare, distance, trip duration</div>
+        </div>
+        <div class="text-emerald-400 text-xs shrink-0">↗ Open dataset</div>
+      </a>
+    </div>
+    <div class="mt-4 p-3 bg-slate-800 rounded-lg">
+      <div class="text-xs text-slate-500 mb-2 uppercase tracking-wide">Data Quality Summary</div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+        <div><div class="text-lg font-bold text-blue-400">3.46M</div><div class="text-xs text-slate-500">NASA requests loaded</div></div>
+        <div><div class="text-lg font-bold text-emerald-400">4.52M</div><div class="text-xs text-slate-500">NYC trips loaded</div></div>
+        <div><div class="text-lg font-bold text-amber-400">265</div><div class="text-xs text-slate-500">Taxi zones mapped</div></div>
+        <div><div class="text-lg font-bold text-purple-400">17.9K</div><div class="text-xs text-slate-500">5-min traffic buckets</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Access control -->
+  <div class="card p-6 mb-5">
+    <h2 class="text-base font-bold text-white mb-2">Access Control — Single Admin</h2>
+    <div class="text-xs text-slate-400">The system runs with one administrator account, <code class="text-blue-300">TM</code> (role ADMIN), registered in <code class="text-blue-300">app_user</code>.
+    Every PL/SQL entry point calls <code class="text-blue-300">check_access()</code>, which verifies the session user is registered and active before any action runs — so access is enforced inside the database, not in the website.</div>
+  </div>
+
+  <!-- PL/SQL Objects -->
+  <div class="card p-6 mb-5">
+    <h2 class="text-base font-bold text-white mb-3">PL/SQL Objects</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <template x-for="obj in plsqlObjects" :key="obj.name">
+        <div class="bg-slate-800 rounded-lg p-3">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="font-mono text-xs text-blue-300" x-text="obj.name"></span>
+            <span class="pill pill-gray text-xs" x-text="obj.type"></span>
+          </div>
+          <div class="text-xs text-slate-400" x-text="obj.purpose"></div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Experiment design -->
+  <div class="card p-6">
+    <h2 class="text-base font-bold text-white mb-3">Experiment Design — 2 Runs</h2>
+    <div class="text-xs text-slate-500 mb-3">Both runs replay the same 3 hours of real NASA traffic (7 Aug 1995, 06:00–09:00, ~5,500 requests) at 80× speed (~2¼ minutes). Same workload, two strategies — isolating the impact of AI-driven scaling.</div>
+    <table>
+      <thead><tr><th>Run</th><th>Distribution</th><th>Scaling Strategy</th><th>Servers</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="font-mono text-blue-400">Fixed</td>
+          <td>Round Robin</td>
+          <td><span class="pill pill-gray">Fixed</span></td>
+          <td>1 → 1</td>
+          <td class="text-xs text-slate-400">Baseline — one server for the whole run, even under high load</td>
+        </tr>
+        <tr>
+          <td class="font-mono text-blue-400">AI-Assisted</td>
+          <td>Least Loaded</td>
+          <td><span class="pill pill-purple">AI Predictive</span></td>
+          <td>1 → auto (max 4)</td>
+          <td class="text-xs text-slate-400">OML GLM predicts load and scales replica databases up or down automatically</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+<footer class="mt-8 border-t border-slate-800 px-6 py-5 text-xs text-slate-500">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+    <div><span class="text-slate-300 font-semibold">AI-Powered Web Traffic Management System</span> · INSY 8311 PL/SQL Final Project · David Iyera (28055)</div>
+    <div class="flex gap-4">
+      <span>Oracle Database 23ai Free</span><span>·</span><span>PL/SQL · OML · Flask</span><span>·</span>
+      <a href="https://ita.ee.lbl.gov/html/contrib/NASA-HTTP.html" target="_blank" class="hover:text-blue-400">NASA logs</a>
+      <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page" target="_blank" class="hover:text-blue-400">NYC TLC trips</a>
+    </div>
+  </div>
+</footer>
+</div><!-- /main -->
+
+<script>
+const API = '';
+const get = (url) => fetch(API+url).then(r=>r.json());
+
+function app(){
+  return {
+    tab: 'dashboard',
+    stats: {},
+    replicas: [],
+    modelEval: [],
+    predict: null,
+    events: [],
+    runs: [],
+    selectedRun: null,
+    newRun: { routing:'ROUND_ROBIN', scaling:'STATIC', window_from:'1995-08-07 06:00:00',
+               window_to:'1995-08-07 12:00:00', speed:100 },
+    sideOpen: false,
+    runLoading: false, runMsg:'', runError:false,
+    resetLoading: false, resetMsg:'',
+    runValidation: { wfrom:'', wto:'', speed:'' },
+    get runIsValid(){ return !this.runValidation.wfrom && !this.runValidation.wto && !this.runValidation.speed; },
+    get hasActiveRun(){ return this.runs.some(r => !r.ended || r.queued > 0); },
+    _runTimer: null, livePolling: false,
+    systemConfig: [], configEdit: { capacity: 80, maxReplicas: 4 },
+    configMsg: '', configErr: false,
+    zones: [],
+    jobs: [],
+    allDecisions: [],
+    loadReport: { loaded:[], rejected:[] },
+    autoRefresh: true,
+    _refreshTimer: null,
+    askQuestion: '',
+    chat: [],
+    askAnswer: '',
+    askSource: '',
+    askLoading: false,
+    sampleQuestions: [
+      'Summarize my most recent run',
+      'Compare the last Fixed run with the last AI-Assisted run',
+      'How many servers are active right now?',
+      'How accurate is the prediction model?',
+    ],
+    finding1Label: '—', finding1Detail: 'Computing…',
+    finding2Label: '—', finding2Detail: 'Computing…',
+    finding3Label: '—', finding3Detail: 'Computing…',
+    kpiKeys: [
+      {key:'requests', label:'NASA Requests',    color:'#60a5fa'},
+      {key:'trips',    label:'NYC Trips',         color:'#a78bfa'},
+      {key:'zones',    label:'Taxi Zones',         color:'#34d399'},
+      {key:'buckets',  label:'5-min Buckets',     color:'#f59e0b'},
+      {key:'runs',     label:'Experiment Runs',   color:'#f87171'},
+      {key:'decisions',label:'Scaling Decisions', color:'#e879f9'},
+    ],
+    scenarios: [
+      { id:'fixed', icon:'🔵', name:'Fixed — 1 Server',
+        routing:'ROUND_ROBIN', scaling:'STATIC', speed:80,
+        wf:'1995-08-07 06:00:00', wt:'1995-08-07 09:00:00',
+        desc:'Starts with 1 database server and ends with 1, even under high load. No scaling — requests queue up and wait times grow. This is the baseline.' },
+      { id:'ai', icon:'📈', name:'AI-Assisted — Auto Scale (max 4)',
+        routing:'LEAST_LOADED', scaling:'AI', speed:80,
+        wf:'1995-08-07 06:00:00', wt:'1995-08-07 09:00:00',
+        desc:'Same load. Starts with 1 server; the Oracle OML GLM model predicts load and automatically adds or removes replica databases (up to 4) as traffic rises and falls.' },
+    ],
+    plsqlObjects: [
+      {name:'TM_DATA',    type:'Package', purpose:'Loads raw NASA & NYC data, cleans bad rows, builds 5-min traffic buckets, archives old data'},
+      {name:'TM_ROUTER',  type:'Package', purpose:'Routes requests to replicas (round-robin or least-loaded), manages workers, handles failover'},
+      {name:'TM_AI',      type:'Package', purpose:'Trains the OML GLM model, evaluates it, predicts load, decides how many replicas to provision'},
+      {name:'TM_RUN',     type:'Package', purpose:'Creates and manages experiment runs, replays NASA log window, generates reports, hosts AI chat'},
+      {name:'TM_OPS',     type:'Package (CDB root)', purpose:'Clones and drops Oracle PDB replicas; reconciles actual vs desired replica count'},
+      {name:'TRG_REQUEST_TIMING',  type:'Trigger', purpose:'Auto-fills wait_ms, service_ms and retry count when a request finishes'},
+      {name:'TRG_REPLICA_AUDIT',   type:'Trigger', purpose:'Writes to replica_event table every time a replica status changes'},
+      {name:'TRG_SCALING_GUARD',   type:'Trigger', purpose:'Clamps desired_replicas to configured max; raises alert if max is exceeded'},
+      {name:'TRG_CONFIG_GUARD',    type:'Trigger', purpose:'Validates config values and writes the full before/after history to config_history'},
+      {name:'tm_param / tm_param_str', type:'Function', purpose:'Result-cached config reads — avoids a table scan on every call'},
+      {name:'tm_log',              type:'Procedure', purpose:'Autonomous-transaction logger — events are saved even if the caller rolls back'},
+      {name:'check_access',        type:'Procedure', purpose:'Role + active-account guard — called by every package before any action'},
+    ],
+
+    async init(){
+      this._charts = Object.create(null);
+      this.validateRun();
+      const cfg = await get('/api/config').catch(()=>[]);
+      if(Array.isArray(cfg)){
+        this.systemConfig = cfg;
+        const cap = cfg.find(c=>c.name==='CAPACITY_RPM');
+        const mx  = cfg.find(c=>c.name==='MAX_REPLICAS');
+        if(cap) this.configEdit.capacity    = cap.num_value;
+        if(mx)  this.configEdit.maxReplicas = mx.num_value;
+      }
+      await this.refreshAll();
+      this._startTimer();
+    },
+
+    _startTimer(){
+      if(this._refreshTimer) clearInterval(this._refreshTimer);
+      if(this.autoRefresh){
+        this._refreshTimer = setInterval(()=>this.refreshAll(), 30000);
+      }
+    },
+    toggleRefresh(){
+      this.autoRefresh = !this.autoRefresh;
+      this._startTimer();
+    },
+
+    async refreshAll(){
+      const [s,r,m,p,e,lc,t] = await Promise.all([
+        get('/api/stats'), get('/api/replicas'), get('/api/model_eval'),
+        get('/api/predict'), get('/api/events'), get('/api/latency/compare'),
+        get('/api/traffic/hourly')
+      ]);
+      this.stats=s; this.replicas=r; this.modelEval=m;
+      this.predict=p; this.events=e;
+      this._computeFindings(lc, m, t);
+      this.$nextTick(()=>setTimeout(()=>this.buildLatencyChart(lc),50));
+    },
+
+    _computeFindings(latency, modelEval, traffic){
+      /* Finding 1: AI latency improvement */
+      try {
+        const lc = JSON.parse(JSON.stringify(latency));
+        const run1 = lc.find(r=>r.run_id===1||r.scaling_mode==='STATIC'&&r.routing_mode==='ROUND_ROBIN');
+        const run4 = lc.find(r=>r.scaling_mode==='AI');
+        if(run1&&run4&&run4.p95_sec>0){
+          const ratio = (run1.p95_sec/run4.p95_sec).toFixed(1);
+          this.finding1Label = ratio+'× faster (p95 wait)';
+          this.finding1Detail = `AI scaling (Run ${run4.run_id}) cut worst-case wait from ${run1.p95_sec}s to ${run4.p95_sec}s — ${ratio}× improvement over the Round Robin baseline.`;
+        } else {
+          this.finding1Label = 'Run AI demo to see';
+          this.finding1Detail = 'Start an AI-scaling run to generate latency comparison data.';
+        }
+      } catch(e){}
+
+      /* Finding 2: Traffic peak hour */
+      try {
+        const t = JSON.parse(JSON.stringify(traffic));
+        const peak = t.reduce((a,b)=>+b.avg_req>+a.avg_req?b:a, t[0]);
+        const low  = t.reduce((a,b)=>+b.avg_req<+a.avg_req?b:a, t[0]);
+        this.finding2Label = `Peak at ${peak.hour_of_day}:00`;
+        this.finding2Detail = `NASA traffic peaks at ${peak.hour_of_day}:00 (${Math.round(peak.avg_req)} req/5min avg), 3× higher than the overnight low at ${low.hour_of_day}:00. The AI model predicts this 15 minutes early.`;
+      } catch(e){}
+
+      /* Finding 3: GLM improvement over naive baseline */
+      try {
+        const me = JSON.parse(JSON.stringify(modelEval));
+        const glm   = me.find(m=>m.algorithm==='GLM');
+        const naive = me.find(m=>m.algorithm==='NAIVE_LAG1');
+        if(glm&&naive){
+          const mult = Math.round(naive.mae/glm.mae).toLocaleString();
+          this.finding3Label = `${mult}× better than naive`;
+          this.finding3Detail = `Oracle OML GLM model achieves MAE=${glm.mae.toFixed(1)} vs naive lag-1 baseline MAE=${naive.mae.toFixed(0)}. This accuracy lets the AI scaler confidently provision servers 15 minutes early.`;
+        }
+      } catch(e){}
+    },
+
+    async loadRuns(){
+      this.runs = await get('/api/runs');
+    },
+    async openRun(id){
+      this._stopRunPoller();
+      this.selectedRun = await get('/api/runs/'+id);
+      this.$nextTick(()=>{
+        document.getElementById('run-detail')?.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+      if(this.selectedRun?.info && !this.selectedRun.info.ended){
+        this._startRunPoller(id);
+      }
+    },
+    _startRunPoller(id){
+      this.livePolling = true;
+      this._runTimer = setInterval(async ()=>{
+        if(!this.selectedRun){ this._stopRunPoller(); return; }
+        try{
+          const [fresh, reps, decs, runs] = await Promise.all([
+            get('/api/runs/'+id),
+            get('/api/replicas'),
+            get('/api/scaling_decisions'),
+            get('/api/runs'),
+          ]);
+          this.selectedRun  = fresh;
+          this.replicas     = reps;
+          this.allDecisions = decs;
+          this.runs         = runs;
+          if(fresh?.info?.ended) this._stopRunPoller();
+        } catch(e){}
+      }, 2500);
+    },
+    _stopRunPoller(){
+      this.livePolling = false;
+      if(this._runTimer){ clearInterval(this._runTimer); this._runTimer = null; }
+    },
+    validateRun(){
+      const v = { wfrom:'', wto:'', speed:'' };
+      const TS = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+      const MIN_D = new Date('1995-07-01'), MAX_D = new Date('1995-08-31');
+      const parseTs = s => new Date(s.replace(' ','T'));
+
+      if(!this.newRun.window_from.trim()) { v.wfrom = 'Required.'; }
+      else if(!TS.test(this.newRun.window_from.trim())) { v.wfrom = 'Use format: YYYY-MM-DD HH:MM:SS'; }
+      else if(parseTs(this.newRun.window_from) < MIN_D || parseTs(this.newRun.window_from) > MAX_D) { v.wfrom = 'Must be within 1995-07-01 – 1995-08-31 (NASA data range).'; }
+
+      if(!this.newRun.window_to.trim()) { v.wto = 'Required.'; }
+      else if(!TS.test(this.newRun.window_to.trim())) { v.wto = 'Use format: YYYY-MM-DD HH:MM:SS'; }
+      else if(parseTs(this.newRun.window_to) < MIN_D || parseTs(this.newRun.window_to) > MAX_D) { v.wto = 'Must be within 1995-07-01 – 1995-08-31 (NASA data range).'; }
+      else if(!v.wfrom && parseTs(this.newRun.window_to) <= parseTs(this.newRun.window_from)) { v.wto = 'End must be after start.'; }
+
+      const sp = parseInt(this.newRun.speed);
+      if(isNaN(sp) || sp < 1) { v.speed = 'Minimum speed is 1×.'; }
+      else if(sp > 999) { v.speed = 'Maximum speed is 999×. The database column cannot store larger values.'; }
+
+      this.runValidation = v;
+      return !v.wfrom && !v.wto && !v.speed;
+    },
+    applyScenario(sc){
+      this.newRun.routing     = sc.routing;
+      this.newRun.scaling     = sc.scaling;
+      this.newRun.speed       = sc.speed;
+      this.newRun.window_from = sc.wf || '1995-08-07 06:00:00';
+      this.newRun.window_to   = sc.wt || '1995-08-07 12:00:00';
+      this.runValidation      = { wfrom:'', wto:'', speed:'' };
+      this.runMsg = ''; this.runError = false;
+    },
+    async startRun(){
+      if(!this.validateRun()) return;
+      this.runLoading=true; this.runMsg=''; this.runError=false;
+      try{
+        let j;
+        for(let waited=0; ; waited+=5){
+          const res = await fetch('/api/runs/start',{
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(this.newRun)});
+          j = await res.json();
+          if(!(j.error && j.error.startsWith('BASELINE:')) || waited>=120) break;
+          this.runMsg = `Returning to 1 server before starting… (${waited}s) — the run will start automatically.`;
+          this.runError = false;
+          await new Promise(r=>setTimeout(r,5000));
+        }
+        if(j.error){
+          const raw = j.error;
+          let msg = raw;
+          if(raw.startsWith('BASELINE:')) msg = raw.slice(10);
+          else if(raw.includes('ORA-20010')||raw.includes('already active')) msg = 'A run is already active. Click ⟳ Reset System to clear it first.';
+          else if(raw.includes('ORA-01438')) msg = 'Speed value too large for the database column. Use 1–999.';
+          else if(raw.includes('ORA-01830')||raw.includes('ORA-01858')) msg = 'Invalid date format. Use YYYY-MM-DD HH:MM:SS.';
+          else if(raw.includes('ORA-00904')) msg = 'Unknown column in query — check server configuration.';
+          else if(raw.includes('ORA-')) msg = 'Database error. Check the System tab event log for details.';
+          this.runMsg = msg; this.runError = true;
+        } else {
+          this.runMsg = `Run ${j.run_id} started — streaming live below.`;
+          await this.loadRuns();
+          setTimeout(()=>this.openRun(j.run_id), 300);
+        }
+      } catch(e){ this.runMsg='Could not reach the server. Is it running?'; this.runError=true; }
+      this.runLoading=false;
+    },
+    async stopRun(id){
+      await fetch('/api/runs/'+id+'/stop',{method:'POST'});
+      await this.loadRuns();
+    },
+    async resetSystem(){
+      this.resetLoading=true; this.resetMsg='';
+      try{
+        const res = await fetch('/api/reset',{method:'POST'});
+        const j = await res.json();
+        if(j.error){ this.resetMsg='Reset error: '+j.error; }
+        else{ this.resetMsg='System reset — ready for a new run.'; }
+        await this.loadRuns();
+        if(this.selectedRun && this.selectedRun.info){
+          await this.openRun(this.selectedRun.info.run_id);
+        }
+      }catch(e){ this.resetMsg='Could not reach the server.'; }
+      this.resetLoading=false;
+    },
+
+    async askSystem(){
+      const q = this.askQuestion.trim();
+      if(!q || this.askLoading) return;
+      const history = this.chat.slice(-6);
+      this.chat.push({role:'user', content:q});
+      this.askQuestion=''; this.askLoading=true;
+      this.$nextTick(()=>{ const b=this.$refs.chatBox; if(b) b.scrollTop=b.scrollHeight; });
+      try{
+        const res = await fetch('/api/ask',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({question:q, history})});
+        const j = await res.json();
+        this.chat.push({role:'assistant', content: j.answer || j.error || 'No response.'});
+      } catch(e){ this.chat.push({role:'assistant', content:'Could not reach the server.'}); }
+      this.askLoading=false;
+      this.$nextTick(()=>{ const b=this.$refs.chatBox; if(b) b.scrollTop=b.scrollHeight; });
+    },
+
+    async loadAnalytics(){
+      const [t,z,b,e,lc] = await Promise.all([
+        get('/api/traffic/hourly'), get('/api/zones/top?n=15'),
+        get('/api/revenue/borough'), get('/api/errors/hourly'),
+        get('/api/latency/compare')
+      ]);
+      this.zones=z;
+      this.$nextTick(()=>setTimeout(()=>{
+        this.buildTrafficChart(t);
+        this.buildBoroughChart(b);
+        this.buildErrorChart(e);
+        this.buildRunLatencyChart(lc);
+      },50));
+    },
+
+    async loadSystem(){
+      const [j,d,r,lr,cfg] = await Promise.all([
+        get('/api/jobs'), get('/api/scaling_decisions'), get('/api/replicas'),
+        get('/api/load_report'), get('/api/config')
+      ]);
+      this.jobs=j; this.allDecisions=d; this.replicas=r;
+      this.loadReport=lr;
+      if(Array.isArray(cfg)) {
+        this.systemConfig = cfg;
+        const cap = cfg.find(c=>c.name==='CAPACITY_RPM');
+        const mx  = cfg.find(c=>c.name==='MAX_REPLICAS');
+        if(cap) this.configEdit.capacity    = cap.num_value;
+        if(mx)  this.configEdit.maxReplicas = mx.num_value;
+      }
+    },
+    async saveConfig(name, value){
+      this.configMsg=''; this.configErr=false;
+      if(name==='MAX_REPLICAS'){
+        const v=Number(value);
+        if(!Number.isInteger(v)||v<1||v>4){
+          this.configMsg='MAX_REPLICAS must be a whole number between 1 and 4 (only 4 replica PDBs are provisioned).';
+          this.configErr=true; return;
+        }
+      }
+      if(name==='CAPACITY_RPM'){
+        const v=Number(value);
+        if(isNaN(v)||v<5||v>200){
+          this.configMsg='CAPACITY_RPM must be between 5 and 200.';
+          this.configErr=true; return;
+        }
+      }
+      try{
+        const res = await fetch('/api/config/update',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({name, value: Number(value)})});
+        const j = await res.json();
+        if(j.error){ this.configMsg=j.error; this.configErr=true; }
+        else {
+          if(name==='CAPACITY_RPM') this.configEdit.capacity    = Number(value);
+          if(name==='MAX_REPLICAS') this.configEdit.maxReplicas = Number(value);
+          this.configMsg = `${name} updated to ${value}. Changes take effect on next TM_SCALER run.`;
+          await this.loadSystem();
+        }
+      } catch(e){ this.configMsg='Could not reach server.'; this.configErr=true; }
+    },
+
+    async loadAbout(){
+      /* About tab data is mostly static; just refresh load report */
+      try { this.loadReport = await get('/api/load_report'); } catch(e){}
+    },
+
+    // ── chart helpers ──────────────────────────────────────────────
+    _chart(id, cfg, _retry=0){
+      if(this._charts[id]) { try{ this._charts[id].destroy(); }catch(e){} delete this._charts[id]; }
+      const el = document.getElementById(id);
+      if(!el){ if(_retry<10) setTimeout(()=>this._chart(id,cfg,_retry+1),100); return; }
+      if(el.offsetWidth===0 && _retry<20){
+        setTimeout(()=>this._chart(id,cfg,_retry+1),50); return;
+      }
+      try{ this._charts[id] = new Chart(el, cfg); }
+      catch(e){ if(_retry<10) setTimeout(()=>this._chart(id,cfg,_retry+1),100); }
+    },
+    _base(){
+      return {
+        responsive:true, maintainAspectRatio:false,
+        animation:{duration:0},
+        plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}},position:'bottom'}},
+        scales:{
+          x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#1e293b'}},
+          y:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'#1e293b80'}}
+        }
+      };
+    },
+
+    buildLatencyChart(raw){
+      const data = JSON.parse(JSON.stringify(raw));
+      const labels = data.map(r=>'Run '+r.run_id+' ('+r.routing_mode.replace('_LOADED','').replace('_','-')+'/'+r.scaling_mode+')');
+      this._chart('latencyChart',{
+        type:'bar',
+        data:{ labels,
+          datasets:[
+            {label:'p50 — typical wait (sec)',data:data.map(r=>+r.p50_sec),backgroundColor:'#3b82f680',borderColor:'#3b82f6',borderWidth:1.5},
+            {label:'p95 — worst-case wait (sec)',data:data.map(r=>+r.p95_sec),backgroundColor:'#8b5cf680',borderColor:'#8b5cf6',borderWidth:1.5},
+          ]},
+        options:{...this._base()}
+      });
+    },
+
+    buildTrafficChart(raw){
+      const data = JSON.parse(JSON.stringify(raw));
+      this._chart('trafficChart',{
+        type:'line',
+        data:{ labels:data.map(r=>r.hour_of_day+':00'),
+          datasets:[{label:'Avg requests / 5 min',data:data.map(r=>+r.avg_req),
+            borderColor:'#60a5fa',backgroundColor:'#60a5fa15',
+            borderWidth:2,pointRadius:3,tension:.4,fill:true}]},
+        options:{...this._base()}
+      });
+    },
+
+    buildBoroughChart(raw){
+      const data = JSON.parse(JSON.stringify(raw));
+      const colors=['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444','#ec4899','#06b6d4','#84cc16'];
+      this._chart('boroughChart',{
+        type:'doughnut',
+        data:{ labels:data.map(r=>r.borough),
+          datasets:[{data:data.map(r=>+r.revenue), backgroundColor:colors,
+                     borderColor:'#0f172a',borderWidth:2}]},
+        options:{responsive:true,maintainAspectRatio:false,animation:{duration:0},
+          plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}},position:'right'}}}
+      });
+    },
+
+    buildErrorChart(raw){
+      const data = JSON.parse(JSON.stringify(raw));
+      this._chart('errorChart',{
+        type:'bar',
+        data:{ labels:data.map(r=>r.hour_of_day+':00'),
+          datasets:[{label:'Error rate %',data:data.map(r=>+r.error_pct),
+            backgroundColor:'#f8717140',borderColor:'#f87171',
+            borderWidth:1.5}]},
+        options:{...this._base()}
+      });
+    },
+
+    buildRunLatencyChart(raw){
+      const data = JSON.parse(JSON.stringify(raw));
+      const labels = data.map(r=>'R'+r.run_id+' '+r.scaling_mode);
+      this._chart('runLatencyChart',{
+        type:'bar',
+        data:{ labels,
+          datasets:[
+            {label:'p50 — typical (s)',data:data.map(r=>+r.p50_sec),backgroundColor:'#10b98160',borderColor:'#10b981',borderWidth:1.5},
+            {label:'p95 — worst-case (s)',data:data.map(r=>+r.p95_sec),backgroundColor:'#f59e0b60',borderColor:'#f59e0b',borderWidth:1.5},
+          ]},
+        options:{...this._base()}
+      });
+    },
+
+    // ── utilities ──────────────────────────────────────────────────
+    fmt(n){ if(n==null) return '—'; if(n>=1e6) return (n/1e6).toFixed(2)+'M'; if(n>=1e3) return (n/1e3).toFixed(1)+'K'; return n.toString(); },
+    barW(mae){ const mx=Math.max(...(this.modelEval.map(m=>m.mae)||[1])); return Math.round(mae/mx*100); },
+    barC(algo){ return algo==='GLM'?'#10b981':algo==='NAIVE_LAG1'?'#f59e0b':'#ef4444'; },
+    improvement(){
+      const glm   = this.modelEval.find(m=>m.algorithm==='GLM');
+      const naive = this.modelEval.find(m=>m.algorithm==='NAIVE_LAG1');
+      if(!glm||!naive) return '—';
+      return Math.round(naive.mae/glm.mae).toLocaleString();
+    },
+    zoneBarW(n){ return Math.round(n/(this.zones[0]?.trip_count||1)*100); },
+  };
+}
+</script>
+</body>
+</html>

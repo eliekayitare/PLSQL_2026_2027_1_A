@@ -1,0 +1,16 @@
+# Datasets: downloaded and rebuilt by traffic-mgr/scripts/prep_data.py (~1.5 GB)
+traffic-mgr/data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs (incl. Oracle external-table logs)
+*.log
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
