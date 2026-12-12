@@ -1,5 +1,5 @@
 # Consumer Complaint Resolution System (CCRS)
-### summary of the work: https://www.loom.com/share/8c0213443ace48e19be35e41631f143b
+### summary of the work: https://www.loom.com/share/7235c314d79f4f0c9b9da339e65f7186
 **Rutaro Ngabonziza Didace - 26591 - Group A - INSY 8311 Database Development with PL/SQL - Final Project**
 
 People who complain about a bank or lender often cannot see whether their complaint was
