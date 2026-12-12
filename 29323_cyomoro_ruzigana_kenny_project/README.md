@@ -2,9 +2,6 @@
 
 **Name:** Cyomoro Ruzigana Kenny  
 **ID:** 29323  
-**Course:** INSY 8311 – Database Development with PL/SQL  
-**Instructor:** Elie Kayitare  
-**Institution:** Adventist University of Central Africa (AUCA)  
 **Date:** 12th December 2026  
 
 ---
