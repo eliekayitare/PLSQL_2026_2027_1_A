@@ -6,7 +6,7 @@ try:
     connection = oracledb.connect(
         user="school_admin",
         password="Password123",  # <--- CHANGE THIS TO YOUR ACTUAL PASSWORD
-        dsn="192.168.56.1:1521/XEPDB1"
+        dsn="localhost:1521/FREEPDB1"
     )
     cursor = connection.cursor()
     print("✅ Connected to Database successfully.")
@@ -54,7 +54,7 @@ QUESTION:
 """
 
 print("🤖 AI is thinking...\n")
-response = ollama.chat(model='llama3.2:1b', messages=[
+response = ollama.chat(model='llama3:8b', messages=[
   {
     'role': 'user',
     'content': prompt

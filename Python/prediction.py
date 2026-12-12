@@ -8,7 +8,7 @@ import warnings
 warnings.filterwarnings('ignore') 
 
 # 1. Connect to Oracle Database
-connection = oracledb.connect(user="school_admin", password="Password123", dsn="192.168.56.1:1521/XEPDB1")
+connection = oracledb.connect(user="school_admin", password="Password123", dsn="localhost:1521/FREEPDB1")
 print("✅ Connected to Database for Prediction.")
 
 # 2. Fetch data
