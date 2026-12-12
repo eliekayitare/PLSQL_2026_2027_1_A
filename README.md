@@ -101,5 +101,17 @@ For Yellowstone (YELL), 2026:
 
 Regression was much closer, so it is used. The system then warned that the expected peak month (about 984,679 visits) exceeds the limit of 900,000 that I set for YELL. The limit is my own assumption, not an official figure.
 
+
+## 9. Ask your system (`09_ask_system.sql`)
+A user types a question in normal words with `pkg_ask.ask(user_id, 'question')`. The package checks the user, reads only the `v_ai_` views, and sends the question and those rows to a free local Ollama model (llama3.2:1b) using UTL_HTTP. The model is told to answer only from that data, and to say so when the answer is not there. It cannot change any data.
+
+Examples from my tests:
+- "Which park had the most visits overall?" gave "BLRI had the most visits overall with 777,104,811 visits."
+- "Which month is the busiest nationally?" gave "month 7 with 1,922,087,652 visits."
+- "Which year had the lowest visits?" gave "1979 with 205,369,795 visits."
+- "What is the weather in Paris?" gave "I do not have that information in the system data."
+
+At first the small model answered "January" for the busiest month, which was wrong. I fixed it by having Oracle work out simple facts like the highest and lowest values and give them to the model as plain lines.
+
 ## Interface
 Option B: PL/SQL packages, one procedure per user action, run in SQL Developer.
