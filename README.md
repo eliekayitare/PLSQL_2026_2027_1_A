@@ -1,38 +1,185 @@
-# Rwanda School Performance & Dropout Early-Warning System
-**Student:** FAMILONI Isaac ENIOLUWA | **ID:** 26835
-**Course:** INSY 8311 Database Development with PL/SQL
+Rwanda School Performance & Dropout Early-Warning System
 
-## 1. Problem Overview
-Rwanda's education sector collects large amounts of data, but it is fragmented across different systems and paper registers. Head teachers and District Officers cannot quickly identify which students are at risk of dropping out. This project builds a centralized Oracle database that loads real public data, enforces business rules automatically, predicts dropout risks using machine learning, and provides an AI interface to answer natural language questions.
+Student: FAMILONI Isaac ENIOLUWA
+Student ID: 26835
+Course: INSY 8311 – Database Development with PL/SQL
 
-## 2. Database Design (15 Core Tables)
-The database was designed with 15 related core tables, complete with primary keys, foreign keys, and constraints. 
-Core tables include: `USERS`, `ROLES`, `DISTRICTS`, `SCHOOLS`, `STUDENTS`, `CLASSES`, `SUBJECTS`, `ENROLMENTS`, `ATTENDANCE`, `ASSESSMENTS`, `GRADES`, `ACADEMIC_TERMS`, `DROPOUT_RISK_ALERTS`, `PROMOTIONS`, and `AUDIT_LOG`.
-*(Note: An additional `PREDICTIONS` table and a `SYSTEM_SETTINGS` table were added to support the Machine Learning and live rule-change requirements).*
+1. Project Overview
 
-## 3. Real Data Loading & Cleaning
-- **Data Source:** UNESCO SDG 4 and Other Policy Relevant Indicators from HDX (Humanitarian Data Exchange). 
-- **Total Rows:** 32,535 raw rows imported into the staging table (`STG_UNESCO_EDUCATION`).
-- **Cleaning Process:** A PL/SQL procedure (`load_and_clean_data`) using `BULK COLLECT` was created to clean the data. It successfully loaded 10,000 valid synthetic student records into the main tables and rejected 62 bad rows (e.g., missing values, invalid years), logging them into the `REJECTED_ROWS` table. A report was generated in the `LOAD_REPORT` table.
+The Rwanda School Performance & Dropout Early-Warning System is a database-driven application designed to help schools and education authorities monitor student performance, attendance, and potential dropout risks.
 
-## 4. Business Rules, Roles & Triggers
-- **Roles & Security:** The `pkg_auth` package ensures only Active users with the correct role (Data Clerk, Head Teacher, etc.) can execute actions like registering students or recording scores.
-- **Business Rules:** `pkg_school_management` enforces rules such as preventing a school from exceeding its capacity and ensuring scores are between 0 and 100.
-- **Triggers (4 Automatic Actions):**
-  1. `trg_calculate_grade`: Automatically calculates the letter grade (A, B, C, D, F) when a score is inserted.
-  2. `trg_create_dropout_alert`: A compound trigger that calculates attendance rates and creates a dropout alert if it drops below the threshold stored in the `SYSTEM_SETTINGS` table (allows for live rule changes).
-  3. `trg_close_alerts_on_school_deactivate`: Automatically closes all open alerts if a school is deactivated.
-  4. `trg_audit_student_status`: Records all student status changes in the `AUDIT_LOG` table for history tracking.
+The system combines Oracle Database, PL/SQL, Python, machine learning, and a web-based dashboard. It provides role-based access, student registration, attendance recording, risk alerts, analytics, predictions, and an AI assistant.
 
-## 5. Answers, Charts & Prediction
-- **Charts & Findings:** Generated in Excel using SQL views. Finding 1: 50% absenteeism rate triggered over 500 alerts. Finding 2: `School_10405` has the highest dropout risk (55 students). Finding 3: Average scores are consistent across subjects (around 69%).
-- **Prediction:** A Python script (`prediction.py`) compares two machine learning methods: Linear Regression and Decision Trees using `scikit-learn`. The data is split into 80% training and 20% testing to prevent data leakage and provide a realistic error rate. The system updates the `PREDICTIONS` table with the results.
+2. Main Features
 
-## 6. Ask Your System (AI)
-A Python script (`ai_assistant.py`) connects to the Oracle database and reads data from the `v_dropout_risk_overview` and `v_subject_performance` views. It sends this data to a free local AI model (Ollama Llama 3) which answers natural language questions using *only* the data provided, ensuring zero hallucination and no unauthorized data changes.
+* Student registration and enrolment.
+* Attendance recording and monitoring.
+* Identification of students at risk of dropping out.
+* Role-specific dashboards.
+* School performance analytics and charts.
+* Machine-learning-based prediction.
+* AI Assistant for asking questions about available database information.
+* Audit logging and database business rules.
 
-## 7. How to Run the System
-1. Run the SQL scripts in the `Database` folder to build the tables, load the data, and compile the packages and triggers.
-2. Run `py app.py` in the `Python` folder to launch the professional Web Interface (Flask) and interact with the system visually.
-3. Run `py ai_assistant.py` to interact with the AI assistant via the terminal.
-4. Run `py prediction.py` to execute the machine learning models and update predictions.
+3. Database Design
+
+The project uses Oracle Database and contains 20 tables, including core entities and supporting tables.
+
+The main entities include:
+
+* USERS and ROLES
+* DISTRICTS and SCHOOLS
+* STUDENTS and CLASSES
+* SUBJECTS and ENROLMENTS
+* ATTENDANCE and ASSESSMENTS
+* ACADEMIC_TERMS
+* DROPOUT_RISK_ALERTS
+* PROMOTIONS
+* AUDIT_LOG
+
+An Entity Relationship Diagram (ERD) is included in the project.
+
+4. Data Management and PL/SQL
+
+The database implementation includes:
+
+* SQL table creation and relationships.
+* Sequences and constraints.
+* Data loading procedures.
+* PL/SQL packages: PKG_AUTH and PKG_SCHOOL_MANAGEMENT.
+* Four database triggers.
+* Views for reporting and analysis.
+* Business rules and exception handling.
+
+The proposal references UNESCO education data containing 32,535 rows. However, that dataset has not been fully imported into the current demonstration database. The current demonstration records are synthetic.
+
+5. User Roles
+
+The application supports four roles:
+
+1. Admin: Manages system-level information and reviews national-level information.
+2. Head Teacher: Views school dashboards and reviews student performance and risk alerts.
+3. Data Clerk: Registers students and records attendance.
+4. District Education Officer: Reviews dropout alerts and district-level information.
+
+The application provides different dashboards for these roles. Full school- and district-level data isolation remains a future security improvement.
+
+6. Analytics and Reporting
+
+The system uses SQL views and Python-based visualizations to present available information, including:
+
+* Attendance patterns.
+* Student dropout-risk alerts.
+* School performance.
+* Subject performance.
+
+Charts are included in the Reports folder.
+
+7. Machine Learning
+
+The project includes machine-learning experiments using:
+
+* Random Forest
+* Logistic Regression
+
+These models demonstrate how student-related information can support dropout-risk prediction. Predictions should be interpreted as decision-support information, not definitive conclusions.
+
+8. AI Assistant
+
+The AI Assistant is integrated into the Flask web application.
+
+It uses:
+
+* Ollama
+* Llama 3 8B
+* Oracle database views
+
+It retrieves available information from the database and uses it to answer questions about dropout alerts and school performance.
+
+The assistant is instructed to use the supplied database information and acknowledge when information is unavailable. AI-generated recommendations should be reviewed by users.
+
+9. Technology Stack
+
+Technology	Purpose
+Oracle Database 23 Free	Database management
+SQL and PL/SQL	Database logic
+Python	Application and data processing
+Flask	Web application
+Pandas	Data processing
+Scikit-learn	Machine learning
+Ollama and Llama 3	AI Assistant
+Bootstrap	User interface
+Chart.js	Data visualization
+Git and GitHub	Version control
+
+10. Project Structure
+
+FinalProject/
+├── Database/
+│   ├── 01_tables_and_data.sql
+│   └── 02_packages_and_triggers.sql
+├── Python/
+│   ├── ai_assistant.py
+│   ├── app.py
+│   └── prediction.py
+├── Reports/
+│   ├── 01_attendance_chart.png
+│   ├── 02_school_risk_chart.png
+│   ├── 03_subject_scores_chart.png
+│   ├── 26835_Familoni_Isaac_Proposal.Pdf
+│   └── 26835_Familoni_Isaac_Report.pdf
+├── ER_Diagram.png
+└── README.md
+
+11. Running the Application
+
+Requirements
+
+* Python 3
+* Oracle Database
+* Docker Desktop (if running Oracle in a container)
+* Ollama
+* Llama 3 8B model
+
+Install Python dependencies
+
+From the project root:
+
+pip install flask oracledb ollama pandas scikit-learn
+
+Start Ollama
+
+ollama pull llama3:8b
+ollama serve
+
+Start the Flask application
+
+Activate the Python virtual environment and run:
+
+source .venv/bin/activate
+python Python/app.py
+
+Open the application in a browser:
+
+http://127.0.0.1:5000
+
+The Oracle database and Ollama service must be running for the relevant application features to work.
+
+Run the prediction script
+
+python Python/prediction.py
+
+12. Limitations and Future Improvements
+
+* Import and validate the complete UNESCO dataset.
+* Implement stronger password-based authentication.
+* Enforce school- and district-level data access restrictions.
+* Expand the training dataset and evaluate model accuracy.
+* Improve prediction monitoring and reporting.
+* Expand the AI Assistant’s database coverage.
+
+13. Conclusion
+
+The project demonstrates how database development, PL/SQL programming, analytics, machine learning, and artificial intelligence can be combined to support school performance monitoring and early identification of potential student dropout risks.
+
+It provides a foundation for a more comprehensive education monitoring and decision-support system.

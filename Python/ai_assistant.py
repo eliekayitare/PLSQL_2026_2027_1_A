@@ -1,68 +1,87 @@
 import oracledb
 import ollama
 
-# 1. Connect to Database
-try:
-    connection = oracledb.connect(
-        user="school_admin",
-        password="Password123",  # <--- CHANGE THIS TO YOUR ACTUAL PASSWORD
-        dsn="localhost:1521/FREEPDB1"
-    )
-    cursor = connection.cursor()
-    print("✅ Connected to Database successfully.")
-except Exception as e:
-    print("❌ Database connection failed:", e)
-    exit()
+DB_USER = "school_admin"
+DB_PASS = "Password123"
+DB_DSN = "localhost:1521/FREEPDB1"
 
-print("Fetching data from views...")
 
-# 2. Get the EXACT COUNT of at-risk students
-cursor.execute("SELECT COUNT(*) FROM v_dropout_risk_overview WHERE alert_status = 'Open'")
-total_at_risk = cursor.fetchone()[0]
+def ask_ai(user_question):
+    connection = None
 
-# 3. Get 5 sample students to show the AI
-cursor.execute("SELECT student_name, school_name, reason FROM v_dropout_risk_overview WHERE alert_status = 'Open' FETCH FIRST 5 ROWS ONLY")
-sample_students = cursor.fetchall()
+    try:
+        connection = oracledb.connect(
+            user=DB_USER,
+            password=DB_PASS,
+            dsn=DB_DSN
+        )
 
-# 4. Get Subject Scores
-cursor.execute("SELECT subject_name, avg_score FROM v_subject_performance")
-subject_scores = cursor.fetchall()
+        cursor = connection.cursor()
 
-# 5. Build the text data for the AI
-data_context = f"The total number of students at risk of dropping out is exactly {total_at_risk}.\n\n"
-data_context += "Here are 5 examples of at-risk students:\n"
-for row in sample_students:
-    data_context += f"- {row[0]} at {row[1]} because: {row[2]}\n"
-    
-data_context += "\nAverage Scores by Subject:\n"
-for row in subject_scores:
-    data_context += f"- {row[0]}: {row[1]:.2f}\n"
+        cursor.execute("""
+            SELECT COUNT(*)
+            FROM v_dropout_risk_overview
+            WHERE alert_status = 'Open'
+        """)
+        total_at_risk = cursor.fetchone()[0]
 
-# 6. Ask the AI
-user_question = "How many students are at risk of dropping out? List a few of their names and schools. How are students performing in general?"
-print(f"\nUser Question: {user_question}")
+        cursor.execute("""
+            SELECT student_name, school_name, reason
+            FROM v_dropout_risk_overview
+            WHERE alert_status = 'Open'
+            FETCH FIRST 10 ROWS ONLY
+        """)
+        sample_students = cursor.fetchall()
 
-prompt = f"""
-You are an AI assistant for a school database. 
-You must ONLY answer using the data provided below. Do not invent any information.
+        cursor.execute("""
+            SELECT subject_name, avg_score
+            FROM v_subject_performance
+        """)
+        subject_scores = cursor.fetchall()
 
-DATA:
+        data_context = (
+            f"Total students currently at risk: {total_at_risk}\n\n"
+            "At-risk student examples:\n"
+        )
+
+        for student, school, reason in sample_students:
+            data_context += (
+                f"- {student} at {school}. Reason: {reason}\n"
+            )
+
+        data_context += "\nAverage subject scores:\n"
+
+        for subject, score in subject_scores:
+            data_context += f"- {subject}: {score:.2f}\n"
+
+        cursor.close()
+
+        prompt = f"""
+You are the AI assistant for the Rwanda School Performance
+and Dropout Early-Warning System.
+
+Answer clearly and professionally using ONLY the database
+information provided below.
+
+Do not invent student names, statistics, or school information.
+If the information is unavailable, say so.
+
+DATABASE INFORMATION:
 {data_context}
 
-QUESTION:
+USER QUESTION:
 {user_question}
 """
 
-print("🤖 AI is thinking...\n")
-response = ollama.chat(model='llama3:8b', messages=[
-  {
-    'role': 'user',
-    'content': prompt
-  },
-])
+        response = ollama.chat(
+            model="llama3:8b",
+            messages=[
+                {"role": "user", "content": prompt}
+            ]
+        )
 
-print("--- AI ANSWER ---")
-print(response['message']['content'])
+        return response["message"]["content"]
 
-cursor.close()
-connection.close()
+    finally:
+        if connection:
+            connection.close()

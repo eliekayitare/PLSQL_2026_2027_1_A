@@ -1,5 +1,6 @@
 from flask import Flask, render_template_string, request, redirect, url_for, session, flash
 import oracledb
+from ai_assistant import ask_ai
 
 app = Flask(__name__)
 app.secret_key = 'rwanda_school_demo_secret'
@@ -68,6 +69,7 @@ h2{font-weight:800;letter-spacing:-.7px;color:#17243d}
  {% if role in ['Admin', 'District Education Officer'] %}
  <a class="side-link" href="/analytics"><i class="bi bi-graph-up-arrow"></i> Analytics</a>
  {% endif %}
+ <a class="side-link {{ 'active' if active=='ai_assistant' else '' }}" href="/ai-assistant"><i class="bi bi-robot"></i> AI Assistant</a>
  <a class="side-link" href="/logout"><i class="bi bi-box-arrow-left"></i> Sign out</a>
  <div class="profile"><div class="avatar">{{ username[:1]|upper }}</div><div><div style="font-size:12px;font-weight:700">{{ username }}</div><div style="font-size:10px;color:#91a0b8">{{ role }}</div></div></div>
 </aside>
@@ -246,6 +248,36 @@ if (attendanceCanvas) {
 </script>
 """
 
+
+AI_ASSISTANT = """
+<div class="mb-4">
+    <div class="eyebrow mb-2">INTELLIGENT SCHOOL SUPPORT</div>
+    <h2>AI Assistant</h2>
+    <p class="subtext">Ask questions about dropout risks and student performance using live database information.</p>
+</div>
+<div class="cardx mb-4">
+    <div class="section-title mb-2"><i class="bi bi-robot me-2"></i>School Data Assistant</div>
+    <p class="subtext">Powered by Llama 3 and connected to the Oracle school database.</p>
+    <form method="POST" action="/ai-assistant">
+        <label class="form-label">Your question</label>
+        <textarea name="question" class="form-control mb-3" rows="3"
+            placeholder="Example: Which students are currently at risk of dropping out, and why?"
+            required>{{ question }}</textarea>
+        <button class="btn btn-teal" type="submit"><i class="bi bi-send me-2"></i>Ask Assistant</button>
+    </form>
+</div>
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+{% if answer %}
+<div class="cardx">
+    <div class="section-title mb-3"><i class="bi bi-chat-left-text me-2"></i>AI Response</div>
+    <div style="white-space:pre-wrap;line-height:1.8;font-size:14px">{{ answer }}</div>
+    <div class="subtext mt-3">Response generated using the available school database information.</div>
+</div>
+{% endif %}
+"""
+
 def page(template, active, **kwargs):
     body = render_template_string(template, **kwargs)
     return render_template_string(SHELL, body=body, active=active,
@@ -330,6 +362,33 @@ def dashboard():
 
 
 
+
+
+@app.route('/ai-assistant', methods=['GET', 'POST'])
+def ai_assistant():
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+
+    question = ""
+    answer = None
+    error = None
+
+    if request.method == 'POST':
+        question = request.form.get('question', '').strip()
+        if question:
+            try:
+                answer = ask_ai(question)
+            except Exception as e:
+                app.logger.exception("AI Assistant error")
+                error = "The AI Assistant could not complete the request. Check that Oracle and Ollama are running."
+
+    return page(
+        AI_ASSISTANT,
+        'ai_assistant',
+        question=question,
+        answer=answer,
+        error=error
+    )
 
 @app.route('/analytics')
 def analytics():
