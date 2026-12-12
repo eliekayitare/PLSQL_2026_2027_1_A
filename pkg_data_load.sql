@@ -1,8 +1,10 @@
--- pkg_data_load.sql
+-- Loads the borrowing CSV (through ext_borrowing) into the real tables.
+-- Good rows become archived loans; bad rows are kept in stg_rejected_rows with a reason.
+
 create or replace package pkg_data_load as
-    procedure load_borrowing;
+    procedure load_borrowing (p_actor_id in number);
     procedure print_report (p_run_id in number default null);
-    procedure clear_import;   -- development only: undoes a load so you can run it again
+    procedure clear_import (p_actor_id in number);   -- for development only: undoes a load so I can run it again
 end pkg_data_load;
 /
 
@@ -15,7 +17,8 @@ create or replace package body pkg_data_load as
     type t_map_tab  is table of number         index by varchar2(40);
     type t_raw_tab  is table of ext_borrowing%rowtype;
 
-    -- return null instead of failing when the text is not a number or a date
+    -- these two give back null instead of crashing when the text isn't a valid number or date,
+    -- so the main loop can decide what to do with the row
     function to_num (p_text in varchar2) return number is
     begin
         return to_number(trim(p_text));
@@ -30,7 +33,7 @@ create or replace package body pkg_data_load as
         when others then return null;
     end to_dt;
 
-    procedure load_borrowing is
+    procedure load_borrowing (p_actor_id in number) is
         cursor c_raw is select * from ext_borrowing;
         l_raw        t_raw_tab;
         l_run        number;
@@ -53,22 +56,27 @@ create or replace package body pkg_data_load as
         l_seen_u     t_flag_tab;
         l_seen_b     t_flag_tab;
         l_copy_of    t_map_tab;
-        -- good rows
+        -- rows that passed every check
         g_date  t_date_tab;  g_user  t_num_tab;  g_book  t_num_tab;
         g_exam  t_num_tab;   g_hour  t_num_tab;  g_copy  t_num_tab;
         g_ldate t_date_tab;  g_due   t_date_tab;
-        -- distinct users, books and their copies
+        -- each user and book once, plus the copy made for each book
         u_id t_num_tab;  b_id t_num_tab;  c_id t_num_tab;
-        -- rejected rows: raw text plus the reason
+        -- rows that failed: I keep the original text and the reason it was refused
         r_date t_text_tab;  r_user t_text_tab;  r_book  t_text_tab;  r_exam   t_text_tab;
         r_hour t_text_tab;  r_dow  t_text_tab;  r_month t_text_tab;  r_reason t_text_tab;
     begin
+        -- loading data is an admin job
+        pkg_security.require_role(p_actor_id, 'ADMIN');
+
+        -- don't load the same data twice
         select count(*) into l_old from loans where source = 'IMPORTED';
         if l_old > 0 then
             raise_application_error(-20001,
                 'Borrowing data is already loaded. Run clear_import first to load it again.');
         end if;
 
+        -- read the loan lengths from loan_rules instead of hard-coding them
         select rule_value into l_loan_days from loan_rules where rule_key = 'LOAN_DAYS';
         select rule_value into l_exam_days from loan_rules where rule_key = 'EXAM_LOAN_DAYS';
         select category_id into l_cat from categories where category_name = 'Uncategorised';
@@ -76,7 +84,8 @@ create or replace package body pkg_data_load as
         insert into load_report (notes) values ('Borrowing load from ext_borrowing')
         returning run_id into l_run;
 
-        -- step 1: read the raw rows in batches and check each one
+        -- step 1: read the raw rows 2,000 at a time and check each one.
+        -- The first check that fails gives the reason; a row with no reason is good.
         open c_raw;
         loop
             fetch c_raw bulk collect into l_raw limit 2000;
@@ -106,6 +115,7 @@ create or replace package body pkg_data_load as
                 elsif l_date > sysdate then
                     l_reason := 'borrow_date is in the future';
                 else
+                    -- same user, book, day and hour as a row I've already seen = duplicate
                     l_key := l_user || '|' || l_book || '|' || to_char(l_date, 'YYYYMMDD') || '|' || l_hour;
                     if l_seen.exists(l_key) then
                         l_reason := 'Duplicate of an earlier row';
@@ -129,7 +139,7 @@ create or replace package body pkg_data_load as
         end loop;
         close c_raw;
 
-        -- step 2: list each user and book once
+        -- step 2: pull out each user and each book only once
         for i in 1 .. g_user.count loop
             if not l_seen_u.exists(to_char(g_user(i))) then
                 l_seen_u(to_char(g_user(i))) := true;
@@ -141,7 +151,8 @@ create or replace package body pkg_data_load as
             end if;
         end loop;
 
-        -- step 3: insert users, books and one copy per book
+        -- step 3: the dataset only has ids, so create placeholder users and books,
+        -- with one copy for every book
         forall i in 1 .. u_id.count
             insert into app_users (user_id, full_name, role_id)
             values (u_id(i), 'Student ' || u_id(i), 1);
@@ -154,22 +165,25 @@ create or replace package body pkg_data_load as
             insert into book_copies (book_id) values (b_id(i))
             returning copy_id bulk collect into c_id;
 
+        -- remember which copy belongs to which book
         for i in 1 .. b_id.count loop
             l_copy_of(to_char(b_id(i))) := c_id(i);
         end loop;
 
-        -- step 4: work out copy, loan date (with the hour) and due date for each loan
+        -- step 4: for each loan, find its copy, add the hour to the loan date,
+        -- and work out the due date (shorter during exam periods)
         for i in 1 .. g_date.count loop
             g_copy(i)  := l_copy_of(to_char(g_book(i)));
             g_ldate(i) := g_date(i) + g_hour(i) / 24;
             g_due(i)   := g_ldate(i) + case when g_exam(i) = 1 then l_exam_days else l_loan_days end;
         end loop;
 
+        -- imported loans are history, so they go in as ARCHIVED
         forall i in 1 .. g_date.count
             insert into loans (copy_id, user_id, loan_date, due_date, status, source)
             values (g_copy(i), g_user(i), g_ldate(i), g_due(i), 'ARCHIVED', 'IMPORTED');
 
-        -- step 5: keep the rejected rows with their reason
+        -- step 5: save the rejected rows with their reason, so nothing disappears quietly
         forall i in 1 .. r_date.count
             insert into stg_rejected_rows
                 (run_id, raw_borrow_date, raw_user_id, raw_book_id, raw_exam_period,
@@ -178,7 +192,7 @@ create or replace package body pkg_data_load as
                 (l_run, r_date(i), r_user(i), r_book(i), r_exam(i),
                  r_hour(i), r_dow(i), r_month(i), r_reason(i));
 
-        -- step 6: close the report and log the decision
+        -- step 6: fill in the totals on the report and note the load in the audit log
         l_loaded   := g_date.count;
         l_rejected := r_date.count;
 
@@ -194,11 +208,13 @@ create or replace package body pkg_data_load as
         commit;
         dbms_output.put_line('Load run ' || l_run || ' finished. Run print_report to see the result.');
     exception
+        -- if anything goes wrong, undo the whole load and pass the error on
         when others then
             rollback;
             raise;
     end load_borrowing;
 
+    -- prints the report for a given run, or for the latest run if none is given
     procedure print_report (p_run_id in number default null) is
         l_run  number;
         l_row  load_report%rowtype;
@@ -223,9 +239,12 @@ create or replace package body pkg_data_load as
         end loop;
     end print_report;
 
-    -- development only: removes the imported loans and what the load created
-    procedure clear_import is
+    -- for development only: removes the imported loans and everything the load created,
+    -- so load_borrowing can be run again from a clean start
+    procedure clear_import (p_actor_id in number) is
     begin
+        pkg_security.require_role(p_actor_id, 'ADMIN');
+
         delete from stg_rejected_rows;
         delete from load_report;
         delete from loans where source = 'IMPORTED';
@@ -237,3 +256,4 @@ create or replace package body pkg_data_load as
 
 end pkg_data_load;
 /
+show errors

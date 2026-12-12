@@ -57,6 +57,8 @@ Once the load finished, the system had 6,232 users, 6,838 books, 6,838 copies an
 
 Scripts: `external_table.sql`, `profile_data.sql`, `pkg_data_load.sql`, `post_load.sql`.
 
+Loading needs the ADMIN role: `exec pkg_data_load.load_borrowing(9000002);`
+
 ---
 
 ## 4. Business rules, security and history (12 marks)
@@ -74,6 +76,7 @@ Scripts: `external_table.sql`, `profile_data.sql`, `pkg_data_load.sql`, `post_lo
 | Late return: fine of 100 per day, capped at 5,000 | return trigger |
 | A user with active loans cannot be deactivated; only an admin changes account status | `set_user_status` |
 | If the forecast is more than 10% above the baseline, every active librarian gets a `DEMAND_WARNING` | `pkg_forecast` |
+| Only an admin can load or clear the imported data | `load_borrowing`, `clear_import` |
 
 ### Role checks and inactive accounts (`pkg_security`)
 
@@ -103,6 +106,7 @@ The packages are `pkg_data_load`, `pkg_security`, `pkg_context` (this one rememb
 Along the way I used cursors, `BULK COLLECT` with `LIMIT`, `FORALL`, row triggers with `WHEN`, and custom exceptions.
 
 [screenshot: security tests](screenshots/03_security_tests.png)
+[screenshot: loading is admin only](screenshots/14_load_admin_only.png)
 [screenshot: lending tests](screenshots/04_lending_tests.png)
 [screenshot: services tests](screenshots/05_services_tests.png)
 [screenshot: audit history](screenshots/06_audit_log.png)
@@ -212,6 +216,7 @@ Run the scripts in this order, as `campus_lib`:
 1. `core_tables1.sql` to `core_tables4.sql`
 2. `external_table.sql` (an admin needs to create `DATA_DIR` first, with the CSV in `C:\oracle_data`)
 3. `pkg_data_load.sql`, run `load_borrowing`, then `post_load.sql`
+   (as an admin: `exec pkg_data_load.load_borrowing(9000002);`)
 4. `pkg_security.sql`, `pkg_lending.sql`, `triggers.sql`, `pkg_services.sql`
 5. `views.sql`, `forecast.sql`
 6. `pkg_interface.sql`, then `demo_interface.sql`
