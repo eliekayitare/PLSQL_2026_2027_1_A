@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head>{% include '_head.html' %}
+<title>Sign in · HumanCare Africa</title>
+<style>
+body{min-height:100vh}
+.auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.auth-art{position:relative;overflow:hidden;color:#fff;padding:44px 56px;display:flex;flex-direction:column;
+  background:radial-gradient(800px 420px at 90% -10%,rgba(227,162,47,.35),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(58,143,183,.4),transparent 60%),linear-gradient(140deg,#04242a,#0d5960 70%,#11706f)}
+.auth-art::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(circle at 60% 50%,#000,transparent 75%)}
+.auth-art>*{position:relative;z-index:1}
+.auth-art .brand{padding:0}
+.art-copy{margin-top:18px;max-width:540px}
+@media(max-height:860px){.orbit{max-height:220px}.feat{padding:9px 12px}}
+@media(max-height:720px){.orbit{display:none}}
+.art-copy .eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15)}
+.art-copy h1{font-size:clamp(1.8rem,2.6vw,2.45rem);line-height:1.08;letter-spacing:-.035em;margin:18px 0 14px}
+.art-copy h1 span{background:linear-gradient(90deg,#f4c766,#e3a22f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.art-copy p{opacity:.8;margin:0 0 26px;font-size:1rem}
+.feats{display:grid;gap:12px;margin-bottom:8px}
+.feat{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(6px);
+  opacity:0;transform:translateX(-12px);animation:slidein .6s forwards}
+.feat:nth-child(2){animation-delay:.12s}.feat:nth-child(3){animation-delay:.24s}
+.feat .fi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(227,162,47,.2);color:#f4c766;flex:none}
+.feat b{display:block;font-size:.9rem}.feat small{opacity:.7;font-size:.78rem}
+@keyframes slidein{to{opacity:1;transform:none}}
+.orbit{display:block;width:min(400px,90%);margin:18px auto 0;opacity:.9;pointer-events:none;flex:1 1 auto;min-height:0;max-height:330px}
+.orbit circle.b{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.28);stroke-width:1;animation:float 7s ease-in-out infinite}
+.orbit circle.b:nth-child(2n){animation-duration:9s;fill:rgba(227,162,47,.16);stroke:rgba(227,162,47,.5)}
+.orbit circle.b:nth-child(3n){animation-duration:11s}
+.orbit text{fill:rgba(255,255,255,.75);font:600 11px var(--font);text-anchor:middle}
+.orbit path{stroke:rgba(255,255,255,.18);stroke-dasharray:3 5;fill:none;animation:dash 30s linear infinite}
+@keyframes float{50%{transform:translateY(-8px)}}@keyframes dash{to{stroke-dashoffset:-400}}
+.art-foot{margin-top:28px;font-size:.75rem;opacity:.55}
+
+.auth-form{display:flex;align-items:center;justify-content:center;padding:40px 28px;background:var(--bg)}
+.panel{width:100%;max-width:420px;animation:rise .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.panel h2{font-size:1.85rem;letter-spacing:-.03em}
+.panel .sub{color:var(--muted);margin:6px 0 28px}
+.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);cursor:pointer;width:36px;height:36px;border-radius:9px;display:grid;place-items:center}
+.pw-toggle:hover{background:var(--surface-2);color:var(--brand-600)}
+.pw-toggle svg.i{position:static;transform:none;pointer-events:none}
+.caps{display:none;font-size:.78rem;color:#b77a0c;margin-top:6px}.caps.on{display:block}
+.row{display:flex;align-items:center;justify-content:space-between;margin:-2px 0 22px;font-size:.84rem;color:var(--muted)}
+.row label{display:flex;gap:8px;align-items:center;cursor:pointer}.row input{width:16px;height:16px;accent-color:var(--brand-600);padding:0}
+.btn-full{width:100%;padding:14px 18px;font-size:.98rem}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.secure{display:flex;gap:10px;align-items:center;margin-top:26px;padding:14px;border-radius:12px;background:var(--surface);border:1px dashed var(--line-2);font-size:.8rem;color:var(--muted)}
+.secure svg.i{color:var(--brand-600)}
+.theme-float{position:fixed;top:18px;right:18px;z-index:5}
+main{padding:0;max-width:none}
+@media(max-width:920px){.auth{grid-template-columns:1fr}.auth-art{padding:30px 26px;min-height:auto}.orbit{display:none}.art-copy{margin-top:30px}.feats{display:none}}
+</style></head>
+<body>{% include '_icons.html' %}
+<button class="icon-btn theme-float" data-theme-toggle aria-label="Switch light / dark theme"><svg class="i"><use href="#i-moon"/></svg></button>
+<main><div class="auth">
+  <section class="auth-art" aria-hidden="false">
+    <a class="brand" href="#"><span class="brand-mark"><svg class="i"><use href="#i-logo"/></svg></span><span><b>HumanCare Africa</b><small>Health &amp; Social Aid Platform</small></span></a>
+    <svg class="orbit" viewBox="0 0 500 460" aria-hidden="true">
+      <path d="M150 260 C 220 200, 260 230, 300 170 S 400 140, 420 220 S 330 360, 250 330 S 120 330, 150 260"/>
+      <circle class="b" cx="150" cy="260" r="58"/><circle class="b" cx="300" cy="90" r="40"/><circle class="b" cx="320" cy="190" r="38"/>
+      <circle class="b" cx="430" cy="215" r="28"/><circle class="b" cx="250" cy="285" r="18"/><circle class="b" cx="250" cy="345" r="20"/><circle class="b" cx="390" cy="355" r="22"/>
+      <text x="150" y="264">DR Congo</text><text x="300" y="94">South Sudan</text><text x="320" y="194">Uganda</text><text x="430" y="219">Kenya</text>
+      <text x="250" y="289">Rwanda</text><text x="250" y="349">Burundi</text><text x="390" y="359">Tanzania</text>
+    </svg>
+    <div class="art-copy">
+      <span class="eyebrow"><svg class="i" style="width:14px;height:14px"><use href="#i-globe"/></svg>Great Lakes region</span>
+      <h1>Coordinated care for <span>displaced people</span>, in one secure platform.</h1>
+      <p>Health needs, social assistance, field activities and real UNHCR displacement figures, joined in a single Oracle database.</p>
+      <div class="feats">
+        <div class="feat"><span class="fi"><svg class="i"><use href="#i-shield"/></svg></span><span><b>Role-based access in the database</b><small>Every action is checked by PL/SQL packages and triggers</small></span></div>
+        <div class="feat"><span class="fi"><svg class="i"><use href="#i-globe"/></svg></span><span><b>Real UNHCR population data</b><small>Cleaned with PL/SQL bulk processing</small></span></div>
+        <div class="feat"><span class="fi"><svg class="i"><use href="#i-spark"/></svg></span><span><b>Ask Your System</b><small>Plain-language questions on a read-only account</small></span></div>
+      </div>
+    </div>
+    <div class="art-foot">INSY 8311 · Database Development with PL/SQL · AUCA</div>
+  </section>
+
+  <section class="auth-form">
+    <div class="panel" id="panel">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in with your HumanCare Africa account.</p>
+      {% if error %}<div class="alert err" role="alert"><svg class="i"><use href="#i-alert"/></svg><div>{{ error }}</div></div>{% endif %}
+      <form method="post" id="loginForm" novalidate>
+        <label class="field"><span>Username</span>
+          <div class="input"><svg class="i"><use href="#i-user"/></svg><input name="username" id="u" value="{{ username or '' }}" autocomplete="username" placeholder="e.g. analyst1" required autofocus></div></label>
+        <label class="field"><span>Password</span>
+          <div class="input"><svg class="i"><use href="#i-lock"/></svg><input type="password" name="password" id="p" autocomplete="current-password" placeholder="Your password" required>
+            <button type="button" class="pw-toggle" id="pt" aria-label="Show password"><svg class="i"><use href="#i-eye"/></svg></button></div>
+          <div class="caps" id="caps">Caps Lock is on.</div></label>
+        <div class="row"><label><input type="checkbox" id="rem"> Remember my username</label><span>Session secured by Oracle</span></div>
+        <button class="btn btn-primary btn-full" id="go"><span>Sign in</span><svg class="i"><use href="#i-arrow"/></svg></button>
+      </form>
+      <div class="secure"><svg class="i"><use href="#i-shield"/></svg><span>Academic prototype. Operational records are synthetic. Failed sign-ins are counted and can lock the account.</span></div>
+    </div>
+  </section>
+</div></main>
+<script src="{{ url_for('static', filename='js/hca.js') }}"></script>
+<script>
+(()=>{const f=document.getElementById('loginForm'),u=document.getElementById('u'),p=document.getElementById('p'),pt=document.getElementById('pt'),rem=document.getElementById('rem'),go=document.getElementById('go'),panel=document.getElementById('panel');
+ const saved=HCA.store.get('hca-user'); if(saved&&!u.value){u.value=saved;rem.checked=true;p.focus()}
+ {% if error %}panel.classList.add('shake');p.focus();{% endif %}
+ pt.onclick=()=>{const s=p.type==='password';p.type=s?'text':'password';pt.innerHTML=`<svg class="i"><use href="#i-${s?'eye-off':'eye'}"/></svg>`;pt.setAttribute('aria-label',s?'Hide password':'Show password');p.focus()};
+ const caps=e=>document.getElementById('caps').classList.toggle('on',!!(e.getModifierState&&e.getModifierState('CapsLock')));p.addEventListener('keyup',caps);p.addEventListener('keydown',caps);
+ f.onsubmit=e=>{ if(!u.value.trim()||!p.value){e.preventDefault();panel.classList.remove('shake');void panel.offsetWidth;panel.classList.add('shake');(u.value.trim()?p:u).focus();return}
+   rem.checked?HCA.store.set('hca-user',u.value.trim()):HCA.store.set('hca-user','');
+   go.disabled=true;go.innerHTML='<span class="spin"></span><span>Checking credentials…</span>'};
+})();
+</script>
+</body></html>

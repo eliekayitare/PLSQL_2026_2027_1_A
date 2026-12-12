@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}{% block crumb %}Error {{ code }}{% endblock %}{% block heading %}{{ title }}{% endblock %}
+{% block body %}
+<div class="card empty reveal" style="max-width:620px;margin:40px auto;padding:48px 30px">
+  <div class="e-ico" style="background:var(--coral-soft);color:var(--coral)"><svg class="i"><use href="#i-{{ 'lock' if code == 403 else 'alert' }}"/></svg></div>
+  <div style="font-size:3rem;font-weight:800;letter-spacing:-.04em;color:var(--ink)">{{ code }}</div>
+  <h2 style="margin:6px 0 8px">{{ title }}</h2><p>{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') }}" style="margin-top:10px"><svg class="i"><use href="#i-back"/></svg>Back to dashboard</a>
+</div>
+{% endblock %}

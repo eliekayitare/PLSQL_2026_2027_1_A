@@ -1,0 +1,31 @@
+-- Run as hca_owner AFTER all objects exist. One object per GRANT (Oracle syntax).
+GRANT EXECUTE ON pkg_session TO hca_app;
+GRANT EXECUTE ON pkg_assist TO hca_app;
+GRANT EXECUTE ON pkg_reports TO hca_app;
+GRANT EXECUTE ON sp_print_audit_trail TO hca_app;
+GRANT EXECUTE ON sp_unmet_needs_report TO hca_app;
+GRANT EXECUTE ON sp_mark_alerts_read TO hca_app;
+GRANT SELECT ON v_med_health_needs TO hca_app;
+GRANT SELECT ON v_med_referrals TO hca_app;
+GRANT SELECT ON v_social_requests TO hca_app;
+GRANT SELECT ON v_social_distributions TO hca_app;
+GRANT SELECT ON v_regional_alerts TO hca_app;
+GRANT SELECT ON v_audit_history TO hca_app;
+GRANT SELECT ON v_an_population_by_country TO hca_app;
+GRANT SELECT ON v_an_population_by_type TO hca_app;
+GRANT SELECT ON v_an_requests_summary TO hca_app;
+GRANT SELECT ON v_an_activities_summary TO hca_app;
+GRANT SELECT ON v_an_unmet_by_region TO hca_app;
+GRANT SELECT ON v_an_health_needs_summary TO hca_app;
+GRANT SELECT ON v_an_location_needs TO hca_app;
+GRANT SELECT ON v_an_origin_by_asylum TO hca_app;
+-- Read-only AI account: approved de-identified views ONLY + session facade
+GRANT EXECUTE ON pkg_session TO hca_ask_ro;
+GRANT SELECT ON v_an_population_by_country TO hca_ask_ro;
+GRANT SELECT ON v_an_population_by_type TO hca_ask_ro;
+GRANT SELECT ON v_an_origin_by_asylum TO hca_ask_ro;
+GRANT SELECT ON v_an_requests_summary TO hca_ask_ro;
+GRANT SELECT ON v_an_activities_summary TO hca_ask_ro;
+GRANT SELECT ON v_an_unmet_by_region TO hca_ask_ro;
+GRANT SELECT ON v_an_health_needs_summary TO hca_ask_ro;
+GRANT SELECT ON v_an_location_needs TO hca_ask_ro;

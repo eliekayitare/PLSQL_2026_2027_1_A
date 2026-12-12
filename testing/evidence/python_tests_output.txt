@@ -1,0 +1,43 @@
+Executed: 2026-12-11T12:04:47Z in the build sandbox (Python 3.12.3, no Oracle available)
+test_bad_year_format (test_python_components.CleaningRules.test_bad_year_format) ... ok
+test_duplicate_keeps_first (test_python_components.CleaningRules.test_duplicate_keeps_first) ... ok
+test_format_normalisation (test_python_components.CleaningRules.test_format_normalisation) ... ok
+test_impossible_year (test_python_components.CleaningRules.test_impossible_year) ... ok
+test_invalid_country_code (test_python_components.CleaningRules.test_invalid_country_code) ... ok
+test_missing_country (test_python_components.CleaningRules.test_missing_country) ... ok
+test_missing_origin (test_python_components.CleaningRules.test_missing_origin) ... ok
+test_missing_year (test_python_components.CleaningRules.test_missing_year) ... ok
+test_negative_population (test_python_components.CleaningRules.test_negative_population) ... ok
+test_no_figures (test_python_components.CleaningRules.test_no_figures) ... ok
+test_no_row_silently_lost (test_python_components.CleaningRules.test_no_row_silently_lost) ... ok
+test_non_numeric (test_python_components.CleaningRules.test_non_numeric) ... ok
+test_unpivot_skips_dash_and_blank (test_python_components.CleaningRules.test_unpivot_skips_dash_and_blank) ... ok
+test_valid_row_accepted (test_python_components.CleaningRules.test_valid_row_accepted) ... ok
+test_dashboard_degrades_without_data (test_python_components.DashboardLogic.test_dashboard_degrades_without_data) ... ok
+test_dashboard_draws_charts_from_rows (test_python_components.DashboardLogic.test_dashboard_draws_charts_from_rows) ... ok
+test_backtest_has_no_lookahead (test_python_components.Forecasting.test_backtest_has_no_lookahead) ... ok
+test_forecast_never_negative (test_python_components.Forecasting.test_forecast_never_negative) ... ok
+test_linear_series_exact (test_python_components.Forecasting.test_linear_series_exact) ... ok
+test_lr_wins_on_linear_trend (test_python_components.Forecasting.test_lr_wins_on_linear_trend) ... ok
+test_moving_average (test_python_components.Forecasting.test_moving_average) ... ok
+test_all_templates_are_safe (test_python_components.ReadOnlyAI.test_all_templates_are_safe) ... ok
+test_country_aliases (test_python_components.ReadOnlyAI.test_country_aliases) ... ok
+test_country_entity_is_a_bound_parameter (test_python_components.ReadOnlyAI.test_country_entity_is_a_bound_parameter) ... ok
+test_guard_blocks (test_python_components.ReadOnlyAI.test_guard_blocks) ... ok
+test_intents (test_python_components.ReadOnlyAI.test_intents) ... ok
+test_new_intents (test_python_components.ReadOnlyAI.test_new_intents) ... ok
+test_only_approved_views (test_python_components.ReadOnlyAI.test_only_approved_views) ... ok
+test_sensitive_request_has_no_route (test_python_components.ReadOnlyAI.test_sensitive_request_has_no_route) ... ok
+test_suggestions_all_route (test_python_components.ReadOnlyAI.test_suggestions_all_route) ... ok
+test_unknown_question_is_declined (test_python_components.ReadOnlyAI.test_unknown_question_is_declined) ... ok
+test_analyst_has_no_write_actions (test_python_components.WebInterface.test_analyst_has_no_write_actions) ... ok
+test_error_text_extraction (test_python_components.WebInterface.test_error_text_extraction) ... ok
+test_failed_login_shows_db_message (test_python_components.WebInterface.test_failed_login_shows_db_message) ... ok
+test_requires_login (test_python_components.WebInterface.test_requires_login) ... ok
+test_ui_blocks_wrong_role_action (test_python_components.WebInterface.test_ui_blocks_wrong_role_action) ... ok
+test_ui_blocks_wrong_view (test_python_components.WebInterface.test_ui_blocks_wrong_view) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.391s
+
+OK

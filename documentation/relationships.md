@@ -1,0 +1,50 @@
+# Relationships (foreign keys)
+
+| Child table | Column | Parent table | Parent column | Cardinality |
+|---|---|---|---|---|
+| role_permissions | role_id | roles | role_id | many role_permissions : one roles |
+| role_permissions | permission_id | permissions | permission_id | many role_permissions : one permissions |
+| regions | country_id | countries | country_id | many regions : one countries |
+| organisations | country_id | countries | country_id | many organisations : one countries |
+| users_account | role_id | roles | role_id | many users_account : one roles |
+| users_account | org_id | organisations | org_id | many users_account : one organisations |
+| users_account | country_id | countries | country_id | many users_account : one countries |
+| user_sessions | user_id | users_account | user_id | many user_sessions : one users_account |
+| service_locations | region_id | regions | region_id | many service_locations : one regions |
+| programmes | org_id | organisations | org_id | many programmes : one organisations |
+| households | location_id | service_locations | location_id | many households : one service_locations |
+| beneficiaries | household_id | households | household_id | many beneficiaries : one households |
+| medical_facilities | location_id | service_locations | location_id | many medical_facilities : one service_locations |
+| medical_facilities | org_id | organisations | org_id | many medical_facilities : one organisations |
+| health_needs | beneficiary_id | beneficiaries | beneficiary_id | many health_needs : one beneficiaries |
+| health_needs | category_id | assistance_categories | category_id | many health_needs : one assistance_categories |
+| health_needs | location_id | service_locations | location_id | many health_needs : one service_locations |
+| health_needs | recorded_by | users_account | user_id | many health_needs : one users_account |
+| medical_referrals | need_id | health_needs | need_id | many medical_referrals : one health_needs |
+| medical_referrals | from_facility | medical_facilities | facility_id | many medical_referrals : one medical_facilities |
+| medical_referrals | to_facility | medical_facilities | facility_id | many medical_referrals : one medical_facilities |
+| medical_referrals | created_by | users_account | user_id | many medical_referrals : one users_account |
+| assistance_requests | beneficiary_id | beneficiaries | beneficiary_id | many assistance_requests : one beneficiaries |
+| assistance_requests | category_id | assistance_categories | category_id | many assistance_requests : one assistance_categories |
+| assistance_requests | programme_id | programmes | programme_id | many assistance_requests : one programmes |
+| assistance_requests | location_id | service_locations | location_id | many assistance_requests : one service_locations |
+| assistance_requests | created_by | users_account | user_id | many assistance_requests : one users_account |
+| assistance_distributions | request_id | assistance_requests | request_id | many assistance_distributions : one assistance_requests |
+| assistance_distributions | beneficiary_id | beneficiaries | beneficiary_id | many assistance_distributions : one beneficiaries |
+| assistance_distributions | category_id | assistance_categories | category_id | many assistance_distributions : one assistance_categories |
+| assistance_distributions | programme_id | programmes | programme_id | many assistance_distributions : one programmes |
+| assistance_distributions | org_id | organisations | org_id | many assistance_distributions : one organisations |
+| assistance_distributions | location_id | service_locations | location_id | many assistance_distributions : one service_locations |
+| assistance_distributions | unit_id | measurement_units | unit_id | many assistance_distributions : one measurement_units |
+| assistance_distributions | recorded_by | users_account | user_id | many assistance_distributions : one users_account |
+| humanitarian_activities | org_id | organisations | org_id | many humanitarian_activities : one organisations |
+| humanitarian_activities | programme_id | programmes | programme_id | many humanitarian_activities : one programmes |
+| humanitarian_activities | location_id | service_locations | location_id | many humanitarian_activities : one service_locations |
+| humanitarian_activities | category_id | assistance_categories | category_id | many humanitarian_activities : one assistance_categories |
+| humanitarian_activities | recorded_by | users_account | user_id | many humanitarian_activities : one users_account |
+| notifications | region_id | regions | region_id | many notifications : one regions |
+| stg_unhcr_population | batch_id | data_batches | batch_id | many stg_unhcr_population : one data_batches |
+| unhcr_population | batch_id | data_batches | batch_id | many unhcr_population : one data_batches |
+| unhcr_population | coa_country_id | countries | country_id | many unhcr_population : one countries |
+| unhcr_population | coo_country_id | countries | country_id | many unhcr_population : one countries |
+| rejected_records | batch_id | data_batches | batch_id | many rejected_records : one data_batches |

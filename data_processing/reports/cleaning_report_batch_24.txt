@@ -1,0 +1,14 @@
+=== DATA-CLEANING REPORT, batch 24 ===
+Dataset        : UNHCR Population Statistics (population endpoint)
+Source         : UNHCR Refugee Data Finder
+URL            : https://api.unhcr.org/population/v1/population/?limit=10000&page=1&coo_all=true&coa_all=true&yearFrom=1990
+Licence        : UNHCR Refugee Data Finder terms (CC BY 4.0 per UNHCR; confirm on retrieval date)
+Retrieved      : 2026-12-12
+Raw file       : unhcr_population_raw_2026-12-12.csv
+Original rows  : 145098
+Accepted rows  : 0
+Rejected rows  : 145098
+Production rows: 0 (after unpivot)
+Operations     : Normalised formats on 145098 rows (trim, upper-case ISO3, remove separators, blank->NULL); 0 duplicate keys rejected; "-" figures treated as not reported; UNHCR pseudo-codes (e.g. UKN, VAR, STA) accepted as reference entries; rows unpivoted into 9 population types.
+--- rejection reasons ---
+LOAD_ERROR                  1160962

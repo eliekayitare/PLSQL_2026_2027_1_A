@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Charts and forecasts{% endblock %}{% block crumb %}Analytics{% endblock %}{% block heading %}Charts and forecasts{% endblock %}
+{% block head %}<style>
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);gap:4px}
+.seg button{font:600 .82rem var(--font);border:0;background:none;color:var(--muted);padding:8px 14px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--brand-600);box-shadow:var(--shadow-sm)}
+.method{position:relative}
+.method .win{position:absolute;top:16px;right:16px}
+.metric{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.88rem}.metric:last-child{border:0}
+.metric b{font-variant-numeric:tabular-nums}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;cursor:zoom-in;transition:all .25s;text-align:left;padding:0;font:inherit}
+.shot:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.shot img{width:100%;height:190px;object-fit:contain;display:block;background:#fff}
+.shot span{display:flex;gap:8px;align-items:center;padding:12px 14px;font-size:.84rem;font-weight:600;border-top:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.finding{border-left:4px solid var(--gold)}
+.finding p{font-size:.88rem;color:var(--ink-2);margin:0 0 10px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 70px;gap:12px;align-items:center;padding:7px 0;font-size:.85rem}
+.bar-row .track{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar-row .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--coral));width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar-row b{text-align:right;font-variant-numeric:tabular-nums;color:var(--coral)}
+</style>{% endblock %}
+{% block body %}
+<section class="hero reveal"><div class="hero-row"><div>
+  <div class="eyebrow">Analytics · UNHCR data + PL/SQL cleaning</div><h2>Charts, findings and forecasts</h2>
+  <p>Moving average vs linear regression, back-tested on past years. Forecasts are estimates, not certainties. Operational charts use synthetic data.</p></div>
+  <div class="hero-stats"><div><b>{{ fc|length }}</b><span>Countries forecast</span></div><div><b>{{ files|length }}</b><span>Analysis charts</span></div><div><b>{{ findings|length }}</b><span>Findings</span></div></div></div></section>
+
+{% if fc %}
+<div class="section-h"><div><h2>Forecast explorer</h2><p>Observed figures and the next three years estimated by both methods</p></div></div>
+<div class="card reveal">
+  <div class="card-h" style="flex-wrap:wrap"><div><h3 id="fcTitle">Forecast</h3><p id="fcSub"></p></div>
+    <div class="card-tools" style="align-items:center;gap:10px">
+      <select id="fcSel" style="width:auto;min-width:240px;padding:9px 12px" aria-label="Country">{% for k,v in fc.items()|sort(attribute='1.country') %}<option value="{{ k }}" {{ 'selected' if k=='COD' }}>{{ v.country }}</option>{% endfor %}</select>
+      <div class="seg" id="fcMode"><button data-m="both" class="on">Both</button><button data-m="ma">Moving avg</button><button data-m="lr">Regression</button></div>
+      <button class="tool" data-zoom="fc" data-title="Forecast" aria-label="Enlarge"><svg class="i"><use href="#i-expand"/></svg></button>
+      <button class="tool" data-dl="fc" data-title="forecast" aria-label="Download"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+  <div class="plot tall"><canvas id="fc"></canvas></div>
+  <div class="kpis" style="margin:18px 0 0" id="fcK"></div>
+</div>
+{% endif %}
+
+{% if methods or rising %}
+<div class="grid" style="margin-bottom:22px">
+  {% if methods %}<div class="card reveal"><div class="card-h"><div><h3>Which method is more accurate?</h3><p>Back-test errors across countries (lower is better)</p></div></div>
+    {% set best = methods|sort(attribute='wape')|first %}
+    <div class="grid-3">{% for m in methods %}<div class="card method" style="margin:0;{{ 'border-color:var(--brand-500)' if m.method==best.method }}">
+      {% if m.method==best.method %}<span class="badge green win">More accurate</span>{% endif %}
+      <h3 style="font-size:.95rem;margin-bottom:10px">{{ m.method }}</h3>
+      <div class="metric"><span>Weighted error (WAPE)</span><b>{{ '%.1f'|format(m.wape or 0) }}%</b></div>
+      <div class="metric"><span>Mean % error (MAPE)</span><b>{{ '%.1f'|format(m.mape or 0) }}%</b></div>
+      <div class="metric"><span>Mean abs. error</span><b>{{ '{:,.0f}'.format(m.mae or 0) }}</b></div>
+      <div class="metric"><span>RMSE</span><b>{{ '{:,.0f}'.format(m.rmse or 0) }}</b></div></div>{% endfor %}</div></div>{% endif %}
+  {% if rising %}<div class="card reveal"><div class="card-h"><div><h3>Where demand may increase</h3><p>Regression estimate for {{ rising[0].year }} vs last observed figure</p></div></div>
+    {% set mx = (rising|map(attribute='pct')|select|max) or 1 %}
+    {% for r in rising[:10] %}<div class="bar-row"><span title="{{ r.country }}">{{ r.country[:22] }}</span><span class="track"><i data-w="{{ [100*(r.pct or 0)/mx,0]|max }}"></i></span><b>+{{ '%.0f'|format(r.pct or 0) }}%</b></div>{% endfor %}</div>{% endif %}
+</div>
+{% endif %}
+
+{% if findings %}
+<div class="section-h"><div><h2>Key findings</h2><p>Computed from the loaded data by analysis.py</p></div></div>
+<div class="grid-3" style="margin-bottom:22px">{% for t,paras in findings %}
+  <div class="card finding reveal" style="margin:0"><span class="badge" style="margin-bottom:10px">Finding {{ loop.index }}</span><h3 style="font-size:1rem;margin-bottom:12px">{{ t.split(' - ',1)[-1] }}</h3>{% for p in paras %}<p>{{ p }}</p>{% endfor %}</div>{% endfor %}</div>
+{% endif %}
+
+<div class="section-h"><div><h2>Analysis charts</h2><p>Generated by analytics/scripts · click to enlarge</p></div></div>
+{% if files %}
+<div class="gallery">{% for f in files %}<button class="shot reveal" data-img="{{ url_for('chart', name=f) }}" data-name="{{ f }}"><img src="{{ url_for('chart', name=f) }}" alt="{{ f }}" loading="lazy"><span><svg class="i"><use href="#i-image"/></svg>{{ f[3:-4].replace('_',' ')|capitalize }}</span></button>{% endfor %}</div>
+{% else %}
+<div class="card empty"><div class="e-ico"><svg class="i"><use href="#i-image"/></svg></div><b>No charts generated yet</b><p>Run analytics/scripts/analysis.py and forecast.py.</p></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelectorAll('.shot').forEach(b=>b.onclick=()=>HCA.modal(`<div class="card-h"><h3>${HCA.esc(b.dataset.name)}</h3><div class="card-tools"><a class="tool" href="${b.dataset.img}" download aria-label="Download"><svg class="i"><use href="#i-download"/></svg></a><button class="tool" data-close aria-label="Close">✕</button></div></div><img src="${b.dataset.img}" alt="">`));
+ setTimeout(()=>document.querySelectorAll('.track i').forEach(i=>i.style.width=i.dataset.w+'%'),300);
+ const FC={{ fc|tojson }};if(!Object.keys(FC).length)return;
+ const sel=document.getElementById('fcSel');let mode='both',chart;
+ function draw(){const c=FC[sel.value];if(!c)return;const hy=Object.keys(c.hist).map(Number).sort((a,b)=>a-b),last=hy.at(-1);
+   const years=[...new Set([...hy,...c.years])].sort((a,b)=>a-b),H=years.map(y=>c.hist[y]??null);
+   const lastVal=last!=null?c.hist[last]:c.last;
+   const ser=k=>years.map(y=>y===last?lastVal:(c.years.includes(y)?c[k][c.years.indexOf(y)]:null));
+   const ds=[{label:'Observed',data:H,borderColor:'#0d5960',backgroundColor:'#11706f22',fill:true,tension:.3,borderWidth:3,pointRadius:3}];
+   if(mode!=='lr')ds.push({label:'Moving average',data:ser('ma'),borderColor:'#e3a22f',borderDash:[6,5],borderWidth:2.5,pointRadius:4,pointStyle:'rectRot',tension:0,fill:false});
+   if(mode!=='ma')ds.push({label:'Linear regression',data:ser('lr'),borderColor:'#e0674b',borderDash:[2,4],borderWidth:2.5,pointRadius:4,tension:0,fill:false});
+   if(chart)chart.destroy();
+   chart=new Chart(document.getElementById('fc'),{type:'line',data:{labels:years,datasets:ds},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},spanGaps:false,
+     plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>HCA.short(v)}}}},
+     plugins:[{id:'future',beforeDatasetsDraw(ch){if(last==null)return;const x=ch.scales.x.getPixelForValue(years.indexOf(last)),a=ch.chartArea,k=ch.ctx;k.save();k.fillStyle='rgba(227,162,47,.07)';k.fillRect(x,a.top,a.right-x,a.bottom-a.top);
+       k.fillStyle='#b77a0c';k.font='700 11px '+Chart.defaults.font.family;k.fillText('ESTIMATES →',x+8,a.top+14);k.restore()}}]});
+   HCA.charts.push(chart);
+   document.getElementById('fcTitle').textContent='Forecast: '+c.country;
+   document.getElementById('fcSub').textContent=(hy.length?'Observed '+hy[0]+'–'+last:'')+' · estimates '+c.years[0]+'–'+c.years.at(-1);
+   const end=c.years.length-1,pc=v=>lastVal?((v-lastVal)/lastVal*100):0;
+   document.getElementById('fcK').innerHTML=[['c-teal','i-users','Last observed'+(last?' ('+last+')':''),HCA.fmt(lastVal)],
+     ['c-gold','i-trend','Moving average, '+c.years[end],HCA.fmt(c.ma[end]),pc(c.ma[end])],['c-coral','i-trend','Linear regression, '+c.years[end],HCA.fmt(c.lr[end]),pc(c.lr[end])]]
+     .map(a=>`<div class="kpi ${a[0]}"><div class="kpi-ico"><svg class="i"><use href="#${a[1]}"/></svg></div><div class="kv">${a[3]}</div><div class="kl">${a[2]}</div>${a[4]!=null?`<span class="delta ${a[4]>0.5?'up':a[4]<-0.5?'down':'flat'}">${a[4]>0?'▲':a[4]<0?'▼':''} ${Math.abs(a[4]).toFixed(1)}%</span>`:''}</div>`).join('')}
+ sel.onchange=draw;document.querySelectorAll('#fcMode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#fcMode button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ draw();
+});
+</script>
+{% endblock %}

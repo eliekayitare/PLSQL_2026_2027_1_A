@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% set pretty = title.replace('v_an_','').replace('v_med_','medical ').replace('v_social_','social ').replace('v_admin_','').replace('v_','').replace('_',' ').title() %}
+{% block title %}{{ pretty }}{% endblock %}{% block crumb %}Records / {{ pretty }}{% endblock %}{% block heading %}{{ pretty }}{% endblock %}
+{% block body %}
+<a class="btn btn-ghost" href="{{ url_for('dashboard') }}" style="margin-bottom:18px"><svg class="i"><use href="#i-back"/></svg>Back to dashboard</a>
+<div class="card reveal" data-smart-table data-per="25">
+  <div class="card-h"><div><h3>{{ pretty }}</h3><p>Oracle view <code>{{ title }}</code> · rows filtered by the database for your role and geography (max. 500)</p></div>
+    {% if rows %}<span class="badge teal" style="margin-left:auto">{{ rows|length }} rows</span>{% endif %}</div>
+  {% if error %}<div class="alert err" role="alert"><svg class="i"><use href="#i-alert"/></svg><div>{{ error }}</div></div>{% endif %}
+  {% if rows %}
+  <div class="tbl-bar">
+    <div class="input"><svg class="i"><use href="#i-search"/></svg><input data-q placeholder="Search in these records…" aria-label="Search"></div>
+    <button class="btn btn-ghost" data-csv="{{ title }}"><svg class="i"><use href="#i-download"/></svg>Export CSV</button>
+    <button class="btn btn-ghost" onclick="window.print()"><svg class="i"><use href="#i-file"/></svg>Print</button>
+    <span class="tbl-meta" data-meta></span>
+  </div>
+  <div class="tbl-wrap"><table><thead><tr>{% for c in cols %}<th>{{ c.replace('_',' ') }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in rows %}<tr>{% for v in r %}<td>{{ v if v is not none else '' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+  <div class="pager" data-pager></div>
+  {% elif not error %}
+  <div class="empty"><div class="e-ico"><svg class="i"><use href="#i-db"/></svg></div><b>No records visible</b><p>Nothing in this view for your role and geography yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

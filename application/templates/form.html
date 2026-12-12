@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}{% block crumb %}Actions / {{ title }}{% endblock %}{% block heading %}{{ title }}{% endblock %}
+{% block body %}
+<a class="btn btn-ghost" href="{{ url_for('dashboard') }}" style="margin-bottom:18px"><svg class="i"><use href="#i-back"/></svg>Back to dashboard</a>
+<div style="display:grid;grid-template-columns:minmax(0,640px) minmax(0,340px);gap:22px;align-items:start" class="formgrid">
+<div class="card reveal">
+  <div class="card-h"><span class="kpi-ico c-gold" style="margin:0"><svg class="i"><use href="#i-plus"/></svg></span><div><h3>{{ title }}</h3><p>Fields marked <em>optional</em> can be left empty.</p></div></div>
+  {% if msg %}<div class="alert ok" role="status"><svg class="i"><use href="#i-check"/></svg><div><b>{{ msg }}</b><br><small>Recorded in Oracle and written to the audit log.</small></div></div>{% endif %}
+  {% if error %}<div class="alert err" role="alert"><svg class="i"><use href="#i-alert"/></svg><div><b>Rejected by the database</b><br>{{ error }}</div></div>{% endif %}
+  <form method="post" id="actForm" novalidate>
+    {% for f,label,t in fields %}
+    {% set opt = t.endswith('?') %}{% set base = t.rstrip('?') %}
+    <label class="field">{% set lb = label.replace(' (optional)','') %}<span>{% if '(' in lb and ('/' in lb or ',' in lb) %}{{ lb.split(' (')[0] }}{% elif '/' in lb %}{{ f.replace('_',' ')|capitalize }}{% else %}{{ lb }}{% endif %}{% if opt %} <em>optional</em>{% endif %}</span>
+      <input name="{{ f }}" data-label="{{ label }}" data-field="{{ f }}"
+        type="{{ 'password' if base=='password' else ('date' if base=='date' else ('number' if base in ('int','num') else 'text')) }}"
+        {% if base=='num' %}step="any"{% elif base=='int' %}step="1"{% endif %}
+        {% if not opt %}required{% endif %} value="{{ form.get(f,'') if base!='password' else '' }}" autocomplete="off"></label>
+    {% endfor %}
+    <div style="display:flex;gap:10px;margin-top:6px"><button class="btn btn-primary" id="sub"><svg class="i"><use href="#i-check"/></svg><span>Submit</span></button>
+      <button type="reset" class="btn btn-ghost">Clear</button></div>
+  </form>
+</div>
+<div class="card reveal" style="background:var(--surface-2)">
+  <div class="card-h"><span class="kpi-ico c-teal" style="margin:0"><svg class="i"><use href="#i-shield"/></svg></span><div><h3>Checked by the database</h3><p>Not by this page</p></div></div>
+  <p style="font-size:.86rem;color:var(--ink-2);margin:0 0 10px">This form calls a PL/SQL package procedure. Oracle verifies your session, your role, your geographic scope and the business rules (duplicates, valid units, referral closure…) before saving.</p>
+  <p style="font-size:.86rem;color:var(--ink-2);margin:0">If something is wrong, the exact database message is shown here and nothing is saved.</p>
+</div>
+</div>
+<style>@media(max-width:1000px){.formgrid{grid-template-columns:1fr!important}}</style>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const ROLES=['SYS_ADMIN','ORG_OFFICER','MEDICAL_OFFICER','SOCIAL_WORKER','REGIONAL_COORD','DATA_ANALYST'];
+ document.querySelectorAll('#actForm input[data-label]').forEach((inp,i)=>{
+   const lab=inp.dataset.label, inner=(lab.match(/\(([^)]*)\)/)||[,lab])[1];
+   let opts=inner.split(/\s*[\/,]\s*/).map(s=>s.trim()).filter(s=>/^[A-Z_]{1,20}$/.test(s));
+   if(inp.dataset.field==='role_code')opts=ROLES;
+   if(opts.length>1&&inp.type==='text'){const dl=document.createElement('datalist');dl.id='dl'+i;dl.innerHTML=opts.map(o=>`<option value="${o}">`).join('');inp.after(dl);inp.setAttribute('list',dl.id);inp.placeholder=opts.join(' · ')}
+   else if(!inp.placeholder&&inp.type!=='date'&&inp.type!=='password')inp.placeholder=lab;
+ });
+ const f=document.getElementById('actForm'),b=document.getElementById('sub');
+ f.addEventListener('submit',e=>{const bad=[...f.querySelectorAll('input[required]')].find(x=>!x.value.trim());
+   if(bad){e.preventDefault();bad.focus();bad.style.borderColor='var(--coral)';HCA.toast('Please fill in: '+bad.closest('label').querySelector('span').firstChild.textContent.trim());return}
+   b.disabled=true;b.innerHTML='<span class="spin"></span><span>Saving in Oracle…</span>'});
+});
+</script>
+{% endblock %}

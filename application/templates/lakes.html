@@ -1,0 +1,174 @@
+<style>
+.ctrl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;margin-bottom:22px;position:sticky;top:76px;z-index:20;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills button{font:600 .84rem var(--font);padding:8px 14px;border-radius:99px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer;transition:all .2s}
+.pills button:hover{border-color:var(--brand-500);color:var(--brand-600)}
+.pills button.on{background:var(--gold);border-color:var(--gold);color:#3b2600;box-shadow:0 6px 14px -6px rgba(227,162,47,.8)}
+.yearbox{margin-left:auto;display:flex;align-items:center;gap:10px}
+.yearbox .yr{font-size:1.6rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:62px;text-align:center;color:var(--brand-700)}
+[data-theme="dark"] .yearbox .yr{color:#8fd8cd}
+.yearbox input[type=range]{width:220px;padding:0;border:0;box-shadow:none;accent-color:var(--brand-600);background:none}
+.playbtn{width:40px;height:40px;border-radius:50%;border:0;background:var(--brand-600);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 14px -6px rgba(17,112,111,.8);transition:transform .2s}
+.playbtn:hover{transform:scale(1.06)}.playbtn svg.i{width:16px;height:16px;fill:#fff;stroke:none}
+.stepbtn{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer;font-size:1rem}
+.mapwrap{position:relative}
+#map{width:100%;height:auto;max-height:440px;display:block}
+#map .lake{fill:color-mix(in srgb,var(--sky) 18%,transparent);stroke:color-mix(in srgb,var(--sky) 40%,transparent)}
+#map .lake-t{font:italic 500 10px var(--font);fill:var(--sky);opacity:.8;text-anchor:middle}
+#map g.cty{cursor:pointer}
+#map g.cty circle.c{fill:url(#gTeal);stroke:var(--surface);stroke-width:3;transition:r .6s cubic-bezier(.3,.9,.3,1),filter .2s}
+#map g.cty circle.ring{fill:none;stroke-width:2.5;stroke-dasharray:4 4;transition:r .6s cubic-bezier(.3,.9,.3,1),stroke .3s;opacity:.85}
+#map g.cty:hover circle.c{filter:brightness(1.15)}
+#map g.cty.on circle.c{fill:url(#gGold)}
+#map g.cty.dim{opacity:.38}
+#map text.n{font:700 12.5px var(--font);text-anchor:middle;fill:#fff;pointer-events:none}
+#map text.v{font:800 13px var(--font);text-anchor:middle;fill:#fff;pointer-events:none}
+#map text.out{fill:var(--ink)}
+.maplegend{display:flex;gap:16px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:8px}
+.maplegend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-3px;margin-right:6px}
+.tip{position:absolute;pointer-events:none;min-width:210px;background:var(--brand-950);color:#e6f3f1;border-radius:12px;padding:12px 14px;font-size:.8rem;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s;z-index:5}
+.tip.on{opacity:1;transform:none}.tip b{display:block;font-size:.95rem;color:#fff;margin-bottom:6px}
+.tip div{display:flex;justify-content:space-between;gap:14px}.tip div span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
+.mixlegend{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:12px;font-size:.82rem}
+.mixlegend div{display:flex;align-items:center;gap:8px}.mixlegend i{width:10px;height:10px;border-radius:3px;flex:none}
+.mixlegend b{margin-left:auto;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.ctrl{top:70px}.yearbox{margin-left:0;width:100%}.yearbox input[type=range]{flex:1}}
+</style>
+
+<section class="hero reveal">
+  <div class="hero-row"><div>
+    <div class="eyebrow">Real UNHCR data · Great Lakes focus</div>
+    <h2>Displacement in the Great Lakes region</h2>
+    <p>Burundi, DR Congo, Kenya, Rwanda, South Sudan, Tanzania and Uganda. Pick a country, move the year, or press play to watch the region change.</p></div>
+    <div class="hero-stats"><div><b id="hs-total">–</b><span id="hs-year">Displaced</span></div><div><b id="hs-span">–</b><span>Years of data</span></div><div><b>7</b><span>Focus countries</span></div></div>
+  </div>
+</section>
+
+<div class="card ctrl" id="ctrl">
+  <div class="pills" id="bar"></div>
+  <div class="yearbox">
+    <button class="stepbtn" id="yPrev" aria-label="Previous year">‹</button>
+    <span class="yr" id="yl"></span>
+    <button class="stepbtn" id="yNext" aria-label="Next year">›</button>
+    <input type="range" id="yr" aria-label="Year">
+    <button class="playbtn" id="play" aria-label="Play the years" title="Play"><svg class="i"><use href="#i-play"/></svg></button>
+  </div>
+</div>
+
+<div class="kpis" id="k">
+  <div class="kpi c-teal"><div class="kpi-ico"><svg class="i"><use href="#i-users"/></svg></div><div class="kv" id="k1">–</div><div class="kl" id="k1l">Displaced people</div></div>
+  <div class="kpi c-coral"><div class="kpi-ico"><svg class="i"><use href="#i-trend"/></svg></div><div class="kv" id="k2">–</div><div class="kl" id="k2l">Change</div></div>
+  <div class="kpi c-gold"><div class="kpi-ico"><svg class="i"><use href="#i-globe"/></svg></div><div class="kv" id="k3">–</div><div class="kl">Refugees</div></div>
+  <div class="kpi c-sky"><div class="kpi-ico"><svg class="i"><use href="#i-pin"/></svg></div><div class="kv" id="k4">–</div><div class="kl">Internally displaced (IDPs)</div></div>
+  <div class="kpi c-green"><div class="kpi-ico"><svg class="i"><use href="#i-layers"/></svg></div><div class="kv" id="k5">–</div><div class="kl">Share of the region</div></div>
+</div>
+
+<div class="grid">
+  <div class="card reveal"><div class="card-h"><div><h3>Where displaced people are hosted</h3><p>Bubble size = displaced people hosted · dashed ring: <span style="color:var(--coral)">rising</span> / <span style="color:var(--green)">falling</span> vs previous year</p></div></div>
+    <div class="mapwrap"><svg id="map" viewBox="0 -10 600 480" role="img" aria-label="Bubble map of the Great Lakes countries">
+      <defs><radialGradient id="gTeal" cx="35%" cy="30%"><stop offset="0" stop-color="#2aa597"/><stop offset="1" stop-color="#0d5960"/></radialGradient>
+        <radialGradient id="gGold" cx="35%" cy="30%"><stop offset="0" stop-color="#f6cf7a"/><stop offset="1" stop-color="#d18b14"/></radialGradient></defs>
+      <ellipse class="lake" cx="402" cy="282" rx="38" ry="42"/><text class="lake-t" x="402" y="286">Lake Victoria</text>
+      <ellipse class="lake" cx="190" cy="408" rx="9" ry="54" transform="rotate(-20 190 408)"/><text class="lake-t" x="150" y="455">Lake Tanganyika</text>
+      <g id="cties"></g></svg><div class="tip" id="tip"></div></div>
+    <div class="maplegend"><span><i style="background:#11706f"></i>Country of asylum</span><span><i style="background:#e3a22f"></i>Selected</span><span>Click a bubble to focus</span></div>
+  </div>
+  <div class="card reveal"><div class="card-h"><div><h3 id="t1">Trend</h3><p>Displaced people by category, <span id="t1span"></span></p></div>
+      <div class="card-tools"><button class="tool" data-zoom="trend" data-title="Displacement trend" aria-label="Enlarge"><svg class="i"><use href="#i-expand"/></svg></button><button class="tool" data-dl="trend" data-title="displacement_trend" aria-label="Download"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+    <div class="plot tall"><canvas id="trend"></canvas></div></div>
+  <div class="card reveal"><div class="card-h"><div><h3>Countries compared</h3><p id="t2">Click a bar to focus on a country</p></div>
+      <div class="card-tools"><button class="tool" data-zoom="rank" data-title="Countries compared" aria-label="Enlarge"><svg class="i"><use href="#i-expand"/></svg></button><button class="tool" data-dl="rank" data-title="countries_compared" aria-label="Download"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+    <div class="plot"><canvas id="rank"></canvas></div></div>
+  <div class="card reveal"><div class="card-h"><div><h3>Who is displaced</h3><p id="t3"></p></div>
+      <div class="card-tools"><button class="tool" data-dl="mix" data-title="who_is_displaced" aria-label="Download"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+    <div class="plot" style="height:250px"><canvas id="mix"></canvas></div><div class="mixlegend" id="mixl"></div></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const R={{ lakes|tojson }};
+if(!R.length){document.getElementById('ctrl').insertAdjacentHTML('afterend','<div class="alert err"><svg class="i"><use href="#i-alert"/></svg><div>No Great Lakes population rows are visible yet. Run the UNHCR pipeline (RUN_ALL.ps1) to load them.</div></div>');}
+const C={COD:['DR Congo',140,250],SSD:['South Sudan',300,62],UGA:['Uganda',332,196],KEN:['Kenya',478,205],RWA:['Rwanda',252,268],BDI:['Burundi',258,350],TZA:['Tanzania',440,378]};
+const T={REF:'Refugees',ASY:'Asylum-seekers',IDP:'Internally displaced',OIP:'Others in need'},TC={REF:'#11706f',ASY:'#e3a22f',IDP:'#3a8fb7',OIP:'#7a6aa8'};
+const years=[...new Set(R.map(r=>r[0]))].sort((a,b)=>a-b);
+const idx={};R.forEach(([yy,c,t,v])=>{const k=yy+'|'+c+'|'+t;idx[k]=(idx[k]||0)+v});
+const sum=(yy,c,t)=>{let s=0;for(const cc of c?[c]:Object.keys(C))for(const tt of t?[t]:Object.keys(T))s+=idx[yy+'|'+cc+'|'+tt]||0;return s};
+const f=HCA.fmt,$=id=>document.getElementById(id);
+let sel=null,y=years.at(-1),timer=null;const ch={};
+/* hero */
+if(years.length){$('hs-total').textContent=HCA.short(sum(y));$('hs-year').textContent='Displaced, '+y;$('hs-span').textContent=years[0]+'–'+y}
+/* controls */
+const yr=$('yr');Object.assign(yr,{min:years[0]||0,max:y||0,value:y||0,step:1});
+yr.oninput=()=>{stop();y=+yr.value;draw()};
+$('yPrev').onclick=()=>{stop();y=Math.max(years[0],y-1);draw()};$('yNext').onclick=()=>{stop();y=Math.min(years.at(-1),y+1);draw()};
+[null,...Object.keys(C)].forEach(c=>{const b=document.createElement('button');b.textContent=c?C[c][0]:'All region';b.dataset.c=c||'';b.onclick=()=>pick(c,true);$('bar').appendChild(b)});
+function pick(c,exact){sel=exact?c:(sel==c?null:c);draw()}
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').innerHTML='<svg class="i"><use href="#i-play"/></svg>'}}
+$('play').onclick=()=>{if(timer)return stop();if(y>=years.at(-1))y=years[0];$('play').innerHTML='<svg class="i"><use href="#i-pause"/></svg>';draw();
+  timer=setInterval(()=>{if(y>=years.at(-1))return stop();y++;draw()},650)};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;if(e.key==='ArrowLeft'&&e.target!==yr){$('yPrev').click()}if(e.key==='ArrowRight'&&e.target!==yr){$('yNext').click()}});
+/* animated numbers */
+function setNum(el,val,fmt){cancelAnimationFrame(el._raf);const from=el._v??0,t0=performance.now(),d=550;el._v=val;
+  const st=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(val-from)*e);if(p<1)el._raf=requestAnimationFrame(st)};el._raf=requestAnimationFrame(st)}
+/* map */
+const g=$('cties');
+g.innerHTML=Object.entries(C).map(([c,v])=>`<g class="cty" data-c="${c}" tabindex="0" role="button" aria-label="${v[0]}"><circle class="ring" cx="${v[1]}" cy="${v[2]}" r="20"/><circle class="c" cx="${v[1]}" cy="${v[2]}" r="20"/><text class="n" x="${v[1]}" y="${v[2]-2}">${v[0]}</text><text class="v" x="${v[1]}" y="${v[2]+14}"></text></g>`).join('');
+const tip=$('tip'),wrap=tip.parentNode;
+[...g.children].forEach(el=>{const c=el.dataset.c;el.onclick=()=>pick(c);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(c)}};
+  el.onmousemove=e=>{const b=wrap.getBoundingClientRect(),tot=sum(y,c),all=sum(y);
+    tip.innerHTML=`<b>${C[c][0]} · ${y}</b>`+Object.keys(T).map(t=>`<div><span>${T[t]}</span><span>${f(sum(y,c,t))}</span></div>`).join('')+`<div style="border-top:1px solid rgba(255,255,255,.15);margin-top:6px;padding-top:6px"><span>Total</span><span>${f(tot)}</span></div><div><span>Share of region</span><span>${all?(tot/all*100).toFixed(1):0}%</span></div>`;
+    let x=e.clientX-b.left+16,yy=e.clientY-b.top+16;if(x+230>b.width)x-=250;tip.style.left=x+'px';tip.style.top=yy+'px';tip.classList.add('on')};
+  el.onmouseleave=()=>tip.classList.remove('on')});
+/* charts (created once, updated after) */
+const surface=()=>getComputedStyle(document.body).getPropertyValue('--surface').trim()||'#fff';
+const marker={id:'yearMarker',afterDatasetsDraw(c){const i=years.indexOf(y);if(i<0)return;const x=c.scales.x.getPixelForValue(i),a=c.chartArea,k=c.ctx;
+  k.save();k.strokeStyle='#e3a22f';k.lineWidth=2;k.setLineDash([5,4]);k.beginPath();k.moveTo(x,a.top);k.lineTo(x,a.bottom);k.stroke();
+  k.setLineDash([]);k.fillStyle='#e3a22f';k.font='700 11px '+Chart.defaults.font.family;k.textAlign=x>a.right-40?'right':'center';k.fillText(y,x,a.top-4);k.restore()}};
+const center={id:'centerText',afterDraw(c){if(c.config.type!=='doughnut')return;const m=c.getDatasetMeta(0);if(!m.data.length)return;const{x,y:cy}=m.data[0],k=c.ctx,tot=c.data.datasets[0].data.reduce((a,b)=>a+b,0);
+  k.save();k.textAlign='center';k.fillStyle=Chart.defaults.color;k.font='800 20px '+Chart.defaults.font.family;k.fillText(HCA.short(tot),x,cy+2);k.font='500 11px '+Chart.defaults.font.family;k.globalAlpha=.7;k.fillText('people',x,cy+20);k.restore()}};
+function make(){
+ ch.trend=new Chart($('trend'),{type:'line',plugins:[marker],data:{labels:years,datasets:Object.keys(T).map((t,i)=>({label:T[t],data:[],borderColor:TC[t],backgroundColor:TC[t]+'55',fill:i?'-1':'origin',tension:.3,pointRadius:0,pointHoverRadius:4,borderWidth:2}))},
+  options:{maintainAspectRatio:false,layout:{padding:{top:16}},interaction:{mode:'index',intersect:false},onClick:(e,el)=>{if(el.length){stop();y=years[el[0].index];draw()}},
+   plugins:{legend:{position:'bottom'},tooltip:{callbacks:{footer:items=>'Total: '+f(items.reduce((a,i)=>a+i.parsed.y,0))}}},
+   scales:{x:{grid:{display:false},ticks:{maxTicksLimit:10}},y:{stacked:true,ticks:{callback:v=>HCA.short(v)}}}}});
+ ch.rank=new Chart($('rank'),{type:'bar',data:{labels:[],datasets:[{label:'Displaced people',data:[],backgroundColor:[],borderRadius:7,borderSkipped:false,maxBarThickness:30}]},
+  options:{maintainAspectRatio:false,indexAxis:'y',onClick:(e,el)=>el.length&&pick(ch.rank._codes[el[0].index]),onHover:(e,el)=>e.native.target.style.cursor=el.length?'pointer':'default',
+   plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>HCA.short(v)}},y:{grid:{display:false}}}}});
+ ch.mix=new Chart($('mix'),{type:'doughnut',plugins:[center],data:{labels:Object.values(T),datasets:[{data:[],backgroundColor:Object.values(TC),borderWidth:3,borderColor:surface(),hoverOffset:8}]},
+  options:{maintainAspectRatio:false,cutout:'66%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const t=c.dataset.data.reduce((a,b)=>a+b,0);return ' '+c.label+': '+f(c.raw)+' ('+(t?(c.raw/t*100).toFixed(1):0)+'%)'}}}}}});
+ Object.values(ch).forEach(c=>HCA.charts.push(c));
+}
+document.addEventListener('hca:theme',()=>{ch.mix.data.datasets[0].borderColor=surface();ch.mix.update('none')});
+function draw(){
+ if(!years.length)return;
+ yr.value=y;$('yl').textContent=y;
+ document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.c==(sel||'')));
+ const now=sum(y,sel),prev=sum(y-1,sel),all=sum(y),name=sel?C[sel][0]:'the region';
+ $('k1l').textContent='Displaced people, '+y+(sel?' · '+C[sel][0]:'');setNum($('k1'),now,v=>f(v));
+ const ch2=prev?(now-prev)/prev*100:null;$('k2l').textContent='Change from '+(y-1);
+ $('k2').innerHTML=ch2==null?'–':`${ch2>0?'▲':ch2<0?'▼':''} ${Math.abs(ch2).toFixed(1)}%`;$('k2').style.color=ch2>0?'var(--coral)':ch2<0?'var(--green)':'';
+ setNum($('k3'),sum(y,sel,'REF'),v=>f(v));setNum($('k4'),sum(y,sel,'IDP'),v=>f(v));setNum($('k5'),all?now/all*100:0,v=>v.toFixed(sel?1:0)+'%');
+ /* bubbles */
+ const max=Math.max(...Object.keys(C).map(c=>sum(y,c)),1);
+ [...g.children].forEach(el=>{const c=el.dataset.c,v=sum(y,c),p=sum(y-1,c),r=14+62*Math.sqrt(v/max);
+  el.classList.toggle('on',c==sel);el.classList.toggle('dim',!!sel&&c!=sel);
+  el.children[1].style.r=r;el.children[0].style.r=r+6;el.children[0].style.stroke=!p||Math.abs(v-p)/p<.01?'transparent':v>p?'#e0674b':'#2f9e6b';
+  const small=r<34;el.children[2].classList.toggle('out',small);el.children[3].classList.toggle('out',small);
+  el.children[2].setAttribute('y',small?C[c][2]+r+16:C[c][2]-2);el.children[3].setAttribute('y',small?C[c][2]+r+30:C[c][2]+14);
+  el.children[3].textContent=v>=1e6?(v/1e6).toFixed(1)+' M':v>=1e3?Math.round(v/1e3)+' k':v});
+ /* trend */
+ $('t1').textContent='Trend: '+(sel?C[sel][0]:'all region');$('t1span').textContent=years[0]+'–'+years.at(-1)+' · click a year to jump';
+ ch.trend.data.datasets.forEach((d,i)=>d.data=years.map(a=>sum(a,sel,Object.keys(T)[i])));ch.trend.update();
+ /* rank */
+ const rank=Object.keys(C).sort((a,b)=>sum(y,b)-sum(y,a));ch.rank._codes=rank;
+ ch.rank.data.labels=rank.map(c=>C[c][0]);ch.rank.data.datasets[0].data=rank.map(c=>sum(y,c));
+ ch.rank.data.datasets[0].backgroundColor=rank.map((c,i)=>sel?(c==sel?'#e3a22f':'#11706f55'):HCA.palette[i%HCA.palette.length]);ch.rank.update();
+ $('t2').textContent=y+' · click a bar to focus on a country';
+ /* mix */
+ const mix=Object.keys(T).map(t=>sum(y,sel,t)),mt=mix.reduce((a,b)=>a+b,0);ch.mix.data.datasets[0].data=mix;ch.mix.update();
+ $('t3').textContent=name.charAt(0).toUpperCase()+name.slice(1)+', '+y;
+ $('mixl').innerHTML=Object.keys(T).map((t,i)=>`<div><i style="background:${TC[t]}"></i>${T[t]}<b>${mt?(mix[i]/mt*100).toFixed(1):0}%</b></div>`).join('');
+}
+if(years.length){make();draw()}
+});
+</script>

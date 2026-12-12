@@ -1,0 +1,13 @@
+{
+  "dataset_name": "UNHCR Population Statistics (population endpoint)",
+  "source": "UNHCR Refugee Data Finder",
+  "download_url": "https://api.unhcr.org/population/v1/population/?limit=10000&page=1&coo_all=true&coa_all=true&yearFrom=1990",
+  "api_base": "https://api.unhcr.org/population/v1/population/",
+  "licence": "UNHCR Refugee Data Finder terms (CC BY 4.0 per UNHCR; confirm on retrieval date)",
+  "retrieval_date": "2026-12-12",
+  "raw_csv": "unhcr_population_raw_2026-12-12.csv",
+  "raw_pages_dir": "unhcr_pages_2026-12-12",
+  "rows_downloaded": 145098,
+  "api_reported_total": [],
+  "sha256": "79d2123eef64c1afc43c4dd413445bf6fee6173c0175ff3745a5dc98247d47ac"
+}

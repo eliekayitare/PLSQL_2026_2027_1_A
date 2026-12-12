@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}{% block crumb %}Dashboard{% endblock %}
+{% block heading %}{{ session.role.replace('_',' ').title() }} overview{% endblock %}
+{% macro kicon(label) -%}
+{%- set l = label|lower -%}
+{%- if 'pending' in l or 'unmet' in l or 'open' in l or 'alert' in l -%}c-coral|i-alert
+{%- elif 'addressed' in l or 'completion' in l or 'closed' in l -%}c-green|i-check
+{%- elif 'participant' in l or 'user' in l or 'account' in l -%}c-sky|i-users
+{%- elif 'activit' in l -%}c-gold|i-activity
+{%- elif 'audit' in l -%}c-gold|i-shield
+{%- elif 'health' in l -%}c-coral|i-heart
+{%- elif 'country' in l or 'world' in l or 'host' in l -%}c-sky|i-globe
+{%- else -%}c-teal|i-clipboard{%- endif -%}
+{%- endmacro %}
+{% block body %}
+{% for m in get_flashed_messages() %}<div class="alert err" role="alert"><svg class="i"><use href="#i-alert"/></svg><div>{{ m }}</div></div>{% endfor %}
+
+{% if lakes %}{% include 'lakes.html' %}
+<div class="section-h"><div><h2>Field operations</h2><p>Requests, unmet needs and activities recorded by partners</p></div><span class="badge">Synthetic data</span></div>
+{% else %}
+<section class="hero reveal">
+  <div class="hero-row"><div>
+    <div class="eyebrow" id="greet">Welcome</div>
+    <h2>{{ session.name }}</h2>
+    <p>Your {{ session.role.replace('_',' ').lower() }} workspace. Figures below come from the views your role is allowed to read in Oracle.</p></div>
+    <div class="hero-stats">
+      <div><b>{{ reads|length }}</b><span>Record views</span></div>
+      <div><b>{{ actions|length }}</b><span>Actions</span></div>
+      <div><b>{{ charts|length }}</b><span>Live charts</span></div>
+    </div></div>
+</section>
+{% endif %}
+
+{% if kpis %}
+<div class="kpis">{% for l,v in kpis %}{% set ki = kicon(l).split('|') %}
+  <div class="kpi reveal {{ ki[0] }}"><div class="kpi-ico"><svg class="i"><use href="#{{ ki[1] }}"/></svg></div>
+    <div class="kv" {% if v[:1].isdigit() %}data-count="{{ v }}"{% endif %}>{{ v }}</div><div class="kl">{{ l }}</div></div>{% endfor %}
+</div>
+{% elif not lakes %}
+<div class="card empty reveal"><div class="e-ico"><svg class="i"><use href="#i-db"/></svg></div><b>No indicators available for this role yet.</b><p>Records will appear here once data is visible in your scope.</p></div>
+{% endif %}
+
+{% if charts %}
+<div class="grid">{% for t,c in charts %}
+  <div class="card reveal">
+    <div class="card-h"><div><h3>{{ t }}</h3><p>{{ 'Real UNHCR population data' if t[:2] in ('Q1','Q2') else ('System records' if t.startswith('Accounts') or t.startswith('Audit') else 'Synthetic operational data') }}</p></div>
+      <div class="card-tools"><button class="tool" data-zoom="c{{ loop.index0 }}" data-title="{{ t }}" title="Enlarge" aria-label="Enlarge chart"><svg class="i"><use href="#i-expand"/></svg></button>
+        <button class="tool" data-dl="c{{ loop.index0 }}" data-title="{{ t }}" title="Download PNG" aria-label="Download chart"><svg class="i"><use href="#i-download"/></svg></button></div></div>
+    <div class="plot"><canvas id="c{{ loop.index0 }}"></canvas></div>
+  </div>{% endfor %}
+</div>
+{% endif %}
+
+{% for title,cols,rows in extra %}
+<div class="card reveal" style="margin-top:22px" data-smart-table data-per="10">
+  <div class="card-h"><div><h3>{{ title }}</h3><p>Latest unread notifications raised by trigger</p></div><span class="badge coral" style="margin-left:auto"><svg class="i" style="width:13px;height:13px"><use href="#i-bell"/></svg>{{ rows|length }} unread</span></div>
+  <div class="tbl-wrap"><table><thead><tr>{% for c in cols %}<th>{{ c.replace('_',' ') }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in rows %}<tr>{% for v in r %}<td>{{ v if v is not none else '' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</div>{% endfor %}
+
+<div class="section-h"><div><h2>Records &amp; actions</h2><p>Each view and action is checked again by the database for your role and geography</p></div></div>
+<div class="tiles">
+  {% for label,v in reads %}<a class="tile reveal c-teal" href="{{ url_for('show_view', view=v) }}"><span class="t-ico"><svg class="i"><use href="#i-table"/></svg></span><span><b>{{ label }}</b><small>View records</small></span><svg class="i go"><use href="#i-arrow"/></svg></a>{% endfor %}
+  {% for k,t in actions %}<a class="tile reveal c-gold" href="{{ url_for('act', key=k) }}"><span class="t-ico"><svg class="i"><use href="#i-plus"/></svg></span><span><b>{{ t }}</b><small>New entry</small></span><svg class="i go"><use href="#i-arrow"/></svg></a>{% endfor %}
+  {% if files %}<a class="tile reveal c-sky" href="{{ url_for('charts') }}"><span class="t-ico"><svg class="i"><use href="#i-trend"/></svg></span><span><b>Charts and forecasts</b><small>Analysis &amp; estimates</small></span><svg class="i go"><use href="#i-arrow"/></svg></a>{% endif %}
+  <a class="tile reveal c-sky" href="{{ url_for('ask') }}"><span class="t-ico"><svg class="i"><use href="#i-spark"/></svg></span><span><b>Ask Your System</b><small>Questions in plain language</small></span><svg class="i go"><use href="#i-arrow"/></svg></a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const g=document.getElementById('greet'); if(g){const h=new Date().getHours();g.textContent=(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+' · '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}
+  {{ charts|map(attribute=1)|list|tojson }}.forEach((c,i)=>HCA.renderSpec(document.getElementById('c'+i),c));
+});
+</script>
+{% endblock %}

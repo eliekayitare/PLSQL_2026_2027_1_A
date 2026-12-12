@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head>{% include '_head.html' %}
+<title>{% block title %}Dashboard{% endblock %} · HumanCare Africa</title>
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/hca.js') }}"></script>
+{% block head %}{% endblock %}</head>
+<body>{% include '_icons.html' %}
+{% set ep = request.endpoint %}
+<div class="app">
+{% if session.name %}
+<aside class="sidebar" aria-label="Main navigation">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark"><svg class="i"><use href="#i-logo"/></svg></span><span><b>HumanCare Africa</b><small>Health &amp; Social Aid</small></span></a>
+  <nav class="nav">
+    <div class="nav-label">Workspace</div>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'on' if ep in ('dashboard','show_view','act') }}"><svg class="i"><use href="#i-grid"/></svg>Dashboard</a>
+    <a href="{{ url_for('ask') }}" class="{{ 'on' if ep=='ask' }}"><svg class="i"><use href="#i-chat"/></svg>Ask Your System<span class="tag">AI</span></a>
+    {% if session.role in ('DATA_ANALYST','REGIONAL_COORD') %}<a href="{{ url_for('charts') }}" class="{{ 'on' if ep=='charts' }}"><svg class="i"><use href="#i-trend"/></svg>Charts and forecasts</a>{% endif %}
+    <div class="nav-label">Account</div>
+    <a href="{{ url_for('logout') }}"><svg class="i"><use href="#i-logout"/></svg>Logout</a>
+  </nav>
+  <div class="side-foot">
+    <div class="me"><span class="avatar">{{ (session.name.split()[-2][:1] ~ session.name.split()[-1][:1]) if session.name.split()|length > 1 else session.name[:2] }}</span>
+      <span style="min-width:0"><b>{{ session.name }}</b><small>{{ session.role.replace('_',' ').title() }}</small></span></div>
+    <div class="side-note">Rules enforced in Oracle PL/SQL. Operational records are synthetic.</div>
+  </div>
+</aside><div class="scrim"></div>
+{% endif %}
+<div class="main">
+  {% if session.name %}
+  <header class="topbar">
+    <button class="icon-btn menu-btn" data-menu aria-label="Menu"><svg class="i"><use href="#i-menu"/></svg></button>
+    <div><div class="crumb">HumanCare Africa / {% block crumb %}Dashboard{% endblock %}</div><h1>{% block heading %}Overview{% endblock %}</h1></div>
+    <div class="top-actions">
+      <span class="clock" id="clock"></span>
+      <span class="role-pill"><i></i>{{ session.role.replace('_',' ').title() }}</span>
+      <button class="icon-btn" data-theme-toggle aria-label="Switch light / dark theme" title="Light / dark"><svg class="i"><use href="#i-moon"/></svg></button>
+    </div>
+  </header>
+  {% endif %}
+<main>{% block body %}{% endblock %}</main>
+  {% if session.name %}<footer class="page-foot"><span>© HumanCare Africa · INSY 8311 academic prototype</span><span>Real population data: UNHCR Refugee Data Finder</span><span>Operational records: synthetic</span></footer>{% endif %}
+</div></div>
+{% block scripts %}{% endblock %}
+</body></html>
