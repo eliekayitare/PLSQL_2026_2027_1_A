@@ -1,0 +1,54 @@
+{
+  "cleaning": {
+    "raw rows": 7407,
+    "rejected: missing": 328,
+    "rejected: out_of_range": 121,
+    "rejected: unknown_subject": 0,
+    "rejected: duplicate_superseded": 200,
+    "clean rows": 6758
+  },
+  "oracle_match": null,
+  "f1": {
+    "Physics": 53.2,
+    "Mathematics": 53.9,
+    "Chemistry": 57.3,
+    "Biology": 60.8,
+    "English": 61.7,
+    "Geography": 64.2,
+    "History": 64.7,
+    "Kinyarwanda": 66.9
+  },
+  "f1_gap": 13.7,
+  "f2": {
+    "r": 0.6,
+    "slope": 3.07,
+    "n": 292
+  },
+  "f3": {
+    "low_mean": 0.3,
+    "high_mean": 2.9,
+    "n_low": 143,
+    "n_high": 149,
+    "median_hours": 6.1,
+    "p": 1.3280031335314027e-11
+  },
+  "pred": {
+    "mae": 2.15,
+    "r2": 0.96,
+    "mae_baseline": 2.71,
+    "r2_baseline": 0.94,
+    "n_train": 233,
+    "n_test": 59,
+    "coef": {
+      "t1": 0.427,
+      "t2": 0.481,
+      "study_hours": 0.61,
+      "practice_t2": 0.063
+    },
+    "intercept": -0.85,
+    "example": 56.4,
+    "at_risk_found": 13,
+    "at_risk_actual": 14,
+    "at_risk_flagged": 15
+  }
+}

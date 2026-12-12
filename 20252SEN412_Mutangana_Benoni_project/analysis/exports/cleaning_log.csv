@@ -1,0 +1,6 @@
+step,row_count
+clean rows,6758
+raw rows,7407
+rejected: duplicate_superseded,200
+rejected: missing,328
+rejected: out_of_range,121

@@ -1,0 +1,60 @@
+{
+  "name": "revision-assistant-backend",
+  "version": "1.0.0",
+  "description": "AI-Powered Revision Assistant Platform Backend",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "db:setup": "node scripts/installDb.js",
+    "db:reset": "node scripts/installDb.js --reset",
+    "admin:create": "node scripts/createAdmin.js",
+    "db:add": "node scripts/installDb.js --only",
+    "dataset:load": "node scripts/dataset.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "bcryptjs": "^2.4.3",
+    "cloudinary": "^1.41.0",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.1.0",
+    "joi": "^17.11.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.7",
+    "openai": "^4.20.1",
+    "oracledb": "^6.5.0",
+    "pdf-parse": "^1.1.1",
+    "socket.io": "^4.7.4"
+  },
+  "devDependencies": {
+    "@babel/preset-env": "^7.23.6",
+    "babel-jest": "^29.7.0",
+    "eslint": "^8.55.0",
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2",
+    "supertest": "^6.3.3"
+  },
+  "keywords": [
+    "education",
+    "revision",
+    "ai",
+    "collaboration",
+    "learning"
+  ],
+  "author": "Enock",
+  "license": "MIT"
+}
