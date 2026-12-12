@@ -34,13 +34,18 @@ Run the files in order on a fresh database:
 
 | File | What it does |
 |---|---|
-| `01_database_design.sql` | Creates 13 tables, 12 sequences, 3 views |
+| `01_database_design.sql` | Creates 13 tables, 12 sequences, 4 views |
 | `02_data_loading.sql` | Loads staging data, cleans and moves to main tables |
 | `03_procedures_functions.sql` | Core procedures and helper functions |
 | `04_packages.sql` | Three packages grouping related objects |
 | `05_triggers.sql` | Five triggers for audit, alerts and enforcement |
 | `06_reports_prediction.sql` | BULK COLLECT + FORALL, reports, prediction |
 | `07_exceptions_test.sql` | Custom exceptions and 15-test integration test |
+
+Screenshots of every script's output are included in the PDF report:
+`28478_melissa_ishimwe_finalproject.pdf`
+
+The screenshots folder `screenshot/` contains all individual output images named by script and part (e.g. `01_setup_a.png`, `02_data_loading_b.png`).
 
 ---
 

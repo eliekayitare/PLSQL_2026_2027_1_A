@@ -408,7 +408,8 @@ SELECT judge_id, full_name, fn_judge_pending_count(judge_id) AS pending
   FROM tbl_judges;
 
 PROMPT === pr_register_case test ===
-DECLARE v_msg VARCHAR2(200); BEGIN
+DECLARE v_msg VARCHAR2(200); 
+BEGIN
     pr_register_case('NEW001','Criminal',DATE '2024-01-15',1,
         'Indian Penal Code','302','Test case',2,v_msg);
     DBMS_OUTPUT.PUT_LINE(v_msg);
