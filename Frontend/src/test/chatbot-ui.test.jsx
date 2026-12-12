@@ -118,15 +118,15 @@ describe("EVOLUA chatbot page", () => {
 
   it("shows request failures as errors instead of chatbot answers", async () => {
     askInventoryQuestion.mockRejectedValue(
-      new Error("Gemini is unavailable; no database query was run."),
+      new Error("The EVOLUA chatbot could not complete the Oracle request."),
     );
 
     render(<ChatPendingPage />);
     submitQuestion("How much stock is SKU-42?");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Gemini is unavailable; no database query was run.",
+      "The EVOLUA chatbot could not complete the Oracle request.",
     );
-    expect(screen.queryByText("EVOLUA assistantGemini is unavailable")).not.toBeInTheDocument();
+    expect(screen.queryByText("EVOLUA assistantThe EVOLUA chatbot")).not.toBeInTheDocument();
   });
 });

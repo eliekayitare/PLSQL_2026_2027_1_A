@@ -188,7 +188,7 @@ export function AppShell({ children }) {
             <span>
               <span className="status-dot" /> Oracle-backed views are read-only
               <span className="footer-separator"> · </span>
-              Other workflows remain labelled as demo data
+              Other workflows remain labell
             </span>
           </footer>
         </main>

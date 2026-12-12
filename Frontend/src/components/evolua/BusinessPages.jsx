@@ -24,7 +24,7 @@ export function SuppliersPage() {
                 <dt>Categories</dt>
                 <dd>{[...new Set(supplierProducts.map((p) => p.category))].join(", ")}</dd>
                 <dt>Contact details</dt>
-                <dd>Not available in demo dataset</dd>
+                <dd>Not available in Oracle data</dd>
               </dl>
             </section>
           );

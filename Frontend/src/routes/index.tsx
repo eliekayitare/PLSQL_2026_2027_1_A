@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Monitor EVOLUA stock, inventory value, sales and recent movements with labelled demo data.",
+          "Monitor EVOLUA stock, inventory value, sales and recent movements with Oracle data.",
       },
       { property: "og:title", content: "Dashboard | EVOLUA" },
       {

@@ -51,12 +51,10 @@ confidence intervals.
 
 ## EVOLUA chatbot
 
-The authenticated `POST /api/chatbot/questions` endpoint sends the question from React to Gemini for
-strictly structured intent classification. Configure `GEMINI_API_KEY` and
-`GEMINI_MODEL=gemini-3.5-flash-lite` in `backend/.env`; the API key must never be exposed to the
-frontend. The backend validates the JSON intent and parameters, then calls the fixed
-`PKG_EVOLUA_CHATBOT.ASK_QUESTION` procedure. Gemini does not generate SQL or answer with database
-facts. React displays the exact response message and actual records returned by PL/SQL.
+The authenticated `POST /api/chatbot/questions` endpoint sends the question from React to a
+deterministic, allowlisted intent parser. The backend validates the structure and parameters, then
+calls the fixed `PKG_EVOLUA_CHATBOT.ASK_QUESTION` procedure. No external chatbot service generates
+SQL or database facts. React displays the exact response message and actual records returned by PL/SQL.
 
 The chatbot supports recorded stock, product details, threshold-based low stock, movements, monthly
 sales, top products, store inventory, saved unit-demand forecasts and active alerts. Unfiltered

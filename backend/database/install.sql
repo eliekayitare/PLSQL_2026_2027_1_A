@@ -32,6 +32,11 @@ PROMPT ========================================
 @migrations/002_case_insensitive_user_identity.sql
 
 PROMPT ========================================
+PROMPT 3C. APPLYING FORECAST AND ALERT EXTENSIONS
+PROMPT ========================================
+@migrations/20261211_forecasting_alert_extensions.sql
+
+PROMPT ========================================
 PROMPT 4. INSERTING REFERENCE AND ROLE DATA
 PROMPT ========================================
 @seed/01_reference_and_role_data.sql

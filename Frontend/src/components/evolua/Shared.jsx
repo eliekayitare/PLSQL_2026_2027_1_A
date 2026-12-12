@@ -6,7 +6,7 @@ export function PageHeading({ title, subtitle, children, dataSource }) {
       <div>
         <h1>
           {title}
-          <span className="demo-tag">{dataSource ? `LIVE · ${dataSource}` : "DEMO DATA"}</span>
+          <span className="demo-tag">{dataSource ? `LIVE · ${dataSource}` : "ORACLE DATA"}</span>
         </h1>
         <p className="page-subtitle">{subtitle}</p>
       </div>

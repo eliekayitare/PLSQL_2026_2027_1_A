@@ -6,7 +6,7 @@ export const Route = createFileRoute("/forecasting")({
       { title: "Demand Forecasting | EVOLUA" },
       {
         name: "description",
-        content: "Demand Forecasting in the EVOLUA stock management demo workspace.",
+        content: "Demand forecasting from EVOLUA Oracle data.",
       },
       { property: "og:title", content: "Demand Forecasting | EVOLUA" },
       {

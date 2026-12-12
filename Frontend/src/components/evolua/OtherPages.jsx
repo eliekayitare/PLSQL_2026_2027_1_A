@@ -172,10 +172,31 @@ export function AnalyticsPage() {
     </>
   );
 }
+function forecastEvaluationLabel(periods) {
+  const monthCount = Number(periods);
+  if (!Number.isInteger(monthCount) || monthCount < 1) return "Not recorded";
+  if (monthCount === 12) return "Required 12-month chronological evaluation";
+  return `${monthCount}-month shorter chronological fallback`;
+}
+
+function parseOptionalScopeId(value, label) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!/^[1-9]\d*$/.test(trimmed) || !Number.isSafeInteger(Number(trimmed))) {
+    throw new Error(`${label} must be a positive integer.`);
+  }
+  return Number(trimmed);
+}
+
 export function ForecastingPage() {
   const { user } = useAuth();
   const [forecastData, setForecastData] = useState(null);
   const [accuracy, setAccuracy] = useState([]);
+  const [target, setTarget] = useState("SALES_QUANTITY");
+  const [horizon, setHorizon] = useState(1);
+  const [scopeInputs, setScopeInputs] = useState({ productId: "", storeId: "" });
+  const [scope, setScope] = useState({ productId: null, storeId: null });
+  const [evaluationResult, setEvaluationResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
@@ -186,9 +207,12 @@ export function ForecastingPage() {
     setError("");
 
     try {
+      const query = new URLSearchParams({ target, horizon: String(horizon) });
+      if (scope.productId !== null) query.set("productId", String(scope.productId));
+      if (scope.storeId !== null) query.set("storeId", String(scope.storeId));
       const [forecastResponse, accuracyResponse] = await Promise.all([
-        readApiData("forecast"),
-        readApiData("forecast/accuracy"),
+        readApiData(`forecast?${query.toString()}`),
+        readApiData(`forecast/accuracy?${query.toString()}`),
       ]);
       setForecastData(forecastResponse);
       setAccuracy(accuracyResponse);
@@ -197,7 +221,7 @@ export function ForecastingPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [horizon, scope.productId, scope.storeId, target]);
 
   useEffect(() => {
     loadForecastData();
@@ -209,11 +233,17 @@ export function ForecastingPage() {
     setActionMessage("");
 
     try {
-      await apiRequest("/forecast/generate", {
+      const response = await apiRequest("/forecast/generate", {
         method: "POST",
-        body: JSON.stringify({ alpha: 0.3 }),
+        body: JSON.stringify({ target, horizon, ...scope }),
       });
-      setActionMessage("Forecasts were generated and saved from recorded sales history.");
+      const evaluation = response.data?.evaluationPeriod;
+      setEvaluationResult(response.data || null);
+      setActionMessage(
+        evaluation?.type === "SHORTER_CHRONOLOGICAL_FALLBACK"
+          ? `Forecasts were saved using a ${evaluation.months}-month shorter chronological fallback. Both methods used the same test months; the required twelve-month evaluation remains unavailable.`
+          : `Forecasts were saved using ${evaluation?.months || 12} shared chronological test months.`,
+      );
       await loadForecastData();
     } catch (generateError) {
       setError(
@@ -224,19 +254,48 @@ export function ForecastingPage() {
     }
   }
 
+  function applyForecastScope() {
+    try {
+      setScope({
+        productId: parseOptionalScopeId(scopeInputs.productId, "Product ID"),
+        storeId: parseOptionalScopeId(scopeInputs.storeId, "Store ID"),
+      });
+      setActionMessage("");
+      setError("");
+    } catch (scopeError) {
+      setError(scopeError instanceof Error ? scopeError.message : "Invalid forecast scope.");
+    }
+  }
+
+  function clearForecastScope() {
+    setScopeInputs({ productId: "", storeId: "" });
+    setScope({ productId: null, storeId: null });
+  }
+
   const forecasts = forecastData?.forecasts || [];
   const historicalDemand = forecastData?.historicalDemand || [];
+  const historyCoverage = forecastData?.historyCoverage;
+  const forecastStorage = forecastData?.forecastStorage;
+  const forecastStorageReady = forecastStorage?.ready !== false;
   const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
   return (
     <>
       <PageHeading
         title="Demand Forecasting"
-        subtitle="Recorded monthly unit sales and saved demand predictions."
+        subtitle="Completed-month sales and saved predictions for the selected target and scope."
         dataSource="Oracle"
       >
         {canGenerate && (
-          <Button onClick={generateForecast} disabled={generating || loading}>
+          <Button
+            onClick={generateForecast}
+            disabled={
+              generating ||
+              loading ||
+              historyCoverage?.canGenerate === false ||
+              !forecastStorageReady
+            }
+          >
             <Icon name="graph-up-arrow" />
             {generating ? "Generating..." : "Generate forecast"}
           </Button>
@@ -254,18 +313,151 @@ export function ForecastingPage() {
         <>
           <div className="settings-section">
             <h2>Forecast scope</h2>
-            <p>
-              Forecasts use aggregate recorded sales quantity across all products and stores.
-              Product/store selection is unavailable because the existing forecast table stores no
-              product or store identifiers.
-            </p>
+            {!forecastStorageReady && (
+              <p className="mb-3" role="alert">
+                Forecast saving is unavailable because Oracle forecast storage is missing or has
+                incompatible schema components (
+                {[...(forecastStorage.missingColumns || []), ...(forecastStorage.missingConstraints || [])].join(", ")}).
+                Apply{" "}
+                {forecastStorage.migration} before generating forecasts. Existing forecast records
+                are preserved by this additive migration.
+              </p>
+            )}
+            {historyCoverage?.canGenerate === false && (
+              <p className="mb-3" role="status">
+                Forecast generation is unavailable: Oracle has {historyCoverage.consecutiveMonths}{" "}
+                consecutive completed sales months. At least{" "}
+                {historyCoverage.minimumRequiredForForecast} are needed for training and one shared
+                test month.
+                {historyCoverage.firstConsecutiveMonth && historyCoverage.latestMonth
+                  ? ` The available consecutive range is ${new Date(`${historyCoverage.firstConsecutiveMonth}T00:00:00`).toLocaleDateString()} through ${new Date(`${historyCoverage.latestMonth}T00:00:00`).toLocaleDateString()}.`
+                  : ""}
+                No forecast or accuracy result will be produced until that minimum is met.
+              </p>
+            )}
+            {historyCoverage?.canGenerate &&
+              !historyCoverage.requiredTwelveMonthEvaluationAvailable && (
+                <p className="mb-3" role="status">
+                  The required twelve-month evaluation is unavailable: Oracle has{" "}
+                  {historyCoverage.consecutiveMonths} consecutive completed sales months;{" "}
+                  {historyCoverage.minimumRequiredForTwelveMonthEvaluation} are needed.                   Forecast calculation
+                    {forecastStorageReady ? " and saving are available" : " will be available after the storage migration"}
+                    {" "}using a separately labelled {historyCoverage.fallbackEvaluationMonths}
+                  -month shorter chronological fallback. Both methods will use those exact same
+                  test months. The fallback is not the required twelve-month evaluation.
+                  {historyCoverage.firstConsecutiveMonth && historyCoverage.latestMonth
+                    ? ` Available history: ${new Date(`${historyCoverage.firstConsecutiveMonth}T00:00:00`).toLocaleDateString()} through ${new Date(`${historyCoverage.latestMonth}T00:00:00`).toLocaleDateString()}.`
+                    : ""}
+                </p>
+            )}
+            <div className="row g-3">
+              <div className="col-md-4">
+                <label className="form-label" htmlFor="forecast-target">Forecast target</label>
+                <select id="forecast-target" className="form-select" value={target} onChange={(event) => setTarget(event.target.value)}>
+                  <option value="SALES_QUANTITY">Sales quantity</option>
+                  <option value="SALES_AMOUNT">Sales amount</option>
+                </select>
+              </div>
+              <div className="col-md-4">
+                <label className="form-label" htmlFor="forecast-horizon">Forecast horizon</label>
+                <select id="forecast-horizon" className="form-select" value={horizon} onChange={(event) => setHorizon(Number(event.target.value))}>
+                  {[1, 3, 6, 9, 12].map((months) => <option key={months} value={months}>{months} month{months === 1 ? "" : "s"}</option>)}
+                </select>
+              </div>
+              <div className="col-md-4">
+                <label className="form-label" htmlFor="forecast-product-id">Product ID (optional)</label>
+                <input
+                  id="forecast-product-id"
+                  className="form-control"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={scopeInputs.productId}
+                  onChange={(event) => setScopeInputs((current) => ({ ...current, productId: event.target.value }))}
+                />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label" htmlFor="forecast-store-id">Store ID (optional)</label>
+                <input
+                  id="forecast-store-id"
+                  className="form-control"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={scopeInputs.storeId}
+                  onChange={(event) => setScopeInputs((current) => ({ ...current, storeId: event.target.value }))}
+                />
+              </div>
+              <div className="col-12 d-flex align-items-center gap-2">
+                <button className="btn btn-outline-secondary" type="button" onClick={applyForecastScope}>
+                  Apply scope
+                </button>
+                <button className="btn btn-link" type="button" onClick={clearForecastScope}>
+                  Clear scope
+                </button>
+                <span className="form-text">
+                  Enter Oracle IDs to include only matching sales. Blank IDs use all products or stores.
+                </span>
+              </div>
+            </div>
           </div>
+          {evaluationResult && (
+            <section className="panel mb-4">
+              <div className="panel-heading">
+                <div>
+                  <h2>
+                    {forecastEvaluationLabel(evaluationResult.evaluationPeriod?.months)} model
+                    comparison
+                  </h2>
+                  <p className="panel-subtitle">
+                    Both models were evaluated on the same chronological test months. Selected
+                    model: {evaluationResult.selectedModel?.replaceAll("_", " ")}.
+                    {!evaluationResult.evaluationPeriod?.requiredTwelveMonthEvaluationAvailable &&
+                      " This shorter fallback does not satisfy the required twelve-month evaluation."}
+                  </p>
+                </div>
+              </div>
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Test month</th>
+                      <th>Actual</th>
+                      <th>Moving average prediction</th>
+                      <th>Moving average error</th>
+                      <th>Linear regression prediction</th>
+                      <th>Linear regression error</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(evaluationResult.evaluationMonths || []).map((row) => (
+                      <tr key={row.month}>
+                        <td>{new Date(`${row.month}T00:00:00`).toLocaleDateString()}</td>
+                        <td>{numberFormat.format(row.actual)}</td>
+                        <td>{numberFormat.format(row.movingAverage.predicted)}</td>
+                        <td>{numberFormat.format(row.movingAverage.error)}</td>
+                        <td>{numberFormat.format(row.linearRegression.predicted)}</td>
+                        <td>{numberFormat.format(row.linearRegression.error)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="panel-subtitle px-3">
+                MAE — moving average: {numberFormat.format(evaluationResult.comparison.movingAverage.mae)};
+                linear regression: {numberFormat.format(evaluationResult.comparison.linearRegression.mae)}.
+                RMSE — moving average: {numberFormat.format(evaluationResult.comparison.movingAverage.rmse)};
+                linear regression: {numberFormat.format(evaluationResult.comparison.linearRegression.rmse)}.
+              </p>
+            </section>
+          )}
           <section className="panel">
             <div className="panel-heading">
               <div>
                 <h2>Historical demand and predictions</h2>
                 <p className="panel-subtitle">
-                  Actual completed-month unit sales versus saved predictions
+                  Actual completed-month {target === "SALES_AMOUNT" ? "sales amount" : "unit sales"} versus saved predictions
+                  {" "}for horizon {horizon}, product {scope.productId ?? "all"}, store {scope.storeId ?? "all"}.
                 </p>
               </div>
             </div>
@@ -280,7 +472,7 @@ export function ForecastingPage() {
                 <h2>{forecast.MODEL_NAME.replaceAll("_", " ")}</h2>
                 <div className="metric-value">
                   {numberFormat.format(Number(forecast.FORECAST_VALUE))}
-                  <small> units predicted</small>
+                  <small> {target === "SALES_AMOUNT" ? "amount" : "units"} predicted</small>
                 </div>
                 <p>Forecast period: {new Date(forecast.FORECAST_MONTH).toLocaleDateString()}</p>
                 <p>Trained through: {new Date(forecast.TRAINING_END_MONTH).toLocaleDateString()}</p>
@@ -305,10 +497,14 @@ export function ForecastingPage() {
                   <tr>
                     <th>Forecast month</th>
                     <th>Model</th>
+                    <th>Horizon</th>
+                    <th>Product ID</th>
+                    <th>Store ID</th>
                     <th>Predicted demand</th>
                     <th>Actual demand</th>
                     <th>Backtest MAE</th>
                     <th>Backtest RMSE</th>
+                    <th>Evaluation</th>
                     <th>Training through</th>
                   </tr>
                 </thead>
@@ -317,11 +513,14 @@ export function ForecastingPage() {
                     <tr key={forecast.FORECAST_ID}>
                       <td>{new Date(forecast.FORECAST_MONTH).toLocaleDateString()}</td>
                       <td>{forecast.MODEL_NAME.replaceAll("_", " ")}</td>
-                      <td>{numberFormat.format(Number(forecast.FORECAST_VALUE))} units</td>
+                      <td>{forecast.FORECAST_HORIZON} months</td>
+                      <td>{forecast.PRODUCT_ID ?? "All"}</td>
+                      <td>{forecast.STORE_ID ?? "All"}</td>
+                      <td>{numberFormat.format(Number(forecast.FORECAST_VALUE))} {target === "SALES_AMOUNT" ? "amount" : "units"}</td>
                       <td>
                         {forecast.ACTUAL_DEMAND === null || forecast.ACTUAL_DEMAND === undefined
                           ? "Not available"
-                          : `${numberFormat.format(Number(forecast.ACTUAL_DEMAND))} units`}
+                          : `${numberFormat.format(Number(forecast.ACTUAL_DEMAND))} ${target === "SALES_AMOUNT" ? "amount" : "units"}`}
                       </td>
                       <td>
                         {forecast.MAE === null ? "—" : numberFormat.format(Number(forecast.MAE))}
@@ -329,6 +528,7 @@ export function ForecastingPage() {
                       <td>
                         {forecast.RMSE === null ? "—" : numberFormat.format(Number(forecast.RMSE))}
                       </td>
+                      <td>{forecastEvaluationLabel(forecast.EVALUATION_PERIODS)}</td>
                       <td>{new Date(forecast.TRAINING_END_MONTH).toLocaleDateString()}</td>
                     </tr>
                   ))}
@@ -338,7 +538,9 @@ export function ForecastingPage() {
                 <div className="empty-state">
                   <h2>No saved forecasts</h2>
                   <p>
-                    Generate one when there are at least four consecutive completed sales months.
+                    Forecasts require at least four consecutive completed sales months. The required
+                    twelve-month evaluation needs fifteen; shorter available histories can use only
+                    the separately labelled fallback.
                   </p>
                 </div>
               )}
@@ -354,15 +556,17 @@ export function ForecastingPage() {
                   <tr>
                     <th>Model</th>
                     <th>Actual forecast periods</th>
+                    <th>Evaluation type</th>
                     <th>MAE</th>
                     <th>RMSE</th>
                   </tr>
                 </thead>
                 <tbody>
                   {accuracy.map((row) => (
-                    <tr key={row.MODEL_NAME}>
+                    <tr key={`${row.MODEL_NAME}-${row.TARGET_NAME}-${row.TRAINING_END_MONTH}-${row.EVALUATION_PERIODS}`}>
                       <td>{row.MODEL_NAME.replaceAll("_", " ")}</td>
                       <td>{row.EVALUATION_PERIODS}</td>
+                      <td>{forecastEvaluationLabel(row.EVALUATION_PERIODS)}</td>
                       <td>{numberFormat.format(Number(row.MAE))}</td>
                       <td>{numberFormat.format(Number(row.RMSE))}</td>
                     </tr>
@@ -371,8 +575,7 @@ export function ForecastingPage() {
               </table>
               {!accuracy.length && (
                 <div className="empty-state">
-                  Accuracy will appear only after a saved forecast month has matching actual sales
-                  data.
+                  Accuracy appears after forecasts are generated from actual Oracle sales history.
                 </div>
               )}
             </div>
@@ -380,15 +583,18 @@ export function ForecastingPage() {
           <div className="settings-section">
             <h2>Method and limitations</h2>
             <p>
-              Three-month moving average and simple exponential smoothing (alpha 0.3) use completed
-              monthly positive sales quantities, excluding return rows. Backtest errors use up to
-              the latest three observations with prior history; accuracy is separately calculated
-              only where actual sales exist for a saved forecast month.
+              Three-month moving average and linear regression use completed monthly sales,
+              excluding return rows, filtered by the selected target, product, and store. Both methods use the same chronological test months for MAE and
+              RMSE, with predictions made only from observations available before each test month.
+              Results with fewer than twelve test months are explicitly labelled as a shorter fallback;
+              they do not satisfy the required twelve-month evaluation.
             </p>
             <p>
-              A forecast requires at least four consecutive observed months. Missing months are not
-              treated as zero sales. These aggregate models do not account for product/store-level
-              variation, seasonality or confidence intervals.
+              Forecast generation requires at least four consecutive observed months. The required
+              twelve-month evaluation requires fifteen; shorter available histories use the clearly
+              labelled fallback only. Missing months are not treated as zero sales. These aggregate
+              models do not account for product/store-level variation, seasonality or confidence
+              intervals.
             </p>
           </div>
         </>
@@ -1130,8 +1336,8 @@ export function ChatPendingPage() {
     <>
       <PageHeading
         title="AI Inventory Chatbot"
-        subtitle="Gemini structures requests, Oracle validates them, and stock-outs require explicit confirmation."
-        dataSource="Intent matching + Gemini + Oracle"
+        subtitle="Ask about stock, products, forecasts, and request stock-outs."
+        
       />
       <section className="panel chatbot-panel">
         <div className="d-flex justify-content-end px-3 pt-3">
@@ -1164,7 +1370,7 @@ export function ChatPendingPage() {
           {sending && (
             <div className="chatbot-message" role="status">
               <strong>EVOLUA assistant</strong>
-              <p>Checking Oracle records…</p>
+              <p>Thinking…</p>
             </div>
           )}
         </div>
@@ -1192,9 +1398,9 @@ export function ChatPendingPage() {
           </Button>
         </form>
         <p className="chatbot-disclaimer">
-          Gemini interprets the request only; it does not generate answers or SQL. Read requests
-          use the allowlisted Oracle package. Stock-outs are checked against Oracle and require
-          explicit confirmation before the approved movement package is called.
+          The assistant uses validated EVOLUA request patterns and allowlisted Oracle data.
+          Stock-outs are checked against Oracle and require explicit confirmation before the
+          approved movement package is called.
         </p>
       </section>
     </>

@@ -430,7 +430,12 @@ async function getStockAlerts(storeId = null) {
           a.SEVERITY,
           a.ALERT_STATUS,
           a.CREATED_AT,
-          a.RESOLVED_AT
+          a.RESOLVED_AT,
+          a.ACTUAL_PRICE,
+          a.PREDICTED_PRICE,
+          a.PRICE_DIFFERENCE,
+          a.REFERENCE_DATE,
+          a.FORECAST_ID
        FROM STOCK_ALERTS a
        JOIN PRODUCTS p
          ON p.PRODUCT_ID = a.PRODUCT_ID

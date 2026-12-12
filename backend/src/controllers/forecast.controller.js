@@ -2,9 +2,12 @@ const forecastService = require("../services/forecast.service");
 
 async function getForecasts(req, res, next) {
     try {
-        const data = await forecastService.getForecasts(
-            req.user.userId
-        );
+        const data = await forecastService.getForecasts({
+            target: req.query.target,
+            horizon: req.query.horizon,
+            productId: req.query.productId,
+            storeId: req.query.storeId
+        });
 
         res.status(200).json({
             success: true,
@@ -18,23 +21,16 @@ async function getForecasts(req, res, next) {
 
 async function generateForecast(req, res, next) {
     try {
-        const alpha = req.body?.alpha ?? 0.3;
-
-        if (
-            typeof alpha !== "number" ||
-            !Number.isFinite(alpha) ||
-            alpha <= 0 ||
-            alpha > 1
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Alpha must be a number greater than 0 and less than or equal to 1."
-            });
-        }
-
+        const horizon = Number(req.body?.horizon ?? 1);
+        const target = req.body?.target ?? "SALES_QUANTITY";
         const data = await forecastService.generateForecast(
             req.user.userId,
-            alpha
+            horizon,
+            target,
+            {
+                productId: req.body?.productId,
+                storeId: req.body?.storeId
+            }
         );
 
         res.status(200).json({
@@ -48,9 +44,12 @@ async function generateForecast(req, res, next) {
 }
 async function getForecastAccuracy(req, res, next) {
     try {
-        const data = await forecastService.getForecastAccuracy(
-            req.user.userId
-        );
+        const data = await forecastService.getForecastAccuracy({
+            target: req.query.target,
+            horizon: req.query.horizon,
+            productId: req.query.productId,
+            storeId: req.query.storeId
+        });
 
         res.status(200).json({
             success: true,

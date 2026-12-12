@@ -42,7 +42,7 @@ describe("Sales page", () => {
     expect(
       within(screen.getByRole("table")).getByText("31.5"),
     ).toBeInTheDocument();
-    expect(screen.queryByText("DEMO DATA")).not.toBeInTheDocument();
+    expect(screen.queryByText("ORACLE DATA")).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Product or product number"), {
       target: { value: "PROD-100044" },

@@ -43,15 +43,9 @@ revenue-based procedure are not included in the unit-demand API.
 
 ## Chatbot configuration
 
-Set `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` in the backend's local `.env`, using
-`.env.example` as a template. Keep the key server-side; do not add it to frontend environment
-variables. The backend calls Gemini's `generateContent` endpoint with JSON-constrained intent output
-and validates the returned structure, allowlisted intent, parameter types, lengths, dates and
-limits before accessing Oracle.
-
-Deterministic matching handles common stock and sales wording; Gemini classifies unfamiliar wording
-and contextual follow-ups into validated structured intents. Neither generates SQL or the chatbot's
-data answer. The backend calls the fixed `PKG_EVOLUA_CHATBOT.ASK_QUESTION` procedure, which returns a
+The chatbot has no external AI dependency. Deterministic matching handles supported stock and sales
+wording and validates every structured request before accessing Oracle. Unsupported questions receive
+an EVOLUA database-only fallback. The backend calls the fixed `PKG_EVOLUA_CHATBOT.ASK_QUESTION` procedure, which returns a
 status, its own message and a `SYS_REFCURSOR` of actual records. The API preserves that message and
 record set for React.
 

@@ -2073,6 +2073,15 @@ END PKG_SALES_CLEANING;
 
   CREATE OR REPLACE EDITIONABLE PACKAGE BODY "STOCK"."PKG_SALES_FORECASTING" AS
 
+    PROCEDURE GENERATE_HORIZON_FORECAST(
+        P_USER_ID IN NUMBER,
+        P_HORIZON IN NUMBER,
+        P_TARGET_NAME IN VARCHAR2,
+        P_PRODUCT_ID IN NUMBER,
+        P_STORE_ID IN NUMBER,
+        P_RESULT OUT SYS_REFCURSOR
+    );
+
     PROCEDURE GENERATE_FORECAST(
         P_USER_ID IN NUMBER,
         P_ALPHA   IN NUMBER DEFAULT 0.3,
@@ -2140,6 +2149,10 @@ END PKG_SALES_CLEANING;
             ON (
                 T.FORECAST_MONTH = S.FORECAST_MONTH
                 AND T.MODEL_NAME = S.MODEL_NAME
+                AND T.TARGET_NAME IS NULL
+                AND T.FORECAST_HORIZON IS NULL
+                AND T.PRODUCT_ID IS NULL
+                AND T.STORE_ID IS NULL
             )
             WHEN MATCHED THEN
                 UPDATE SET
@@ -2189,6 +2202,11 @@ END PKG_SALES_CLEANING;
                 'Alpha must be greater than 0 and not greater than 1.'
             );
         END IF;
+
+        GENERATE_HORIZON_FORECAST(
+            P_USER_ID, 1, 'SALES_AMOUNT', NULL, NULL, P_RESULT
+        );
+        RETURN;
 
         ------------------------------------------------
         -- 2. LOAD MONTHLY SALES DATA
@@ -2374,6 +2392,283 @@ END PKG_SALES_CLEANING;
         );
 
     END GENERATE_FORECAST;
+
+    PROCEDURE GENERATE_HORIZON_FORECAST(
+        P_USER_ID IN NUMBER,
+        P_HORIZON IN NUMBER,
+        P_TARGET_NAME IN VARCHAR2,
+        P_PRODUCT_ID IN NUMBER,
+        P_STORE_ID IN NUMBER,
+        P_RESULT OUT SYS_REFCURSOR
+    )
+    IS
+        TYPE NUMBER_ARRAY IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
+        TYPE DATE_ARRAY IS TABLE OF DATE INDEX BY PLS_INTEGER;
+
+        V_ACTUALS NUMBER_ARRAY;
+        V_WORKING NUMBER_ARRAY;
+        V_MONTHS DATE_ARRAY;
+        V_COUNT PLS_INTEGER := 0;
+        V_START PLS_INTEGER;
+        V_N PLS_INTEGER;
+        V_TEST_START PLS_INTEGER;
+        V_TEST_PERIODS PLS_INTEGER;
+        V_TRAIN_COUNT PLS_INTEGER;
+        V_I PLS_INTEGER;
+        V_J PLS_INTEGER;
+        V_K PLS_INTEGER;
+        V_SUM_X NUMBER;
+        V_SUM_Y NUMBER;
+        V_SUM_XX NUMBER;
+        V_SUM_XY NUMBER;
+        V_DENOMINATOR NUMBER;
+        V_SLOPE NUMBER;
+        V_INTERCEPT NUMBER;
+        V_PREDICTION NUMBER;
+        V_MA_VALUE NUMBER;
+        V_LR_VALUE NUMBER;
+        V_MA_ABSOLUTE_ERROR NUMBER := 0;
+        V_MA_SQUARED_ERROR NUMBER := 0;
+        V_LR_ABSOLUTE_ERROR NUMBER := 0;
+        V_LR_SQUARED_ERROR NUMBER := 0;
+        V_MA_MAE NUMBER;
+        V_MA_RMSE NUMBER;
+        V_LR_MAE NUMBER;
+        V_LR_RMSE NUMBER;
+        V_SELECTED_MODEL VARCHAR2(50);
+        V_TRAINING_START DATE;
+        V_TRAINING_END DATE;
+        V_EVALUATION_START DATE;
+        V_TRAINING_MONTHS PLS_INTEGER;
+
+        CURSOR C_MONTHLY_SALES IS
+            SELECT TRUNC(TRANSACTION_DATE, 'MM') AS SALES_MONTH,
+                   SUM(
+                       CASE P_TARGET_NAME
+                           WHEN 'SALES_AMOUNT' THEN NVL(SALES_AMOUNT, 0)
+                           ELSE NVL(QTY_SOLD, 0)
+                       END
+                   ) AS TARGET_VALUE
+              FROM SALES
+             WHERE TRANSACTION_DATE < TRUNC(SYSDATE, 'MM')
+               AND NVL(IS_RETURN, 0) = 0
+               AND (P_PRODUCT_ID IS NULL OR PRODUCT_ID = P_PRODUCT_ID)
+               AND (P_STORE_ID IS NULL OR STORE_ID = P_STORE_ID)
+             GROUP BY TRUNC(TRANSACTION_DATE, 'MM')
+             ORDER BY TRUNC(TRANSACTION_DATE, 'MM');
+
+        PROCEDURE SAVE_PREDICTION(
+            P_FORECAST_MONTH IN DATE,
+            P_MODEL_NAME IN VARCHAR2,
+            P_FORECAST_VALUE IN NUMBER,
+            P_MAE IN NUMBER,
+            P_RMSE IN NUMBER
+        )
+        IS
+        BEGIN
+            MERGE INTO EVOLUA_SALES_FORECAST T
+            USING (
+                SELECT P_FORECAST_MONTH AS FORECAST_MONTH,
+                       P_MODEL_NAME AS MODEL_NAME,
+                       P_TARGET_NAME AS TARGET_NAME,
+                       P_HORIZON AS FORECAST_HORIZON,
+                       P_PRODUCT_ID AS PRODUCT_ID,
+                       P_STORE_ID AS STORE_ID
+                  FROM DUAL
+            ) S
+               ON (T.FORECAST_MONTH = S.FORECAST_MONTH
+                   AND T.MODEL_NAME = S.MODEL_NAME
+                   AND T.TARGET_NAME = S.TARGET_NAME
+                   AND T.FORECAST_HORIZON = S.FORECAST_HORIZON
+                   AND (T.PRODUCT_ID = S.PRODUCT_ID OR
+                        (T.PRODUCT_ID IS NULL AND S.PRODUCT_ID IS NULL))
+                   AND (T.STORE_ID = S.STORE_ID OR
+                        (T.STORE_ID IS NULL AND S.STORE_ID IS NULL)))
+            WHEN MATCHED THEN UPDATE SET
+                T.FORECAST_VALUE = P_FORECAST_VALUE,
+                T.MAE = P_MAE,
+                T.RMSE = P_RMSE,
+                T.TRAINING_START_MONTH = V_TRAINING_START,
+                T.TRAINING_END_MONTH = V_TRAINING_END,
+                T.EVALUATION_START_MONTH = V_EVALUATION_START,
+                T.EVALUATION_END_MONTH = V_TRAINING_END,
+                T.EVALUATION_PERIODS = V_TEST_PERIODS,
+                T.SMOOTHING_ALPHA = NULL,
+                T.IS_SELECTED = CASE WHEN P_MODEL_NAME = V_SELECTED_MODEL THEN 'Y' ELSE 'N' END,
+                T.CREATED_BY = P_USER_ID,
+                T.CREATED_AT = SYSTIMESTAMP
+            WHEN NOT MATCHED THEN INSERT (
+                FORECAST_MONTH, MODEL_NAME, FORECAST_VALUE, MAE, RMSE,
+                TRAINING_START_MONTH, TRAINING_END_MONTH, EVALUATION_START_MONTH,
+                EVALUATION_END_MONTH, EVALUATION_PERIODS, TARGET_NAME,
+                FORECAST_HORIZON, SMOOTHING_ALPHA, IS_SELECTED,
+                PRODUCT_ID, STORE_ID, CREATED_BY
+            ) VALUES (
+                S.FORECAST_MONTH, S.MODEL_NAME, P_FORECAST_VALUE, P_MAE, P_RMSE,
+                V_TRAINING_START, V_TRAINING_END, V_EVALUATION_START,
+                V_TRAINING_END, V_TEST_PERIODS, S.TARGET_NAME,
+                S.FORECAST_HORIZON, NULL,
+                CASE WHEN P_MODEL_NAME = V_SELECTED_MODEL THEN 'Y' ELSE 'N' END,
+                S.PRODUCT_ID, S.STORE_ID, P_USER_ID
+            );
+        END SAVE_PREDICTION;
+    BEGIN
+        PKG_ACCESS_CONTROL.CHECK_USER_ACTIVE(P_USER_ID);
+
+        IF P_HORIZON IS NULL OR P_HORIZON NOT IN (1, 3, 6, 9, 12) THEN
+            RAISE_APPLICATION_ERROR(-20533, 'Forecast horizon must be 1, 3, 6, 9, or 12 months.');
+        END IF;
+        IF P_TARGET_NAME NOT IN ('SALES_QUANTITY', 'SALES_AMOUNT') THEN
+            RAISE_APPLICATION_ERROR(-20534, 'Forecast target must be SALES_QUANTITY or SALES_AMOUNT.');
+        END IF;
+        IF P_PRODUCT_ID IS NOT NULL AND P_PRODUCT_ID <= 0 THEN
+            RAISE_APPLICATION_ERROR(-20535, 'Product ID must be a positive integer.');
+        END IF;
+        IF P_STORE_ID IS NOT NULL AND P_STORE_ID <= 0 THEN
+            RAISE_APPLICATION_ERROR(-20536, 'Store ID must be a positive integer.');
+        END IF;
+
+        FOR R IN C_MONTHLY_SALES LOOP
+            V_COUNT := V_COUNT + 1;
+            V_MONTHS(V_COUNT) := R.SALES_MONTH;
+            V_ACTUALS(V_COUNT) := R.TARGET_VALUE;
+        END LOOP;
+
+        V_START := V_COUNT;
+        WHILE V_START > 1
+          AND V_MONTHS(V_START - 1) = ADD_MONTHS(V_MONTHS(V_START), -1)
+        LOOP
+            V_START := V_START - 1;
+        END LOOP;
+        V_N := V_COUNT - V_START + 1;
+
+        IF V_N < 4 THEN
+            RAISE_APPLICATION_ERROR(
+                -20537,
+                'At least four consecutive completed sales months are required to train and evaluate both models.'
+            );
+        END IF;
+
+        IF V_START > 1 THEN
+            FOR V_I IN 1..V_N LOOP
+                V_MONTHS(V_I) := V_MONTHS(V_START + V_I - 1);
+                V_ACTUALS(V_I) := V_ACTUALS(V_START + V_I - 1);
+            END LOOP;
+        END IF;
+
+        V_TRAINING_START := V_MONTHS(1);
+        V_TRAINING_END := V_MONTHS(V_N);
+        V_TEST_PERIODS := LEAST(12, V_N - 3);
+        V_TEST_START := V_N - V_TEST_PERIODS + 1;
+        V_EVALUATION_START := V_MONTHS(V_TEST_START);
+
+        FOR V_I IN V_TEST_START..V_N LOOP
+            V_TRAIN_COUNT := V_I - 1;
+            V_MA_VALUE :=
+                (V_ACTUALS(V_I - 1) + V_ACTUALS(V_I - 2) + V_ACTUALS(V_I - 3)) / 3;
+
+            V_SUM_X := 0;
+            V_SUM_Y := 0;
+            V_SUM_XX := 0;
+            V_SUM_XY := 0;
+            FOR V_K IN 1..V_TRAIN_COUNT LOOP
+                V_SUM_X := V_SUM_X + V_K - 1;
+                V_SUM_Y := V_SUM_Y + V_ACTUALS(V_K);
+                V_SUM_XX := V_SUM_XX + POWER(V_K - 1, 2);
+                V_SUM_XY := V_SUM_XY + (V_K - 1) * V_ACTUALS(V_K);
+            END LOOP;
+            V_DENOMINATOR := V_TRAIN_COUNT * V_SUM_XX - POWER(V_SUM_X, 2);
+            V_SLOPE := (V_TRAIN_COUNT * V_SUM_XY - V_SUM_X * V_SUM_Y) / V_DENOMINATOR;
+            V_INTERCEPT := (V_SUM_Y - V_SLOPE * V_SUM_X) / V_TRAIN_COUNT;
+            V_PREDICTION := V_INTERCEPT + V_SLOPE * V_TRAIN_COUNT;
+
+            V_MA_ABSOLUTE_ERROR := V_MA_ABSOLUTE_ERROR + ABS(V_ACTUALS(V_I) - V_MA_VALUE);
+            V_MA_SQUARED_ERROR := V_MA_SQUARED_ERROR + POWER(V_ACTUALS(V_I) - V_MA_VALUE, 2);
+            V_LR_ABSOLUTE_ERROR := V_LR_ABSOLUTE_ERROR + ABS(V_ACTUALS(V_I) - V_PREDICTION);
+            V_LR_SQUARED_ERROR := V_LR_SQUARED_ERROR + POWER(V_ACTUALS(V_I) - V_PREDICTION, 2);
+        END LOOP;
+
+        V_MA_MAE := V_MA_ABSOLUTE_ERROR / V_TEST_PERIODS;
+        V_MA_RMSE := SQRT(V_MA_SQUARED_ERROR / V_TEST_PERIODS);
+        V_LR_MAE := V_LR_ABSOLUTE_ERROR / V_TEST_PERIODS;
+        V_LR_RMSE := SQRT(V_LR_SQUARED_ERROR / V_TEST_PERIODS);
+        V_SELECTED_MODEL :=
+            CASE
+                WHEN V_MA_MAE < V_LR_MAE OR
+                     (V_MA_MAE = V_LR_MAE AND V_MA_RMSE <= V_LR_RMSE)
+                THEN 'THREE_MONTH_MOVING_AVERAGE'
+                ELSE 'LINEAR_REGRESSION'
+            END;
+
+        FOR V_I IN 1..V_N LOOP
+            V_WORKING(V_I) := V_ACTUALS(V_I);
+        END LOOP;
+
+        V_TRAIN_COUNT := V_N;
+        V_SUM_X := 0;
+        V_SUM_Y := 0;
+        V_SUM_XX := 0;
+        V_SUM_XY := 0;
+        FOR V_K IN 1..V_TRAIN_COUNT LOOP
+            V_SUM_X := V_SUM_X + V_K - 1;
+            V_SUM_Y := V_SUM_Y + V_ACTUALS(V_K);
+            V_SUM_XX := V_SUM_XX + POWER(V_K - 1, 2);
+            V_SUM_XY := V_SUM_XY + (V_K - 1) * V_ACTUALS(V_K);
+        END LOOP;
+        V_DENOMINATOR := V_TRAIN_COUNT * V_SUM_XX - POWER(V_SUM_X, 2);
+        V_SLOPE := (V_TRAIN_COUNT * V_SUM_XY - V_SUM_X * V_SUM_Y) / V_DENOMINATOR;
+        V_INTERCEPT := (V_SUM_Y - V_SLOPE * V_SUM_X) / V_TRAIN_COUNT;
+
+        FOR V_J IN 1..P_HORIZON LOOP
+            V_MA_VALUE := GREATEST(
+                0,
+                (V_WORKING(V_N + V_J - 1) +
+                 V_WORKING(V_N + V_J - 2) +
+                 V_WORKING(V_N + V_J - 3)) / 3
+            );
+            V_WORKING(V_N + V_J) := V_MA_VALUE;
+            V_LR_VALUE := GREATEST(0, V_INTERCEPT + V_SLOPE * (V_N + V_J - 1));
+
+            SAVE_PREDICTION(
+                ADD_MONTHS(V_TRAINING_END, V_J),
+                'THREE_MONTH_MOVING_AVERAGE',
+                ROUND(V_MA_VALUE, 2),
+                V_MA_MAE,
+                V_MA_RMSE
+            );
+            SAVE_PREDICTION(
+                ADD_MONTHS(V_TRAINING_END, V_J),
+                'LINEAR_REGRESSION',
+                ROUND(V_LR_VALUE, 2),
+                V_LR_MAE,
+                V_LR_RMSE
+            );
+        END LOOP;
+
+        OPEN P_RESULT FOR
+            SELECT FORECAST_ID, FORECAST_MONTH, MODEL_NAME, FORECAST_VALUE,
+                   MAE, RMSE, TRAINING_START_MONTH, TRAINING_END_MONTH,
+                   EVALUATION_START_MONTH, EVALUATION_END_MONTH,
+                   EVALUATION_PERIODS, TARGET_NAME, FORECAST_HORIZON,
+                   PRODUCT_ID, STORE_ID, IS_SELECTED
+              FROM EVOLUA_SALES_FORECAST
+             WHERE TARGET_NAME = P_TARGET_NAME
+               AND FORECAST_HORIZON = P_HORIZON
+               AND (PRODUCT_ID = P_PRODUCT_ID OR
+                    (PRODUCT_ID IS NULL AND P_PRODUCT_ID IS NULL))
+               AND (STORE_ID = P_STORE_ID OR
+                    (STORE_ID IS NULL AND P_STORE_ID IS NULL))
+             ORDER BY FORECAST_MONTH, MODEL_NAME;
+
+        DBMS_OUTPUT.PUT_LINE(
+            'Generated ' || P_HORIZON || '-month ' || P_TARGET_NAME || ' forecasts for ' ||
+            CASE WHEN V_TEST_PERIODS = 12 THEN
+                'the required 12-month chronological evaluation.'
+            ELSE
+                V_TEST_PERIODS || '-month shorter chronological fallback; this is not the required 12-month evaluation.'
+            END
+        );
+    END GENERATE_HORIZON_FORECAST;
 
 END PKG_SALES_FORECASTING;
 
