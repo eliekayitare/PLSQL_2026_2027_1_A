@@ -208,53 +208,88 @@ CREATE OR REPLACE PROCEDURE pr_predict_backlog AS
     v_avg_monthly_resolved NUMBER;
     v_net_monthly          NUMBER;
     v_current_pending      NUMBER;
-    v_predicted_12m        NUMBER;
-    v_predicted_6m         NUMBER;
+
+    v_linear_6m            NUMBER;
+    v_linear_12m           NUMBER;
+
+    v_ma_net               NUMBER;
+    v_ma_6m                NUMBER;
+    v_ma_12m               NUMBER;
+    v_recent_filings       NUMBER;
+    v_recent_resolved      NUMBER;
 BEGIN
+    SELECT COUNT(*) INTO v_current_pending
+      FROM tbl_cases
+     WHERE status NOT IN ('Disposed','Dismissed','Transferred');
+
     SELECT ROUND(
                COUNT(*) / GREATEST(
                    MONTHS_BETWEEN(MAX(filing_date), MIN(filing_date)), 1
                ), 1)
       INTO v_avg_monthly_filings
-      FROM tbl_cases
-     WHERE filing_date IS NOT NULL;
+      FROM tbl_cases WHERE filing_date IS NOT NULL;
 
     SELECT ROUND(
                COUNT(*) / GREATEST(
                    MONTHS_BETWEEN(MAX(decision_date), MIN(decision_date)), 1
                ), 1)
       INTO v_avg_monthly_resolved
-      FROM tbl_cases
-     WHERE decision_date IS NOT NULL;
+      FROM tbl_cases WHERE decision_date IS NOT NULL;
 
-    SELECT COUNT(*) INTO v_current_pending
-      FROM tbl_cases
-     WHERE status NOT IN ('Disposed','Dismissed','Transferred');
+    v_net_monthly := v_avg_monthly_filings - v_avg_monthly_resolved;
+    v_linear_6m   := v_current_pending + (v_net_monthly * 6);
+    v_linear_12m  := v_current_pending + (v_net_monthly * 12);
 
-    v_net_monthly   := v_avg_monthly_filings - v_avg_monthly_resolved;
-    v_predicted_6m  := v_current_pending + (v_net_monthly * 6);
-    v_predicted_12m := v_current_pending + (v_net_monthly * 12);
+    SELECT ROUND(COUNT(*) / 3, 1) INTO v_recent_filings
+      FROM tbl_cases
+     WHERE filing_date >= ADD_MONTHS(
+               (SELECT MAX(filing_date) FROM tbl_cases), -3);
+
+    SELECT ROUND(COUNT(*) / 3, 1) INTO v_recent_resolved
+      FROM tbl_cases
+     WHERE decision_date >= ADD_MONTHS(
+               (SELECT MAX(decision_date) FROM tbl_cases), -3);
+
+    v_ma_net  := v_recent_filings - v_recent_resolved;
+    v_ma_6m   := v_current_pending + (v_ma_net * 6);
+    v_ma_12m  := v_current_pending + (v_ma_net * 12);
 
     DBMS_OUTPUT.PUT_LINE('========================================');
     DBMS_OUTPUT.PUT_LINE('  BACKLOG PREDICTION REPORT');
+    DBMS_OUTPUT.PUT_LINE('  Comparing Two Methods');
     DBMS_OUTPUT.PUT_LINE('========================================');
-    DBMS_OUTPUT.PUT_LINE('Current pending cases  : ' || v_current_pending);
-    DBMS_OUTPUT.PUT_LINE('Avg monthly filings    : ' || v_avg_monthly_filings);
-    DBMS_OUTPUT.PUT_LINE('Avg monthly resolutions: ' || v_avg_monthly_resolved);
-    DBMS_OUTPUT.PUT_LINE('Net monthly change     : ' || v_net_monthly);
-    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
-    DBMS_OUTPUT.PUT_LINE('Predicted pending in 6 months : ' || ROUND(v_predicted_6m));
-    DBMS_OUTPUT.PUT_LINE('Predicted pending in 12 months: ' || ROUND(v_predicted_12m));
+    DBMS_OUTPUT.PUT_LINE('Current pending cases     : ' || v_current_pending);
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('--- Method 1: Linear Extrapolation ---');
+    DBMS_OUTPUT.PUT_LINE('Uses overall average monthly rate');
+    DBMS_OUTPUT.PUT_LINE('Avg filings/month         : ' || v_avg_monthly_filings);
+    DBMS_OUTPUT.PUT_LINE('Avg resolutions/month     : ' || v_avg_monthly_resolved);
+    DBMS_OUTPUT.PUT_LINE('Net monthly change        : ' || v_net_monthly);
+    DBMS_OUTPUT.PUT_LINE('Predicted in 6 months     : ' || ROUND(v_linear_6m));
+    DBMS_OUTPUT.PUT_LINE('Predicted in 12 months    : ' || ROUND(v_linear_12m));
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('--- Method 2: 3-Month Moving Average ---');
+    DBMS_OUTPUT.PUT_LINE('Uses only the most recent 3 months');
+    DBMS_OUTPUT.PUT_LINE('Recent filings/month      : ' || v_recent_filings);
+    DBMS_OUTPUT.PUT_LINE('Recent resolutions/month  : ' || v_recent_resolved);
+    DBMS_OUTPUT.PUT_LINE('Net monthly change        : ' || v_ma_net);
+    DBMS_OUTPUT.PUT_LINE('Predicted in 6 months     : ' || ROUND(v_ma_6m));
+    DBMS_OUTPUT.PUT_LINE('Predicted in 12 months    : ' || ROUND(v_ma_12m));
+    DBMS_OUTPUT.PUT_LINE('');
+    DBMS_OUTPUT.PUT_LINE('--- Comparison Summary ---');
+    DBMS_OUTPUT.PUT_LINE('Linear 12-month forecast  : ' || ROUND(v_linear_12m) || ' cases');
+    DBMS_OUTPUT.PUT_LINE('Moving avg 12-month       : ' || ROUND(v_ma_12m) || ' cases');
 
-    IF v_net_monthly > 0 THEN
-        DBMS_OUTPUT.PUT_LINE('Trend: GROWING backlog - '
-            || v_net_monthly || ' new cases added per month on average.');
-    ELSIF v_net_monthly < 0 THEN
-        DBMS_OUTPUT.PUT_LINE('Trend: SHRINKING backlog - '
-            || ABS(v_net_monthly) || ' more cases resolved than filed per month.');
+    IF ABS(v_linear_12m - v_ma_12m) < 2 THEN
+        DBMS_OUTPUT.PUT_LINE('Both methods agree: backlog is stable.');
+    ELSIF v_linear_12m > v_ma_12m THEN
+        DBMS_OUTPUT.PUT_LINE('Linear method predicts higher backlog.');
+        DBMS_OUTPUT.PUT_LINE('Moving average suggests recent improvement.');
     ELSE
-        DBMS_OUTPUT.PUT_LINE('Trend: STABLE backlog.');
+        DBMS_OUTPUT.PUT_LINE('Moving average predicts higher backlog.');
+        DBMS_OUTPUT.PUT_LINE('Linear method suggests recent improvement.');
     END IF;
+
     DBMS_OUTPUT.PUT_LINE('========================================');
 END;
 /
