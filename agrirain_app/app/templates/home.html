@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>What would you like to do?</h1>
+<p class="lead">Each page calls one PL/SQL package. If Oracle refuses the action, you will see its exact message.</p>
+<div class="grid">
+  {% for key, p in pages.items() %}
+    <a class="tile" href="{{ url_for('page', name=key) }}">
+      <span class="tag">{{ p.group }}</span>
+      <strong>{{ p.title }}</strong>
+      <code>{{ p.procedure }}</code>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

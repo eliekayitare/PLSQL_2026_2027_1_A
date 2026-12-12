@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ info.title }}</h1>
+<p class="lead">Calls <code>{{ info.procedure }}</code></p>
+
+{% if fields %}
+  <form method="post" class="card form">
+    {% for f in fields %}
+      <div class="field">
+        <label for="{{ f.name }}">{{ f.label }}</label>
+        {% if f.type == 'select' %}
+          <select id="{{ f.name }}" name="{{ f.name }}">
+            {% for value, label in f.choices %}
+              <option value="{{ value }}" {{ 'selected' if value|string == f.value|string else '' }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <input id="{{ f.name }}" name="{{ f.name }}" type="{{ f.type }}" value="{{ f.value }}">
+        {% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit">{{ info.button }}</button>
+  </form>
+{% else %}
+  <form method="get"><button type="submit">{{ info.button }}</button></form>
+{% endif %}
+
+{% if error %}
+  <div class="message error">
+    <strong>Refused by Oracle</strong>
+    <span>{{ error }}</span>
+  </div>
+{% endif %}
+
+{% if lines %}
+  <div class="message ok">
+    <strong>Oracle says</strong>
+    {% for line in lines %}<span>{{ line }}</span>{% endfor %}
+  </div>
+{% elif submitted and not error and not columns %}
+  <div class="message ok"><strong>Done</strong><span>The action was saved.</span></div>
+{% endif %}
+
+{% if columns %}
+  <div class="card table-wrap">
+    {% if rows %}
+      <table>
+        <thead>
+          <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              {% for cell in row %}
+                {% if cell in ['recommended', 'risky', 'not suitable'] %}
+                  <td><span class="level {{ cell|replace(' ', '-') }}">{{ cell }}</span></td>
+                {% elif cell is none %}
+                  <td class="empty">-</td>
+                {% elif cell.strftime is defined %}
+                  <td>{{ cell.strftime('%Y-%m-%d') }}</td>
+                {% else %}
+                  <td>{{ cell }}</td>
+                {% endif %}
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="hint">{{ rows|length }} row(s){% if rows|length == 200 %}, first 200 shown{% endif %}</p>
+    {% else %}
+      <p class="hint">No rows found.</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriRain Sentinel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') if session.get('user_id') else url_for('login') }}">
+      <span class="drop"></span>AgriRain Sentinel
+    </a>
+    {% if session.get('user_id') %}
+      <div class="who">
+        <span>Signed in as <strong>{{ session['user_label'] }}</strong></span>
+        <a class="logout" href="{{ url_for('logout') }}">Switch user</a>
+      </div>
+    {% endif %}
+  </header>
+
+  <div class="layout">
+    {% if pages %}
+      <nav class="side">
+        {% for group in ['Everyone', 'Farmers', 'Officers', 'Admin'] %}
+          <p class="group">{{ group }}</p>
+          {% for key, p in pages.items() if p.group == group %}
+            <a class="{{ 'active' if key == name else '' }}" href="{{ url_for('page', name=key) }}">{{ p.title }}</a>
+          {% endfor %}
+        {% endfor %}
+        <p class="note">All pages are shown to everyone on purpose. Oracle decides who may use each one.</p>
+      </nav>
+    {% endif %}
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>
