@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindCheck Staff</title>
+<style>
+:root{--bg:#eaf5f2;--ink:#1c2b29;--mut:#5d7370;--brand:#1f8a7a;--brand2:#34b8a0;--line:#d9e7e3}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;padding:20px 14px;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:1000px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+header small{display:block;color:var(--mut);font-size:12.5px}#who{margin-left:auto;font-size:13px;color:var(--mut);text-align:right}
+.card{background:#fff;border-radius:20px;box-shadow:0 12px 40px #1c2b2a14;padding:24px}
+input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;margin:8px 0 12px}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:600;color:#fff;padding:10px 16px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2))}
+.btn.s{padding:6px 11px;font-size:13px;margin:2px}.btn.g{background:#fff;color:var(--brand);border:1.5px solid var(--line)}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.err{background:#fdeceb;color:#a3281f;border-radius:12px;padding:10px 13px;font-size:14px;margin:10px 0}.hide{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-weight:600;padding:8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;border-radius:20px;padding:3px 9px;margin:2px 2px 2px 0}
+.al{border-left:5px solid var(--brand);background:#f5fbf9;border-radius:10px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.al.u{border-color:#c93a3a;background:#fdf0ef}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.tile{background:#f1faf8;border-radius:14px;padding:16px}.tile b{font-size:28px;display:block}.tile span{color:var(--mut);font-size:13px}
+.row{display:grid;grid-template-columns:140px 1fr 40px;gap:10px;align-items:center;font-size:13px;margin:5px 0}
+.row i{display:block;height:12px;border-radius:8px}h3{margin:16px 0 6px}.mut{color:var(--mut)}
+@media(max-width:700px){.tiles{grid-template-columns:1fr}table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div class="logo">M</div><div><b>MindCheck Staff</b><small>Counsellor and admin area</small></div><div id="who"></div></header>
+
+<div id="login" class="card" style="max-width:420px;margin:auto">
+  <h2>Staff sign in</h2><p class="mut" style="font-size:14px">Demo accounts: counsellor@mindcheck.rw or admin@mindcheck.rw</p>
+  <input id="email" type="email" placeholder="Email"><button class="btn" id="go">Sign in</button>
+  <div id="e1" class="err hide"></div>
+</div>
+
+<div id="app" class="hide">
+  <div class="tabs"><button class="btn" data-t="cases">Cases</button><button class="btn g" data-t="alerts">Alerts</button><button class="btn g" id="rtab" data-t="report">Report</button><button class="btn g" onclick="location.reload()">Sign out</button></div>
+  <div id="e2" class="err hide"></div>
+  <div class="card" id="view"></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const COL={"NORMAL":"#2e9e6b","MILD":"#8fb83a","MODERATE":"#e5a21a","SEVERE":"#e2702b","EXTREMELY SEVERE":"#c93a3a"};
+const SUB={D:"Depression",A:"Anxiety",S:"Stress"};
+let me=null,tab="cases";
+async function api(p,b){const r=await fetch("/api/staff/"+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...b,staff_id:me&&me.staff_id})});const d=await r.json();if(!d.ok)throw new Error(d.error);return d}
+function err(id,t){const e=$(id);e.textContent=t||"";e.classList.toggle("hide",!t)}
+function esc(s){const d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+function chip(l,b,s){return b?`<span class="chip" style="background:${COL[b]}">${l} ${esc(b)} (${s})</span>`:""}
+function fmt(t){return t?new Date(t).toLocaleString():""}
+
+$("go").onclick=async()=>{err("e1","");try{me=await api("login",{email:$("email").value});
+  $("login").classList.add("hide");$("app").classList.remove("hide");
+  $("who").innerHTML=esc(me.name)+"<br>"+esc(me.role);
+  if(me.role!=="ADMIN")$("rtab").classList.add("hide");load()}catch(e){err("e1",e.message)}};
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;
+  document.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("g",x!==b));load()});
+
+async function act(a,body){err("e2","");try{await api(a,body);load()}catch(e){err("e2",e.message)}}
+async function load(){err("e2","");try{
+  if(tab==="cases"){const d=await api("cases",{});
+    $("view").innerHTML=d.rows.length?`<table><tr><th>Case</th><th>Person</th><th>Scores</th><th>Status</th><th>Notes</th><th></th></tr>${d.rows.map(r=>`<tr><td>#${r.case_id}<br><span class="mut">${fmt(r.opened_at)}</span></td><td>${esc(r.country||"-")}, ${esc(r.age||"-")}</td><td>${chip("Dep",r.dep,r.dep_score)}${chip("Anx",r.anx,r.anx_score)}${chip("Str",r.str,r.str_score)}</td><td>${r.status}<br><span class="mut">${esc(r.counsellor||"Unassigned")}</span></td><td>${r.notes}</td><td>${me.role==="COUNSELLOR"?(r.counsellor?`<button class="btn s g" onclick="note(${r.case_id})">Add note</button><button class="btn s" onclick="act('close',{case_id:${r.case_id}})">Close</button>`:`<button class="btn s" onclick="act('claim',{case_id:${r.case_id}})">Take case</button>`):""}</td></tr>`).join("")}</table>`:'<p class="mut">No open cases.</p>'}
+  else if(tab==="alerts"){const d=await api("alerts",{});
+    $("view").innerHTML=d.rows.length?d.rows.map(a=>`<div class="al ${a.alert_type==="SAFETY_ITEM"?"u":""}"><div><b>${a.alert_type.replace("_"," ")}</b><br>${esc(a.alert_message)}<br><span class="mut">${fmt(a.created_at)}</span></div><button class="btn s g" onclick="act('read',{alert_id:${a.alert_id}})">Mark read</button></div>`).join(""):'<p class="mut">No unread alerts.</p>'}
+  else{const d=await api("report",{}),s=d.summary;
+    let h=`<div class="tiles"><div class="tile"><b>${s.completed}</b><span>Completed screenings</span></div><div class="tile"><b>${s.open_cases}</b><span>Open cases</span></div><div class="tile"><b>${s.unread_alerts}</b><span>Unread alerts</span></div></div>`;
+    ["D","A","S"].forEach(k=>{const rows=d.bands.filter(b=>b.subscale===k),mx=Math.max(1,...rows.map(r=>r.n));
+      h+=`<h3>${SUB[k]}</h3>`+rows.map(r=>`<div class="row"><span>${r.band_name}</span><i style="width:${r.n/mx*100}%;background:${COL[r.band_name]}"></i><b>${r.n}</b></div>`).join("")});
+    $("view").innerHTML=h}
+}catch(e){err("e2",e.message);$("view").innerHTML=""}}
+function note(id){const t=prompt("Write your note for case #"+id);if(t!==null)act("note",{case_id:id,text:t})}
+</script>
+</body>
+</html>
