@@ -89,3 +89,6 @@ To forecast weekly risk, I compared a **3-Period Moving Average** against **Line
    ```bash
    streamlit run app/streamlit_app.py
    ```
+
+## Live Demo Video
+- **Walkthrough Video (Screen + Face):** [29137_Inema_Marie_Merveille_FinalProject_Demo](https://www.loom.com/share/15c33b7e981047ef80ecfe14b8fc7ef5)
