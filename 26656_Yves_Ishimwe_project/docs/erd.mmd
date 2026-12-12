@@ -1,0 +1,15 @@
+erDiagram
+  ROLES ||--o{ USERS : has
+  USERS ||--o| RESPONDENTS : is
+  RESPONDENTS ||--o{ SCREENINGS : takes
+  SCREENINGS ||--o{ ANSWERS : contains
+  QUESTIONS ||--o{ ANSWERS : asked_in
+  SCREENINGS ||--o| RESULTS : produces
+  SEVERITY_BANDS ||--o{ RESULTS : classifies
+  SEVERITY_BANDS ||--o{ RECOMMENDATIONS : advises
+  SCREENINGS ||--o{ CHAT_MESSAGES : logs
+  SCREENINGS ||--o| CASES : opens
+  SCREENINGS ||--o{ ALERTS : raises
+  USERS ||--o{ CASES : handles
+  CASES ||--o{ COUNSELLOR_NOTES : has
+  USERS ||--o{ COUNSELLOR_NOTES : writes
