@@ -39,3 +39,8 @@ PROMPT
 PROMPT ============================================================
 PROMPT  06_run_cleaning.sql completed.
 PROMPT ============================================================
+
+BEGIN
+    BUS_CLEAN_PKG.clean_staging(1000);
+END;
+/

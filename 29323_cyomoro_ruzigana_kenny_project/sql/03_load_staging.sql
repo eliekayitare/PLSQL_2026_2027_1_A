@@ -51029,8 +51029,8 @@ COMMIT;
 
 PROMPT
 SELECT COUNT(*) AS rows_in_staging FROM STG_BUS_DELAYS;
+
 PROMPT
 PROMPT ============================================================
-PROMPT  03_load_staging.sql completed.  50913 rows loaded.
-PROMPT  Run 04_packages.sql next.
+PROMPT  03_load_staging.sql completed.  50912 rows loaded.
 PROMPT ============================================================

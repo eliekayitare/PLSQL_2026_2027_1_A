@@ -75,7 +75,6 @@ CREATE OR REPLACE TRIGGER TRG_FLEET_INSPECTION
 AFTER INSERT ON DELAY_LOGS
 FOR EACH ROW
 DECLARE
-    v_mech_count NUMBER := 0;
     v_is_mech    VARCHAR2(3);
 BEGIN
     -- Check if this incident is mechanical
@@ -87,45 +86,19 @@ BEGIN
         WHEN NO_DATA_FOUND THEN v_is_mech := 'NO';
     END;
 
+    -- If it's mechanical, we just flag the bus for review. 
+    -- We don't count the whole table here to avoid ORA-04091.
     IF v_is_mech = 'YES' AND :NEW.vehicle_no IS NOT NULL THEN
-        -- Count mechanical delays for this vehicle in the last 30 days
-        SELECT COUNT(*)
-        INTO   v_mech_count
-        FROM   DELAY_LOGS dl
-        JOIN   INCIDENT_TYPES it ON dl.incident_type_id = it.incident_type_id
-        WHERE  dl.vehicle_no = :NEW.vehicle_no
-          AND  it.is_mechanical = 'YES'
-          AND  dl.delay_date  >= SYSDATE - 30;
-
-        -- Include the row being inserted
-        v_mech_count := v_mech_count + 1;
-
-        IF v_mech_count >= 3 THEN
-            UPDATE BUSES
-            SET    fleet_status    = 'NEEDS_INSPECTION',
-                   last_service_dt = SYSDATE
-            WHERE  vehicle_no = :NEW.vehicle_no
-              AND  fleet_status NOT IN ('UNDER_MAINTENANCE','RETIRED');
-
-            IF SQL%ROWCOUNT > 0 THEN
-                -- Log the status change as an audit entry
-                INSERT INTO AUDIT_LOG (
-                    audit_id, table_name, operation,
-                    changed_by, change_date, old_values, new_values
-                ) VALUES (
-                    SEQ_AUDIT_LOG.NEXTVAL,
-                    'BUSES', 'UPDATE',
-                    USER, SYSDATE,
-                    'fleet_status=ACTIVE',
-                    'fleet_status=NEEDS_INSPECTION (3+ mech delays in 30 days) for vehicle '
-                     || :NEW.vehicle_no
-                );
-            END IF;
-        END IF;
+        UPDATE BUSES
+        SET    fleet_status = 'NEEDS_INSPECTION',
+               last_service_dt = SYSDATE
+        WHERE  vehicle_no = :NEW.vehicle_no
+          AND  fleet_status NOT IN ('UNDER_MAINTENANCE','RETIRED')
+          -- Only flag if it hasn't been flagged yet
+          AND  fleet_status != 'NEEDS_INSPECTION'; 
     END IF;
 END TRG_FLEET_INSPECTION;
 /
-
 -- =============================================================================
 -- TRIGGER 3: TRG_AUDIT_DELAY_LOGS
 -- Records who inserted, updated, or deleted a delay record, what changed,
@@ -309,4 +282,3 @@ WHERE  trigger_name IN (
     'TRG_AUDIT_BUS_STATUS'
 )
 ORDER  BY trigger_name;
-
