@@ -45,19 +45,19 @@
 ## Screenshots
 
 ### 1. Data Cleaning & Oracle Ingestion
-![Data Cleaning and Oracle Ingestion](/screenshots/data_cleaning_load.png)
+![Data Cleaning and Oracle Ingestion](/screenshoots/data_cleaning_load.png)
 
 ### 2. Oracle Objects, Triggers & `AUDIT_LOG`
-![Oracle Objects, Triggers and Audit Log](screenshots/oracle_triggers_audit_log.png)
+![Oracle Objects, Triggers and Audit Log](screenshoots/oracle_triggers_audit_log.png)
 
 ### 3. Farmer View
-![Farmer View](screenshots/farmer_view.png)
+![Farmer View](screenshoots/farmer_view.png)
 
 ### 4. Agronomist View
-![Agronomist View](screenshots/agronomist_view.png)
+![Agronomist View](screenshoots/agronomist_view.png)
 
 ### 5. Administrator View & `AUDIT_LOG`
-![Administrator View and Audit Log](screenshots/admin_view_audit.png)
+![Administrator View and Audit Log](screenshoots/admin_view_audit.png)
 
 ### 6. AI Agronomist Advisor
-![AI Agronomist Advisor](screenshots/ai_advisor.png)
+![AI Agronomist Advisor](screenshoots/ai_advisor.png)
