@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Support - Book or Cancel</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #f3f5f9; margin: 0; color: #222; }
+  header { background: #1f3a6e; color: #fff; padding: 14px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
+  .wrap { max-width: 980px; margin: 20px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .card h2 { margin: 0 0 12px; font-size: 17px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+  input, select { padding: 8px; border: 1px solid #bbb; border-radius: 5px; font-size: 14px; min-width: 150px; }
+  button { padding: 9px 16px; border: 0; border-radius: 5px; background: #1f3a6e; color: #fff; cursor: pointer; font-size: 14px; }
+  button:hover { opacity: .9; }
+  button.red { background: #b3261e; }
+  button.grey { background: #777; }
+  button.small { padding: 5px 10px; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e3e3; }
+  th { background: #eef1f7; }
+  .tag { padding: 2px 8px; border-radius: 10px; font-size: 12px; color: #fff; }
+  .OPEN { background: #2e7d32; }
+  .BOOKED { background: #1565c0; }
+  .CANCELLED { background: #777; }
+  #message { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; display: none; font-size: 14px; }
+  #message.ok { display: block; background: #e6f4ea; border-left: 5px solid #2e7d32; }
+  #message.err { display: block; background: #fdecea; border-left: 5px solid #b3261e; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Student Support - Book or Cancel an Appointment</h1>
+  <p>Demo page: responses are hardcoded. The real rules run in pkg_booking.</p>
+</header>
+
+<div class="wrap">
+
+  <div id="message"></div>
+
+  <div class="card">
+    <h2>Who is using the system?</h2>
+    <div class="row">
+      <label>Acting as
+        <select id="actor"></select>
+      </label>
+      <button class="grey" onclick="resetDemo()">Reset demo</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Book an appointment</h2>
+    <div class="row">
+      <label>Slot ID <input type="number" id="slotId" placeholder="e.g. 2794"></label>
+      <label>Service <select id="serviceId"></select></label>
+      <label>Notes <input type="text" id="notes" placeholder="Optional"></label>
+      <button onclick="bookAppointment()">Book</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cancel an appointment</h2>
+    <div class="row">
+      <label>Appointment ID <input type="number" id="cancelId" placeholder="Filled after booking"></label>
+      <label>Reason <input type="text" id="reason" placeholder="Optional"></label>
+      <button class="red" onclick="cancelAppointment()">Cancel appointment</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Availability</h2>
+    <table>
+      <thead><tr><th>Slot ID</th><th>Staff</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+      <tbody id="slotsBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Appointments</h2>
+    <table>
+      <thead><tr><th>Appointment ID</th><th>Student</th><th>Slot ID</th><th>Service</th><th>Status</th><th></th></tr></thead>
+      <tbody id="apptBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  // ---------- HARDCODED DATA ----------
+  const USERS = [
+    { id: 2,     name: 'Iradukunda Christian', role: 'STUDENT',  status: 'ACTIVE'   },
+    { id: 4,     name: 'Hugue Christophe',     role: 'STUDENT',  status: 'ACTIVE'   },
+    { id: 1,     name: 'Ngabo Joel',           role: 'STUDENT',  status: 'INACTIVE' },
+    { id: 28787, name: 'Elie Kayitare',        role: 'LECTURER', status: 'ACTIVE'   },
+    { id: 28786, name: 'Shema Remy',           role: 'ADMIN',    status: 'ACTIVE'   }
+  ];
+
+  // Edit these names to match your support_services table
+  const SERVICES = [
+    { id: 1, name: 'Assignment Help' },
+    { id: 2, name: 'Exam Preparation' }
+  ];
+
+  const STAFF_NAME   = { 28787: 'Elie Kayitare' };
+  const STAFF_OFFERS = { 28787: [1] };            // Elie offers service 1 only
+
+  function freshSlots() {
+    return [
+      { id: 2794, staff: 28787, start: '14 Dec 2026 15:00', end: '14 Dec 2026 16:00', status: 'OPEN' },
+      { id: 2795, staff: 28787, start: '15 Dec 2026 15:00', end: '15 Dec 2026 16:00', status: 'OPEN' },
+      { id: 2796, staff: 28787, start: '16 Dec 2026 15:00', end: '16 Dec 2026 16:00', status: 'OPEN' },
+      { id: 2797, staff: 28787, start: '17 Dec 2026 15:00', end: '17 Dec 2026 16:00', status: 'OPEN' },
+      { id: 2798, staff: 28787, start: '18 Dec 2026 15:00', end: '18 Dec 2026 16:00', status: 'CANCELLED' }
+    ];
+  }
+
+  const FIRST_APPOINTMENT_ID = 1216;
+  let slots = freshSlots();
+  let appointments = [];
+  let nextAppointmentId = FIRST_APPOINTMENT_ID;
+
+  // ---------- HELPERS ----------
+  function $(id) { return document.getElementById(id); }
+
+  function currentUser() {
+    return USERS.find(u => u.id === Number($('actor').value));
+  }
+
+  function serviceName(id) {
+    const s = SERVICES.find(x => x.id === id);
+    return s ? s.name : id;
+  }
+
+  function showError(code, text) {
+    $('message').className = 'err';
+    $('message').textContent = 'ORA-' + code + ': ' + text;
+  }
+
+  function showSuccess(text) {
+    $('message').className = 'ok';
+    $('message').textContent = text;
+  }
+
+  // ---------- BOOK ----------
+  function bookAppointment() {
+    const user = currentUser();
+    const slotId = Number($('slotId').value);
+    const serviceId = Number($('serviceId').value);
+
+    if (user.role !== 'STUDENT') {
+      return showError('20001', 'Access denied: only a STUDENT can book an appointment.');
+    }
+    if (user.status === 'INACTIVE') {
+      return showError('20050', 'An inactive student account cannot book appointments.');
+    }
+
+    const slot = slots.find(s => s.id === slotId);
+    if (!slot) {
+      return showError('20035', 'Slot ' + (slotId || 'NULL') + ' does not exist.');
+    }
+    if (slot.status !== 'OPEN') {
+      return showError('20036', 'This slot is not available (already booked or cancelled).');
+    }
+    if (!(STAFF_OFFERS[slot.staff] || []).includes(serviceId)) {
+      return showError('20038', 'This staff member does not offer the selected service (or it is inactive).');
+    }
+
+    const overlap = appointments.some(a => {
+      const other = slots.find(s => s.id === a.slotId);
+      return a.studentId === user.id && a.status === 'BOOKED' && other.start === slot.start;
+    });
+    if (overlap) {
+      return showError('20040', 'You already have an appointment that overlaps this time.');
+    }
+
+    const id = nextAppointmentId++;
+    appointments.push({ id: id, studentId: user.id, slotId: slotId, serviceId: serviceId, status: 'BOOKED' });
+    slot.status = 'BOOKED';                       // what trg_appointment_slot_status does
+    $('cancelId').value = id;                     // ready to cancel what was just booked
+    showSuccess('Your appointment has been booked successfully! (Appointment ID: ' + id + ')');
+    render();
+  }
+
+  // ---------- CANCEL ----------
+  function cancelAppointment() {
+    const user = currentUser();
+    const id = Number($('cancelId').value);
+    const appt = appointments.find(a => a.id === id);
+
+    if (!appt) {
+      return showError('20041', 'Appointment ' + (id || 'NULL') + ' does not exist.');
+    }
+    const slot = slots.find(s => s.id === appt.slotId);
+
+    if (user.role === 'STUDENT' && appt.studentId !== user.id) {
+      return showError('20042', 'You can only manage your own appointments.');
+    }
+    if (user.role === 'LECTURER' && slot.staff !== user.id) {
+      return showError('20042', 'You can only manage appointments assigned to you.');
+    }
+    if (appt.status !== 'BOOKED') {
+      return showError('20043', 'Only booked appointments can be cancelled.');
+    }
+
+    appt.status = 'CANCELLED';
+    slot.status = 'OPEN';                         // trigger frees the slot again
+    showSuccess('Appointment ' + id + ' cancelled successfully.');
+    render();
+  }
+
+  function cancelFromRow(id) {
+    $('cancelId').value = id;
+    cancelAppointment();
+  }
+
+  // ---------- RENDER ----------
+  function render() {
+    $('slotsBody').innerHTML = slots.map(s =>
+      '<tr><td>' + s.id + '</td><td>' + STAFF_NAME[s.staff] + '</td><td>' + s.start +
+      '</td><td>' + s.end + '</td><td><span class="tag ' + s.status + '">' + s.status + '</span></td></tr>'
+    ).join('');
+
+    $('apptBody').innerHTML = appointments.length === 0
+      ? '<tr><td colspan="6">No appointments yet.</td></tr>'
+      : appointments.map(a => {
+          const student = USERS.find(u => u.id === a.studentId);
+          const btn = a.status === 'BOOKED'
+            ? '<button class="red small" onclick="cancelFromRow(' + a.id + ')">Cancel</button>'
+            : '';
+          return '<tr><td>' + a.id + '</td><td>' + student.name + '</td><td>' + a.slotId + '</td><td>' +
+                 serviceName(a.serviceId) + '</td><td><span class="tag ' + a.status + '">' + a.status +
+                 '</span></td><td>' + btn + '</td></tr>';
+        }).join('');
+  }
+
+  function resetDemo() {
+    slots = freshSlots();
+    appointments = [];
+    nextAppointmentId = FIRST_APPOINTMENT_ID;
+    $('message').className = '';
+    $('message').textContent = '';
+    $('slotId').value = '';
+    $('cancelId').value = '';
+    render();
+  }
+
+  // ---------- START ----------
+  $('actor').innerHTML = USERS.map(u =>
+    '<option value="' + u.id + '">' + u.name + ' (' + u.role.toLowerCase() +
+    (u.status === 'INACTIVE' ? ', inactive' : '') + ')</option>'
+  ).join('');
+  $('serviceId').innerHTML = SERVICES.map(s =>
+    '<option value="' + s.id + '">' + s.name + '</option>'
+  ).join('');
+  render();
+</script>
+</body>
+</html>
