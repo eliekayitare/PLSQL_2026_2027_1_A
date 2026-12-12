@@ -87,5 +87,19 @@ Views answer the 5 questions and feed the AI feature (`v_ai_*`).
 
 ![Overcrowding](screenshots/08_overcrowding.png)
 
+**Finding 3: national visits grew for 40 years, dropped sharply in 2020, and have recovered.** Total recreation visits rose from 205.4 million in 1979 to a peak of 331.9 million in 2024, about 62% more. In 2020 visits fell to 237.1 million, down 27.6% from 327.5 million in 2019. They recovered to 297.1 million in 2021 and passed the 2019 level again in 2024. In 2025 they were 323.0 million.
+
+## 8. Prediction (`pkg_predict`)
+Two methods predict a park's visits for the next year (2026): a 3-year moving average and a linear regression on the last 5 years. Each is back-tested by predicting 2025, which is already known, and comparing the error. The method with the smaller error is used to estimate the busiest month and warn if it would pass the park's limit.
+
+For Yellowstone (YELL), 2026:
+
+| Method | Prediction | Back-test error on 2025 |
+|---|---|---|
+| Moving average (3 years) | 4,669,575 | 584,331 |
+| Linear regression | 4,809,724 | 67,315 |
+
+Regression was much closer, so it is used. The system then warned that the expected peak month (about 984,679 visits) exceeds the limit of 900,000 that I set for YELL. The limit is my own assumption, not an official figure.
+
 ## Interface
 Option B: PL/SQL packages, one procedure per user action, run in SQL Developer.
